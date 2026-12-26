@@ -5,7 +5,14 @@ import { DISTANCE_UNIT, WEIGHT_UNIT } from './constants';
 import { OWN_STEP_RULE, setNumbersShape, setPlaceSchema, weightStepSchema } from './exercise';
 import { EXERCISE_TYPE } from './exercise-constants';
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from './named-exercise';
-import { localDaySchema, placeSchemaOf, timestampSchema, uuidSchema } from './row-fields';
+import {
+  localDaySchema,
+  placeSchemaOf,
+  restSecondsSchema,
+  takenRestSchema,
+  timestampSchema,
+  uuidSchema,
+} from './row-fields';
 import type { RowRule } from './table-shape/row-rules';
 
 // A workout, the exercises in it and their sets as they are stored (requirements 3.2;
@@ -53,8 +60,8 @@ export const isFinished = (workout: Pick<Workout, typeof FINISHED.field>): boole
   workout[FINISHED.field] === FINISHED.is;
 
 /**
- * How the sets of a card are read and stepped. It is what the library said when the exercise entered the
- * workout, and does not follow it afterwards; nothing is left to resolve.
+ * How the sets of a card are read and stepped, and the rest after each of them. It is what the library said
+ * when the exercise entered the workout, and does not follow it afterwards; nothing is left to resolve.
  */
 const cardSettingsShape = {
   type: z.enum(EXERCISE_TYPE),
@@ -67,6 +74,8 @@ const cardSettingsShape = {
   /** The own step, in `weightUnit`; kept while another one is chosen. */
   ownWeightStep: weightStepSchema.nullable(),
   usesOwnWeightStep: z.boolean(),
+  /** The planned rest after a set. */
+  restSec: restSecondsSchema,
 };
 export type CardSettings = z.infer<z.ZodObject<typeof cardSettingsShape>>;
 
@@ -84,7 +93,7 @@ export const WORKOUT_EXERCISE_RULES: readonly RowRule<keyof WorkoutExercise>[] =
   OWN_STEP_RULE,
 ];
 
-/** A set of a card: its numbers, in the units of the card, and when it was done. */
+/** A set of a card: its numbers, in the units of the card, when it was done and the rest before it. */
 export const workoutSetSchema = z.object({
   id: uuidSchema,
   workoutExerciseId: uuidSchema,
@@ -92,5 +101,25 @@ export const workoutSetSchema = z.object({
   ...setNumbersShape,
   /** The time of the first «Готово», which no later edit moves; null: not done. */
   doneAt: timestampSchema.nullable(),
+  /** The rest taken before it; null: there was none, or it is not known. */
+  restBeforeSec: takenRestSchema.nullable(),
+  /** That rest was counted up to «Готово», so the set itself is in it (requirements 5.3 «примерно»). */
+  isRestApproximate: z.boolean(),
 });
 export type WorkoutSet = z.infer<typeof workoutSetSchema>;
+
+/** A rest is recorded with the set that was done after it. */
+export const WORKOUT_SET_RULES: readonly RowRule<keyof WorkoutSet>[] = [
+  { when: 'restBeforeSec', field: 'doneAt', must: 'set' },
+  { when: 'isRestApproximate', field: 'restBeforeSec', must: 'set' },
+];
+
+/** What a set holds of the rest before it when none is recorded. */
+export const NO_REST_BEFORE = {
+  restBeforeSec: null,
+  isRestApproximate: false,
+} as const satisfies Partial<WorkoutSet>;
+
+/** What only «Готово» writes, in a set that is not done. */
+export const NOT_DONE = { doneAt: null, ...NO_REST_BEFORE } as const satisfies Partial<WorkoutSet>;
+export type SetDone = Pick<WorkoutSet, keyof typeof NOT_DONE>;

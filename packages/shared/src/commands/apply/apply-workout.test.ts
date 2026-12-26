@@ -115,6 +115,8 @@ describe('AddWorkoutExercise', () => {
         weightStep: 2.5,
         ownWeightStep: 7.5,
         usesOwnWeightStep: true,
+        // The app's, as the exercise has none of its own.
+        restSec: 90,
       },
     ]);
     const common = { workoutExerciseId: TEST_ID.WorkoutExercise, doneAt: null };
@@ -122,6 +124,26 @@ describe('AddWorkoutExercise', () => {
       { ...common, id: testUuid(300), position: 0, weight: 60, distance: null, reps: 8 },
       { ...common, id: testUuid(301), position: 1, weight: null, distance: null, reps: null },
     ]);
+  });
+
+  it.each([
+    [null, 120],
+    [45, 45],
+    [0, 0],
+  ])('takes the rest of the exercise along, or the one of the app (%s)', (restSec, kept) => {
+    const own = makeExercise({ restSec });
+    const model = modelOf({
+      [Workouts]: [makeWorkout()],
+      [Exercises]: [own],
+      [UserSettings]: [makeSettings({ defaultRestSec: 120 })],
+    });
+    expect(model.execute(add(testUuid(200), { exerciseId: own.id })).ok).toBe(true);
+    // Neither moves the one the card has.
+    model.commit([
+      { table: Exercises, op: 'upsert', id: own.id, row: { ...own, restSec: 300 } },
+      { table: UserSettings, op: 'update', id: 'phone', patch: { defaultRestSec: 300 } },
+    ]);
+    expect(model.rows(WorkoutExercises)).toMatchObject([{ restSec: kept }]);
   });
 
   it('reads the start values in the units and the step of the exercise', () => {

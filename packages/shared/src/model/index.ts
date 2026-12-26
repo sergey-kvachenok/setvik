@@ -14,6 +14,7 @@ export * from './exercise-edits';
 export * from './named-exercise';
 export * from './archived-exercise';
 export * from './workout';
+export * from './current-rest';
 export * from './catalog-seed';
 export * from './catalog-rows';
 export * from './row-change-tables';

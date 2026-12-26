@@ -7,7 +7,7 @@ import {
   NAMED_EXERCISE_FIELDS,
   ROW_SCHEMAS,
   RUNNING,
-  SETTINGS_ROW,
+  ONLY_ROW,
   snakeOf,
   TABLE_NAME,
   type TableName,
@@ -139,7 +139,7 @@ const pastSets = (db: LocalDb, key: string): readonly PastSet[] => {
 };
 
 export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
-  getSettings: () => oneOf(db, TABLE_NAME.UserSettings, SETTINGS_ROW.Phone),
+  getSettings: () => oneOf(db, TABLE_NAME.UserSettings, ONLY_ROW.Phone),
   getExercise: (id) => oneOf(db, TABLE_NAME.Exercises, id),
   getExerciseSets: (exerciseId) => placedOf(db, TABLE_NAME.ExerciseSets, EXERCISE_ID, exerciseId),
   getCatalogEntry: (slug) => readCatalogEntry(db, slug),
@@ -155,6 +155,7 @@ export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
   getWorkoutExercise: (id) => oneOf(db, TABLE_NAME.WorkoutExercises, id),
   getWorkoutExercises: (workoutId) =>
     placedOf(db, TABLE_NAME.WorkoutExercises, WORKOUT_ID, workoutId),
+  getCurrentRest: () => oneOf(db, TABLE_NAME.CurrentRest, ONLY_ROW.Phone),
   getWorkoutSet: (id) => oneOf(db, TABLE_NAME.WorkoutSets, id),
   getWorkoutSets: (cardIds) =>
     placedOf(db, TABLE_NAME.WorkoutSets, WORKOUT_EXERCISE_ID, ...cardIds),

@@ -86,6 +86,10 @@ describe('a running workout', () => {
       },
     });
     again.run({
+      kind: COMMAND_KIND.EndRest,
+      payload: { setId: PRESS_SET, endedAt: testIsoAt(150) },
+    });
+    again.run({
       kind: COMMAND_KIND.CompleteWorkoutSet,
       payload: { id: PULL_SET, doneAt: testIsoAt(200) },
     });

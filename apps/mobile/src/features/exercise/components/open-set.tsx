@@ -5,7 +5,15 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { NumberStepper } from '@/components/number-stepper';
-import { Icon, ICON, PART_TEST_ID, TapArea, UiText } from '@/components/ui';
+import {
+  Icon,
+  ICON,
+  PART_TEST_ID,
+  ReadOnly,
+  TapArea,
+  UiText,
+  useIsReadOnly,
+} from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
@@ -25,6 +33,8 @@ type Props = {
   readonly isRequired?: (field: SetField) => boolean;
   /** Absent for the only set, which stays. */
   readonly onRemove?: (() => void) | undefined;
+  /** Its numbers are only looked at, until something else is over. */
+  readonly isLocked?: boolean;
   /** Under the numbers, in the same frame. */
   readonly children?: ReactNode;
   readonly testID: string;
@@ -39,12 +49,14 @@ export const OpenSet = ({
   onTyping,
   isRequired = () => false,
   onRemove,
+  isLocked = false,
   children,
   testID,
 }: Props) => {
   const t = useMessages();
   const titleOf = useSetTitle();
   const nameIn = useNameInUnit();
+  const isReadOnly = useIsReadOnly();
   const { theme } = useTheme();
   const { border, hairline, setList } = theme.layout;
   const { open, remove } = setList;
@@ -103,23 +115,27 @@ export const OpenSet = ({
           </TapArea>
         )}
       </View>
-      {looks.map((look, at) => (
-        <NumberStepper
-          key={look.field}
-          testID={`${testID}-${look.field}`}
-          label={nameIn(look.label, look.unit)}
-          rules={look.rules}
-          value={set[look.field]}
-          onChange={(value) => onChange(look, value)}
-          {...(onTyping && {
-            onTyping: (value: number | null | undefined) => {
-              onTyping(look.field, value);
-            },
-          })}
-          isRequired={isRequired(look.field)}
-          isLast={children === undefined && at === looks.length - 1}
-        />
-      ))}
+      <ReadOnly isReadOnly={isReadOnly || isLocked} keepsButtons={isLocked}>
+        <View style={isLocked ? { opacity: theme.opacity.locked } : null}>
+          {looks.map((look, at) => (
+            <NumberStepper
+              key={look.field}
+              testID={`${testID}-${look.field}`}
+              label={nameIn(look.label, look.unit)}
+              rules={look.rules}
+              value={set[look.field]}
+              onChange={(value) => onChange(look, value)}
+              {...(onTyping && {
+                onTyping: (value: number | null | undefined) => {
+                  onTyping(look.field, value);
+                },
+              })}
+              isRequired={isRequired(look.field)}
+              isLast={(children === undefined || isLocked) && at === looks.length - 1}
+            />
+          ))}
+        </View>
+      </ReadOnly>
       {children}
     </View>
   );

@@ -29,6 +29,7 @@ export const ICON = {
   History: 'history',
   More: 'more',
   Drag: 'drag',
+  Lock: 'lock',
 } as const;
 export type IconName = (typeof ICON)[keyof typeof ICON];
 
@@ -130,6 +131,10 @@ export const ICON_SHAPE: Readonly<Record<IconName, IconShape>> = {
       radius: 1.4,
     },
     paths: [],
+  },
+  [ICON.Lock]: {
+    lid: { x: 5, y: 11, width: 14, height: 9, rx: 2 },
+    paths: ['M8 11V8a4 4 0 0 1 8 0v3'],
   },
   [ICON.Bolt]: { paths: ['M13 3L5 13h6l-1 8 8-10h-6z'] },
   [ICON.Heartbeat]: {

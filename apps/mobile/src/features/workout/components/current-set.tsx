@@ -12,6 +12,7 @@ import { selectBegunId } from '../lib/read-workout';
 import { BegunReminder } from './begun-reminder';
 import { CardWeightStep } from './card-weight-step';
 import { DoneButton } from './done-button';
+import { LockedNote } from './locked-note';
 
 type Props = {
   readonly card: WorkoutExercise;
@@ -20,6 +21,8 @@ type Props = {
   readonly looks: readonly SetFieldLook[];
   /** The only set of its card stays. */
   readonly isOnly: boolean;
+  /** The exercise whose rest keeps this one waiting; null: it does not wait. */
+  readonly waitsForId: string | null;
   readonly onOpenCard: (id: string) => void;
   /** What the screen brings into view when another set is opened, and when the sets are spread or stacked. */
   readonly frame: RefObject<ComponentRef<typeof View> | null>;
@@ -29,9 +32,19 @@ type Typing = { readonly field: SetField; readonly value: number | null };
 
 /**
  * The open set: its numbers, the weight step of its exercise, and «Готово» once it can be done with them. A
- * done one is corrected: «Сохранить», and no number of it is left empty.
+ * done one is corrected: «Сохранить», and no number of it is left empty. While another exercise rests it is
+ * only looked at.
  */
-export const CurrentSet = ({ card, set, index, looks, isOnly, onOpenCard, frame }: Props) => {
+export const CurrentSet = ({
+  card,
+  set,
+  index,
+  looks,
+  isOnly,
+  waitsForId,
+  onOpenCard,
+  frame,
+}: Props) => {
   const { change, complete, save, remove } = useSetGestures(card, set.id);
   const begunId = useAppStore((state) => selectBegunId(state, card.workoutId, card.id));
   // A number that is being typed counts before it is taken: «Готово» takes it.
@@ -51,18 +64,27 @@ export const CurrentSet = ({ card, set, index, looks, isOnly, onOpenCard, frame 
           setTyping(value === undefined ? null : { field, value });
         }}
         isRequired={(field) => isSaving && !canBeDone(card, { ...set, [field]: null })}
-        onRemove={isOnly ? undefined : remove}
+        onRemove={isOnly || waitsForId !== null ? undefined : remove}
+        isLocked={waitsForId !== null}
       >
-        {hasWeight(card) ? <CardWeightStep card={card} /> : null}
-        {begunId === null || isSaving ? null : <BegunReminder id={begunId} onOpen={onOpenCard} />}
-        <DoneButton
-          isSaving={isSaving}
-          isInactive={!canBeDone(card, numbers)}
-          onPress={() => {
-            if (isSaving) save(index + 1);
-            else complete();
-          }}
-        />
+        {waitsForId !== null ? (
+          <LockedNote restingId={waitsForId} onOpen={onOpenCard} />
+        ) : (
+          <>
+            {hasWeight(card) ? <CardWeightStep card={card} /> : null}
+            {begunId === null || isSaving ? null : (
+              <BegunReminder id={begunId} onOpen={onOpenCard} />
+            )}
+            <DoneButton
+              isSaving={isSaving}
+              isInactive={!canBeDone(card, numbers)}
+              onPress={() => {
+                if (isSaving) save(index + 1);
+                else complete();
+              }}
+            />
+          </>
+        )}
       </OpenSet>
     </View>
   );

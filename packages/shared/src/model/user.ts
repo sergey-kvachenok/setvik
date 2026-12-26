@@ -12,16 +12,13 @@ import {
   TIMER_SIGNAL,
   WEIGHT_UNIT,
 } from './constants';
-import { restSecondsSchema } from './row-fields';
+import { ONLY_ROW, onlyRowKeySchema, restSecondsSchema } from './row-fields';
 
 // Boundary shape of the user's settings row (requirements 8); the type is inferred, never
 // hand-written twice. Every field but the key is what UpdateSettings may patch.
 
-/** The one row there is: its key has one value, so the table takes no second row. */
-export const SETTINGS_ROW = { Phone: 'phone' } as const;
-
 export const userSettingsSchema = z.object({
-  id: z.enum(SETTINGS_ROW),
+  id: onlyRowKeySchema,
   /** The interface language, never null (requirements 8 «Язык»). */
   locale: z.enum(LOCALES),
   theme: z.enum(THEME_NAME),
@@ -51,7 +48,7 @@ export const DEFAULT_SETTINGS: Readonly<Omit<UserSettings, 'id' | 'locale'>> = {
 
 /** A new settings row: the defaults and the language the phone resolved. */
 export const initialSettings = (locale: Locale): UserSettings => ({
-  id: SETTINGS_ROW.Phone,
+  id: ONLY_ROW.Phone,
   locale,
   ...DEFAULT_SETTINGS,
 });

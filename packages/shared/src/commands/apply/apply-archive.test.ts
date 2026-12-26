@@ -87,6 +87,7 @@ describe('ArchiveExercise', () => {
   // Requirements 4.9: the archive only hides it from the library.
   it('leaves the running workout as it is, and its sets are done as before', () => {
     const model = modelOf({
+      [TABLE_NAME.UserSettings]: [makeSettings()],
       [TABLE_NAME.Workouts]: [makeWorkout()],
       [TABLE_NAME.WorkoutExercises]: [
         makeWorkoutExercise({ exerciseSlug: 'squat', exerciseId: null }),

@@ -60,7 +60,7 @@ export const UiText = ({
           letterSpacing: fontSize * tracking,
           includeFontPadding: false,
         },
-        weight === 'heading' ? null : TABULAR,
+        AS_DRAWN.has(weight) ? null : TABULAR,
         style,
       ]}
     >
@@ -68,6 +68,9 @@ export const UiText = ({
     </Text>
   );
 };
+
+/** The faces of titles and of large numbers keep the digits they were drawn with (the prototype). */
+const AS_DRAWN: ReadonlySet<TextWeight> = new Set(['heading', 'numbers']);
 
 /** Digits of one width, so a changing number does not move what is beside it. */
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };

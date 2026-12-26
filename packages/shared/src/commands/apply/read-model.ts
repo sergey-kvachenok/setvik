@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
 import type { ArchivedExercise } from '../../model/archived-exercise';
+import type { CurrentRest } from '../../model/current-rest';
 import type { Exercise, ExerciseSet } from '../../model/exercise';
 import type { ExerciseEdits, ExerciseEditSet } from '../../model/exercise-edits';
 import type { TableName } from '../../model/row-change-tables';
@@ -39,6 +40,8 @@ export type ReadModel = {
   getWorkoutExercise(id: string): WorkoutExercise | null;
   /** The cards of a workout, in their order (inPlaceOrder). */
   getWorkoutExercises(workoutId: string): readonly WorkoutExercise[];
+  /** The rest that runs or waits to be recorded: at most one. */
+  getCurrentRest(): CurrentRest | null;
   getWorkoutSet(id: string): WorkoutSet | null;
   /** The sets of the cards, those of each in their order (inPlaceOrder). */
   getWorkoutSets(workoutExerciseIds: readonly string[]): readonly WorkoutSet[];

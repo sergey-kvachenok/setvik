@@ -6,12 +6,12 @@ import { RUNNING } from '../workout';
 import { CATALOG_TABLE, type CatalogTableName } from './catalog-tables';
 import type { ROW_SCHEMAS } from './row-schemas';
 
-// What the row schema of a user's table (ROW_SCHEMAS) does not say, declared once per table. Every
+// What the row schema of a table (ROW_SCHEMAS) does not say, declared once per table. Every
 // field named here is typed as one of its own table, so a name no schema has does not compile. The
 // lookups by table are derived in row-change-tables.ts, the phone's keys and indexes from those.
 
 type RowSchemas = typeof ROW_SCHEMAS;
-/** A table of the user's rows: ROW_SCHEMAS is the one list of them. */
+/** A table a command writes: ROW_SCHEMAS is the one list of them. */
 export type TableName = keyof RowSchemas;
 
 type StoredRowOf<T extends TableName> = z.infer<RowSchemas[T]>;
@@ -57,6 +57,11 @@ type TableFacts<T extends TableName> = {
   readonly references?: readonly Reference<FieldOf<T>>[];
   /** Each field a query finds the rows by that no key and no rule above finds them by. */
   readonly foundBy?: readonly FieldOf<T>[];
+  /**
+   * Its rows are not of the user's history: they say what the phone is doing now, and never enter the file
+   * (decisions/backup-file.md). This is the one place that tells such a table from the user's.
+   */
+  readonly isOfPhoneOnly?: true;
 };
 
 /** What a table that says something of a group holds once for each group, of either kind. */
@@ -141,5 +146,11 @@ export const TABLE_FACTS = {
     ops: [Insert, Upsert, Delete],
     references: [{ field: 'workoutExerciseId', to: 'workout_exercises', onDelete: Cascade }],
     foundBy: ['workoutExerciseId'],
+  },
+  current_rest: {
+    key: 'id',
+    ops: [Insert, Upsert, Delete],
+    references: [{ field: 'setId', to: 'workout_sets', onDelete: Cascade }],
+    isOfPhoneOnly: true,
   },
 } as const satisfies { readonly [T in TableName]: TableFacts<T> };

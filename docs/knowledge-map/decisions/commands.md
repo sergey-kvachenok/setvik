@@ -75,6 +75,22 @@ adds its rules here.
   exercise of its cards was deleted. An end before the start is not written (`data-model.md`, "What a workout
   is stands apart from its times"): the applier says so with its changes (`APPLY_PROBLEM`), and the dispatch
   reports it.
+- **The rest is begun and recorded by «Готово»** (requirements 5.3; `packages/shared/src/workout/rest.ts`),
+  in the one transaction of `CompleteWorkoutSet`: the set takes the rest before it, and the next one takes
+  the row of the old. None begins while «Таймер отдыха» is off, for a planned rest of none and after the
+  last set to do of the workout. `EditWorkoutSet` of a done set touches no rest.
+  - `MoveRestEnd` («−15 с», «+15 с») and `EndRest` («Начать подход», with the time of the tap) name the set
+    the rest follows, so a late tap never reaches the rest after it. Neither has an inverse: the requirements
+    give them no «Отменить».
+  - The deletes that take the rest along carry its row in their inverse (`RestoreWorkoutSet`,
+    `RestoreExercise`). The restore leaves it out while another one is there, and one that ran while
+    «Таймер отдыха» is off; the rows of the workout come back all the same.
+  - While the rest of one card runs, the commands on the sets and the weight step of another refuse
+    (`refusedByRest`, `packages/shared/src/commands/apply/rest-changes.ts`), but for a restore. The
+    commands that add a card or delete an own exercise do not.
+  - `UpdateSettings` that switches «Таймер отдыха» off ends the rest that runs, unrecorded, and its inverse
+    does not bring it back (owner, 26 Dec 2026). One that «Начать подход» ended is over already and is
+    still recorded.
 - **The weight step of a workout is of its card.** `ChangeWorkoutWeightStep` carries one choice of the row
   «Шаг веса» (`StepChange`, `packages/shared/src/exercise/step-change.ts`), which the form of an exercise
   applies to its settings (`withStepChange`) and a workout to the card; the library never follows. A card

@@ -3,7 +3,11 @@ import { createContext, useCallback, useEffect, useRef } from 'react';
 /** Two taps closer than this are one, tapped twice. */
 export const DOUBLE_TAP_MS = 400;
 
-type OneAtATime = (gesture: () => void) => void;
+type Options = {
+  /** Each of several fast taps counts: it still waits for another gesture, and makes none wait for it. */
+  readonly isRepeated?: boolean;
+};
+type OneAtATime = (gesture: () => void, options?: Options) => void;
 
 /** Of the list a row is in; a row in no such list runs each of its gestures. */
 export const OneAtATimeContext = createContext<OneAtATime>((gesture) => {
@@ -22,11 +26,13 @@ export const useOneAtATime = (): OneAtATime => {
     },
     [],
   );
-  return useCallback((gesture) => {
+  return useCallback((gesture, { isRepeated = false } = {}) => {
     if (waiting.current !== null) return;
-    waiting.current = setTimeout(() => {
-      waiting.current = null;
-    }, DOUBLE_TAP_MS);
+    if (!isRepeated) {
+      waiting.current = setTimeout(() => {
+        waiting.current = null;
+      }, DOUBLE_TAP_MS);
+    }
     gesture();
   }, []);
 };

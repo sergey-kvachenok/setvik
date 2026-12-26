@@ -7,7 +7,7 @@ the restore: `backup-file.md`.
 ## The database
 
 - **What the phone keeps.** Every row the user made, the whole history included; the catalog; and
-  service rows that are not the user's history: the current timer (`workout-screen.md`), the draft
+  service rows that are not the user's history: the current rest (`workout-screen.md`), the draft
   of a past workout (requirements 7.1) and what was set aside for «Вернуть как было»
   (`backup-file.md`). Numbers that follow from the rows are not kept (`data-model.md`,
   "Statistics").

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
 import { archivedExerciseSchema } from '../archived-exercise';
+import { currentRestSchema } from '../current-rest';
 import { EXERCISE_RULES, exerciseSchema, exerciseSetSchema, PLANNED_SET_RULES } from '../exercise';
 import { CATALOG_EDITS_RULES, exerciseEditSetSchema, exerciseEditsSchema } from '../exercise-edits';
 import { archivedGroupSchema, GROUP_ROW_RULES, groupPlaceSchema, ownGroupSchema } from '../group';
@@ -9,6 +10,7 @@ import { userSettingsSchema } from '../user';
 import {
   WORKOUT_EXERCISE_RULES,
   WORKOUT_RULES,
+  WORKOUT_SET_RULES,
   workoutExerciseSchema,
   workoutSchema,
   workoutSetSchema,
@@ -16,7 +18,7 @@ import {
 import type { RowRule } from './row-rules';
 import type { TableName } from './table-facts';
 
-// Per table of the user's rows: the schema of its stored row, under the table's name, a table before
+// Per table a command writes: the schema of its stored row, under the table's name, a table before
 // those whose rows belong to its rows. It owns which tables there are, their names, their order, and the
 // names and types of their columns; what a schema does not say of a table is declared beside it
 // (table-facts.ts).
@@ -34,6 +36,7 @@ export const ROW_SCHEMAS = {
   workouts: workoutSchema,
   workout_exercises: workoutExerciseSchema,
   workout_sets: workoutSetSchema,
+  current_rest: currentRestSchema,
 } as const satisfies Readonly<Record<string, z.ZodObject>>;
 
 /** The rules between the fields of a row, for the tables that have any. */
@@ -47,4 +50,5 @@ export const ROW_RULES: Readonly<Partial<Record<TableName, readonly RowRule[]>>>
   archived_exercises: NAMED_EXERCISE_RULES,
   workouts: WORKOUT_RULES,
   workout_exercises: WORKOUT_EXERCISE_RULES,
+  workout_sets: WORKOUT_SET_RULES,
 };

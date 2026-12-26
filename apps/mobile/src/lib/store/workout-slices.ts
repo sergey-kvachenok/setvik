@@ -6,21 +6,28 @@ import { readAgain, readWhole, withIds } from './read-again';
 import { reuseRow, type RowsById } from './stable-rows';
 import { type TouchedRow, touchesWorkout } from './touched-rows';
 
-// The slices of the running workout, of its cards and of their sets. They are read whole when a workout
+// The slices of the running workout, of its cards, of their sets and of its rest. They are read whole when a workout
 // begins, ends or comes back; its other gestures read back what they wrote.
 
 export type WorkoutSlices = Pick<
   AppState,
-  'runningWorkout' | 'workoutExercises' | 'workoutExerciseIds' | 'workoutSets' | 'workoutSetIds'
+  | 'runningWorkout'
+  | 'workoutExercises'
+  | 'workoutExerciseIds'
+  | 'workoutSets'
+  | 'workoutSetIds'
+  | 'currentRest'
 >;
 
-type Rows = {
-  readonly runningWorkout: WorkoutSlices['runningWorkout'];
+type Rows = Pick<WorkoutSlices, 'runningWorkout' | 'currentRest'> & {
   readonly cards: RowsById<WorkoutExercise>;
   readonly sets: RowsById<WorkoutSet>;
 };
 
-const slicesOf = (previous: WorkoutSlices, { runningWorkout, ...rows }: Rows): WorkoutSlices => {
+const slicesOf = (
+  previous: WorkoutSlices,
+  { runningWorkout, currentRest, ...rows }: Rows,
+): WorkoutSlices => {
   const cards = withIds(rows.cards, ({ workoutId }) => workoutId, {
     rows: previous.workoutExercises,
     ids: previous.workoutExerciseIds,
@@ -35,8 +42,12 @@ const slicesOf = (previous: WorkoutSlices, { runningWorkout, ...rows }: Rows): W
     workoutExerciseIds: cards.ids,
     workoutSets: sets.rows,
     workoutSetIds: sets.ids,
+    currentRest,
   };
 };
+
+const restRow = (model: ReadModel, previous: WorkoutSlices): WorkoutSlices['currentRest'] =>
+  reuseRow(previous.currentRest, model.getCurrentRest());
 
 const runningRows = (model: ReadModel, previous: WorkoutSlices): Rows => {
   const runningWorkout = reuseRow(previous.runningWorkout, model.getRunningWorkout());
@@ -46,6 +57,7 @@ const runningRows = (model: ReadModel, previous: WorkoutSlices): Rows => {
     runningWorkout,
     cards: readWhole(previous.workoutExercises, cards),
     sets: readWhole(previous.workoutSets, sets),
+    currentRest: restRow(model, previous),
   };
 };
 
@@ -63,5 +75,8 @@ export const workoutSlices = (
           runningWorkout: previous.runningWorkout,
           cards: readAgain(model, TABLE_NAME.WorkoutExercises, previous.workoutExercises, touched),
           sets: readAgain(model, TABLE_NAME.WorkoutSets, previous.workoutSets, touched),
+          currentRest: touched.some(({ table }) => table === TABLE_NAME.CurrentRest)
+            ? restRow(model, previous)
+            : previous.currentRest,
         },
   );

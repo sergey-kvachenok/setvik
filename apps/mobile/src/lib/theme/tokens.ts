@@ -93,6 +93,8 @@ export const TYPE_SCALE = {
   innerTitle: { size: 21, line: 1.15, tracking: 0 },
   /** A number the user changes, in its field. */
   number: { size: 22, line: 1.3, tracking: 0 },
+  /** What is left of a rest; its line is 37 high. */
+  restTime: { size: 30, line: 37 / 30, tracking: 0 },
   /** The label of a screen's main button. */
   action: { size: 17, line: 1.3, tracking: 0 },
   /** The label of an outlined button. */
@@ -352,8 +354,30 @@ export const LAYOUT = {
     /** «Свернуть» under the spread sets. */
     fold: { bottom: 8, height: 32, left: 12, right: 6, gap: 4 },
     complete: { top: 8, bottom: 10, height: 56, radius: 14, gap: 8 },
-    /** `labelLeast`: with less room for its icon and text the button goes under them. */
-    begun: { top: 8, bottom: 2, vertical: 10, side: 12, radius: 12, gap: 8, labelLeast: 164 },
+    /**
+     * What an exercise says of another one, before «Готово» or instead of it; `labelLeast`: with less room
+     * for its icon and text the button goes under them.
+     */
+    note: {
+      top: 8,
+      vertical: 10,
+      side: 12,
+      radius: 12,
+      gap: 8,
+      before: { bottom: 2, iconTop: 0, labelLeast: 164 },
+      instead: { bottom: 10, iconTop: 1, labelLeast: 130 },
+    },
+    /** The edge of the exercise that rests. */
+    restEdge: 3,
+    /** The bar of the rest under what scrolls; `shares` are of the widths of its three buttons. */
+    rest: {
+      top: 10,
+      side: 16,
+      bottom: 14,
+      gap: 8,
+      progress: { height: 6, radius: 3 },
+      button: { height: 46, radius: 12, padding: 6, shares: { step: 1, end: 1.5 } },
+    },
   },
   /** What a screen's «⋯» opens, under the header's buttons. */
   menu: { right: 14, minWidth: 210, padding: 6, item: { gap: 10, side: 12, radius: 12 } },
@@ -375,12 +399,16 @@ export const LAYOUT = {
  * name still fits a fifth of a 360 dp wide phone. Letters that are a picture do not grow at all.
  */
 export const MAX_FONT_SCALE = { tab: 1.08, picture: 1 } as const;
-/** Opacity of pressed and inactive controls, of a form that is only looked at, and of a muted row's sign. */
+/**
+ * Opacity of pressed and inactive controls, of a form that is only looked at, of numbers that wait for a rest,
+ * and of a muted row's sign.
+ */
 export const OPACITY = {
   pressed: 0.85,
   inactive: 0.4,
   chosenDetail: 0.7,
   notChosen: 0.35,
+  locked: 0.55,
   mutedSign: 0.6,
 } as const;
 /** How long a thing that is new on the screen is marked. */

@@ -2,6 +2,7 @@ import { TABLE_NAME } from '@tally/shared/model';
 import {
   makeArchivedExercise,
   makeArchivedGroup,
+  makeCurrentRest,
   makeExercise,
   makeExerciseEdits,
   makeExerciseEditSet,
@@ -32,4 +33,5 @@ export const EVERY_TABLE = {
   [TABLE_NAME.Workouts]: [makeWorkout()],
   [TABLE_NAME.WorkoutExercises]: [makeWorkoutExercise()],
   [TABLE_NAME.WorkoutSets]: [makeWorkoutSet({ reps: 8, doneAt: TEST_NOW })],
+  [TABLE_NAME.CurrentRest]: [makeCurrentRest()],
 } satisfies Required<MemorySeed>;

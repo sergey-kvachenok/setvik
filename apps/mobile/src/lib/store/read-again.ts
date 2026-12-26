@@ -9,8 +9,11 @@ import type { TouchedRow } from './touched-rows';
 // What every slice of rows is made with. The full projection and the point updates differ only in which
 // rows they read again.
 
-/** The tables the store holds by the ids of their rows; the settings are one row. */
-type ListedTable = Exclude<TableName, typeof TABLE_NAME.UserSettings>;
+/** The tables the store holds by the ids of their rows; the settings and the rest are one row each. */
+type ListedTable = Exclude<
+  TableName,
+  typeof TABLE_NAME.UserSettings | typeof TABLE_NAME.CurrentRest
+>;
 
 /** `rows` in place of `known`; what did not change keeps its object. */
 export const readWhole = <T extends { readonly id: string }>(

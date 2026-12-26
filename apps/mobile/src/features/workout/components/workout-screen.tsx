@@ -11,6 +11,7 @@ import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { AddExerciseSheet } from './add-exercise-sheet';
+import { RestBar } from './rest-bar';
 import { WorkoutClock } from './workout-clock';
 import { WorkoutEnd } from './workout-end';
 import { WorkoutFeed } from './workout-feed';
@@ -49,6 +50,7 @@ export const WorkoutScreen = () => {
           <WorkoutFeed workoutId={workout.id} onAdd={add} />
           <WorkoutEnd workoutId={workout.id} />
         </FormScroll>
+        <RestBar workoutId={workout.id} />
       </Screen>
       {isAdding ? (
         <AddExerciseSheet

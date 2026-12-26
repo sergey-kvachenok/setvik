@@ -18,6 +18,7 @@ import {
   renameGroupPayloadSchema,
   unarchiveGroupPayloadSchema,
 } from './groups';
+import { endRestPayloadSchema, moveRestEndPayloadSchema } from './rest';
 import { updateSettingsPayloadSchema } from './update-settings';
 import {
   addWorkoutExercisePayloadSchema,
@@ -65,6 +66,8 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.CompleteWorkoutSet]: completeWorkoutSetPayloadSchema,
   [COMMAND_KIND.DeleteWorkoutSet]: deleteWorkoutSetPayloadSchema,
   [COMMAND_KIND.RestoreWorkoutSet]: restoreWorkoutSetPayloadSchema,
+  [COMMAND_KIND.MoveRestEnd]: moveRestEndPayloadSchema,
+  [COMMAND_KIND.EndRest]: endRestPayloadSchema,
 } as const;
 
 export type ImplementedKind = keyof typeof COMMAND_PAYLOADS;

@@ -7,6 +7,7 @@ import {
   inverseOf,
   makeCommand,
   makeFinishedWorkout,
+  makeSettings,
   makeWorkout,
   makeWorkoutExercise,
   makeWorkoutSet,
@@ -22,12 +23,13 @@ import { parseCommand } from '../command';
 import { COMMAND_KIND } from '../vocabulary';
 import { deleteRow, upsertRow } from './row-change-builders';
 
-const { Workouts, WorkoutExercises, WorkoutSets } = TABLE_NAME;
+const { UserSettings, Workouts, WorkoutExercises, WorkoutSets } = TABLE_NAME;
 const refused = (refusal: string) => ({ ok: false, refusal });
 
-/** A running workout with one card of three sets, 102.5 × 5 but for `overrides`. */
+/** A running workout with one card, its sets 102.5 × 5 but for `overrides`. The rest: apply-rest.test.ts. */
 const withSets = (...overrides: Parameters<typeof makeWorkoutSet>[0][]): MemoryModel =>
   createMemoryModel({
+    [UserSettings]: [makeSettings({ restTimerEnabled: false })],
     [Workouts]: [makeWorkout()],
     [WorkoutExercises]: [makeWorkoutExercise()],
     [WorkoutSets]: overrides.map((set, position) =>

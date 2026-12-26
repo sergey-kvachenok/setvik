@@ -1,12 +1,14 @@
 import type { SetsProgress } from '@tally/shared/i18n';
-import type { WorkoutExercise, WorkoutSet } from '@tally/shared/model';
+import type { CurrentRest, WorkoutExercise, WorkoutSet } from '@tally/shared/model';
 import {
   begunCard,
   doneCount,
   hasDoneSet,
   isDone,
+  isRestRunning,
   openingCard,
   openingSet,
+  restingCardId,
   type TurnCard,
 } from '@tally/shared/workout';
 
@@ -91,6 +93,18 @@ export const readSetToDo = (
   if (opened !== undefined && !isDone(opened)) return opened.id;
   return openingSet(readTurnCards(state, workoutId), cardId);
 };
+
+/** The rest that runs. */
+export const selectRunningRest = ({ currentRest }: AppState): CurrentRest | null =>
+  currentRest !== null && isRestRunning(currentRest) ? currentRest : null;
+
+/** When that rest began: with the set before it, which was done then. */
+export const selectRestBeganAt = (state: AppState): string | null =>
+  state.workoutSets[selectRunningRest(state)?.setId ?? '']?.doneAt ?? null;
+
+/** The card whose rest runs. */
+export const selectRestingId = ({ currentRest, workoutSets }: AppState): string | null =>
+  restingCardId(currentRest, (id) => workoutSets[id]);
 
 /** Another exercise that is begun and not finished. */
 export const selectBegunId = (state: AppState, workoutId: string, openId: string): string | null =>
