@@ -1,6 +1,6 @@
 import { hasRoomForSet, isOnlySet, setToRepeat } from '../../exercise/set-editor';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import type { WorkoutExercise, WorkoutSet } from '../../model/workout';
+import { NOT_DONE, type WorkoutExercise, type WorkoutSet } from '../../model/workout';
 import {
   canBeDone,
   editedNumbers,
@@ -91,7 +91,7 @@ export const applyAddWorkoutSet: Applier<typeof COMMAND_KIND.AddWorkoutSet> = (m
       workoutExerciseId,
       position: placeAtEnd(found.sets),
       ...setNumbersOf(last),
-      doneAt: null,
+      ...NOT_DONE,
     }),
   ]);
 };

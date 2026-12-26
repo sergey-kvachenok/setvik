@@ -5,7 +5,7 @@ import {
   type RowWrite,
   WRONG_KEY,
 } from '@tally/shared/commands';
-import { SETTINGS_ROW, TABLE_NAME } from '@tally/shared/model';
+import { ONLY_ROW, TABLE_NAME } from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -28,7 +28,7 @@ import { writeRowChanges } from './write-row-changes';
 const settingsUpdate = (patch: Record<string, unknown>): RowChange => ({
   table: TABLE_NAME.UserSettings,
   op: ROW_CHANGE_OP.Update,
-  id: SETTINGS_ROW.Phone,
+  id: ONLY_ROW.Phone,
   patch,
 });
 
@@ -58,7 +58,7 @@ describe('writeRowChanges (through mergeRowChange)', () => {
     const del: RowWrite = {
       table: TABLE_NAME.UserSettings,
       op: ROW_CHANGE_OP.Delete,
-      id: SETTINGS_ROW.Phone,
+      id: ONLY_ROW.Phone,
     };
     writeRowChanges(db, [del, settingsUpdate({ restTimerEnabled: false })]);
     expect(model.getSettings()).toBeNull();

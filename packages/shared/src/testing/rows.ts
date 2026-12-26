@@ -11,7 +11,10 @@ import {
 import { EXERCISE_TYPE } from '../model/exercise-constants';
 import { type ArchivedGroup, type GroupPlace, NO_GROUP, type OwnGroup } from '../model/group';
 import { initialSettings, type UserSettings } from '../model/user';
+import type { CurrentRest } from '../model/current-rest';
+import { ONLY_ROW } from '../model/row-fields';
 import {
+  NOT_DONE,
   type Workout,
   WORKOUT_STATE,
   type WorkoutExercise,
@@ -130,6 +133,15 @@ export const makeWorkoutSet = (overrides: Partial<WorkoutSet> = {}): WorkoutSet 
   workoutExerciseId: TEST_ID.WorkoutExercise,
   position: 0,
   ...setNumbersOf(EMPTY_SET_VALUES),
-  doneAt: null,
+  ...NOT_DONE,
+  ...overrides,
+});
+
+/** The rest after that set, which is to be done at TEST_NOW: it runs for a minute. */
+export const makeCurrentRest = (overrides: Partial<CurrentRest> = {}): CurrentRest => ({
+  id: ONLY_ROW.Phone,
+  setId: TEST_ID.WorkoutSet,
+  endsAt: testIsoAt(60),
+  endedAt: null,
   ...overrides,
 });

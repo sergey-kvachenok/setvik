@@ -5,7 +5,7 @@ import { isWithinBounds } from '../../exercise/recorded-form';
 import { mayStepBy } from '../../exercise/step-change';
 import type { ExerciseFields, SetValues } from '../../model/exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { WORKOUT_STATE, type WorkoutSet } from '../../model/workout';
+import { NOT_DONE, WORKOUT_STATE, type WorkoutSet } from '../../model/workout';
 import { setNumbersOf } from '../../workout/card-sets';
 import { cardSettingsOf, entersWorkout } from '../../workout/entry';
 import { REFUSAL_REASON } from '../refusal';
@@ -38,7 +38,7 @@ const cardSetsOf = (
     id: set.id,
     position,
     ...setNumbersOf(set),
-    doneAt: null,
+    ...NOT_DONE,
   }));
 
 /** «+ Упражнение»: the exercise as the last card (requirements 5.5). */

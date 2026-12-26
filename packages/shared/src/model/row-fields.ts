@@ -12,12 +12,24 @@ import {
 
 export const uuidSchema = z.uuid();
 
+/** The key of a table that has one row: it has one value, so the table takes no second row. */
+export const ONLY_ROW = { Phone: 'phone' } as const;
+export const onlyRowKeySchema = z.enum(ONLY_ROW);
+
 const REST_TOO_SHORT_MESSAGE = 'rest_too_short';
 
 /** A rest in whole seconds: none, or at least REST_MIN_SEC. */
 export const restSecondsSchema = noneOrAtLeastSchema(
   { none: REST_NONE_SEC, min: REST_MIN_SEC },
   REST_TOO_SHORT_MESSAGE,
+);
+
+const NOT_A_TAKEN_REST_MESSAGE = 'not_a_taken_rest';
+
+/** The seconds a rest took, whole: it may end as soon as it began, before a planned one could. */
+export const takenRestSchema = wholeBetweenSchema(
+  { min: 0, max: INT32_MAX },
+  NOT_A_TAKEN_REST_MESSAGE,
 );
 
 /** The place in a list the requirements do not bound, counted from 0. */

@@ -32,8 +32,10 @@ export const TIMER_SIGNAL = { Vibration: 'vibration', Sound: 'sound' } as const;
 export const REST_NONE_SEC = 0;
 export const REST_MIN_SEC = 5;
 export const DEFAULT_REST_SEC = 90;
-/** One tap of − or + on a rest (requirements 2.3 «Отдых»). */
+/** One tap of − or + on a rest: on a planned one and on the one that runs (requirements 2.3, 5.3). */
 export const REST_STEP_SEC = 15;
+
+export const MS_PER_SECOND = 1_000;
 
 /** Undo toast lifetime: every destructive action is reversible for this long (UI principles). */
 export const UNDO_WINDOW_MS = 5_000;

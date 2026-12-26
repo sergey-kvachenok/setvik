@@ -24,11 +24,15 @@ export const isCardOfOwn =
 export const cardSettingsOf = (
   exercise: ExerciseSettings & Recording,
   defaults: SettingDefaults,
-): CardSettings => ({
-  ...recordingOf(exercise),
-  ...resolveSteps(exercise, defaults),
-  distanceUnit: resolveSettings(exercise, defaults).distanceUnit,
-});
+): CardSettings => {
+  const { distanceUnit, restSec } = resolveSettings(exercise, defaults);
+  return {
+    ...recordingOf(exercise),
+    ...resolveSteps(exercise, defaults),
+    distanceUnit,
+    restSec,
+  };
+};
 
 /** The numbers a card can start with, by where they come from. */
 export type StartSources = {

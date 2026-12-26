@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ExerciseSet } from '../../model/exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { SETTINGS_ROW } from '../../model/user';
+import { ONLY_ROW } from '../../model/row-fields';
 import { createMemoryModel, makeExerciseSet, makeSettings, TEST_ID } from '../../testing';
 import { mergeRowChange, ROW_EXISTS, type StoredRow } from './merge-row-change';
 import { ROW_CHANGE_OP, type RowWrite } from './row-change';
@@ -16,7 +16,7 @@ const storedSet = (fields: Partial<ExerciseSet>): StoredRow => makeExerciseSet(f
 const update = (patch: object): RowWrite => ({
   table: TABLE_NAME.UserSettings,
   op: ROW_CHANGE_OP.Update,
-  id: SETTINGS_ROW.Phone,
+  id: ONLY_ROW.Phone,
   patch,
 });
 const upsertSet = (fields: Partial<ExerciseSet>): RowWrite => ({

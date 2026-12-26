@@ -88,8 +88,15 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
     weightStep: 2.5,
     ownWeightStep: null,
     usesOwnWeightStep: false,
+    restSec: 90,
   };
-  const set = { position: 0, timeSec: null, distance: null };
+  const set = {
+    position: 0,
+    timeSec: null,
+    distance: null,
+    restBeforeSec: null,
+    isRestApproximate: false,
+  };
   const rows = projectDomainState(
     Object.fromEntries(TABLE_NAMES.map((table) => [table, app.rows(table)])),
   );

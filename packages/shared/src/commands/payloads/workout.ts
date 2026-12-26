@@ -9,6 +9,7 @@ import {
   WORKOUT_EXERCISE_RULES,
   workoutExerciseSchema,
   WORKOUT_RULES,
+  WORKOUT_SET_RULES,
   WORKOUT_STATE,
   workoutSchema,
   workoutSetSchema,
@@ -81,7 +82,9 @@ export const completeWorkoutSetPayloadSchema = z.strictObject({
 export const deleteWorkoutSetPayloadSchema = z.strictObject(whichSet);
 
 /** RestoreWorkoutSet: a set as it was stored. */
-export const restoreWorkoutSetPayloadSchema = z.strictObject(workoutSetSchema.shape);
+export const restoreWorkoutSetPayloadSchema = z
+  .strictObject(workoutSetSchema.shape)
+  .superRefine(keepsRowRules(WORKOUT_SET_RULES));
 
 const storedCardSetSchema = workoutSetSchema.omit({ workoutExerciseId: true });
 
@@ -90,7 +93,9 @@ export const storedCardsSchema = z.array(
   z
     .strictObject({
       ...workoutExerciseSchema.shape,
-      sets: z.array(z.strictObject(storedCardSetSchema.shape)),
+      sets: z.array(
+        z.strictObject(storedCardSetSchema.shape).superRefine(keepsRowRules(WORKOUT_SET_RULES)),
+      ),
     })
     .superRefine(keepsRowRules(WORKOUT_EXERCISE_RULES)),
 );
