@@ -1,14 +1,14 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID } from '@tally/shared/model';
-import { type ComponentRef, Fragment, useCallback, useContext, useRef } from 'react';
+import { type ComponentRef, Fragment, useRef } from 'react';
 import { View } from 'react-native';
 
-import { AddButton, OneAtATimeContext, takeFocusedField, UiText, useReveal } from '@/components/ui';
+import { AddButton, takeFocusedField, UiText, useReveal } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { openOtherCard } from '../hooks/open-other-card';
+import { useOpenCard } from '../hooks/use-open-card';
 import { useOpenPage } from '../hooks/use-open-page';
 import { useOpenedId } from '../hooks/workout-ui-store';
 import { selectCardIds, selectOpenCardId } from '../lib/read-workout';
@@ -21,7 +21,6 @@ export const WorkoutFeed = ({ workoutId, onAdd }: Props) => {
   const t = useMessages();
   const { colors, layout } = useTheme().theme;
   const { empty, add } = layout.workout;
-  const oneAtATime = useContext(OneAtATimeContext);
   const openedId = useOpenedId();
   const ids = useAppStore((state) => selectCardIds(state, workoutId));
   const openId = useAppStore((state) => selectOpenCardId(state, workoutId, openedId));
@@ -29,14 +28,7 @@ export const WorkoutFeed = ({ workoutId, onAdd }: Props) => {
   const frame = useRef<ComponentRef<typeof View>>(null);
   // Spreading the sets out moves the open one too.
   useReveal(setId === null ? null : `${setId} ${String(isSpread)}`, frame);
-  const open = useCallback(
-    (id: string) => {
-      oneAtATime(() => {
-        if (takeFocusedField()) openOtherCard(workoutId, id);
-      });
-    },
-    [oneAtATime, workoutId],
-  );
+  const open = useOpenCard(workoutId);
   return (
     <View>
       {ids.length > 0 ? null : (

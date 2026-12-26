@@ -594,6 +594,8 @@ const openWorkoutForm = inOrder(
 const WEIGHT_FIELD = `${WORKOUT_TEST_ID.Set}-weight`;
 /** What only an open set of several, the first, a middle or the last, has around it. */
 const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun } = WORKOUT_TEST_ID;
+/** Of the bar of the rest, and of an exercise that waits for it. */
+const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToRest } = WORKOUT_TEST_ID;
 const INACTIVE = '[aria-disabled="true"]';
 
 /** «Сегодня» while no workout runs. */
@@ -750,6 +752,49 @@ const workoutStates = (words) => [
     shows: [Complete],
     active: Complete,
     hides: [Line],
+  },
+  {
+    // The bar is under the exercises, and the one that rests is open.
+    state: 'workout-rest',
+    workout: PREVIEW_WORKOUT.Resting,
+    shows: [RestTime],
+    text: /^(1:00|0:5\d)$/,
+    exists: [RestOpen, RestLess, RestMore, RestEnd],
+    hides: [Locked],
+  },
+  {
+    state: 'workout-rest-over',
+    workout: PREVIEW_WORKOUT.RestOver,
+    shows: [RestTime],
+    text: /^\+0:[12]\d$/,
+    exists: [RestOpen, RestEnd],
+    hides: [Locked],
+  },
+  {
+    // The other exercise waits: its numbers are pale, and in place of «Готово» it says why.
+    state: 'workout-rest-locked',
+    workout: PREVIEW_WORKOUT.Resting,
+    act: tap(WORKOUT_TEST_ID.card(1)),
+    shows: [Locked, ToRest, RestEnd],
+    inside: [WORKOUT_TEST_ID.card(1), Locked],
+    hides: [Complete, WORKOUT_TEST_ID.WeightStep],
+  },
+  {
+    // Its sets are spread out without «+ Подход».
+    state: 'workout-rest-locked-spread',
+    workout: PREVIEW_WORKOUT.Resting,
+    act: inOrder(tap(WORKOUT_TEST_ID.card(1)), apart, tap(PART_TEST_ID.toggle(Line))),
+    shows: [PART_TEST_ID.row(Rows, 2), PART_TEST_ID.toggle(Rows)],
+    inside: [Rows, Locked],
+    hides: [PART_TEST_ID.add(Rows)],
+  },
+  {
+    // The message is over the name and the time of the rest, and none of its buttons.
+    state: 'workout-rest-toast',
+    workout: PREVIEW_WORKOUT.Resting,
+    act: tap(PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)),
+    shows: [PART_TEST_ID.action(TOAST_TEST_ID), RestLess, RestMore, RestEnd],
+    hides: [Locked],
   },
   {
     state: 'workout-cancel',

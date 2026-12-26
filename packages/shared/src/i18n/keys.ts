@@ -184,6 +184,17 @@ export const MESSAGE_KEY = {
   WorkoutFinishHistory: 'workout.finishHistory',
   Finish: 'action.finish',
   WorkoutLastTime: 'workout.lastTime',
+  // The rest between two sets (requirements 5.3), and what TalkBack says of its time and at its exercise.
+  WorkoutRestOf: 'workout.restOf',
+  WorkoutRestOver: 'workout.restOver',
+  WorkoutRestLeft: 'workout.restLeft',
+  WorkoutRestPast: 'workout.restPast',
+  WorkoutRestLess: 'workout.restLess',
+  WorkoutRestMore: 'workout.restMore',
+  WorkoutRestRuns: 'workout.restRuns',
+  WorkoutStartSet: 'workout.startSet',
+  WorkoutLocked: 'workout.locked',
+  WorkoutToRest: 'workout.toRest',
   // A day of the calendar in a line (requirements 7 «Год»).
   DayOfThisYear: 'day.ofThisYear',
   DayOfYear: 'day.ofYear',

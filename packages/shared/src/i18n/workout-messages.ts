@@ -49,6 +49,18 @@ export const lastTimeMessage = (localDay: string, today: string, sets: string): 
   params: { day: dayMessage(localDay, today), sets },
 });
 
+/** The rest that runs, by the exercise of the set before it: «Отдых · Приседания со штангой». */
+export const restMessage = (name: string): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutRestOf,
+  params: { rest: { key: MESSAGE_KEY.Rest }, name },
+});
+
+/** Why a set of another exercise cannot be done now, and what the button of the rest is called. */
+export const lockedMessage = (restingName: string): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutLocked,
+  params: { rest: restMessage(restingName), start: { key: MESSAGE_KEY.WorkoutStartSet } },
+});
+
 /** «История и прогресс · 3 тренировки» (requirements 4.7); without a number when there is none, or it is not known. */
 export const exerciseHistoryMessage = (workouts: number | null): MessageRef => {
   const history = { key: MESSAGE_KEY.ExerciseHistory };

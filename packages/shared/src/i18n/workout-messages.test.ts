@@ -8,6 +8,7 @@ import {
   finishLeftMessage,
   lastTimeMessage,
   leavesWorkoutMessage,
+  lockedMessage,
   setsDoneMessage,
 } from './workout-messages';
 
@@ -32,6 +33,18 @@ describe('how many sets are done', () => {
       'Становая тяга · сделан 1 из 3 подходов.',
     );
   });
+});
+
+it.each([
+  [
+    'ru',
+    'Приседания со штангой',
+    'Отдых · Приседания со штангой. Чтобы делать это упражнение, нажмите «Начать подход».',
+  ],
+  ['en', 'Squat', 'Rest · Squat. To do this exercise, tap “Start set”.'],
+  ['pl', 'Przysiad', 'Przerwa · Przysiad. Aby robić to ćwiczenie, dotknij „Zacznij serię”.'],
+] as const)('%s: why an exercise waits for the rest of another one', (locale, name, said) => {
+  expect(formatParam(locale, lockedMessage(name))).toBe(said);
 });
 
 describe('the history of an exercise', () => {

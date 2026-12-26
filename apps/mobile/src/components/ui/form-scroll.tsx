@@ -32,15 +32,17 @@ export const FormScroll = ({ children, contentContainerStyle, footer }: Props) =
   const { theme } = useTheme();
   const scroll = useRef<ScrollViewInstance>(null);
   const offset = useRef(0);
-  const viewport = useRef(0);
   const isMotionReduced = useIsMotionReduced();
   const show = useCallback((shown: Measured, margin: number, animated: boolean) => {
     const content = scroll.current?.getInnerViewRef();
     if (!content) return;
     shown.measureLayout(content, (_x, top, _width, tall) => {
-      const at = { offset: offset.current, height: viewport.current };
-      const y = offsetToReveal({ top, bottom: top + tall }, at, margin);
-      if (y !== offset.current) scroll.current?.scrollTo({ y, animated });
+      // Asked now: what stands under the scroll may have come together with what is to be shown.
+      scroll.current?.measure((_left, _top, _wide, height) => {
+        const at = { offset: offset.current, height };
+        const y = offsetToReveal({ top, bottom: top + tall }, at, margin);
+        if (y !== offset.current) scroll.current?.scrollTo({ y, animated });
+      });
     });
   }, []);
   const reveal = useCallback(
@@ -60,8 +62,7 @@ export const FormScroll = ({ children, contentContainerStyle, footer }: Props) =
         onScroll={({ nativeEvent }) => {
           offset.current = nativeEvent.contentOffset.y;
         }}
-        onLayout={({ nativeEvent }) => {
-          viewport.current = nativeEvent.layout.height;
+        onLayout={() => {
           // The keyboard has taken its part of the screen: this much is left.
           const field = Keyboard.isVisible() ? TextInput.State.currentlyFocusedInput() : null;
           if (field) show(field, theme.spacing.lg, true);

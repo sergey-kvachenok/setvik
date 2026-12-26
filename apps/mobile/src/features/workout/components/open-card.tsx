@@ -5,7 +5,7 @@ import {
   type WorkoutExercise,
   type WorkoutSet,
 } from '@tally/shared/model';
-import { isDone } from '@tally/shared/workout';
+import { isDone, isLockedByRest } from '@tally/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 
@@ -26,6 +26,8 @@ type Props = {
   readonly name: string;
   readonly card: WorkoutExercise;
   readonly sets: readonly WorkoutSet[];
+  /** The exercise whose rest runs; null: none does. */
+  readonly restingId: string | null;
   readonly onOpenCard: (id: string) => void;
   /** Of the open set. */
   readonly frame: RefObject<ComponentRef<typeof View> | null>;
@@ -36,7 +38,7 @@ type Props = {
  * set in the list the form of an exercise has. Once every set is done it is spread, until one of them is
  * opened.
  */
-export const OpenCard = ({ name, card, sets, onOpenCard, frame }: Props) => {
+export const OpenCard = ({ name, card, sets, restingId, onOpenCard, frame }: Props) => {
   const { title, top, side, bottom } = useTheme().theme.layout.workout.open;
   const { weightUnit, distanceUnit } = card;
   const looks = useSetLooks(card, { weightUnit, weightStep: stepInUse(card), distanceUnit });
@@ -44,6 +46,7 @@ export const OpenCard = ({ name, card, sets, onOpenCard, frame }: Props) => {
   const last = readLastTime(exerciseKeyOf(card) ?? '', card);
   const { setId, isSpread } = useOpenPage(card.workoutId, card.id);
   const { spread, fold, openAt, add } = useStackGestures(card);
+  const isLocked = isLockedByRest(card.id, restingId);
   const at = sets.findIndex(({ id }) => id === setId);
   const set = sets[at];
   const page =
@@ -56,6 +59,7 @@ export const OpenCard = ({ name, card, sets, onOpenCard, frame }: Props) => {
         index={at}
         looks={looks}
         isOnly={isOnlySet(sets)}
+        waitsForId={isLocked ? restingId : null}
         onOpenCard={onOpenCard}
         frame={frame}
       />
@@ -101,7 +105,9 @@ export const OpenCard = ({ name, card, sets, onOpenCard, frame }: Props) => {
           >
             {page}
           </SetList>
-          <AddSetButton testID={WORKOUT_TEST_ID.Rows} sets={sets} open={at} onPress={add} />
+          {isLocked ? null : (
+            <AddSetButton testID={WORKOUT_TEST_ID.Rows} sets={sets} open={at} onPress={add} />
+          )}
           {page === null ? null : <FoldButton onPress={fold} />}
         </>
       ) : (

@@ -169,6 +169,16 @@ export const WORKOUT_TEST_ID = {
   WeightStep: 'workout-weight-step',
   Begun: 'workout-begun',
   OpenBegun: 'workout-begun-open',
+  /** The bar of the rest: the name, the time, «−15 с», «+15 с» and «Начать подход». */
+  Rest: 'workout-rest',
+  RestOpen: 'workout-rest-open',
+  RestTime: 'workout-rest-time',
+  RestLess: 'workout-rest-less',
+  RestMore: 'workout-rest-more',
+  RestEnd: 'workout-rest-end',
+  /** Why the open exercise waits, and «К отдыху». */
+  Locked: 'workout-locked',
+  ToRest: 'workout-to-rest',
   /** The line of all sets under the open one, and the edges of the sets before it and after it. */
   Line: 'workout-sets',
   PagesBefore: 'workout-pages-before',

@@ -1,5 +1,5 @@
-import { cardSettingsOf, localDayOf } from '@tally/shared/workout';
-import { namedExerciseOf, TABLE_NAME, WEIGHT_UNIT } from '@tally/shared/model';
+import { cardSettingsOf, localDayOf, restAfter } from '@tally/shared/workout';
+import { MS_PER_SECOND, namedExerciseOf, TABLE_NAME, WEIGHT_UNIT } from '@tally/shared/model';
 import {
   makeExercise,
   makeHistory,
@@ -38,6 +38,26 @@ const HEAVY = [102.5, 5] as const;
 const LIGHT = [90, 8] as const;
 const DEADLIFT = PREVIEW_CATALOG.Untouched;
 
+/** An exercise with a set done, and one that waits for the rest after it. */
+const WITH_REST: readonly Card[] = [
+  { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT, EIGHT, EIGHT], done: 1 },
+  {
+    exercise: DEADLIFT,
+    sets: [
+      [100, 5],
+      [100, 5],
+      [100, 5],
+    ],
+    done: 0,
+  },
+];
+
+/** The rest of a preview that has one: how long ago the set before it was done, in seconds. */
+const RESTS_FOR_SEC: Partial<Record<PreviewWorkout, number>> = {
+  [PREVIEW_WORKOUT.Resting]: 30,
+  [PREVIEW_WORKOUT.RestOver]: 102,
+};
+
 const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
   [PREVIEW_WORKOUT.None]: [],
   [PREVIEW_WORKOUT.Empty]: [],
@@ -53,6 +73,8 @@ const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
   [PREVIEW_WORKOUT.Own]: [
     { exercise: PREVIEW_EXERCISE.InGroup, isOwn: true, sets: [EIGHT, EIGHT, EIGHT], done: 2 },
   ],
+  [PREVIEW_WORKOUT.Resting]: WITH_REST,
+  [PREVIEW_WORKOUT.RestOver]: WITH_REST,
   [PREVIEW_WORKOUT.Several]: [
     { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT], done: 3 },
     {
@@ -122,6 +144,8 @@ const FIRST_CARD_ID = 300;
 const FIRST_SET_ID = 320;
 /** The sets of a card have ids of their own ten. */
 const SET_IDS_PER_CARD = 10;
+const setIdOf = (place: number, position: number): string =>
+  testUuid(FIRST_SET_ID + place * SET_IDS_PER_CARD + position);
 
 /** The rows of the running workout of a preview, which began a while before `now`, and of those before it. */
 export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySeed => {
@@ -132,6 +156,9 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
     id: testUuid(FIRST_CARD_ID + position),
   }));
   const startedAt = new Date(now.getTime() - RUNS_FOR_MS);
+  const restsFor = RESTS_FOR_SEC[workout];
+  const doneAt = new Date(now.getTime() - (restsFor ?? 0) * MS_PER_SECOND).toISOString();
+  const rest = restsFor === undefined ? null : restAfter(setIdOf(0, 0), doneAt, SETTINGS.restSec);
   const past = workout === PREVIEW_WORKOUT.Past ? historyBefore(now) : {};
   return {
     [TABLE_NAME.Workouts]: [
@@ -152,15 +179,16 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
       ...cards.flatMap(({ id, position: place, sets, done }) =>
         sets.map(([weight, reps], position) =>
           makeWorkoutSet({
-            id: testUuid(FIRST_SET_ID + place * SET_IDS_PER_CARD + position),
+            id: setIdOf(place, position),
             workoutExerciseId: id,
             position,
             weight,
             reps,
-            doneAt: position < done ? now.toISOString() : null,
+            doneAt: position < done ? doneAt : null,
           }),
         ),
       ),
     ],
+    [TABLE_NAME.CurrentRest]: rest === null ? [] : [rest],
   };
 };
