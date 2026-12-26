@@ -197,7 +197,7 @@ export const en: Messages = {
   [MESSAGE_KEY.WorkoutRestRuns]: 'rest is running',
   [MESSAGE_KEY.WorkoutStartSet]: 'Start set',
   [MESSAGE_KEY.WorkoutLocked]: '{rest}. To do this exercise, tap “{start}”.',
-  [MESSAGE_KEY.WorkoutToRest]: 'To the rest',
+  [MESSAGE_KEY.WorkoutToRest]: 'Go to rest',
   [MESSAGE_KEY.DayOfThisYear]: '{month} {day}',
   [MESSAGE_KEY.DayOfYear]: '{month} {day}, {year}',
   [MESSAGE_KEY.MonthJan]: 'Jan',
