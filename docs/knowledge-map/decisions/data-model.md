@@ -21,7 +21,8 @@ database is opened, checked and migrated: `local-data.md`.
   `ROW_SCHEMAS`, the catalog's: `CATALOG_TABLES`, `packages/shared/src/model/table-shape`; the
   service tables: `apps/mobile/src/lib/db`). What a schema does not say of a user's table is declared
   beside it, typed by its fields: its key, what is unique, also over the rows where a column holds a value,
-  what it refers to and what a delete of that does, what else its rows are found by, and the operations a command may write (`TABLE_FACTS`). A rule between two
+  what it refers to and what a delete of that does, what else its rows are found by, the operations a
+  command may write, and whether its rows are the phone's alone and never of the file (`TABLE_FACTS`). A rule between two
   columns of a row is in `ROW_RULES` (a weight needs its unit). The phone's tables are generated from
   these: the column names, storage types, nullability, keys, indexes, checks
   and references. Which fields an exercise of each type has and
@@ -144,7 +145,10 @@ database is opened, checked and migrated: `local-data.md`.
   and skipped workouts (requirements 5.1, 6.1). A finished workout names the program workout it
   started from by its permanent id, never by name (requirements 3.2 «История»).
 - **The rest before a set is a fact of the set**, stored with it as requirements 5.3
-  «Что записывается» says, never a statistic (step 6).
+  «Что записывается» says, never a statistic: its whole seconds, and whether it is «примерно». Only a done
+  set has one. None is one fact for every reason (the first set, the timer off, a clock set back). The
+  planned rest stands on the card, which keeps what it entered with as it keeps its units. The rest that
+  runs is a row of its own that is not of the user's history (`workout-screen.md`, "One current timer").
 - **The exercise note is a library field** (requirements 2.3); there is no workout note or note
   per workout card in the first version (requirements 9).
 - **The number of workouts of an exercise is a statistic** (owner, 23 Dec 2026; requirements 3.2):
