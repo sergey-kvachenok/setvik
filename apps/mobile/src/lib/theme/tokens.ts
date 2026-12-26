@@ -354,8 +354,19 @@ export const LAYOUT = {
     /** «Свернуть» under the spread sets. */
     fold: { bottom: 8, height: 32, left: 12, right: 6, gap: 4 },
     complete: { top: 8, bottom: 10, height: 56, radius: 14, gap: 8 },
-    /** `labelLeast`: with less room for its icon and text the button goes under them. */
-    begun: { top: 8, bottom: 2, vertical: 10, side: 12, radius: 12, gap: 8, labelLeast: 164 },
+    /**
+     * What an exercise says of another one, before «Готово» or instead of it; `labelLeast`: with less room
+     * for its icon and text the button goes under them.
+     */
+    note: {
+      top: 8,
+      vertical: 10,
+      side: 12,
+      radius: 12,
+      gap: 8,
+      before: { bottom: 2, iconTop: 0, labelLeast: 164 },
+      instead: { bottom: 10, iconTop: 1, labelLeast: 130 },
+    },
     /** The edge of the exercise that rests. */
     restEdge: 3,
     /** The bar of the rest under what scrolls; `shares` are of the widths of its three buttons. */
@@ -366,17 +377,6 @@ export const LAYOUT = {
       gap: 8,
       progress: { height: 6, radius: 3 },
       button: { height: 46, radius: 12, padding: 6, shares: { step: 1, end: 1.5 } },
-    },
-    /** Why an exercise waits for the rest of another one; `labelLeast` as in `begun`. */
-    locked: {
-      top: 8,
-      bottom: 10,
-      vertical: 10,
-      side: 12,
-      radius: 12,
-      gap: 8,
-      iconTop: 1,
-      labelLeast: 130,
     },
   },
   /** What a screen's «⋯» opens, under the header's buttons. */
