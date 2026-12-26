@@ -19,6 +19,7 @@ const CACHED = [
   'getPastSets',
   'getWorkoutExercise',
   'getWorkoutExercises',
+  'getCurrentRest',
   'getWorkoutSet',
   'getWorkoutSets',
 ] as const satisfies readonly (keyof ReadModel)[];

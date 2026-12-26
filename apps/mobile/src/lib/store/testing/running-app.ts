@@ -1,4 +1,4 @@
-import { COMMAND_KIND, type ImplementedKind } from '@tally/shared/commands';
+import { COMMAND_KIND, type ImplementedKind, REFUSAL_REASON } from '@tally/shared/commands';
 import { EMPTY_SET_VALUES, newSet, weightIn } from '@tally/shared/exercise';
 import { namedExerciseOf } from '@tally/shared/model';
 import {
@@ -33,6 +33,19 @@ export const runningApp = (db = openSettingsDb()) => {
     const result = h.dispatch({ kind, payload });
     if (!result.ok) throw new Error(`not applied: ${JSON.stringify(result)}`);
     return result;
+  };
+  let locked = 0;
+  /** A gesture in one card, which the rest of another one may refuse: then it changes nothing. */
+  const runInCard = <K extends ImplementedKind>(kind: K, payload: DispatchInput<K>['payload']) => {
+    const before = h.store.getState();
+    const result = h.dispatch({ kind, payload });
+    if (result.ok) return result.inverse;
+    if (!('refusal' in result) || result.refusal !== REFUSAL_REASON.WorkoutCardLocked) {
+      throw new Error(`not applied: ${JSON.stringify(result)}`);
+    }
+    if (h.store.getState() !== before) throw new Error('a refused gesture changed the store');
+    locked += 1;
+    return null;
   };
   for (const [n, id] of EXERCISES.entries()) {
     const sets = [newSet(testUuid(170 + n))];
@@ -78,5 +91,5 @@ export const runningApp = (db = openSettingsDb()) => {
     );
     return results.every(({ ok }) => ok);
   };
-  return { ...h, run, add, create };
+  return { ...h, run, runInCard, locked: () => locked, add, create };
 };

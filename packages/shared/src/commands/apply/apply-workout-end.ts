@@ -5,6 +5,7 @@ import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import { type Applier, APPLY_PROBLEM } from './apply-result';
 import { cardsRemoved, cardsRestored } from './card-changes';
+import { restRemoved } from './rest-changes';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 import { runningWorkoutOf } from './running-workout-of';
 
@@ -13,7 +14,7 @@ import { runningWorkoutOf } from './running-workout-of';
 
 /**
  * «Завершить тренировку»: an exercise without a done set goes with its sets, the undone sets of the others
- * stay. A clock set back before the start gives no end: which it was is not known.
+ * stay, and the rest that runs goes unrecorded. A clock set back before the start gives no end: which it was is not known.
  */
 export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (model, command) => {
   const { id, finishedAt } = command.payload;
@@ -30,7 +31,8 @@ export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (m
     finishedAt: isKnown ? finishedAt : null,
   };
   const { changes } = cardsRemoved(model, id, (card) => !begun.has(card.id));
-  const all = [...changes, upsertRow(TABLE_NAME.Workouts, finished)];
+  const ended = restRemoved(model.getCurrentRest());
+  const all = [...ended, ...changes, upsertRow(TABLE_NAME.Workouts, finished)];
   return isKnown ? applied(all) : { ok: true, changes: all, problem: APPLY_PROBLEM.EndBeforeStart };
 };
 

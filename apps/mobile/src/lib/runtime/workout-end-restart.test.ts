@@ -51,6 +51,9 @@ const complete = (app: StartedApp, id: string) =>
     kind: COMMAND_KIND.CompleteWorkoutSet,
     payload: ({ now }) => ({ id, doneAt: now }),
   });
+/** «Начать подход», which ends the rest after that set. */
+const beginSet = (app: StartedApp, setId: string) =>
+  app.run({ kind: COMMAND_KIND.EndRest, payload: ({ now }) => ({ setId, endedAt: now }) });
 const finish = (app: StartedApp, id: string = TEST_ID.Workout) =>
   app.run({ kind: COMMAND_KIND.FinishWorkout, payload: ({ now }) => ({ id, finishedAt: now }) });
 const cancel = (app: StartedApp) =>
@@ -92,6 +95,7 @@ describe('after a restart', () => {
       [testUuid(213), namedExerciseOf(SQUAT.slug, false), testUuid(223)],
     ]);
     complete(app, testUuid(222));
+    beginSet(app, testUuid(222));
     complete(app, testUuid(223));
     finish(app, testUuid(299));
     app.restart();

@@ -90,7 +90,10 @@ beforeEach(() => {
   db = failingDb(openSettingsDb());
   app = startAppHarness(makeCatalog(1, SQUAT, DEADLIFT, PLANK), db);
   app.seed({
-    [TABLE_NAME.UserSettings]: [makeSettings({ distanceUnit: DISTANCE_UNIT.Km })],
+    // The rest between the sets has its own file: workout-rest.test.tsx.
+    [TABLE_NAME.UserSettings]: [
+      makeSettings({ distanceUnit: DISTANCE_UNIT.Km, restTimerEnabled: false }),
+    ],
     [TABLE_NAME.Workouts]: [makeWorkout()],
   });
 });

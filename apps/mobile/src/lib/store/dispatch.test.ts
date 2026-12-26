@@ -111,6 +111,8 @@ describe('dispatch', () => {
       // the point update reads the row back once
       [`select ${TABLE_NAME.UserSettings}`]: 3,
       [`insert ${TABLE_NAME.UserSettings}`]: 1,
+      // whether a rest runs, which goes with the timer
+      [`select ${TABLE_NAME.CurrentRest}`]: 1,
       savepoint: 1,
       release: 1,
     });

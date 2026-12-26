@@ -14,6 +14,7 @@ import type { Applier } from './apply-result';
 import { newCard } from './card-changes';
 import { openExerciseOf } from './library-exercise-of';
 import { placeAtEnd } from './place-changes';
+import { refusedByRest } from './rest-changes';
 import { applied, insertRow, refuse, upsertRow } from './row-change-builders';
 import { runningWorkoutOf } from './running-workout-of';
 
@@ -79,6 +80,8 @@ export const applyChangeWorkoutWeightStep: Applier<typeof COMMAND_KIND.ChangeWor
   if (card === null) return refuse(REFUSAL_REASON.WorkoutCardNotFound);
   const running = runningWorkoutOf(model, card.workoutId);
   if (!running.ok) return running;
+  const locked = refusedByRest(model, id);
+  if (locked !== null) return locked;
   if (!hasWeight(card) || !mayStepBy(change, card.weightUnit)) {
     return refuse(REFUSAL_REASON.ValueNotRecorded);
   }

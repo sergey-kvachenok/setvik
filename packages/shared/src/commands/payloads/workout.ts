@@ -16,6 +16,7 @@ import {
 } from '../../model/workout';
 import { hasNoRepeatedSet } from './exercise-form';
 import { patchPayload } from './fields';
+import { storedRestSchema } from './rest';
 
 /** StartWorkout: the id of the new workout, when it began and the day it was there (localDayOf). */
 export const startWorkoutPayloadSchema = z.strictObject(
@@ -81,10 +82,13 @@ export const completeWorkoutSetPayloadSchema = z.strictObject({
 /** DeleteWorkoutSet: which set. */
 export const deleteWorkoutSetPayloadSchema = z.strictObject(whichSet);
 
-/** RestoreWorkoutSet: a set as it was stored. */
+const WRONG_REST_MESSAGE = 'rest_of_another_set';
+
+/** RestoreWorkoutSet: a set as it was stored, and the rest that followed it. */
 export const restoreWorkoutSetPayloadSchema = z
-  .strictObject(workoutSetSchema.shape)
-  .superRefine(keepsRowRules(WORKOUT_SET_RULES));
+  .strictObject({ ...workoutSetSchema.shape, rest: storedRestSchema })
+  .superRefine(keepsRowRules(WORKOUT_SET_RULES))
+  .refine(({ id, rest }) => rest === null || rest.setId === id, { error: WRONG_REST_MESSAGE });
 
 const storedCardSetSchema = workoutSetSchema.omit({ workoutExerciseId: true });
 

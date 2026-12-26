@@ -75,7 +75,7 @@ describe('the end of a workout in the store', () => {
           h.add(n, offered[pick(offered.length)] ?? '', 1 + pick(3), running.id);
         } else if (gesture === 4 && toDo.length > 0) {
           const { id = '' } = toDo[pick(toDo.length)] ?? {};
-          h.run(COMMAND_KIND.CompleteWorkoutSet, { id, doneAt: TEST_NOW });
+          h.runInCard(COMMAND_KIND.CompleteWorkoutSet, { id, doneAt: TEST_NOW });
         } else if (gesture === 5 && step % 3 === 0) {
           // Own exercises run out otherwise, and one of the history is refused.
           const id = EXERCISES[pick(2)] ?? '';
@@ -135,7 +135,7 @@ describe('the end of a workout in the store', () => {
     });
     db.reset();
     h.run(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(9) });
-    expect(db.statements()).toBeLessThanOrEqual(cards === 1 ? 8 : 14);
+    expect(db.statements()).toBeLessThanOrEqual(cards === 1 ? 12 : 18);
     expect(notified).toBe(1);
     const model = createSqliteReadModel(db);
     expect(model.getWorkoutExercises(TEST_ID.Workout)).toMatchObject([
@@ -155,6 +155,8 @@ describe('the end of a workout in the store', () => {
     h.add(FIRST_CARD + 20, EXERCISES[0], 2);
     h.add(FIRST_CARD + 30, EXERCISES[1], 1);
     for (const set of [1, 11, 21]) {
+      const rest = h.store.getState().currentRest;
+      if (rest !== null) h.run(COMMAND_KIND.EndRest, { setId: rest.setId, endedAt: TEST_NOW });
       h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + set), doneAt: TEST_NOW });
     }
     expect(counts()).toEqual([2, 0, 0]);
@@ -261,12 +263,12 @@ describe('the end of a workout in the store', () => {
     const before = projectionOf(h.store.getState());
     db.reset();
     const { inverse } = h.run(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout });
-    expect(db.statements()).toBeLessThanOrEqual(12);
+    expect(db.statements()).toBeLessThanOrEqual(13);
     expectProjected(h);
     if (inverse === null) throw new Error('no «Отменить»');
     db.reset();
     expect(h.dispatch(inverse, { undoable: false }).ok).toBe(true);
-    expect(db.statements()).toBeLessThanOrEqual(15);
+    expect(db.statements()).toBeLessThanOrEqual(16);
     expect(projectionOf(h.store.getState())).toEqual(before);
   });
 });

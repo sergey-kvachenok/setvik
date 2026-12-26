@@ -8,7 +8,7 @@ import {
 } from '../exercise/exercise-type';
 import { distanceIn, weightIn } from '../exercise/set-editor';
 import type { SetNumbers, SetValues } from '../model/exercise';
-import type { CardSettings, WorkoutSet } from '../model/workout';
+import type { CardSettings, SetDone, WorkoutSet } from '../model/workout';
 
 // The sets of a card (requirements 5.2). The numbers of a set are in the units of its card.
 
@@ -67,25 +67,29 @@ export const doneCount = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): number =
 export const hasDoneSet = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean =>
   sets.some(isDone);
 
+/** Whether one of the sets is still to be done. */
+export const hasSetToDo = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean =>
+  !sets.every(isDone);
+
 /** Whether every set of a card is done; a card without sets is not. */
 export const isCardDone = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean =>
-  sets.length > 0 && sets.every(isDone);
+  sets.length > 0 && !hasSetToDo(sets);
 
 /**
  * The sets that change when `set` of the card is done (requirements 5.2): that one, and the later ones that
  * are not done and have nothing where it has a number. An added weight nobody entered passes on to none.
- * `sets` are those of the card in order.
+ * `sets` are those of the card in order; `done` is what the set keeps of being done.
  */
 export const setsOnDone = (
   card: Recording,
   sets: readonly WorkoutSet[],
   set: WorkoutSet,
-  doneAt: string,
+  done: SetDone,
 ): readonly WorkoutSet[] => {
   const entered = SET_FIELDS.filter((field) => set[field] !== null);
   const later = sets.slice(sets.findIndex(({ id }) => id === set.id) + 1);
   return [
-    { ...set, ...numbersDone(card, set), doneAt },
+    { ...set, ...numbersDone(card, set), ...done },
     ...later.flatMap((one) => {
       const passed = isDone(one) ? [] : entered.filter((field) => one[field] === null);
       return passed.length === 0 ? [] : [{ ...one, ...picked<SetNumbers>(set, passed) }];

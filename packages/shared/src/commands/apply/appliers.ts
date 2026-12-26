@@ -20,6 +20,7 @@ import {
   applyUnarchiveGroup,
 } from './apply-groups';
 import type { Applier } from './apply-result';
+import { applyEndRest, applyMoveRestEnd } from './apply-rest';
 import { applyUpdateSettings } from './apply-update-settings';
 import {
   applyAddWorkoutExercise,
@@ -64,4 +65,6 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.CompleteWorkoutSet]: applyCompleteWorkoutSet,
   [COMMAND_KIND.DeleteWorkoutSet]: applyDeleteWorkoutSet,
   [COMMAND_KIND.RestoreWorkoutSet]: applyRestoreWorkoutSet,
+  [COMMAND_KIND.MoveRestEnd]: applyMoveRestEnd,
+  [COMMAND_KIND.EndRest]: applyEndRest,
 };
