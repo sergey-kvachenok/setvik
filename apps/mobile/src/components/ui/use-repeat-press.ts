@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useContext, useEffect, useRef } from 'react';
 
 import { useOnLeave } from '@/lib/navigation/use-on-leave';
 
 import { repeatDelayMs } from './repeat-delay';
+import { OneAtATimeContext } from './use-one-at-a-time';
 
 type Handlers = {
   /** One step. */
@@ -14,9 +15,11 @@ type Handlers = {
 /**
  * Touch handlers of a button that steps: a tap is one step when the finger goes up, and a held one
  * steps again and again, faster and faster. A touch that became a scroll or slid off before the first
- * step changes nothing: only `onPress` says that a touch was a tap.
+ * step changes nothing: only `onPress` says that a touch was a tap. A step just after a tap that took its own
+ * button away is none: that tap's second one was not meant for this button.
  */
 export const useRepeatPress = (handlers: Handlers) => {
+  const oneAtATime = useContext(OneAtATimeContext);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** The touch stepped while held, or the screen was left under it: its tap adds no step. */
   const isSpent = useRef(false);
@@ -31,9 +34,14 @@ export const useRepeatPress = (handlers: Handlers) => {
     timer.current = null;
   }, []);
   const step = useCallback(() => {
-    isReleaseDue.current = true;
-    latest.current.onStep();
-  }, []);
+    oneAtATime(
+      () => {
+        isReleaseDue.current = true;
+        latest.current.onStep();
+      },
+      { isRepeated: true },
+    );
+  }, [oneAtATime]);
   const release = useCallback(() => {
     if (!isReleaseDue.current) return;
     isReleaseDue.current = false;

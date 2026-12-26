@@ -51,7 +51,10 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   or an exercise that is there once the form is gone (`useGuardOnReturn`,
   `apps/mobile/src/lib/navigation/use-guard-on-return.ts`); nor one on «Завершить тренировку» for
   the «Завершить» of its sheet, which would end the workout unread; nor one on that «Завершить» for the
-  tab that is under it once the workout is gone (the same hook, in the tab bar).
+  tab that is under it once the workout is gone (the same hook, in the tab bar). Nor is one on «Готово» for
+  «−15 с» or «+15 с» of the bar it brings, nor one on «Начать подход» for a − or + that is there once the bar
+  is gone. Those are tapped fast on purpose: they wait for another gesture, and never for one another
+  (`isRepeated`, `apps/mobile/src/components/ui/use-one-at-a-time.ts`).
 - **The screen scrolls only when the open set changes, or moves as the sets are spread out or stacked,
   and is not wholly visible then**, and at once when the phone asks for less motion; a changed number, or
   the screen being opened, moves nothing.

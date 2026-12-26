@@ -411,6 +411,7 @@ describe('«Шаг веса»', () => {
     tapSlowly(STEP);
     tapSlowly(`${WeightStep}-own`);
     enter(`${WeightStep}-own-field`, '7,5');
+    later();
     expect(labelOf(byTestId(STEP))).toBe('Шаг веса: 7,5 кг');
     tapSlowly(PART_TEST_ID.more(WEIGHT));
     expect(storedSets()[0]?.[0]).toBe(87.5);

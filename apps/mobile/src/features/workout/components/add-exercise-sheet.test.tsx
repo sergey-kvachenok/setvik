@@ -25,6 +25,7 @@ import { act } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PART_TEST_ID, TOAST_TEST_ID } from '@/components/ui';
+import { DOUBLE_TAP_MS } from '@/components/ui/use-one-at-a-time';
 import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
@@ -78,6 +79,7 @@ beforeEach(() => {
 afterEach(() => {
   m.unmount();
   app.stop();
+  vi.useRealTimers();
   vi.mocked(router.push).mockReset();
 });
 
@@ -179,8 +181,12 @@ it('an exercise of the catalog nobody set starts with one empty set', () => {
 });
 
 it('the card keeps its unit and its step when the exercise changes in the library', () => {
+  vi.useFakeTimers();
   tap(FoldAll);
   tap(offered(PAUSED.id));
+  act(() => {
+    vi.advanceTimersByTime(DOUBLE_TAP_MS);
+  });
   act(() => {
     app.dispatch({
       kind: COMMAND_KIND.SaveExercise,

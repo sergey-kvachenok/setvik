@@ -55,6 +55,7 @@ const {
   card,
 } = WORKOUT_TEST_ID;
 const LESS = `${SET}-weight-less`;
+const MORE = `${SET}-weight-more`;
 
 let app: AppHarness;
 let m: Mounted;
@@ -184,6 +185,38 @@ describe('the bar', () => {
     expect(app.rows(TABLE_NAME.WorkoutSets).filter(({ doneAt }) => doneAt !== null)).toHaveLength(
       1,
     );
+  });
+
+  it('a second fast tap on «Готово» is not for the bar that comes under the finger', () => {
+    openCard(squat);
+    open();
+    tap(Complete);
+    const [begun] = stored();
+    tap(RestMore);
+    expect(stored()).toEqual([begun]);
+    pass(DOUBLE_TAP_MS);
+    // Meant for the bar, each of them counts, however fast.
+    tap(RestMore);
+    tap(RestMore);
+    tap(RestMore);
+    const moved = Date.parse(stored()[0]?.endsAt ?? '') - Date.parse(begun?.endsAt ?? '');
+    expect(moved).toBe(45_000);
+  });
+
+  it('a second fast tap on «Начать подход» is not for a − or + that comes under the finger', () => {
+    const weight = () =>
+      app.rows(TABLE_NAME.WorkoutSets).find(({ id }) => id === setId(0, 1))?.weight;
+    seedRest();
+    openCard(squat);
+    open();
+    tap(RestEnd);
+    tap(MORE);
+    expect(weight()).toBe(80);
+    pass(DOUBLE_TAP_MS);
+    tap(MORE);
+    tap(MORE);
+    tap(MORE);
+    expect(weight()).toBe(80 + 3 * 2.5);
   });
 
   it('its name opens the exercise that rests', () => {

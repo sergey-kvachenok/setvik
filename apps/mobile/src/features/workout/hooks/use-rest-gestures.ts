@@ -10,9 +10,14 @@ export const useRestGestures = (setId: string) => {
   const oneAtATime = useContext(OneAtATimeContext);
   return useMemo(
     () => ({
-      /** «−15 с», «+15 с»: as often as they are tapped. */
+      /** «−15 с», «+15 с»: as often as they are tapped, but for a second fast tap of what brought the bar. */
       move: (bySec: PayloadOf<typeof COMMAND_KIND.MoveRestEnd>['bySec']) => {
-        gesture({ kind: COMMAND_KIND.MoveRestEnd, payload: { setId, bySec } });
+        oneAtATime(
+          () => {
+            gesture({ kind: COMMAND_KIND.MoveRestEnd, payload: { setId, bySec } });
+          },
+          { isRepeated: true },
+        );
       },
       /** «Начать подход». What stands under the bar comes under the finger: a second fast tap is not for it. */
       end: () => {
