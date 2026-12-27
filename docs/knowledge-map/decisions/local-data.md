@@ -7,9 +7,9 @@ the restore: `backup-file.md`.
 ## The database
 
 - **What the phone keeps.** Every row the user made, the whole history included; the catalog; and
-  service rows that are not the user's history: the current rest (`workout-screen.md`), the draft
-  of a past workout (requirements 7.1) and what was set aside for «Вернуть как было»
-  (`backup-file.md`). Numbers that follow from the rows are not kept (`data-model.md`,
+  service rows that are not the user's history: the current timer and the rest that waits to be
+  recorded (`workout-screen.md`), the draft of a past workout (requirements 7.1) and what was set
+  aside for «Вернуть как было» (`backup-file.md`). Numbers that follow from the rows are not kept (`data-model.md`,
   "Statistics").
 - **One `tally.db`,** opened with expo-sqlite's synchronous API (appliers read synchronously), WAL
   journal. The app, the tests and the temporary database of a restore open through one function

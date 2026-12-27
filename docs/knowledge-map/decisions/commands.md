@@ -77,9 +77,11 @@ adds its rules here.
   exercise of its cards was deleted. An end before the start is not written (`data-model.md`, "What a workout
   is stands apart from its times"): the applier says so with its changes (`APPLY_PROBLEM`), and the dispatch
   reports it.
-- **The rest is begun and recorded by «Готово»** (requirements 5.3; `packages/shared/src/workout/rest.ts`),
-  in the one transaction of `CompleteWorkoutSet`: the set takes the rest before it, and the next one takes
-  the row of the old. None begins while «Таймер отдыха» is off, for a planned rest of none and after the
+- **The rest is begun and recorded by the set that is done** (requirements 5.3;
+  `packages/shared/src/workout/rest.ts`), by «Готово» or by its timer, in the one transaction of
+  `CompleteWorkoutSet`, `EndTimedSet` or `ChangeWorkoutTimerMode` (`setDone`,
+  `packages/shared/src/commands/apply/set-done.ts`): the set takes the rest before it, and the next one takes
+  the row of the timer that ended. None begins while «Таймер отдыха» is off, for a planned rest of none and after the
   last set to do of the workout. `EditWorkoutSet` of a done set touches no rest.
   - `MoveRestEnd` («−15 с», «+15 с») and `EndRest` («Начать подход», with the time of the tap) name the set
     the rest follows, so a late tap never reaches the rest after it. Neither has an inverse: the requirements

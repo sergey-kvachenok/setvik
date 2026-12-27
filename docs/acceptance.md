@@ -52,7 +52,7 @@ Parts not listed (1, 2a, 2b, 12a, 17v) are proved by their own rows.
 | 5b   | 2026-12-26 | 2026-12-26 | 2026-12-26 | 2026-12-26 | 2026-12-26 | n/a (5) | 2026-12-26 | 2026-12-26 |
 | 5v   | n/a (D)    | n/a (D)    | n/a (U)    | 2026-12-26 | n/a (T)    | n/a (5) | 2026-12-26 | 2026-12-26 |
 | 6a   | 2026-12-27 | pending    | 2026-12-27 | pending    | 2026-12-27 | n/a (5) | 2026-12-27 | pending    |
-| 6b   | pending    | pending    | n/a (U)    | pending    | pending    | n/a (5) | pending    | pending    |
+| 6b   | pending    | pending    | pending    | pending    | pending    | n/a (5) | pending    | pending    |
 | 7a   | pending    | pending    | pending    | pending    | pending    | n/a (5) | pending    | pending    |
 | 7b   | pending    | pending    | pending    | pending    | pending    | n/a (5) | pending    | pending    |
 | 7v   | pending    | pending    | pending    | pending    | pending    | n/a (5) | pending    | pending    |
