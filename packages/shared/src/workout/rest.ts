@@ -1,13 +1,10 @@
-import { MS_PER_SECOND, REST_NONE_SEC } from '../model/constants';
+import { REST_NONE_SEC } from '../model/constants';
 import type { CurrentRest } from '../model/current-rest';
 import { ONLY_ROW, takenRestSchema } from '../model/row-fields';
 import { NO_REST_BEFORE, type SetDone, type WorkoutSet } from '../model/workout';
+import { movedBy, secondsBetween } from './stored-times';
 
 // The rest between two sets (requirements 5.3): how it begins, what is recorded of it and what it locks.
-
-/** `at` moved by some seconds. */
-const movedBy = (at: string, seconds: number): string =>
-  new Date(Date.parse(at) + seconds * MS_PER_SECOND).toISOString();
 
 /** The rest after a set that was just done; null: a planned rest of none is no rest. */
 export const restAfter = (setId: string, doneAt: string, restSec: number): CurrentRest | null =>
@@ -49,9 +46,9 @@ export const restBefore = (
   beganAt: string,
   doneAt: string,
 ): RestBefore => {
-  const ms = Date.parse(rest.endedAt ?? doneAt) - Date.parse(beganAt);
-  const taken = takenRestSchema.safeParse(Math.round(ms / MS_PER_SECOND));
-  return ms < 0 || !taken.success
+  const sec = secondsBetween(beganAt, rest.endedAt ?? doneAt);
+  const taken = takenRestSchema.safeParse(Math.round(sec));
+  return sec < 0 || !taken.success
     ? NO_REST_BEFORE
     : { restBeforeSec: taken.data, isRestApproximate: isRestRunning(rest) };
 };
