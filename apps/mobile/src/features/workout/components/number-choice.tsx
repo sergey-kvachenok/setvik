@@ -1,4 +1,4 @@
-import { mainMeasureNameOf, stepInUse } from '@tally/shared/exercise';
+import { mainMeasureNameOf } from '@tally/shared/exercise';
 import {
   bestTimeMessage,
   MESSAGE_KEY,
@@ -12,7 +12,7 @@ import {
   WORKOUT_TEST_ID,
   type WorkoutExercise,
 } from '@tally/shared/model';
-import { type PastTime, readInCard } from '@tally/shared/workout';
+import { type PastTime, readInCard, unitsOfCard } from '@tally/shared/workout';
 import { View } from 'react-native';
 
 import { ChoiceRow, SectionTitle, UiText } from '@/components/ui';
@@ -25,7 +25,7 @@ import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useNumbersLock } from '../hooks/use-numbers-lock';
-import { SET_SEPARATOR, setText } from '../lib/set-text';
+import { setsText } from '../lib/set-text';
 
 /** The times that may be chosen, in the order of the sheet. */
 const OFFERED: readonly NumbersFrom[] = [NUMBERS_FROM.Last, NUMBERS_FROM.Best];
@@ -45,8 +45,7 @@ export const NumberChoice = ({ card, onTake }: Props) => {
   const format = useFormatMessage();
   const locale = useLocale();
   const { numbers } = useTheme().theme.layout.workout.menu;
-  const { weightUnit, distanceUnit } = card;
-  const looks = useSetLooks(card, { weightUnit, weightStep: stepInUse(card), distanceUnit });
+  const looks = useSetLooks(card, unitsOfCard(card));
   const today = useAppStore((state) => selectRunningWorkout(state)?.localDay);
   const lock = useNumbersLock(card.id);
   // The card has asked the same before, so the sheet reads no history.
@@ -72,11 +71,7 @@ export const NumberChoice = ({ card, onTake }: Props) => {
                   : numbersOfDayMessage(from, time.localDay, today),
               )}
               detail={
-                time === null
-                  ? missing
-                  : readInCard(card, time.sets)
-                      .map((set) => setText(looks, set, locale))
-                      .join(SET_SEPARATOR)
+                time === null ? missing : setsText(looks, readInCard(card, time.sets), locale)
               }
               isChosen={card.numbersFrom === from}
               inactive={time === null || lockReason !== null ? { reason: lockReason } : undefined}

@@ -37,7 +37,7 @@ export const areNewSets = (sets: readonly SetValues[]): boolean =>
   sets.every((set) => SET_FIELDS.every((field) => set[field] === null));
 
 /** How an exercise shows its numbers: its units, and the step in use. */
-type ShownIn = Pick<ResolvedSettings, 'weightUnit' | 'weightStep' | 'distanceUnit'>;
+export type ShownIn = Pick<ResolvedSettings, 'weightUnit' | 'weightStep' | 'distanceUnit'>;
 
 /**
  * The sets read as an exercise of the type shows them and within its bounds: a weight by its step, a

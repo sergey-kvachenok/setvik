@@ -14,3 +14,11 @@ export const setText = (looks: readonly SetFieldLook[], set: SetNumbers, locale:
       return value === null ? NO_NUMBER : rules.kind.format(locale, value);
     })
     .join('×');
+
+/** Several sets in one line, «—» for one that was not done: «100×5 · — · 90×8». */
+export const setsText = (
+  looks: readonly SetFieldLook[],
+  sets: readonly (SetNumbers | null)[],
+  locale: Locale,
+): string =>
+  sets.map((set) => (set === null ? NO_NUMBER : setText(looks, set, locale))).join(SET_SEPARATOR);

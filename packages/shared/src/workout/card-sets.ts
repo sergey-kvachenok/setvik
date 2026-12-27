@@ -1,4 +1,4 @@
-import { setsShown } from '../exercise/exercise-form';
+import { setsShown, type ShownIn } from '../exercise/exercise-form';
 import { picked } from '../exercise/exercise-parts';
 import { stepInUse } from '../exercise/exercise-settings';
 import {
@@ -31,14 +31,18 @@ export const withUnits = (
   timeSec,
 });
 
-/** Numbers recorded at any time as the card shows them: in its units, a weight by its step. */
+/** The units a card shows its numbers in, a weight by the step in use. */
+export const unitsOfCard = (card: CardSettings): ShownIn => ({
+  weightUnit: card.weightUnit,
+  weightStep: stepInUse(card),
+  distanceUnit: card.distanceUnit,
+});
+
+/** Numbers recorded at any time as the card shows them. */
 export const readInCard = <S extends SetValues>(
   card: CardSettings,
   sets: readonly S[],
-): readonly S[] => {
-  const { weightUnit, distanceUnit } = card;
-  return setsShown(card, sets, { weightUnit, weightStep: stepInUse(card), distanceUnit });
-};
+): readonly S[] => setsShown(card, sets, unitsOfCard(card));
 
 /** Whether a set of the card may hold the numbers. */
 export const mayHold = (card: CardSettings, numbers: SetNumbers): boolean =>

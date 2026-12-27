@@ -1,4 +1,4 @@
-import { hasTime, isOnlySet, stepInUse } from '@tally/shared/exercise';
+import { hasTime, isOnlySet } from '@tally/shared/exercise';
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import {
   exerciseKeyOf,
@@ -6,7 +6,7 @@ import {
   type WorkoutExercise,
   type WorkoutSet,
 } from '@tally/shared/model';
-import { isCardLocked, isDone, isSetLocked } from '@tally/shared/workout';
+import { isCardLocked, isDone, isSetLocked, unitsOfCard } from '@tally/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 
@@ -49,8 +49,7 @@ type Props = {
 export const OpenCard = ({ name, card, sets, timedId, onOpenCard, onMenu, frame }: Props) => {
   const t = useMessages();
   const { title, top, side, bottom } = useTheme().theme.layout.workout.open;
-  const { weightUnit, distanceUnit } = card;
-  const looks = useSetLooks(card, { weightUnit, weightStep: stepInUse(card), distanceUnit });
+  const looks = useSetLooks(card, unitsOfCard(card));
   // As the card opens, so that spreading its sets out reads nothing; it is known when the exercise just entered.
   const last = readLastTime(exerciseKeyOf(card) ?? '', card);
   const { setId, isSpread } = useOpenPage(card.workoutId, card.id);

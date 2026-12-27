@@ -4,7 +4,7 @@ import { type PastTime, readInCard, setsInPlaces } from '@tally/shared/workout';
 import { memo } from 'react';
 import { View } from 'react-native';
 
-import { Icon, ICON, NO_NUMBER, UiText } from '@/components/ui';
+import { Icon, ICON, UiText } from '@/components/ui';
 import type { SetFieldLook } from '@/features/exercise';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useLocale } from '@/lib/i18n/use-messages';
@@ -13,7 +13,7 @@ import { selectRunningWorkout } from '@/lib/store/selectors';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { SET_SEPARATOR, setText } from '../lib/set-text';
+import { setsText } from '../lib/set-text';
 
 type Props = {
   readonly card: WorkoutExercise;
@@ -32,9 +32,7 @@ export const LastTime = memo(function LastTime({ card, last, looks }: Props) {
   const { theme } = useTheme();
   const today = useAppStore((state) => selectRunningWorkout(state)?.localDay);
   if (today === undefined) return null;
-  const sets = setsInPlaces(readInCard(card, last.sets))
-    .map((set) => (set === null ? NO_NUMBER : setText(looks, set, locale)))
-    .join(SET_SEPARATOR);
+  const sets = setsText(looks, setsInPlaces(readInCard(card, last.sets)), locale);
   const { side, bottom, gap } = theme.layout.workout.lastTime;
   return (
     <View
