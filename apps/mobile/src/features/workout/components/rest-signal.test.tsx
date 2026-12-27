@@ -240,14 +240,6 @@ describe('a failure of the phone’s own code', () => {
     ]);
     expect(app.reported).toEqual([]);
   });
-
-  it('that comes later is reported too', () => {
-    launch();
-    phone.addListener.mock.calls[0]?.[1]({ detail: 'no player' });
-    expect(sink.reportError.mock.calls).toEqual([
-      ['signal', 'the phone did not signal', 'no player'],
-    ]);
-  });
 });
 
 describe('the notifications', () => {

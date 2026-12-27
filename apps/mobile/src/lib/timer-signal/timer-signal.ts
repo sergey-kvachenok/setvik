@@ -19,6 +19,9 @@ export type FollowedRest = {
   readonly url: string;
 };
 
+/** What failed, in a constant text of the native code, and why: its exception, whose text stays on the phone. */
+export type SignalFailure = { readonly operation: string; readonly cause: string };
+
 export type TimerSignal = {
   /** Shows the line of the rest and waits for its end, in the place of what was told before. */
   readonly follow: (rest: FollowedRest) => void;
@@ -31,7 +34,7 @@ export type TimerSignal = {
   /** What failed after a call had returned. */
   readonly addListener: (
     event: 'onFailure',
-    listener: (failure: { readonly detail: string }) => void,
+    listener: (failure: SignalFailure) => void,
   ) => { readonly remove: () => void };
 };
 

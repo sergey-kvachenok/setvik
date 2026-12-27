@@ -81,7 +81,7 @@ internal class SignalPlayer(private val context: Context) {
     val player = checkNotNull(MediaPlayer.create(context, signal.sound, AS_ALARM, session))
     sounding = player
     player.setOnErrorListener { _, what, extra ->
-      SignalFailures.tell("a sound stopped with the error $what, $extra", null)
+      SignalFailures.tell("a sound stopped", "error $what, $extra")
       true
     }
     player.start()

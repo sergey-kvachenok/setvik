@@ -7,10 +7,11 @@ internal const val LOG_TAG = "TallySignal"
 /** What failed where no caller waits for an answer: the log has it, and the app too while it runs. */
 internal object SignalFailures {
   @Volatile
-  var listener: ((detail: String) -> Unit)? = null
+  var listener: ((operation: String, cause: String) -> Unit)? = null
 
-  fun tell(what: String, cause: Throwable?) {
-    Log.e(LOG_TAG, what, cause)
-    listener?.invoke(if (cause == null) what else "$what: $cause")
+  /** `operation`: a constant text, which reports tell failures apart by; what differs goes into the cause. */
+  fun tell(operation: String, cause: Any) {
+    Log.e(LOG_TAG, "$operation: $cause", cause as? Throwable)
+    listener?.invoke(operation, cause.toString())
   }
 }

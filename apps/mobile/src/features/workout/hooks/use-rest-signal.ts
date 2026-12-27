@@ -20,8 +20,8 @@ import { useCardName } from './use-card';
 /** What failed in the native code by itself, for as long as the app runs. */
 const useSignalFailures = (): void => {
   useLayoutEffect(() => {
-    const listener = timerSignal?.addListener('onFailure', ({ detail }) => {
-      reportError(ERROR_KIND.Signal, 'the phone did not signal', detail);
+    const listener = timerSignal?.addListener('onFailure', ({ operation, cause }) => {
+      reportError(ERROR_KIND.Signal, operation, cause);
     });
     return () => listener?.remove();
   }, []);

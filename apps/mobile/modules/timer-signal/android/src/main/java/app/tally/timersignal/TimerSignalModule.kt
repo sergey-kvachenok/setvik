@@ -25,7 +25,9 @@ class TimerSignalModule : Module() {
     Events(FAILURE_EVENT)
 
     OnCreate {
-      SignalFailures.listener = { sendEvent(FAILURE_EVENT, bundleOf("detail" to it)) }
+      SignalFailures.listener = { operation, cause ->
+        sendEvent(FAILURE_EVENT, bundleOf("operation" to operation, "cause" to cause))
+      }
     }
     OnDestroy {
       SignalFailures.listener = null
