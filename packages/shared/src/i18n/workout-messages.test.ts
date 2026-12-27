@@ -17,6 +17,7 @@ import {
   numbersOfDayMessage,
   pausedSinceMessage,
   removedMessage,
+  restRunsMessage,
   roundsLeftMessage,
   runningSetMessage,
   setLockedMessage,
@@ -49,16 +50,39 @@ describe('how many sets are done', () => {
   });
 });
 
-it.each([
-  [
-    'ru',
-    'Приседания со штангой',
-    'Отдых · Приседания со штангой. Чтобы делать это упражнение, нажмите «Начать подход».',
-  ],
-  ['en', 'Squat', 'Rest · Squat. To do this exercise, tap “Start set”.'],
-  ['pl', 'Przysiad', 'Przerwa · Przysiad. Aby robić to ćwiczenie, dotknij „Zacznij serię”.'],
-] as const)('%s: why an exercise waits for the rest of another one', (locale, name, said) => {
-  expect(formatParam(locale, lockedMessage(name))).toBe(said);
+describe('why an exercise waits for the rest of another one, or for that after a round of a superset', () => {
+  it.each([
+    [
+      'ru',
+      'Приседания со штангой',
+      'Отдых · Приседания со штангой. Чтобы делать это упражнение, нажмите «Начать подход».',
+      'Отдых после круга. Чтобы делать это упражнение, нажмите «Начать подход».',
+    ],
+    [
+      'en',
+      'Squat',
+      'Rest · Squat. To do this exercise, tap “Start set”.',
+      'Rest after the round. To do this exercise, tap “Start set”.',
+    ],
+    [
+      'pl',
+      'Przysiad',
+      'Przerwa · Przysiad. Aby robić to ćwiczenie, dotknij „Zacznij serię”.',
+      'Przerwa po rundzie. Aby robić to ćwiczenie, dotknij „Zacznij serię”.',
+    ],
+  ] as const)('%s: instead of «Готово»', (locale, name, ofOne, afterRound) => {
+    const said = [false, true].map((is) => formatParam(locale, lockedMessage(name, is)));
+    expect(said).toEqual([ofOne, afterRound]);
+  });
+
+  it.each([
+    ['ru', 'Идёт отдых · Планка', 'Идёт отдых после круга'],
+    ['en', 'Rest running · Планка', 'Rest after the round is running'],
+    ['pl', 'Trwa przerwa · Планка', 'Trwa przerwa po rundzie'],
+  ] as const)('%s: in «⋯»', (locale, ofOne, afterRound) => {
+    const said = [false, true].map((is) => formatParam(locale, restRunsMessage('Планка', is)));
+    expect(said).toEqual([ofOne, afterRound]);
+  });
 });
 
 it.each([
@@ -194,7 +218,7 @@ it.each([
   ['cardio', 'дистанция'],
 ] as const)('the best time of %s is by its main measure', (type, measure) => {
   expect(formatParam('ru', bestTimeMessage(mainMeasureNameOf(type)))).toBe(
-    `Лучший раз — тренировка с лучшим подходом (${measure})`,
+    `Лучший раз — тренировка с лучшим подходом (${measure}).`,
   );
 });
 

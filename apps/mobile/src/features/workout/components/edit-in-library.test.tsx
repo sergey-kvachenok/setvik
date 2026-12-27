@@ -76,7 +76,7 @@ it('opens the form of the exercise over the workout, once, and the sheet is gone
   tap(Menu);
   later();
   expect(byTestId(MenuSheet).textContent).toContain(
-    'Настройки в библиотеке — для новых тренировок; сегодня сразу меняются только название и заметка',
+    'Настройки в библиотеке — для новых тренировок; сегодня сразу меняются только название и заметка.',
   );
   tapTwice(EditInLibrary);
   expect(router.push).toHaveBeenCalledExactlyOnceWith('/workout/exercise/squat');

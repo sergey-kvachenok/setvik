@@ -206,7 +206,9 @@ describe('a superset of two with three sets, before another exercise', () => {
     // Its own rest stops nothing in it, and stops the others.
     expect(find(Locked)).toBeNull();
     tapSlowly(card(2));
-    expect(byTestId(Locked).textContent).toContain('Отдых · Становая тяга');
+    expect(byTestId(Locked).textContent).toBe(
+      'Отдых после круга. Чтобы делать это упражнение, нажмите «Начать подход».К отдыху',
+    );
     tapSlowly(ToTimer);
     expect(openSet()).toBe('Присед: Подход 2 из 3');
     for (let set = 0; set < 4; set += 1) complete();

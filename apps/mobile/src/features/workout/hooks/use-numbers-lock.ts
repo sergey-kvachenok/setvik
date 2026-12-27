@@ -2,7 +2,12 @@ import { MESSAGE_KEY, type MessageRef, restRunsMessage, setRunsMessage } from '@
 
 import { useAppStore } from '@/lib/store/use-app-store';
 
-import { selectIsLocked, selectRunningSetId, selectTimedId } from '../lib/read-workout';
+import {
+  selectIsLocked,
+  selectIsTimedInSuperset,
+  selectRunningSetId,
+  selectTimedId,
+} from '../lib/read-workout';
 import { useCardName } from './use-card';
 
 /**
@@ -13,7 +18,8 @@ export const useNumbersLock = (cardId: string): MessageRef | null => {
   const timedId = useAppStore(selectTimedId);
   const isSet = useAppStore((state) => selectRunningSetId(state) !== null);
   const isLocked = useAppStore((state) => selectIsLocked(state, cardId));
+  const isInSuperset = useAppStore(selectIsTimedInSuperset);
   const name = useCardName(timedId ?? '');
-  if (isLocked) return isSet ? setRunsMessage(name) : restRunsMessage(name);
+  if (isLocked) return isSet ? setRunsMessage(name) : restRunsMessage(name, isInSuperset);
   return isSet && timedId === cardId ? { key: MESSAGE_KEY.ToastStopSetFirst } : null;
 };

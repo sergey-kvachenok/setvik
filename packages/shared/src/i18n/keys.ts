@@ -223,6 +223,7 @@ export const MESSAGE_KEY = {
   BestByTime: 'workout.numbers.byTime',
   BestByDistance: 'workout.numbers.byDistance',
   WorkoutRestRunsOf: 'workout.restRunsOf',
+  WorkoutRestAfterRoundRuns: 'workout.restAfterRoundRuns',
   WorkoutSetRunsOf: 'workout.setRunsOf',
   WorkoutReplace: 'workout.replace',
   WorkoutReplaceTitle: 'workout.replaceTitle',
