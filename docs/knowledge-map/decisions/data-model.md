@@ -148,6 +148,13 @@ database is opened, checked and migrated: `local-data.md`.
     the best, the last, or none. It says where they began and not that they are still those: a number changed
     since leaves it. The menu marks the choice by it (requirements 5.5), and nothing else reads it. A finished
     workout keeps it as it was.
+  - **A superset is one mark on a card** (requirements 5.6; owner, 27 Dec 2026): that it goes with the exercise
+    before it (`isWithPrevious`). Nothing else of a superset is stored: which exercises it has, their letters,
+    the rounds left and the turn are counted from the mark, the places and the sets
+    (`packages/shared/src/workout/superset.ts`). The first exercise and one without a place have none before
+    them, so the tables refuse the mark there. That no superset is torn or has one exercise is the commands'
+    rule (`commands.md`, "The exercises of a workout move as blocks"). A finished workout keeps the mark as it
+    was, and the history reads the exercises one by one, without it.
   - The places of the cards and of the sets are not unique in the tables: they are the commands' rule
     (`commands.md`, "Cards stay at positions 0..n-1").
 - **Programs store differences only.** A program workout names the exercise as "A catalog

@@ -106,6 +106,12 @@
   elements are lifted by ⠿ alone (`DragHandle`), so a finger beside it scrolls and taps as in any list. A
   handle that goes away under the finger, since its element is drawn another way, ends the drag with the
   order as it was: the phone says nothing more of such a finger.
+- **A list where one element may be dropped onto another** (`dropUnder`, `components/ui/drop-under.ts`) goes by
+  the finger and not by the middle of what is dragged, and asks where the elements stood when the drag began.
+  Around the middle of an element the finger means that element, which stays where it is; past that zone the
+  order changes. In a list that only orders, a neighbour gives way as soon as the two overlap by half: it
+  would be gone before the finger came to it. An element that may not be dropped onto another is dragged as
+  there, in the same list too.
 - **What the phone asked of a drag in a list it lays out itself** (Android emulator, 27 Dec 2026). A view
   around the handle that looks otherwise once lifted has `collapsable={false}`: else its children live in the
   view outside it until it gets a scale or a shadow, are moved into it then, and the touch ends. Such a view

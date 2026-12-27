@@ -115,3 +115,30 @@ it('the numbers taken from a time stay, and that they are from it', () => {
     },
   });
 });
+
+it('a superset stays one, with its rest after the round, and so does one that was taken apart', () => {
+  const app = begin();
+  const join = () =>
+    app.run({ kind: COMMAND_KIND.JoinSuperset, payload: { id: SQUATS, withId: PULLS } });
+  expectUndone(app, join);
+  join();
+  app.run({
+    kind: COMMAND_KIND.CompleteWorkoutSet,
+    payload: ({ now }) => ({ id: PULL, doneAt: now }),
+  });
+  const again = expectKept(app, {
+    workoutExercises: {
+      [SQUATS]: { position: 0, isWithPrevious: false },
+      [PULLS]: { position: 1, isWithPrevious: true },
+    },
+    currentTimer: { setId: PULL },
+  });
+  again.run({ kind: COMMAND_KIND.LeaveSuperset, payload: { id: SQUATS } });
+  expectKept(again, {
+    workoutExercises: {
+      [PULLS]: { position: 0, isWithPrevious: false },
+      [SQUATS]: { position: 1, isWithPrevious: false },
+    },
+    currentTimer: { setId: PULL },
+  });
+});

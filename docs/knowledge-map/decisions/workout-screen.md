@@ -88,6 +88,24 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   or a set by id and never to a place, so they stay with it; an exercise that was open only because the turn was
   in it stays open. The turn goes on in the new order. A number being typed is taken first. There is no other
   way to change the order, as for the groups.
+- **The rules of a superset are those of an exercise** (requirements 5.6). The turn, the round, the rest, the
+  lock and the reminder of an exercise that is begun are asked of a block (`commands.md`, "The exercises of a
+  workout move as blocks"), and one that stands alone is a block of one. So each has one rule, and no screen or
+  command asks whether there is a superset to go another way.
+  - After «Готово» the turn goes to the next exercise of the block that has a set to do, and round again
+    (`nextTurn`). The rest begins when none after it in the round has one (`isRoundOver`).
+  - The bar of the rest, «К отдыху», «К подходу» and «Открыть» lead to the exercise of the superset whose turn it
+    is, and to a set that runs. While a set of one exercise runs, the others of its superset may be prepared, and
+    «Готово» or «Старт» waits for the timer (`isSetHeldUp`, `packages/shared/src/workout/current-timer.ts`).
+  - A superset that was just made opens at the first of its exercises with a set to do. That is not stored, so
+    after a start of the app one whose first exercise had done sets opens at the turn after the set done last.
+  - An exercise that is spread beside the open one is looked at and its sets are chosen in it; a tap on one opens
+    the exercise at that set.
+- **An exercise dragged onto another is joined with it** (requirements 5.6; the drag: `platform.md`, "A list
+  where one element may be dropped onto another"). What is around the target stands over the lifted exercise,
+  which would hide it. A superset is lifted by the ⠿ of its head and only changes its place.
+- **The dots of an open exercise stand under its name** (requirements 5.2; owner, 27 Dec 2026), as wide as the
+  name: with them beside it a name was broken inside a word. A closed exercise has them beside it.
 - **A timer that comes to 0 during a drag is recorded as always.** The drag goes on, unless it is of the very
   exercise that closes or opens then: its ⠿ is another one from then on, and the drag ends with the order as it
   was.
@@ -98,7 +116,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   `apps/mobile/src/features/workout/components/number-choice.tsx`), through the cache the entry of the exercise
   filled. A choice is inactive with its reason under its name, or, while a timer stands in its way, with the
   reason under the list. An inactive one keeps what it says at full contrast, only its name and its mark are
-  faint. «Как в программе» comes with step 10 and the two items of supersets with step 7v; until then they are absent.
+  faint. «Как в программе» comes with step 10; until then it is absent.
 - **After «Убрать из тренировки» the exercise whose turn it is opens**, the one that came instead after
   «Заменить упражнение», and the one that is back after either «Отменить».
 - **«Изменить в библиотеке» is the form of the library opened over the workout** (`StoredExercise` with
