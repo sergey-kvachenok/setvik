@@ -351,6 +351,12 @@ export const LAYOUT = {
     /** «Завершить тренировку» or «Отменить тренировку» under it. */
     end: { top: 6 },
     closed: { minHeight: 60, vertical: 8, side: 14, gap: 10 },
+    /**
+     * The name and the dots of an exercise that is one row. `name`: the least room it has beside them, and that
+     * of a letter of its longest word (the widest of the catalog, `wspomaganiem`, has 10 for each); `dotsTop`:
+     * over the dots that stand under it.
+     */
+    row: { gap: 10, dotsTop: 5, name: { least: 96, letter: 10 } },
     open: {
       outside: 8,
       top: 2,
@@ -418,13 +424,13 @@ export const LAYOUT = {
     /** The lime edge at the left: of the exercise whose timer runs, and of a superset. */
     edge: { timer: 3, superset: 7 },
     /**
-     * Exercises done in turns, in one card. `line`: one that is not open, as a row, its
-     * name at least `nameLeast` wide beside the dots; `body`: one with its sets.
+     * Exercises done in turns, in one card. `line`: one that is not open, as a row; `body`: one
+     * with its sets.
      * The prototype has 6 under a body: with 8 the line of its sets has the least touch zone.
      */
     superset: {
       head: { top: 8, right: 12, bottom: 2, left: 16, gap: 8 },
-      line: { minHeight: 50, vertical: 4, right: 14, left: 18, gap: 10, nameLeast: 96 },
+      line: { minHeight: 50, vertical: 4, right: 14, left: 18, gap: 10 },
       body: { top: 0, right: 14, bottom: 8, left: 20 },
       letter: { side: 26, radius: 8 },
       /** «Суперсет с…»: under its hint, and over «+ Из библиотеки». */

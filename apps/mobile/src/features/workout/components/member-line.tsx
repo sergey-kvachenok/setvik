@@ -1,9 +1,9 @@
 import { type MessageKey, setsDoneMessage } from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
-import { isCardDone, unitsOfCard } from '@tally/shared/workout';
+import { unitsOfCard } from '@tally/shared/workout';
 import { View } from 'react-native';
 
-import { LabelBox, TapArea, UiText } from '@/components/ui';
+import { TapArea } from '@/components/ui';
 import { useSetLooks } from '@/features/exercise';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
@@ -13,7 +13,7 @@ import { useSetsSaid } from '../hooks/use-sets-said';
 import { progressOf } from '../lib/read-workout';
 import { FoldArrow } from './fold-arrow';
 import { LetterBox } from './letter-box';
-import { SetDots } from './set-dots';
+import { NameAndDots } from './name-and-dots';
 import { SetsInLine } from './sets-in-line';
 
 type Props = {
@@ -69,28 +69,13 @@ export const MemberLine = ({
       }}
     >
       <LetterBox letter={letter} />
-      {/* With a large font the dots go under what they stand beside. */}
-      <View
-        style={{
-          flex: 1,
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          columnGap: line.gap,
-        }}
-      >
-        <LabelBox least={line.nameLeast}>
-          <UiText size="item" weight="bold" tone={isCardDone(sets) ? 'textSecondary' : 'text'}>
-            {name}
-          </UiText>
-          {isSpreadable ? (
-            <View style={{ flexDirection: 'row' }}>
-              <SetsInLine sets={sets} looks={looks} />
-            </View>
-          ) : null}
-        </LabelBox>
-        <SetDots sets={sets} />
-      </View>
+      <NameAndDots name={name} sets={sets}>
+        {isSpreadable ? (
+          <View style={{ flexDirection: 'row' }}>
+            <SetsInLine sets={sets} looks={looks} />
+          </View>
+        ) : null}
+      </NameAndDots>
       {isSpreadable ? <FoldArrow isOpen={false} tone="text" /> : null}
     </TapArea>
   );

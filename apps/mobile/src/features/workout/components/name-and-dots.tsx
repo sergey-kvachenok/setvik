@@ -1,0 +1,45 @@
+import type { WorkoutSet } from '@tally/shared/model';
+import { isCardDone } from '@tally/shared/workout';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+
+import { LabelBox, UiText } from '@/components/ui';
+import { useTheme } from '@/lib/theme/use-theme';
+
+import { nameLeast } from '../lib/name-least';
+import { SetDots } from './set-dots';
+
+type Props = {
+  readonly name: string;
+  readonly sets: readonly WorkoutSet[];
+  /** What stands under the name, if anything. */
+  readonly children?: ReactNode;
+};
+
+/**
+ * The name of an exercise that is one row, grey once it is finished, and how far it is. The dots go under the
+ * name when they leave its longest word too little room, or the font is large.
+ */
+export const NameAndDots = ({ name, sets, children }: Props) => {
+  const { row } = useTheme().theme.layout.workout;
+  return (
+    <View
+      style={{
+        flex: 1,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        columnGap: row.gap,
+        rowGap: row.dotsTop,
+      }}
+    >
+      <LabelBox least={nameLeast(name, row.name)}>
+        <UiText size="item" weight="bold" tone={isCardDone(sets) ? 'textSecondary' : 'text'}>
+          {name}
+        </UiText>
+        {children}
+      </LabelBox>
+      <SetDots sets={sets} />
+    </View>
+  );
+};
