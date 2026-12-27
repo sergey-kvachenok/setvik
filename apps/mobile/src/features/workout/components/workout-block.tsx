@@ -1,3 +1,4 @@
+import { isSuperset } from '@tally/shared/workout';
 import type { ComponentProps } from 'react';
 
 import { SupersetCard } from './superset-card';
@@ -9,7 +10,7 @@ type Props = ComponentProps<typeof SupersetCard>;
 /** What stands in the feed of a workout as one: an exercise, or a superset. */
 export const WorkoutBlock = ({ ids, workoutId, openId, ...rest }: Props) => {
   const [id = ''] = ids;
-  if (ids.length === 1) return <WorkoutCard id={id} isOpen={id === openId} {...rest} />;
+  if (!isSuperset(ids)) return <WorkoutCard id={id} isOpen={id === openId} {...rest} />;
   return (
     <SupersetCard
       ids={ids}

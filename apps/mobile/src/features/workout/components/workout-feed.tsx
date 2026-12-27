@@ -1,5 +1,6 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID } from '@tally/shared/model';
+import { isSuperset } from '@tally/shared/workout';
 import { type ComponentRef, useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
@@ -64,7 +65,7 @@ export const WorkoutFeed = ({ workoutId, onAdd, onMenu }: Props) => {
   );
   // Two closed exercises that are neighbours have a line between them; the open one and a superset are cards.
   const isRow = useCallback(
-    (id: string) => id !== openId && blockOf(id).length === 1,
+    (id: string) => id !== openId && !isSuperset(blockOf(id)),
     [openId, blockOf],
   );
   const isLined = useCallback(
@@ -74,7 +75,7 @@ export const WorkoutFeed = ({ workoutId, onAdd, onMenu }: Props) => {
   const { join } = useSupersetGestures(workoutId);
   // A superset is dragged only to another place: it joins nothing (requirements 5.6).
   const onto = {
-    isFor: (id: string) => blockOf(id).length === 1,
+    isFor: (id: string) => !isSuperset(blockOf(id)),
     onDrop: join,
     renderTarget: (id: string) => <DropTarget isCard={!isRow(id)} />,
   };
