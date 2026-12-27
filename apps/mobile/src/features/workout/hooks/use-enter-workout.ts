@@ -31,7 +31,10 @@ type Card = PayloadOf<typeof COMMAND_KIND.AddWorkoutExercise>;
 /** The commands of an entry, what the toast says, and what its «Отменить» does on the screen; null: it has none. */
 type Entry = {
   readonly inputs: readonly AnyDispatchInput[];
-  readonly undo: { readonly message: MessageRef; readonly onUndone: () => void } | null;
+  readonly undo: {
+    readonly message: MessageRef | (() => MessageRef);
+    readonly onUndone: () => void;
+  } | null;
 };
 
 /** What is left to do of a replaced exercise, as `exercise` may take it. */
@@ -82,12 +85,11 @@ const nameOf = (cardId: string, locale: Locale): string =>
     return exercise?.name ?? NO_NUMBER;
   });
 
-/** What is said of an exercise that comes to the end of the superset of a card, or makes one with it. */
-const joinedMessage = (partnerId: string, name: string, locale: Locale): MessageRef => {
-  const together = readAppState((state) => readSuperset(state, partnerId)).map(({ id }) => id);
-  const ids = together.length > 0 ? together : [partnerId];
-  return supersetMessage([...ids.map((id) => nameOf(id, locale)), name]);
-};
+/** What is said of the superset a card is in, as the store has it by then. */
+const joinedMessage = (cardId: string, locale: Locale): MessageRef =>
+  supersetMessage(
+    readAppState((state) => readSuperset(state, cardId)).map(({ id }) => nameOf(id, locale)),
+  );
 
 /** The commands that write a card at its place in the workout, and the way back. */
 const entryAt = (
@@ -133,7 +135,7 @@ const entryAt = (
       { kind: COMMAND_KIND.JoinSuperset, payload: () => ({ id: partnerId, withId: cardId() }) },
     ],
     undo: {
-      message: joinedMessage(partnerId, name, locale),
+      message: () => joinedMessage(partnerId, locale),
       onUndone: () => {
         openOtherCard(workoutId, partnerId);
       },

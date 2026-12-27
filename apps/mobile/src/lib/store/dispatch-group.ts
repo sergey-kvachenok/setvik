@@ -22,7 +22,8 @@ import { showToast, TOAST_KIND, type ToastRequest, type ToastStore } from './toa
 /** What the toast of an applied group says beside its "Undo"; or that it has neither. */
 type GroupOptions =
   | {
-      readonly message: MessageRef;
+      /** A function is asked once the group is written: it says what the commands made of the rows. */
+      readonly message: MessageRef | (() => MessageRef);
       /** What the screen does once the "Undo" was applied. */
       readonly onUndone?: () => void;
       /** The command without an inverse whose rows the "Undo" leaves as they are, as the caller means it. */
@@ -119,15 +120,18 @@ export const createDispatchGroup =
         return false;
       }
     };
-    const say = (toast: ToastRequest): void => {
+    const say = (toastOf: () => ToastRequest): void => {
       try {
-        showToast(toasts, toast);
+        showToast(toasts, toastOf());
       } catch (error) {
         report(ERROR_KIND.LocalApply, 'the toast of a group not shown', error);
       }
     };
     if (!isDone()) {
-      say({ kind: TOAST_KIND.Refusal, message: failureMessageOf(results.find(({ ok }) => !ok)) });
+      say(() => ({
+        kind: TOAST_KIND.Refusal,
+        message: failureMessageOf(results.find(({ ok }) => !ok)),
+      }));
       return inputs.map((_, n) => {
         const result = results[n];
         return result === undefined || result.ok ? ROLLED_BACK : result;
@@ -135,7 +139,12 @@ export const createDispatchGroup =
     }
     if (undo !== null && inverses.length > 0) {
       const { message, onUndone } = undo;
-      say({ kind: TOAST_KIND.Undo, message, inverses, onUndone });
+      say(() => ({
+        kind: TOAST_KIND.Undo,
+        message: typeof message === 'function' ? message() : message,
+        inverses,
+        onUndone,
+      }));
     }
     return results;
   };
