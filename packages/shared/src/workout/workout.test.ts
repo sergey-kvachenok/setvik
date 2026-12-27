@@ -149,12 +149,16 @@ describe('what a card starts with', () => {
       reps: null,
       timeSec: null,
     };
-    expect(startSets({ past: NO_PAST_TIMES, library }, ids())).toEqual([
-      { ...empty, id: testUuid(1), weight: 60, weightUnit: 'kg', reps: 8 },
-      { ...empty, id: testUuid(2) },
-    ]);
-    expect(startSets({ past: NO_PAST_TIMES, library: [] }, ids())).toEqual([
-      { ...empty, id: testUuid(1) },
-    ]);
+    expect(startSets({ past: NO_PAST_TIMES, library }, ids())).toEqual({
+      numbersFrom: null,
+      sets: [
+        { ...empty, id: testUuid(1), weight: 60, weightUnit: 'kg', reps: 8 },
+        { ...empty, id: testUuid(2) },
+      ],
+    });
+    expect(startSets({ past: NO_PAST_TIMES, library: [] }, ids())).toEqual({
+      numbersFrom: null,
+      sets: [{ ...empty, id: testUuid(1) }],
+    });
   });
 });

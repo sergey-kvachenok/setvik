@@ -81,6 +81,10 @@ const cardSettingsShape = {
 };
 export type CardSettings = z.infer<z.ZodObject<typeof cardSettingsShape>>;
 
+/** A time in the history the numbers of a card may be taken from (requirements 3.2 «Откуда брать значения»). */
+export const NUMBERS_FROM = { Best: 'best', Last: 'last' } as const;
+export type NumbersFrom = (typeof NUMBERS_FROM)[keyof typeof NUMBERS_FROM];
+
 export const workoutExerciseSchema = z.object({
   id: uuidSchema,
   workoutId: uuidSchema,
@@ -91,6 +95,8 @@ export const workoutExerciseSchema = z.object({
   position: placeSchemaOf(WRONG_CARD_PLACE_MESSAGE).nullable(),
   ...namedExerciseShape,
   ...cardSettingsShape,
+  /** Where its numbers were taken from last, whatever was changed in them since; null: from no such time. */
+  numbersFrom: z.enum(NUMBERS_FROM).nullable(),
 });
 export type WorkoutExercise = z.infer<typeof workoutExerciseSchema>;
 

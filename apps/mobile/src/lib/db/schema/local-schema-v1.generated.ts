@@ -196,6 +196,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   uses_own_weight_step INTEGER NOT NULL CHECK (uses_own_weight_step IN (0, 1)),
   rest_sec INTEGER NOT NULL CHECK (typeof(rest_sec) = 'integer' AND rest_sec BETWEEN -2147483648 AND 2147483647 AND (rest_sec = 0 OR rest_sec >= 5)),
   timer_mode TEXT NOT NULL CHECK (typeof(timer_mode) = 'text' AND timer_mode IN ('planned', 'until_stopped')),
+  numbers_from TEXT CHECK (numbers_from IS NULL OR (typeof(numbers_from) = 'text' AND numbers_from IN ('best', 'last'))),
   CHECK ((exercise_slug IS NOT NULL) + (exercise_id IS NOT NULL) = 1),
   CHECK (NOT (uses_own_weight_step IS 1) OR (own_weight_step IS NOT NULL)),
   FOREIGN KEY (workout_id) REFERENCES workouts (id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,

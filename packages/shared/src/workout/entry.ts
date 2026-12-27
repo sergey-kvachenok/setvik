@@ -3,7 +3,7 @@ import { type SettingDefaults, resolveSettings, resolveSteps } from '../exercise
 import { type Recording, recordingOf } from '../exercise/exercise-type';
 import { type ExerciseSettings, type SetValues, setValuesSchema } from '../model/exercise';
 import type { NamedExercise } from '../model/named-exercise';
-import type { CardSettings } from '../model/workout';
+import { type CardSettings, NUMBERS_FROM, type NumbersFrom } from '../model/workout';
 import type { PastTimes } from './past-times';
 
 // How an exercise enters a workout (requirements 3.2 «С чего начинается тренировка»).
@@ -37,17 +37,31 @@ export type StartSources = {
   readonly library: readonly SetValues[];
 };
 
+/** The times a new card may start from, the first one there is. */
+const START_FROM: readonly NumbersFrom[] = [NUMBERS_FROM.Best, NUMBERS_FROM.Last];
+
+/** What the sets of a card are to hold, in the units it was entered in. */
+type GivenSet = SetValues & { readonly id: string };
+
+type Start = { readonly numbersFrom: NumbersFrom | null; readonly sets: GivenSet[] };
+
+/** Each of the numbers for a set of its own. */
+export const givenSets = (numbers: readonly SetValues[], newId: () => string): GivenSet[] =>
+  numbers.map((values) => ({ id: newId(), ...setValuesSchema.parse(values) }));
+
 /**
- * The sets a new card starts with, in the units they were entered in (requirements 3.2 «Без программы»):
- * the done ones of the best time, of the last one when there is no best, those of the library when it was
- * never done, and one empty set when the library has none. This is the one place that chooses the source.
+ * The sets a new card starts with, and where they are from (requirements 3.2 «Без программы»): the done ones
+ * of the best time, of the last one when there is no best, those of the library when it was never done, and
+ * one empty set when the library has none. This is the one place that chooses the source.
  */
-export const startSets = (
-  { past, library }: StartSources,
-  newId: () => string,
-): readonly (SetValues & { readonly id: string })[] => {
-  const sets = (past.best ?? past.last)?.sets ?? library;
-  return sets.length === 0
-    ? newExerciseSets(newId).map((set) => ({ id: set.id, ...setValuesSchema.parse(set) }))
-    : sets.map((values) => ({ id: newId(), ...setValuesSchema.parse(values) }));
+export const startSets = ({ past, library }: StartSources, newId: () => string): Start => {
+  const numbersFrom = START_FROM.find((from) => past[from] !== null) ?? null;
+  const sets = (numbersFrom === null ? null : past[numbersFrom])?.sets ?? library;
+  return {
+    numbersFrom,
+    sets:
+      sets.length === 0
+        ? newExerciseSets(newId).map((set) => ({ id: set.id, ...setValuesSchema.parse(set) }))
+        : givenSets(sets, newId),
+  };
 };

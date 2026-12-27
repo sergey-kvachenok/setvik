@@ -83,6 +83,7 @@ describe('a value outside its domain is refused', () => {
     ['a place of a card before the first', CARD_PLACE, -1],
     ['a place of a card between two', CARD_PLACE, 0.5],
     ['a place of a card that is a word', CARD_PLACE, 'last'],
+    ['numbers from a time there is not', "UPDATE workout_exercises SET numbers_from = 'worst'"],
     ['no place of a set', `${SET} position = ?`, null],
     ['a weight of three decimals', `${SET} weight = ?`, 1.005],
     ['a weight over the most of any unit', `${SET} weight = ?`, 2205.01],

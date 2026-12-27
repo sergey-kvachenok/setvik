@@ -46,12 +46,12 @@ const startSetsSchema = z
   .superRefine(hasNoRepeatedSet);
 
 /**
- * AddWorkoutExercise: the exercise and what its sets start with (startSets). What else the card keeps the
- * applier takes from the library.
+ * AddWorkoutExercise: the exercise, what its sets start with and where that is from (startSets). What else the
+ * card keeps the applier takes from the library.
  */
 export const addWorkoutExercisePayloadSchema = z
   .strictObject({
-    ...workoutExerciseSchema.pick({ id: true, workoutId: true }).shape,
+    ...workoutExerciseSchema.pick({ id: true, workoutId: true, numbersFrom: true }).shape,
     ...namedExerciseShape,
     sets: startSetsSchema,
   })

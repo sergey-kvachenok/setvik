@@ -125,6 +125,7 @@ export const makeWorkoutExercise = (overrides: Partial<WorkoutExercise> = {}): W
   exerciseSlug: null,
   exerciseId: TEST_ID.Exercise,
   ...cardSettingsOf(makeExercise(), makeSettings()),
+  numbersFrom: null,
   ...overrides,
 });
 

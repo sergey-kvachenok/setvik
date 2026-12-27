@@ -3,7 +3,7 @@ import { strongestOf } from '../exercise/main-measure';
 import { inPlaceOrder } from '../exercise/place-order';
 import type { SetValues } from '../model/exercise';
 import { TABLE_NAME } from '../model/row-change-tables';
-import type { Workout, WorkoutExercise, WorkoutSet } from '../model/workout';
+import type { NumbersFrom, Workout, WorkoutExercise, WorkoutSet } from '../model/workout';
 import { isDone, withUnits } from './card-sets';
 
 // «Прошлый раз» and «Лучший раз» (requirements 3.2, 7.3): which times an exercise was done count, and
@@ -49,7 +49,7 @@ export type PastTime = {
   readonly sets: readonly TimeSet[];
 };
 
-export type PastTimes = { readonly best: PastTime | null; readonly last: PastTime | null };
+export type PastTimes = Readonly<Record<NumbersFrom, PastTime | null>>;
 
 /** Of an exercise that was never done. */
 export const NO_PAST_TIMES: PastTimes = { best: null, last: null };

@@ -29,6 +29,7 @@ const begin = (): StartedApp => {
       id: testUuid(210),
       workoutId: TEST_ID.Workout,
       ...namedExerciseOf(SQUAT.slug, false),
+      numbersFrom: null,
       sets,
     },
   });

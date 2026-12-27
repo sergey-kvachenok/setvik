@@ -39,7 +39,7 @@ const cardOf = (workoutId: string, exerciseId: string, newId: () => string): Car
     id: newId(),
     workoutId,
     ...named,
-    sets: [...startSets({ past, library }, newId)],
+    ...startSets({ past, library }, newId),
   };
 };
 
