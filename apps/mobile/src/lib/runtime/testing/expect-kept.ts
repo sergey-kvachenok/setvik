@@ -18,13 +18,22 @@ export const expectKept = (app: StartedApp, expected: object): StartedApp => {
   return again;
 };
 
-/** «Отменить» of what `act` does gives the rows as they were, and a restart keeps them so. */
-export const expectUndone = (app: StartedApp, act: () => ReturnType<StartedApp['run']>): void => {
-  const before = besideLastAction(app.rows());
+/** «Отменить» of what `act` does gives every row as it was, the last action too, and a restart keeps them so. */
+export const expectAsItWas = (
+  app: StartedApp,
+  act: () => ReturnType<StartedApp['run']>,
+  seen: (rows: unknown) => unknown = (rows) => rows,
+): void => {
+  const before = seen(app.rows());
   const { inverse } = act();
-  expect(besideLastAction(app.rows())).not.toEqual(before);
+  expect(seen(app.rows())).not.toEqual(before);
   if (inverse === null) throw new Error('no «Отменить»');
   app.run(inverse);
-  expect(besideLastAction(app.rows())).toEqual(before);
-  expect(besideLastAction(app.restart().rows())).toEqual(before);
+  expect(seen(app.rows())).toEqual(before);
+  expect(seen(app.restart().rows())).toEqual(before);
+};
+
+/** The same of an «Отменить» that is an action itself. */
+export const expectUndone = (app: StartedApp, act: () => ReturnType<StartedApp['run']>): void => {
+  expectAsItWas(app, act, besideLastAction);
 };

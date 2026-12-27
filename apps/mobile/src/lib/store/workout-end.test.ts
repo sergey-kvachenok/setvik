@@ -31,12 +31,14 @@ const FIRST_CARD = 1_000;
 
 const start = (id: string) => ({ id, startedAt: TEST_NOW, localDay: TEST_DAY });
 
+const PAST = { weight: 50, reps: 10 };
+
 /** Finished workouts, each with an exercise of three sets. */
 const historyOf = (workouts: number) =>
   seedChanges(
     makeHistory(
       Array.from({ length: workouts }, () => ({
-        cards: [{ key: SQUAT.slug, sets: [{}, {}, {}] }],
+        cards: [{ key: SQUAT.slug, sets: [PAST, PAST, PAST] }],
       })),
     ),
   );
@@ -54,9 +56,13 @@ describe('the end of a workout in the store', () => {
         const cards = over.flatMap(({ id }) => model.getWorkoutExercises(id));
         return { over, cards, sets: model.getWorkoutSets(cards.map(({ id }) => id)) };
       };
+      type Undo = NonNullable<ReturnType<typeof h.run>['inverse']>;
       let history = finished();
-      let undo: ReturnType<typeof h.run>['inverse'] = null;
-      const seen = { finished: 0, cancelled: 0, undone: 0, refused: 0, deleted: 0 };
+      /** Of the last gesture that has one, and the history as it is after it. */
+      let undo: { readonly command: Undo; readonly history: typeof history } | null = null;
+      const undoOf = (command: Undo | null, after = history) =>
+        command && { command, history: after };
+      const seen = { finished: 0, cancelled: 0, undone: 0, refused: 0, deleted: 0, reopened: 0 };
       for (let step = 0; step < 150; step += 1) {
         const n = 10_000 + step * 10;
         const running = state().runningWorkout;
@@ -65,8 +71,12 @@ describe('the end of a workout in the store', () => {
         const gesture = pick(8);
         if (undo !== null && gesture < 3) {
           const before = model.rows(Workouts);
-          const isUndone = h.dispatch(undo, { undoable: false }).ok;
+          const isUndone = h.dispatch(undo.command, { undoable: false }).ok;
           seen[isUndone ? 'undone' : 'refused'] += 1;
+          if (isUndone && undo.history !== history) {
+            seen.reopened += 1;
+            ({ history } = undo);
+          }
           if (!isUndone) expect(model.rows(Workouts)).toEqual(before);
           undo = null;
         } else if (running === null) {
@@ -81,28 +91,25 @@ describe('the end of a workout in the store', () => {
           // Own exercises run out otherwise, and one of the history is refused.
           const id = EXERCISES[pick(2)] ?? '';
           const result = h.dispatch({ kind: COMMAND_KIND.DeleteExercise, payload: { id } });
-          if (result.ok) undo = result.inverse;
+          if (result.ok) undo = undoOf(result.inverse);
           seen.deleted += result.ok ? 1 : 0;
         } else if (toDo.length === sets.length) {
-          undo = h.run(COMMAND_KIND.CancelWorkout, { id: running.id }).inverse;
+          undo = undoOf(h.run(COMMAND_KIND.CancelWorkout, { id: running.id }).inverse);
           seen.cancelled += 1;
         } else {
-          h.run(COMMAND_KIND.FinishWorkout, {
-            id: running.id,
-            finishedAt: testIsoAt(step),
-            isLeft: false,
-          });
+          const payload = { id: running.id, finishedAt: testIsoAt(step), isLeft: false };
+          undo = undoOf(h.run(COMMAND_KIND.FinishWorkout, payload).inverse);
           seen.finished += 1;
           expect(finished()).toMatchObject({ over: { length: history.over.length + 1 } });
           history = finished();
-          undo = null;
         }
         expectProjected(h);
         expect(finished()).toEqual(history);
         const own = Object.values(state().workoutExercises);
         expect(own.every(({ workoutId }) => workoutId === state().runningWorkout?.id)).toBe(true);
       }
-      expect(Math.min(seen.finished, seen.cancelled, seen.undone)).toBeGreaterThan(0);
+      const { finished: ends, cancelled, undone, reopened } = seen;
+      expect(Math.min(ends, cancelled, undone, reopened)).toBeGreaterThan(0);
     },
   );
 
@@ -126,7 +133,7 @@ describe('the end of a workout in the store', () => {
     });
   });
 
-  it.each([1, 20])('a finish is under a ceiling, with a history or without (%i cards)', (cards) => {
+  it.each([1, 20])('a finish and its «Отменить» are under a ceiling (%i cards)', (cards) => {
     const db = countingDb(openSettingsDb());
     const h = runningApp(db);
     writeRowChanges(db, historyOf(cards));
@@ -138,18 +145,22 @@ describe('the end of a workout in the store', () => {
     h.store.subscribe(() => {
       notified += 1;
     });
+    const before = projectionOf(h.store.getState());
     db.reset();
-    h.run(COMMAND_KIND.FinishWorkout, {
-      id: TEST_ID.Workout,
-      finishedAt: testIsoAt(9),
-      isLeft: false,
-    });
+    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(9), isLeft: false };
+    const { inverse } = h.run(COMMAND_KIND.FinishWorkout, finish);
     expect(db.statements()).toBeLessThanOrEqual(cards === 1 ? 14 : 20);
     expect(notified).toBe(1);
     const model = createSqliteReadModel(db);
     expect(model.getWorkoutExercises(TEST_ID.Workout)).toMatchObject([
       { id: testUuid(last), position: 0 },
     ]);
+    expectProjected(h);
+    if (inverse === null) throw new Error('no «Отменить»');
+    db.reset();
+    expect(h.dispatch(inverse, { undoable: false }).ok).toBe(true);
+    expect(db.statements()).toBeLessThanOrEqual(22);
+    expect(projectionOf(h.store.getState())).toEqual(before);
     expectProjected(h);
   });
 
@@ -169,12 +180,30 @@ describe('the end of a workout in the store', () => {
       h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + set), doneAt: TEST_NOW });
     }
     expect(counts()).toEqual([2, 0, 0]);
-    h.run(COMMAND_KIND.FinishWorkout, {
-      id: TEST_ID.Workout,
-      finishedAt: testIsoAt(9),
-      isLeft: false,
-    });
+    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(9), isLeft: false };
+    const { inverse } = h.run(COMMAND_KIND.FinishWorkout, finish);
     expect(counts()).toEqual([3, 1, 0]);
+    if (inverse === null) throw new Error('no «Отменить»');
+    expect(h.dispatch(inverse, { undoable: false }).ok).toBe(true);
+    expect(counts()).toEqual([2, 0, 0]);
+  });
+
+  it('the «Отменить» of a finish forgets the times it added: the last one is again the one before it', () => {
+    const h = runningApp();
+    writeRowChanges(h.db, historyOf(1));
+    registerHistory(createSqliteReadModel(h.db));
+    const last = () => readPastTimes(SQUAT.slug, makeExercise()).last;
+    const before = last();
+    expect(before?.sets).toHaveLength(3);
+    h.add(FIRST_CARD, SQUAT.slug, 1);
+    h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + 1), doneAt: TEST_NOW });
+    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(9), isLeft: false };
+    const { inverse } = h.run(COMMAND_KIND.FinishWorkout, finish);
+    expect(last()?.sets).toHaveLength(1);
+    if (inverse === null) throw new Error('no «Отменить»');
+    expect(h.dispatch(inverse, { undoable: false }).ok).toBe(true);
+    expect(last()).toEqual(before);
+    registerHistory(null);
   });
 
   it('what a gesture read of the history is forgotten when it is rolled back', () => {
@@ -200,7 +229,7 @@ describe('the end of a workout in the store', () => {
     registerHistory(null);
   });
 
-  it('a failure in the middle of a finish, a cancel or its «Отменить» leaves all as it was', () => {
+  it('a failure in the middle of a finish, a cancel or the «Отменить» of either leaves all as it was', () => {
     const db = failingDb(openSettingsDb());
     const h = runningApp(db);
     const model = createSqliteReadModel(db);
@@ -231,13 +260,17 @@ describe('the end of a workout in the store', () => {
     if (undo === null) throw new Error('no «Отменить»');
     tryAll(undo, [...inserts, 'RELEASE']);
     h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + 11), doneAt: TEST_NOW });
-    tryAll(
-      {
-        kind: COMMAND_KIND.FinishWorkout,
-        payload: { id, finishedAt: testIsoAt(9), isLeft: false },
-      },
-      [...deletes, ...inserts.slice(1), 'RELEASE'],
-    );
+    const finish = {
+      kind: COMMAND_KIND.FinishWorkout,
+      payload: { id, finishedAt: testIsoAt(9), isLeft: false },
+    };
+    const writesOfFinish = [...deletes, ...inserts.slice(1), 'RELEASE'];
+    const before = h.store.getState();
+    const reopen = tryAll(finish, writesOfFinish);
+    if (reopen === null) throw new Error('no «Отменить»');
+    tryAll(reopen, [...inserts, `INTO ${TABLE_NAME.CurrentTimer}`, 'RELEASE']);
+    expect(projectionOf(h.store.getState())).toEqual(projectionOf(before));
+    tryAll(finish, writesOfFinish);
     expect(model.getWorkoutExercises(id)).toMatchObject([
       { id: testUuid(FIRST_CARD + 10), position: 0 },
     ]);
@@ -271,7 +304,7 @@ describe('the end of a workout in the store', () => {
     };
     const payload = { id: TEST_ID.Workout, finishedAt: testIsoAt(-60), isLeft: false };
     const answer = h.dispatch({ kind: COMMAND_KIND.FinishWorkout, payload });
-    expect(answer).toEqual({ ok: true, inverse: null });
+    expect(answer.ok).toBe(true);
     expect(createSqliteReadModel(h.db).getWorkout(TEST_ID.Workout)?.state).toBe('finished');
     expect(h.store.getState().runningWorkout).toBeNull();
     expectProjected(h);

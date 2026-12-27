@@ -49,6 +49,7 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
     const group = list === WITHOUT_GROUP_LIST ? { key: M.GroupNotChosen } : groupName(list);
     return say(M.ToastExerciseReturned, { name: found.exercise.name, group });
   },
+  [K.FinishWorkout]: () => say(M.ToastWorkoutSaved),
   [K.CancelWorkout]: () => say(M.ToastWorkoutCancelled),
   [K.RemoveWorkoutExercise]: ({ payload: { id } }, model) => {
     const card = model.getWorkoutExercise(id);

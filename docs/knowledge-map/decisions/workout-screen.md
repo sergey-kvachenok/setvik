@@ -19,13 +19,14 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   is spread out, and whether «Шаг веса» shows its choices. An exercise that is left keeps its set, though
   a set done elsewhere would have it open at another one; the turn that comes to an exercise opens the set
   of the turn. «Готово» leaves the set it was for. With every set done and none opened there is nothing to
-  stack them under, so they are shown spread. All of it goes when the workout is finished or cancelled; one
-  brought back opens as after a start of the app.
+  stack them under, so they are shown spread. All of it goes when the workout is finished or cancelled, and
+  comes back with the «Отменить» of either (`useWorkoutEnd`,
+  `apps/mobile/src/features/workout/hooks/use-workout-end.ts`).
 - **A workout that ends takes its screen along** (`WorkoutOver`,
   `apps/mobile/src/features/workout/components/workout-over.tsx`): the screen leaves to «Сегодня» once no
   workout runs, and no gesture leads there by itself. «Завершить тренировку» and «Отменить тренировку»
   take the number that is being typed first, as every control does. The sheet of the first counts the sets as
-  they are, for one may end by its timer under it (requirements 5.5). The «Отменить» of a cancelled one opens the workout again.
+  they are, for one may end by its timer under it (requirements 5.5). The «Отменить» of either end opens the workout again.
 - **A done set that is open is only corrected.** Each change of it is written at once, as of any other;
   «Сохранить» takes the number still being typed and says so. The set to go on with (`readSetToDo`,
   `apps/mobile/src/features/workout/lib/read-workout.ts`) stays the one whose turn it is: «Свернуть» and
@@ -151,8 +152,9 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
     began leaves it unrecorded: how long it was is not known.
   - What deletes the set takes the rest that follows it along, and the finish of the workout ends it.
     «Отменить» of the delete brings both back as if the rest had never stopped (owner, 26 Dec 2026), unless
-    a set was done by then: a newer rest stays, and without one none runs. How each command treats it: `commands.md`, "The rest is
-    begun and recorded by «Готово»".
+    a set was done by then: a newer rest stays, and without one none runs. «Отменить» of the finish brings the rest
+    back too, as if never interrupted (requirements 5.5). How each command treats it: `commands.md`, "The rest is
+    begun and recorded by the set that is done" and "A workout ends in one of two ways".
 - **While the timer of one exercise runs, another is only looked at; while a set runs, so are the others of its
   exercise** (requirements 5.2 «Пока идёт отдых», «Пока идёт таймер подхода»). One predicate for each says so to
   the screen and to the commands (`isCardLocked`, `isSetLocked`, `packages/shared/src/workout/current-timer.ts`).
@@ -196,7 +198,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   - A screen waits for the pause with one timer, only while the app is in front (`usePausedSince`,
     `apps/mobile/src/features/workout/hooks/use-paused-since.ts`). «Сегодня» shows the card in place of the
     running one. The screen of the workout leaves to it, as from a workout that ended, also when it is opened by
-    its address or by «Отменить» of the cancel.
+    its address or by «Отменить» of the cancel or of the finish.
   - The time on the card is in the zone and by the clock of the phone (12 or 24 hours) and follows both
     (`useWallTime`, `apps/mobile/src/lib/i18n/use-wall-time.ts`). The day beside it, when it is not today, is
     counted between two days of the phone's calendar (`daysBetween`, `packages/shared/src/workout/local-day.ts`) and

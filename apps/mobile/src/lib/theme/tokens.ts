@@ -181,10 +181,18 @@ export const LAYOUT = {
   /** The chip of a folded row: the value, then the arrow. */
   foldChip: { left: 12, right: 8, gap: 4 },
   /**
-   * `labelLeast`: the least width a label has beside the buttons; `tallGap`: between the buttons under a big
-   * number.
+   * `labelLeast`: the least width a label has beside the buttons. In a superset on a phone 390 wide 68 is left,
+   * enough for «Повторы» and «Вес, кг». A label of several words whose first one has `longFrom` characters or more
+   * needs `long`: with less, one as wide as «Дистанция,» runs over its edge further than `labelOver` of a row. The count
+   * of characters only stands in for the width. `tallGap`: between the buttons under a big number.
    */
-  stepper: { button: 46, field: 86, gap: 8, labelLeast: 75, tallGap: 10 },
+  stepper: {
+    button: 46,
+    field: 86,
+    gap: 8,
+    labelLeast: { usual: 66, long: 75, longFrom: 9 },
+    tallGap: 10,
+  },
   /**
    * An icon that acts alone, one in a box, one that ends a row, one beside a value, one that begins a line of small text, one in a chip, one in small text; `mark`:
    * the sign of a thing done, on its button; `inRow`: the same in a row. `strokes`: a stroke of its own.

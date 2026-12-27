@@ -4,8 +4,10 @@ import { WORKOUT_TEST_ID } from '@tally/shared/model';
 import { ICON } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
+import { useAppStore } from '@/lib/store/use-app-store';
 
 import { useCardName } from '../hooks/use-card';
+import { selectIsTimedInSuperset } from '../lib/read-workout';
 import { OtherExerciseNote } from './other-exercise-note';
 
 type Props = {
@@ -21,11 +23,12 @@ export const LockedNote = ({ timedId, isSet, onOpen }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const name = useCardName(timedId);
+  const isInSuperset = useAppStore(selectIsTimedInSuperset);
   return (
     <OtherExerciseNote
       testID={WORKOUT_TEST_ID.Locked}
       icon={ICON.Lock}
-      text={format(isSet ? lockedBySetMessage(name) : lockedMessage(name))}
+      text={format(isSet ? lockedBySetMessage(name) : lockedMessage(name, isInSuperset))}
       action={{
         testID: WORKOUT_TEST_ID.ToTimer,
         label: t(isSet ? MESSAGE_KEY.WorkoutToSet : MESSAGE_KEY.WorkoutToRest),

@@ -51,6 +51,8 @@ export const ToastHost = () => {
   if (toast === null) return null;
   const onUndo = hasUndo(toast)
     ? () => {
+        // A second fast tap: the first one was the «Отменить».
+        if (toastStore.getState().current !== toast) return;
         // An undo may take the page of the field being typed in away: what is typed is taken first, as before
         // any other control acts. A refused one changes nothing for the undo, and its reason, the newer toast,
         // stays.

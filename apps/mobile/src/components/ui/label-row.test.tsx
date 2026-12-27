@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { mount, type Mounted } from '@/testing/render-harness';
 
+import { LAYOUT } from '@/lib/theme/tokens';
+
 import { LabelRow } from './label-row';
 
 let m: Mounted;
@@ -15,7 +17,7 @@ const LABEL = 'Дистанция, км';
 const show = (label: string, fontScale = 1) => {
   vi.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: 800, scale: 2, fontScale });
   m = mount(
-    <LabelRow testID="row" label={label} labelLeast={75}>
+    <LabelRow testID="row" label={label} labelLeast={LAYOUT.stepper.labelLeast}>
       {null}
     </LabelRow>,
   );
@@ -26,8 +28,10 @@ const show = (label: string, fontScale = 1) => {
 
 describe('a label with no room for one line beside its control', () => {
   it.each([
-    ['is broken into lines', LABEL, 1, { flexBasis: '75px', minWidth: '0px' }],
-    ['of one word stays whole over it', 'Powtórzenia', 1, { flexBasis: '', minWidth: '75px' }],
+    // 68 is left for it in a superset on a phone 390 wide.
+    ['is broken into lines', 'Вес, кг', 1, { flexBasis: '66px', minWidth: '0px' }],
+    ['that begins with a long word needs more', LABEL, 1, { flexBasis: '75px', minWidth: '0px' }],
+    ['of one word stays whole over it', 'Powtórzenia', 1, { flexBasis: '', minWidth: '66px' }],
     ['stays whole over it with a font of 200%', LABEL, 2, { flexBasis: '', minWidth: '' }],
   ])('%s', (_, text, fontScale, expected) => {
     const { flexBasis, minWidth, flexShrink } = show(text, fontScale).style;

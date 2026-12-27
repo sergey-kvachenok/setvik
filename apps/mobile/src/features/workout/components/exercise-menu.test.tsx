@@ -27,7 +27,7 @@ import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
-import { seedCard, seedTimedCard, setId } from '@/testing/workout-cards';
+import { seedCard, seedSuperset, seedTimedCard, setId } from '@/testing/workout-cards';
 import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
@@ -129,7 +129,7 @@ describe('what the sheet says', () => {
     expect(labelOf(byTestId(BEST))).toBe('Как в лучший раз, 3 янв. 95×5 · 100×5');
     expect([LAST, BEST].map(isInactive)).toEqual([false, false]);
     expect(byTestId(MenuSheet).textContent).toContain(
-      'Лучший раз — тренировка с лучшим подходом (расчётный максимум)',
+      'Лучший раз — тренировка с лучшим подходом (расчётный максимум).',
     );
   });
 
@@ -227,6 +227,16 @@ describe('the choice of the numbers', () => {
     expect(toast()).toContain('Убрано: Присед');
     // The rest of the other one goes on.
     expect(app.rows(TABLE_NAME.CurrentTimer)).toHaveLength(1);
+  });
+
+  it('waits for the rest after a round of a superset, named as its bar names it', () => {
+    seedPast();
+    const deadlift = seedCard(app, 0, DEADLIFT.slug, [[80, 8]], [0]);
+    seedSuperset(app, [deadlift, seedTimedCard(app, 1, [{ timeSec: 60 }])]);
+    openCard(seedCard(app, 2, SQUAT.slug, [[80, 8]]));
+    app.seed({ [TABLE_NAME.CurrentTimer]: [makeRestTimer({ setId: setId(0, 0) })] });
+    openMenu();
+    expect(byTestId(MenuLocked).textContent).toBe('Идёт отдых после круга');
   });
 
   it('waits for a set of another exercise, and of its own', () => {

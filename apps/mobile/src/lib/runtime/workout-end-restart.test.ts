@@ -6,7 +6,7 @@ import type { ZoneOffset } from '@tally/shared/workout';
 import { describe, expect, it } from 'vitest';
 
 import { readPastTimes, readWorkoutCount } from '../store/history-reader';
-import { expectKept, expectUndone } from './testing/expect-kept';
+import { expectAsItWas, expectKept, expectUndone } from './testing/expect-kept';
 import { type StartedApp, startApp } from './testing/start-app';
 
 // How a workout ends, after the app was killed and started again right after each gesture; and the day it
@@ -104,6 +104,36 @@ describe('after a restart', () => {
     app.restart();
     expect(seen()).toEqual([2, 1]);
     expect(lastWeights(SQUAT.slug)).toEqual([60]);
+  });
+
+  it('a finished workout is back by its «Отменить» with every row, from a paused one too, for good', () => {
+    let now = '2026-01-05T19:20:00.000Z';
+    const app = begin(startApp(undefined, { clock: () => new Date(now) }));
+    complete(app, FIRST_SET);
+    for (const later of ['2026-01-05T19:21:00.000Z', '2026-01-05T21:00:00.000Z']) {
+      now = later;
+      const again = app.restart();
+      expect(again.rows()).toMatchObject({ current_timer: [{ setId: FIRST_SET }] });
+      expectAsItWas(again, () => finish(again));
+      expect(readWorkoutCount(OWN)).toBe(0);
+    }
+    expectKept(app.restart(), { runningWorkout: { id: TEST_ID.Workout, pausedSec: 0 } });
+  });
+
+  it('is there when the app was killed before the «Отменить» was tapped: nothing of it is lost', () => {
+    const app = begin(startApp());
+    complete(app, FIRST_SET);
+    const { inverse } = finish(app);
+    const again = app.restart();
+    // The message went with the app. What it would have done still holds.
+    expect(again.toasts.getState().current).toBeNull();
+    if (inverse === null) throw new Error('no «Отменить»');
+    again.run(inverse);
+    expectKept(again, { runningWorkout: { id: TEST_ID.Workout } });
+    expect(again.rows()).toMatchObject({
+      workout_exercises: [{ id: FIRST }, { id: SECOND }],
+      workout_sets: [{ id: FIRST_SET }, { id: SECOND_SET, doneAt: null }],
+    });
   });
 
   it('a cancelled workout is not there, and its «Отменить» brings the same rows, for good', () => {

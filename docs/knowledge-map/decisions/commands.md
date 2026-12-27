@@ -81,10 +81,11 @@ adds its rules here.
   their sets and leaves the undone sets of the others (requirements 5.5). It gives those taken out with done
   sets their places again, after the others (`inPlaceOrder`, `packages/shared/src/exercise/place-order.ts`). A set that its timer had ended by
   that time, though the write at 0 failed, is recorded first, by the same rows as `EndTimedSet` writes and
-  without a rest after it. It has no inverse. Without a done set it is cancelled: `CancelWorkout` deletes it
-  with its cards and their sets, and its inverse, `RestoreWorkout`,
-  brings the rows back as they were. That one is refused while another workout runs, and once an own
-  exercise of its cards was deleted. An end before the start is not written (`data-model.md`, "What a workout
+  without a rest after it. Without a done set it is cancelled: `CancelWorkout` deletes it
+  with its cards and their sets. Both have one inverse, `RestoreWorkout`, which carries the workout whole, every
+  row as it was, so it need not know what the end deleted, moved or recorded. Of a finished one its rows come in
+  place of those in the history, in one transaction. It is refused while a workout runs, that one or another, and
+  once an own exercise of its cards was deleted. An end before the start is not written (`data-model.md`, "What a workout
   is stands apart from its times"): the applier says so with its changes (`APPLY_PROBLEM`), and the dispatch
   reports it.
   A workout the user had left ends where its time stands, and the set nobody stopped in it is recorded with its
@@ -111,7 +112,9 @@ adds its rules here.
   - Any other command that changes the workout while the question stands is that answer too, so the same rows go before
     it (`appliedWithout`, `rest-left.ts` beside the appliers): «Готово» then records no rest. «+15 с» and
     «Начать подход» of that very rest are no more than the answer.
-  - An «Отменить» is an action too, so it brings back every row but this one time.
+  - An «Отменить» is an action too, so it brings back every row but this one time. That of a finish is none: the
+    workout is back as if it had never ended (requirements 5.5), so the question and the pause come when they
+    would have come.
   - An edit of a finished workout (step 12) is none of the running one, and has to be told apart here.
 - **The rest is begun and recorded by the set that is done** (requirements 5.3;
   `packages/shared/src/workout/rest.ts`), by «Готово» or by its timer, in the one transaction of

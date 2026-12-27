@@ -280,9 +280,12 @@ describe('«Продолжить»', () => {
 });
 
 describe('the end of a paused workout', () => {
-  it('asks over «Сегодня», and is its last action', () => {
+  it('asks over «Сегодня», and is its last action; «Отменить» gives the same card back', () => {
     forget();
     openToday('21:00:00');
+    const stored = () =>
+      [Workouts, WorkoutExercises, WorkoutSets, CurrentTimer].map((table) => app.rows(table));
+    const before = stored();
     tap(Finish);
     expect(byTestId(FinishSheet).textContent).toContain('Сделано 1 из 2 подходов');
     later();
@@ -295,8 +298,13 @@ describe('the end of a paused workout', () => {
     expect(app.rows(Workouts)).toMatchObject([
       { state: 'finished', finishedAt: at('19:42:00'), pausedSec: 0 },
     ]);
-    expect(said()).toBe('Тренировка сохранена');
+    expect(said()).toBe('Тренировка сохраненаОтменить');
     expect(find(Start)).not.toBeNull();
+    tap(UNDO);
+    expect(stored()).toEqual(before);
+    expect(find(Paused)).not.toBeNull();
+    expect(router.push).not.toHaveBeenCalled();
+    expect(vi.mocked(router.dismissTo).mock.calls).toEqual([['/(tabs)/today']]);
   });
 
   it('without a done set is a cancel, whose «Отменить» gives the same card back', () => {
@@ -358,6 +366,9 @@ describe('a set in «До остановки» left to run', () => {
     expect(app.rows(WorkoutSets).filter(({ doneAt }) => doneAt !== null)).toMatchObject([
       { id: setId(0, 0), timeSec: 1_200, doneAt: at('20:02:00') },
     ]);
+    tap(UNDO);
+    expect([app.rows(WorkoutSets), app.rows(CurrentTimer)]).toEqual(before);
+    expect(find(Paused)).not.toBeNull();
   });
 
   it('goes on after «Продолжить» with all of its time, and so does the workout', () => {

@@ -267,6 +267,28 @@ describe('a paused workout', () => {
     expect(answered.rows(Workouts)).toMatchObject([{ finishedAt: at('20:16:30') }]);
   });
 
+  it('is paused again by the «Отменить» of its «Завершить», with its rest and its pauses', () => {
+    const model = doneAt1942();
+    run(model, resume('20:40:00'), '20:40:00');
+    run(model, complete(1, '20:50:00'), '20:50:00');
+    const before = model.domainState();
+    const undo = undoOf(run(model, finish('22:00:00'), '22:00:00'));
+    expect(model.rows(Workouts)).toMatchObject([{ finishedAt: at('20:50:00') }]);
+    run(model, undo, '22:00:05');
+    expect(model.domainState()).toEqual(before);
+    expect(kept(model)).toEqual([at('20:50:00'), 3_480]);
+    expect(model.execute(edit, at('22:00:06'))).toEqual(PAUSED);
+  });
+
+  it('is none that was finished in time: the «Отменить» is no action, the last one stands', () => {
+    const model = doneAt1942();
+    const undo = undoOf(run(model, finish('20:00:00'), '20:00:00'));
+    run(model, undo, '20:00:05');
+    expect(kept(model)).toEqual([at('19:42:00'), 0]);
+    expect(model.getCurrentTimer()).toMatchObject({ setId: set(0), restEndsAt: at('19:45:00') });
+    expect(model.execute(edit, at('20:19:59')).ok).toBe(true);
+  });
+
   it('keeps the pauses it had when it ends from a second one', () => {
     const model = doneAt1942();
     run(model, resume('20:40:00'), '20:40:00');
@@ -429,6 +451,18 @@ describe('a set in «До остановки» nobody stopped', () => {
     expect(model.getWorkoutSet(set(0))).toMatchObject({ timeSec: 1_200, doneAt: at('20:02:00') });
     expect(model.getWorkoutSet(set(1))).toMatchObject({ doneAt: null });
     expect(model.rows(CurrentTimer)).toEqual([]);
+  });
+
+  it('runs again after the «Отменить» of that «Завершить», and the workout is paused', () => {
+    const model = left();
+    const before = model.domainState();
+    const undo = undoOf(run(model, finish('21:00:00'), '21:00:00'));
+    expect(model.getWorkoutSet(set(0))).toMatchObject({ doneAt: at('20:02:00') });
+    run(model, undo, '21:00:05');
+    expect(model.domainState()).toEqual(before);
+    expect(model.getWorkoutSet(set(0))).toMatchObject({ doneAt: null });
+    expect(model.getCurrentTimer()).toMatchObject({ setId: set(0) });
+    expect(model.execute(stop('21:00:06'), at('21:00:06'))).toEqual(PAUSED);
   });
 
   it('ends no workout before what was done after its plan', () => {
