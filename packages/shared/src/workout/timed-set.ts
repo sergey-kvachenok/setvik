@@ -22,6 +22,9 @@ export type TimedRun = {
   readonly timerMode: SetTimerMode;
 };
 
+/** Whether a set can be started: only one with a planned time. */
+export const canBeStarted = ({ timeSec }: Pick<WorkoutSet, 'timeSec'>): boolean => timeSec !== null;
+
 /** The timer of a set whose «Старт» was tapped at `startedAt`. */
 export const setStarted = (setId: string, startedAt: string): SetTimer => ({
   id: ONLY_ROW.Phone,
@@ -62,10 +65,14 @@ export type TimedEnd =
 
 const notRecorded = (why: NotRecorded): TimedEnd => ({ isRecorded: false, why });
 
+/** Whether the time of the set has begun at `at`; before that is the preparation. */
+export const hasBegun = ({ startsAt }: Pick<TimedRun, 'startsAt'>, at: string): boolean =>
+  secondsBetween(startsAt, at) >= 0;
+
 /** Its real time up to `at`, in whole seconds. */
 const measured = (run: TimedRun, at: string): TimedEnd => {
+  if (!hasBegun(run, at)) return notRecorded(NOT_RECORDED.NotBegun);
   const sec = secondsBetween(run.startsAt, at);
-  if (sec < 0) return notRecorded(NOT_RECORDED.NotBegun);
   if (sec < SET_TIME_MIN_SEC) return notRecorded(NOT_RECORDED.TooShort);
   const timeSec = Math.round(sec);
   return timeSec > SET_TIME_MAX_SEC
@@ -74,7 +81,7 @@ const measured = (run: TimedRun, at: string): TimedEnd => {
 };
 
 /** Whether its planned time is over at `at`. */
-const isPlanOver = (run: TimedRun, at: string): boolean =>
+export const isPlanOver = (run: TimedRun, at: string): boolean =>
   secondsBetween(run.startsAt, at) >= run.plannedSec;
 
 /** When the timer ends the set by itself; null: it runs until «Стоп». */

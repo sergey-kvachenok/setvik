@@ -5,6 +5,7 @@ import type { WorkoutExercise } from '../../model/workout';
 import { isDone } from '../../workout/card-sets';
 import { runningSetIdOf } from '../../workout/current-timer';
 import {
+  canBeStarted,
   endedByStop,
   endedBySwitch,
   setStarted,
@@ -32,7 +33,7 @@ export const applyStartTimedSet: Applier<typeof COMMAND_KIND.StartTimedSet> = (m
   if (!hasTime(card)) return refuse(REFUSAL_REASON.ValueNotRecorded);
   if (runningSetIdOf(timer) === id) return refuse(REFUSAL_REASON.WorkoutSetRuns);
   if (isDone(set)) return refuse(REFUSAL_REASON.WorkoutSetDone);
-  if (set.timeSec === null) return refuse(REFUSAL_REASON.WorkoutSetIncomplete);
+  if (!canBeStarted(set)) return refuse(REFUSAL_REASON.WorkoutSetIncomplete);
   return applied([
     ...(isRestTimer(timer) ? restEndedAt(timer, startedAt) : []),
     upsertRow(TABLE_NAME.CurrentTimer, setStarted(id, startedAt)),

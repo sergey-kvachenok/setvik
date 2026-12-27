@@ -1,5 +1,5 @@
-import { MS_PER_SECOND, SET_TIMER_MODE } from '@tally/shared/model';
-import type { TimedRun } from '@tally/shared/workout';
+import { MS_PER_SECOND } from '@tally/shared/model';
+import { endedByTimer, hasBegun, isPlanOver, type TimedRun } from '@tally/shared/workout';
 
 import { formatMinutesSeconds } from '@/lib/number-entry/minutes-seconds';
 
@@ -15,15 +15,16 @@ type RunView = {
 };
 
 /** What the card of a set that runs shows at `now`, in ms. */
-export const runView = ({ startsAt, plannedSec, timerMode }: TimedRun, now: number): RunView => {
-  const toStart = Date.parse(startsAt) - now;
-  if (toStart > 0) return { isPreparing: true, isOver: false, time: String(secondsLeft(toStart)) };
-  const left = toStart + plannedSec * MS_PER_SECOND;
+export const runView = (run: TimedRun, now: number): RunView => {
+  const at = new Date(now).toISOString();
+  const toStart = Date.parse(run.startsAt) - now;
+  if (!hasBegun(run, at))
+    return { isPreparing: true, isOver: false, time: String(secondsLeft(toStart)) };
   // «По таймеру» ends at 0; until its end is written it stays there.
-  const isAtZero = left <= 0 && timerMode === SET_TIMER_MODE.Planned;
+  const isAtZero = endedByTimer(run, at) !== null;
   return {
     isPreparing: false,
-    isOver: left <= 0 && !isAtZero,
-    time: isAtZero ? formatMinutesSeconds(0) : timeLeft(left),
+    isOver: isPlanOver(run, at) && !isAtZero,
+    time: isAtZero ? formatMinutesSeconds(0) : timeLeft(toStart + run.plannedSec * MS_PER_SECOND),
   };
 };

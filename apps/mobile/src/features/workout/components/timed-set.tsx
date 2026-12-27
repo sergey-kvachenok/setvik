@@ -1,6 +1,6 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
-import { timedRunOf } from '@tally/shared/workout';
+import { canBeStarted, timedRunOf } from '@tally/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 
@@ -104,7 +104,7 @@ export const TimedSet = ({ card, set, index, count, looks, frame }: Props) => {
                   label={t(MESSAGE_KEY.TimerStart)}
                   accessibilityLabel={`${t(MESSAGE_KEY.TimerStart)}: ${title}`}
                   look="accentSecondary"
-                  isInactive={set.timeSec === null}
+                  isInactive={!canBeStarted(set)}
                   onPress={start}
                 />
               </TallNumberStepper>
