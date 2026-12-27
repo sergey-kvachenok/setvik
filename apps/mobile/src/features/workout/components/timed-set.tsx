@@ -64,7 +64,8 @@ export const TimedSet = ({ card, set, index, count, looks, frame }: Props) => {
         testID={WORKOUT_TEST_ID.Set}
         title={title}
         onPress={remove}
-        style={isInCorner ? { position: 'absolute', top, right } : null}
+        // At the right also where a large font moves it to a line of its own.
+        style={isInCorner ? { position: 'absolute', top, right } : { marginLeft: 'auto' }}
       />
     );
   return (
