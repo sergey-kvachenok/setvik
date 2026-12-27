@@ -8,7 +8,7 @@ export const goToWorkout = (): void => {
   router.push(APP_ROUTES.workout());
 };
 
-/** Where a cancelled workout comes back: on its screen, and a paused one on «Сегодня» (requirements 5.8). */
+/** Where a workout that ended comes back by «Отменить»: on its screen, and a paused one on «Сегодня» (requirements 5.8). */
 export const goToRestored = (): void => {
   if (readPausedSince() === null) goToWorkout();
   else router.dismissTo(APP_ROUTES.tab(TAB.Today));
