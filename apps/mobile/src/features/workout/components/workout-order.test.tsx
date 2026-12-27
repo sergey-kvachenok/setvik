@@ -351,6 +351,29 @@ describe('a set that runs', () => {
     expect(shown()).toEqual(['Планка', 'ПРИСЕД', 'Становая']);
   });
 
+  it('that opens another exercise at 0 ends the drag of that one: its ⠿ is another from then on', () => {
+    app.dispatch({ kind: COMMAND_KIND.DeleteWorkoutSet, payload: { id: setId(2, 1) } });
+    startAt(0);
+    openCard(plank);
+    open();
+    const finger = drag(handle(0));
+    finger.by(0, 1000);
+    expect(shown()).toEqual(['Присед', 'Становая', 'ПЛАНКА']);
+    pass(21_000);
+    expect(doneSets()).toEqual([[setId(2, 0), 20, testIsoAt(20)]]);
+    finger.by(0, 100);
+    finger.up();
+    expect(shown()).toEqual(['ПРИСЕД', 'Становая', 'Планка']);
+    expect(stored()).toEqual([
+      [squat, 0],
+      [deadlift, 1],
+      [plank, 2],
+    ]);
+    // Nothing is held any more: the next drag is one of its own.
+    move(2, -1000);
+    expect(shown()).toEqual(['Планка', 'ПРИСЕД', 'Становая']);
+  });
+
   it.each([
     ['its own exercise', 2, -1000, ['ПЛАНКА', 'Присед', 'Становая']],
     ['another one', 0, 1000, ['Становая', 'ПЛАНКА', 'Присед']],
