@@ -11,17 +11,20 @@ type Props = {
   /** What TalkBack says of it. */
   readonly label: string;
   readonly testID: string;
+  /** How far to its right the next thing stands: the touch zone ends there and is as much wider to the left. */
+  readonly gap: number;
 };
 
 /** ⠿: what an element of a SortableColumn is dragged by. */
-export const DragHandle = ({ label, testID }: Props) => {
+export const DragHandle = ({ label, testID, gap }: Props) => {
   const { colors, layout, touch } = useTheme().theme;
   const { width, height, outdent } = layout.dragHandle;
   const zone = touch.minDp;
   const growth = useMemo(() => {
-    const aside = touchGrowth({ drawn: width, zone });
-    return { ...touchGrowth({ drawn: height, zone }), left: aside.left, right: aside.right };
-  }, [width, height, zone]);
+    // Over the edge of a card at its left there is nothing to touch.
+    const across = touchGrowth({ drawn: width, zone }, { top: zone, bottom: gap });
+    return { ...touchGrowth({ drawn: height, zone }), left: across.top, right: across.bottom };
+  }, [width, height, zone, gap]);
   return (
     <SortableGrip
       testID={testID}

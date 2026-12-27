@@ -53,7 +53,11 @@ export const ClosedCard = ({ name, type, sets, isLifted, timerKey, onPress, plac
         ...(timerKey !== null && edge),
       }}
     >
-      <DragHandle testID={WORKOUT_TEST_ID.handle(place)} label={t(MESSAGE_KEY.Drag)} />
+      <DragHandle
+        testID={WORKOUT_TEST_ID.handle(place)}
+        label={t(MESSAGE_KEY.Drag)}
+        gap={closed.gap}
+      />
       <TapArea
         testID={WORKOUT_TEST_ID.card(place)}
         accessibilityLabel={timerKey === null ? said : `${said}, ${t(timerKey)}`}

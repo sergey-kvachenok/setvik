@@ -42,7 +42,7 @@ const renderItem = (id: string, isLifted: boolean) => {
   drawn(id);
   return (
     <Drawn id={id}>
-      <DragHandle testID={handle(id)} label="drag" />
+      <DragHandle testID={handle(id)} label="drag" gap={8} />
       <Text testID={id}>{isLifted ? `${id} lifted` : id}</Text>
     </Drawn>
   );
