@@ -20,7 +20,7 @@ import {
 } from './preview-query';
 
 /** How long the workout of a preview runs when it opens. */
-const RUNS_FOR_MS = (12 * 60 + 34) * 1000;
+const RUNS_FOR_MS = (12 * 60 + 34) * MS_PER_SECOND;
 
 type Card = {
   /** Its id in the library (namedExerciseOf). */
@@ -99,7 +99,7 @@ const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
 
 const SETTINGS = cardSettingsOf(makeExercise({ weightUnit: WEIGHT_UNIT.Kg }), makeSettings());
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const MS_PER_DAY = 24 * 60 * 60 * MS_PER_SECOND;
 
 /** The finished workouts of a preview that has any, the last first: how long ago each was, and its sets. */
 const PAST: readonly { readonly daysAgo: number; readonly cards: readonly Omit<Card, 'done'>[] }[] =

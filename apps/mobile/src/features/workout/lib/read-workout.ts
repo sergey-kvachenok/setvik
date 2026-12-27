@@ -8,6 +8,7 @@ import {
   isRestRunning,
   openingCard,
   openingSet,
+  restBeganAt,
   restingCardId,
   type TurnCard,
 } from '@tally/shared/workout';
@@ -98,9 +99,9 @@ export const readSetToDo = (
 export const selectRunningRest = ({ currentRest }: AppState): CurrentRest | null =>
   currentRest !== null && isRestRunning(currentRest) ? currentRest : null;
 
-/** When that rest began: with the set before it, which was done then. */
+/** When that rest began. */
 export const selectRestBeganAt = (state: AppState): string | null =>
-  state.workoutSets[selectRunningRest(state)?.setId ?? '']?.doneAt ?? null;
+  restBeganAt(selectRunningRest(state), (id) => state.workoutSets[id]);
 
 /** The card whose rest runs. */
 export const selectRestingId = ({ currentRest, workoutSets }: AppState): string | null =>

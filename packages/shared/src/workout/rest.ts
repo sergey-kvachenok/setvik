@@ -25,11 +25,19 @@ export const withRestMoved = (rest: CurrentRest, bySec: number): CurrentRest => 
 export const isRestRunning = ({ endedAt }: Pick<CurrentRest, 'endedAt'>): boolean =>
   endedAt === null;
 
+type SetOf<F extends keyof WorkoutSet> = (id: string) => Pick<WorkoutSet, F> | null | undefined;
+
+/** When a rest began: with the «Готово» of the set it follows. `setOf` finds a set by its id. */
+export const restBeganAt = (
+  rest: Pick<CurrentRest, 'setId'> | null,
+  setOf: SetOf<'doneAt'>,
+): string | null => (rest === null ? null : (setOf(rest.setId)?.doneAt ?? null));
+
 type RestBefore = Omit<SetDone, 'doneAt'>;
 
 /**
  * What a set done at `doneAt` keeps of the rest before it: exact when «Начать подход» ended it, and
- * otherwise up to «Готово», with the set itself in it. `beganAt` is when the set it follows was done. A
+ * otherwise up to «Готово», with the set itself in it. `beganAt`: restBeganAt. A
  * clock set back since then gives no rest: how long it was is not known.
  */
 export const restBefore = (
@@ -47,7 +55,7 @@ export const restBefore = (
 /** The card whose rest runs; null: none does. `setOf` finds a set by its id. */
 export const restingCardId = (
   rest: CurrentRest | null,
-  setOf: (id: string) => Pick<WorkoutSet, 'workoutExerciseId'> | null | undefined,
+  setOf: SetOf<'workoutExerciseId'>,
 ): string | null =>
   rest === null || !isRestRunning(rest) ? null : (setOf(rest.setId)?.workoutExerciseId ?? null);
 
