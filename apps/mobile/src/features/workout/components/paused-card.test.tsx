@@ -207,6 +207,21 @@ describe('«Продолжить»', () => {
     expect(byTestId(Clock).textContent).toBe('42:05');
     expect(find(Paused)).toBeNull();
   });
+
+  it('ends the rest the user left in: no bar of it, and the next set records none', () => {
+    forget();
+    openToday('20:40:00');
+    tap(Resume);
+    expect(app.rows(CurrentTimer)).toEqual([]);
+    m.unmount();
+    openWorkout('20:41:00');
+    expect(find(WORKOUT_TEST_ID.Rest)).toBeNull();
+    tap(Complete);
+    expect(app.rows(WorkoutSets)).toMatchObject([
+      { id: setId(0, 0) },
+      { id: setId(0, 1), doneAt: at('20:41:00'), restBeforeSec: null },
+    ]);
+  });
 });
 
 describe('the end of a paused workout', () => {

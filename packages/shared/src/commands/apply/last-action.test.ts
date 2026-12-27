@@ -22,8 +22,15 @@ import { COMMAND_KIND } from '../vocabulary';
 // A forgotten workout in the commands (requirements 5.8), on the clock of the wall: it began at 19:00, and
 // something was done in it at 19:40.
 
-const { UserSettings, Exercises, Workouts, WorkoutExercises, WorkoutSets, CurrentTimer } =
-  TABLE_NAME;
+const {
+  UserSettings,
+  Exercises,
+  Workouts,
+  WorkoutExercises,
+  WorkoutSets,
+  CurrentTimer,
+  EndedRest,
+} = TABLE_NAME;
 const PAUSED = { ok: false, refusal: 'workout_paused' };
 const CARD = TEST_ID.WorkoutExercise;
 const at = (time: string): string => `2026-01-05T${time}.000Z`;
@@ -194,6 +201,41 @@ describe('a paused workout', () => {
     expect(kept(model)).toEqual([at('20:16:00'), 0]);
   });
 
+  it.each([
+    ['paused', '20:40:00', '20:41:00', '20:42:00'],
+    ['asked about', '20:15:00', '20:16:00', '20:17:00'],
+  ])(
+    '«Продолжить» of one that is %s ends the rest, and the next set records none',
+    (_name, then, next, third) => {
+      const model = doneAt1942();
+      run(model, resume(then), then);
+      expect(model.rows(CurrentTimer)).toEqual([]);
+      run(model, complete(1, next), next);
+      expect(model.getWorkoutSet(set(1))).toMatchObject({ doneAt: at(next), restBeforeSec: null });
+      // From here on as always: a rest of 3:00, ended after one of them.
+      expect(model.getCurrentTimer()).toMatchObject({ setId: set(1) });
+      run(model, complete(2, third), third);
+      expect(model.getWorkoutSet(set(2))).toMatchObject({ restBeforeSec: 60 });
+    },
+  );
+
+  it('nor does it record a rest that «Начать подход» ended before the user left', () => {
+    const model = doneAt1942();
+    const begin = makeCommand(COMMAND_KIND.EndRest, { setId: set(0), endedAt: at('19:45:00') });
+    run(model, begin, '19:45:00');
+    run(model, resume('20:40:00'), '20:40:00');
+    expect(model.rows(EndedRest)).toEqual([]);
+    run(model, complete(1, '20:41:00'), '20:41:00');
+    expect(model.getWorkoutSet(set(1))).toMatchObject({ restBeforeSec: null });
+  });
+
+  it('«Продолжить» of one that is neither leaves the rest', () => {
+    const model = doneAt1942();
+    const before = model.domainState();
+    expect(run(model, resume('20:14:59'), '20:14:59').changes).toEqual([]);
+    expect(model.domainState()).toEqual(before);
+  });
+
   it('«Продолжить» is refused of one that does not run', () => {
     const model = createMemoryModel({ [Workouts]: [makeFinishedWorkout()] });
     expect(model.execute(resume('20:40:00'))).toEqual({ ok: false, refusal: 'workout_finished' });
@@ -286,7 +328,9 @@ describe('a set in «До остановки» nobody stopped', () => {
 
   it('«Продолжить» takes nothing out: the user was at it all along', () => {
     const model = left();
+    const runs = model.rows(CurrentTimer);
     run(model, resume('20:40:00'), '20:40:00');
+    expect(model.rows(CurrentTimer)).toEqual(runs);
     expect(kept(model)).toEqual([at('20:40:00'), 0]);
     // Paused again only from 21:15.
     run(model, stop('20:42:00'), '20:42:00');

@@ -144,7 +144,6 @@ describe('a forgotten workout', () => {
       payload: ({ now: resumedAt }) => ({ id: TEST_ID.Workout, resumedAt }),
     });
     expect(workout()).toMatchObject([{ lastActionAt: at('20:40'), pausedSec: 3_480 }]);
-    beginSet(openAt('20:49'), FIRST_SET);
     complete(openAt('20:50'), SECOND_SET);
     finish(openAt('23:00'));
     openAt('23:01');
