@@ -18,6 +18,7 @@ import type { Applier, ApplyResult } from './apply-result';
 import { changeableCardOf, changeableSetOf, type SetOfCard } from './changeable-of';
 import type { ReadModel } from './read-model';
 import { applied, refuse, upsertRow } from './row-change-builders';
+import { runningSetOf } from './running-set-of';
 import { setDone } from './set-done';
 import { currentTimerRemoved, restEndedAt } from './timer-changes';
 
@@ -62,12 +63,10 @@ const endOfSwitch = (
   card: WorkoutExercise,
   [timerMode, changedAt]: readonly [WorkoutExercise['timerMode'], string],
 ): (Pick<SetOfCard, 'set'> & { readonly end: TimedEnd }) | null => {
-  const timer = model.getCurrentTimer();
-  const setId = runningSetIdOf(timer);
-  const set = setId === null ? null : model.getWorkoutSet(setId);
-  const run = set?.workoutExerciseId === card.id ? timedRunOf(timer, set, card) : null;
-  const end = run === null ? null : endedBySwitch(run, timerMode, changedAt);
-  return set === null || end === null ? null : { set, end };
+  const running = runningSetOf(model);
+  if (running?.card.id !== card.id) return null;
+  const end = endedBySwitch(running.run, timerMode, changedAt);
+  return end === null ? null : { set: running.set, end };
 };
 
 /**

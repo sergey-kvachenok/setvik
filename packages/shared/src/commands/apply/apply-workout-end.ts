@@ -1,27 +1,50 @@
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { WORKOUT_STATE, workoutSchema } from '../../model/workout';
+import { WORKOUT_STATE, type WorkoutSet, workoutSchema } from '../../model/workout';
 import { hasDoneSet, isDone } from '../../workout/card-sets';
+import { endedByTimer } from '../../workout/timed-set';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import { type Applier, APPLY_PROBLEM } from './apply-result';
 import { cardsRemoved, cardsRestored } from './card-changes';
+import type { ReadModel } from './read-model';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
+import { runningSetOf } from './running-set-of';
 import { runningWorkoutOf } from './running-workout-of';
+import { rowsDone } from './set-done';
 import { allTimers, timersOfSets, timersRemoved, timersRestored } from './timer-changes';
 
 // How a running workout ends (requirements 5.2, 5.5): with a done set it goes to the history, without one
 // nothing is left of it (decisions/commands.md, "A workout ends in one of two ways").
 
 /**
+ * The `sets` of a workout that ends at `at`, and the rows to write of them: a set that its timer had ended by
+ * then is done, though that was not written yet.
+ */
+const settledSets = (
+  model: ReadModel,
+  sets: readonly WorkoutSet[],
+  at: string,
+): { readonly sets: readonly WorkoutSet[]; readonly due: readonly WorkoutSet[] } => {
+  const running = runningSetOf(model);
+  const done = running && endedByTimer(running.run, at);
+  if (running === null || done === null) return { sets, due: [] };
+  const ofCard = sets.filter(({ workoutExerciseId }) => workoutExerciseId === running.card.id);
+  const due = rowsDone(model, { ...running, sets: ofCard }, done);
+  return { sets: sets.map((set) => due.find(({ id }) => id === set.id) ?? set), due };
+};
+
+/**
  * «Завершить тренировку»: an exercise without a done set goes with its sets, the undone sets of the others
- * stay, and the timer that runs goes, a rest or a set unrecorded. A clock set back before the start gives no end: which it was is not known.
+ * stay, and the timer goes: a rest and a set that still runs are not recorded, a set the timer had ended by then
+ * is. A clock set back before the start gives no end: which it was is not known.
  */
 export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (model, command) => {
   const { id, finishedAt } = command.payload;
   const running = runningWorkoutOf(model, id);
   if (!running.ok) return running;
   const { workout } = running;
-  const sets = model.getWorkoutSets(model.getWorkoutExercises(id).map((card) => card.id));
+  const stored = model.getWorkoutSets(model.getWorkoutExercises(id).map((card) => card.id));
+  const { sets, due } = settledSets(model, stored, finishedAt);
   if (!hasDoneSet(sets)) return refuse(REFUSAL_REASON.WorkoutNothingDone);
   const begun = new Set(sets.filter(isDone).map(({ workoutExerciseId }) => workoutExerciseId));
   const isKnown = finishedAt >= workout.startedAt;
@@ -31,8 +54,12 @@ export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (m
     finishedAt: isKnown ? finishedAt : null,
   };
   const { changes } = cardsRemoved(model, id, (card) => !begun.has(card.id));
-  const ended = timersRemoved(allTimers(model));
-  const all = [...ended, ...changes, upsertRow(TABLE_NAME.Workouts, finished)];
+  const all = [
+    ...timersRemoved(allTimers(model)),
+    ...due.map((row) => upsertRow(TABLE_NAME.WorkoutSets, row)),
+    ...changes,
+    upsertRow(TABLE_NAME.Workouts, finished),
+  ];
   return isKnown ? applied(all) : { ok: true, changes: all, problem: APPLY_PROBLEM.EndBeforeStart };
 };
 

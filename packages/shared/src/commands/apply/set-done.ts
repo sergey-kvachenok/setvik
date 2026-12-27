@@ -36,16 +36,22 @@ const restTaken = (model: ReadModel, doneAt: string): ReturnType<typeof restBefo
   return beganAt === null ? NO_REST_BEFORE : restBefore(endedAt, beganAt, doneAt);
 };
 
+type Done = { readonly doneAt: string; readonly timeSec?: number };
+
 /**
- * The set done with the numbers it has, and `timeSec`, the time its timer took, in place of the planned one;
- * with the rest before it, and the rest after it, which begins; the later
- * sets get the numbers they have none of (setsOnDone).
+ * The rows of the set done with the numbers it has, and `timeSec`, the time its timer took, in place of the
+ * planned one; with the rest before it; the later of the card's `sets` get the numbers they have none of
+ * (setsOnDone).
  */
-export const setDone = (
+export const rowsDone = (
   model: ReadModel,
-  { card, set }: SetOfCard,
-  done: { readonly doneAt: string; readonly timeSec?: number },
-): ApplyResult => {
+  { card, set, sets }: SetOfCard & { readonly sets: readonly WorkoutSet[] },
+  done: Done,
+): readonly WorkoutSet[] =>
+  setsOnDone(card, sets, set, { ...done, ...restTaken(model, done.doneAt) });
+
+/** Those rows, and the rest after the set, which begins. */
+export const setDone = (model: ReadModel, { card, set }: SetOfCard, done: Done): ApplyResult => {
   const { doneAt } = done;
   const settings = model.getSettings();
   if (settings === null) return refuse(REFUSAL_REASON.SettingsNotFound);
@@ -54,7 +60,7 @@ export const setDone = (
   const next = settings.restTimerEnabled ? restStarted(model, { card, set, left, doneAt }) : null;
   const { timer, endedRest } = allTimers(model);
   return applied([
-    ...setsOnDone(card, sets, set, { ...done, ...restTaken(model, doneAt) }).map((row) =>
+    ...rowsDone(model, { card, set, sets }, done).map((row) =>
       upsertRow(TABLE_NAME.WorkoutSets, row),
     ),
     // The rest that begins takes the row of the timer that ended.

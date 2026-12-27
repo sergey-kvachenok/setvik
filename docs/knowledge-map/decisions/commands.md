@@ -71,8 +71,10 @@ adds its rules here.
 - **A workout ends in one of two ways,** and one predicate says which (`hasDoneSet`,
   `packages/shared/src/workout/card-sets.ts`), for the button and for the appliers. With a done set it is
   finished: `FinishWorkout` carries the time of the tap, takes the exercises without a done set away with
-  their sets and leaves the undone sets of the others (requirements 5.5). It has no inverse. Without one it
-  is cancelled: `CancelWorkout` deletes it with its cards and their sets, and its inverse, `RestoreWorkout`,
+  their sets and leaves the undone sets of the others (requirements 5.5). A set that its timer had ended by
+  that time, though the write at 0 failed, is recorded first, by the same rows as `EndTimedSet` writes and
+  without a rest after it. It has no inverse. Without a done set it is cancelled: `CancelWorkout` deletes it
+  with its cards and their sets, and its inverse, `RestoreWorkout`,
   brings the rows back as they were. That one is refused while another workout runs, and once an own
   exercise of its cards was deleted. An end before the start is not written (`data-model.md`, "What a workout
   is stands apart from its times"): the applier says so with its changes (`APPLY_PROBLEM`), and the dispatch

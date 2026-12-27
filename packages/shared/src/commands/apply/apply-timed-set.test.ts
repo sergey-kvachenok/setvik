@@ -333,18 +333,66 @@ describe('while a set runs', () => {
     const add = { id: testUuid(399), workoutExerciseId: PLANK };
     expect(model.execute(makeCommand(COMMAND_KIND.AddWorkoutSet, add)).ok).toBe(true);
   });
+});
 
-  it('a finish takes the timer, and the set stays not done', () => {
-    const model = workoutOf();
+describe('«Завершить тренировку» while a set runs', () => {
+  const finish = (at: number) =>
+    makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(at) });
+  /** The first set was done at 25, and the time of the second begins at 65. */
+  const secondRuns = (timerMode: WorkoutExercise['timerMode']) => {
+    const model = workoutOf({ plank: { timerMode } });
     run(model, start());
     run(model, end(25));
-    run(model, start(SECOND, 30));
-    run(
-      model,
-      makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(40) }),
-    );
+    run(model, start(SECOND, 60));
+    return model;
+  };
+  /** What the workout keeps: the time, when it was done, and the rest before it. */
+  const kept = (model: MemoryModel) => {
+    expect(model.getRunningWorkout()).toBeNull();
     expect([model.getCurrentTimer(), model.getEndedRest()]).toEqual([null, null]);
-    expect(doneOf(model, SECOND)).toEqual([20, null]);
+    return model
+      .rows(WorkoutSets)
+      .map(({ id }) => id)
+      .sort()
+      .map((id) => [id, ...doneOf(model, id), ...restOf(model, id)]);
+  };
+
+  it.each([
+    ['at its 0', 85],
+    ['past it', 300],
+  ])('one the timer had ended is done as of 0, and no rest begins: %s', (_name, at) => {
+    const model = secondRuns('planned');
+    run(model, finish(at));
+    expect(kept(model)).toEqual([
+      [FIRST, 20, '2026-01-05T10:00:25.000Z', null, false],
+      [SECOND, 20, '2026-01-05T10:01:25.000Z', 35, false],
+      [THIRD, 20, null, null, false],
+    ]);
+  });
+
+  it.each([
+    ['one before its 0', 'planned', 84.9],
+    ['one past its plan in «До остановки»', 'until_stopped', 300],
+  ] as const)('%s stays not done', (_name, timerMode, at) => {
+    const model = secondRuns(timerMode);
+    run(model, finish(at));
+    expect(kept(model)).toEqual([
+      [FIRST, 20, '2026-01-05T10:00:25.000Z', null, false],
+      [SECOND, 20, null, null, false],
+      [THIRD, 20, null, null, false],
+    ]);
+  });
+
+  it('an exercise whose only done set is that one stays in the workout, and it is enough to finish', () => {
+    const model = workoutOf();
+    run(model, start());
+    run(model, finish(30));
+    expect(model.getWorkoutExercises(TEST_ID.Workout).map(({ id }) => id)).toEqual([PLANK]);
+    expect(kept(model)).toEqual([
+      [FIRST, 20, '2026-01-05T10:00:25.000Z', null, false],
+      [SECOND, 20, null, null, false],
+      [THIRD, 20, null, null, false],
+    ]);
   });
 });
 
