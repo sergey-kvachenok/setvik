@@ -49,17 +49,38 @@ const startSetsSchema = z
  * AddWorkoutExercise: the exercise, what its sets start with and where that is from (startSets). What else the
  * card keeps the applier takes from the library.
  */
+const newCardShape = {
+  ...workoutExerciseSchema.pick({ id: true, workoutId: true, numbersFrom: true }).shape,
+  ...namedExerciseShape,
+  sets: startSetsSchema,
+};
 export const addWorkoutExercisePayloadSchema = z
-  .strictObject({
-    ...workoutExerciseSchema.pick({ id: true, workoutId: true, numbersFrom: true }).shape,
-    ...namedExerciseShape,
-    sets: startSetsSchema,
-  })
+  .strictObject(newCardShape)
   .superRefine(keepsRowRules(NAMED_EXERCISE_RULES));
+
+/** ReplaceWorkoutExercise: the same, and the card it comes instead of. */
+export const replaceWorkoutExercisePayloadSchema = z
+  .strictObject({ ...newCardShape, replacedId: workoutExerciseSchema.shape.id })
+  .superRefine(keepsRowRules(NAMED_EXERCISE_RULES));
+
+const whichCard = workoutExerciseSchema.pick({ id: true }).shape;
+
+/** RemoveWorkoutExercise: which card. */
+export const removeWorkoutExercisePayloadSchema = z.strictObject(whichCard);
+
+/**
+ * TakeWorkoutNumbers: which card, the time in the history and its numbers, in the units they were recorded in.
+ * The id of each is for the set it makes where the card has none.
+ */
+export const takeWorkoutNumbersPayloadSchema = z.strictObject({
+  ...whichCard,
+  numbersFrom: workoutExerciseSchema.shape.numbersFrom.unwrap(),
+  sets: startSetsSchema,
+});
 
 /** ChangeWorkoutWeightStep: which card, and the choice in its unit. */
 export const changeWorkoutWeightStepPayloadSchema = z.strictObject({
-  ...workoutExerciseSchema.pick({ id: true }).shape,
+  ...whichCard,
   change: stepChangeSchema,
 });
 
@@ -91,16 +112,15 @@ export const restoreWorkoutSetPayloadSchema = z
 const storedCardSetSchema = workoutSetSchema.omit({ workoutExerciseId: true });
 
 /** A card as it is stored with its sets. */
-export const storedCardsSchema = z.array(
-  z
-    .strictObject({
-      ...workoutExerciseSchema.shape,
-      sets: z.array(
-        z.strictObject(storedCardSetSchema.shape).superRefine(keepsRowRules(WORKOUT_SET_RULES)),
-      ),
-    })
-    .superRefine(keepsRowRules(WORKOUT_EXERCISE_RULES)),
-);
+const storedCardSchema = z
+  .strictObject({
+    ...workoutExerciseSchema.shape,
+    sets: z.array(
+      z.strictObject(storedCardSetSchema.shape).superRefine(keepsRowRules(WORKOUT_SET_RULES)),
+    ),
+  })
+  .superRefine(keepsRowRules(WORKOUT_EXERCISE_RULES));
+export const storedCardsSchema = z.array(storedCardSchema);
 export type StoredCard = z.infer<typeof storedCardsSchema>[number];
 
 /** A stored card with its sets. */
@@ -111,6 +131,20 @@ export const storedCardOf = (
   ...workoutExerciseSchema.parse(card),
   sets: sets.map((set) => storedCardSetSchema.parse(set)),
 });
+
+/**
+ * RestoreWorkoutExercise: a card that was taken out or replaced, with its sets and the timer of one, as they
+ * were stored, and the card that came instead of it.
+ */
+export const restoreWorkoutExercisePayloadSchema = z
+  .strictObject({
+    card: storedCardSchema,
+    timer: storedTimersShape.timer,
+    replacedById: workoutExerciseSchema.shape.id.nullable(),
+  })
+  .refine(({ timer, card }) => isOfSets({ timer, endedRest: null }, card.sets), {
+    error: WRONG_TIMER_MESSAGE,
+  });
 
 const WRONG_CARD_WORKOUT_MESSAGE = 'wrong_card_workout';
 

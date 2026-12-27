@@ -4,6 +4,7 @@
 export * from './entry';
 export * from './past-times';
 export * from './card-sets';
+export * from './taken-numbers';
 export * from './turns';
 export * from './current-timer';
 export * from './rest';

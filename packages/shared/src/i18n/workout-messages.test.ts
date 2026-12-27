@@ -10,6 +10,8 @@ import {
   leavesWorkoutMessage,
   lockedBySetMessage,
   lockedMessage,
+  numbersFromMessage,
+  removedMessage,
   runningSetMessage,
   setLockedMessage,
   setsDoneMessage,
@@ -152,4 +154,27 @@ describe('what a deleted exercise takes from the running workout', () => {
   ] as const)('%s: %i done', (locale, done, said) => {
     expect(formatParam(locale, leavesWorkoutMessage(done))).toBe(said);
   });
+});
+
+describe('what is said of an exercise taken out of the workout', () => {
+  it.each([
+    ['ru', 0, 'Убрано: Планка'],
+    ['ru', 1, 'Убрано: Планка · 1 сделанный подход сохранится в истории'],
+    ['ru', 2, 'Убрано: Планка · 2 сделанных подхода сохранятся в истории'],
+    ['ru', 5, 'Убрано: Планка · 5 сделанных подходов сохранятся в истории'],
+    ['en', 1, 'Removed: Планка · 1 done set stays in the history'],
+    ['en', 2, 'Removed: Планка · 2 done sets stay in the history'],
+    ['pl', 1, 'Usunięto: Планка · 1 zrobiona seria zostanie w historii'],
+    ['pl', 2, 'Usunięto: Планка · 2 zrobione serie zostaną w historii'],
+    ['pl', 5, 'Usunięto: Планка · 5 zrobionych serii zostanie w historii'],
+  ] as const)('%s: %i done', (locale, done, said) => {
+    expect(formatParam(locale, removedMessage('Планка', done))).toBe(said);
+  });
+});
+
+it('a time the numbers may be taken from has its day, once there was one', () => {
+  const said = (day: string | null) =>
+    formatParam('ru', numbersFromMessage('last', day, '2026-12-27'));
+  expect(said('2026-12-01')).toBe('Как в прошлый раз, 1 дек');
+  expect(said(null)).toBe('Как в прошлый раз');
 });

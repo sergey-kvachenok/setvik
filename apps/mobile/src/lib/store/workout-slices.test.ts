@@ -35,6 +35,11 @@ describe('the workout in the store', () => {
     switchedOff: 0,
     timerBack: 0,
     ledOn: 0,
+    removed: 0,
+    replaced: 0,
+    broughtBack: 0,
+    stayedReplaced: 0,
+    taken: 0,
   };
   /** A workout from its start: random gestures, and after each the store is what the database gives. */
   const playWorkout = (seed: number): void => {
@@ -47,30 +52,60 @@ describe('the workout in the store', () => {
       Object.values(h.store.getState().workoutSetIds).map((ids) =>
         ids.map((id) => h.store.getState().workoutSets[id]?.position),
       );
+    /** The cards of the feed stand at 0..n-1 too; one taken out of it has no place. */
+    const cardPlaces = () =>
+      (h.store.getState().workoutExerciseIds[TEST_ID.Workout] ?? []).map(
+        (id) => h.store.getState().workoutExercises[id]?.position,
+      );
+    const standing = () => h.store.getState().workoutExerciseIds[TEST_ID.Workout] ?? [];
     let undo: ReturnType<typeof h.run>['inverse'] = null;
     for (let step = 0; step < 60; step += 1) {
       const n = 10_000 + step * 10;
-      const now = testIsoAt(step * 4);
-      const set = any(stored());
-      const toDo = any(stored().filter((one) => !isDone(one)));
+      const now = testIsoAt(step * 10);
+      const inFeed = stored().filter(({ workoutExerciseId: card }) => standing().includes(card));
+      const set = any(inFeed);
+      const toDo = any(inFeed.filter((one) => !isDone(one)));
       const beside = any(
-        stored().filter(
+        inFeed.filter(
           ({ workoutExerciseId: card }) => h.store.getState().workoutSetIds[card]?.length !== 1,
         ),
       );
       const { exercises: own, currentTimer: timer, settings } = h.store.getState();
       const exercises = Object.keys(own);
+      const offered = [...exercises, ...SLUGS, PLANK.slug];
       const locked = h.locked();
-      const gesture = pick(20);
+      // A rest that goes on by itself is rare: without a push it would seldom lead to a set.
+      const isInChain = isRestTimer(timer) && timer.goesOn;
+      const gesture = isInChain && pick(2) === 0 ? 17 : pick(21);
       if (undo !== null && gesture < 3) {
-        expect(h.dispatch(undo, { undoable: false }).ok).toBe(true);
+        const isOfCard = undo.kind === COMMAND_KIND.RestoreWorkoutExercise;
+        const result = h.dispatch(undo, { undoable: false });
+        // Only a set done in the card that came instead keeps a replaced one from coming back.
+        if (!result.ok) {
+          expect([isOfCard, result]).toMatchObject([true, { refusal: 'workout_set_done' }]);
+          seen.stayedReplaced += 1;
+        } else if (isOfCard) seen.broughtBack += 1;
         undo = null;
         if (timer === null && h.store.getState().currentTimer !== null) seen.timerBack += 1;
       } else if (gesture === 0 && exercises.length > 0) {
         undo = h.run(COMMAND_KIND.DeleteExercise, { id: exercises[0] ?? '' }).inverse;
       } else if (gesture < 3 || set === undefined) {
-        const offered = [...exercises, ...SLUGS, PLANK.slug];
         h.add(n, offered[pick(offered.length)] ?? '', 1 + pick(3));
+      } else if (gesture === 20) {
+        // One of the menu «⋯».
+        const item = pick(3);
+        const card = set.workoutExerciseId;
+        if (item === 0) {
+          undo = h.run(COMMAND_KIND.RemoveWorkoutExercise, { id: card }).inverse;
+          seen.removed += 1;
+        } else if (item === 1) {
+          undo = h.replace(n, card, offered[pick(offered.length)] ?? '', 1 + pick(3));
+          seen.replaced += 1;
+        } else {
+          const before = h.locked();
+          h.takeNumbers(n, card, 1 + pick(4));
+          if (h.locked() === before) seen.taken += 1;
+        }
       } else if (gesture < 5 && toDo !== undefined) {
         const { id } = toDo;
         if (toDo.timeSec === null)
@@ -124,7 +159,7 @@ describe('the workout in the store', () => {
       }
       seen.locked += h.locked() - locked;
       expectProjected(h);
-      for (const card of places()) expect(card).toEqual([...card.keys()]);
+      for (const card of [...places(), cardPlaces()]) expect(card).toEqual([...card.keys()]);
     }
   };
 
@@ -137,7 +172,7 @@ describe('the workout in the store', () => {
   );
 
   it('and every kind of gesture came up between them', () => {
-    expect(Math.min(...Object.values(seen))).toBeGreaterThan(0);
+    expect(Object.entries(seen).filter(([, times]) => times === 0)).toEqual([]);
   });
 
   it('a set changed or done leaves the objects of the other cards and sets', () => {
@@ -359,6 +394,50 @@ describe('the workout in the store', () => {
       expect(db.statements()).toBeLessThanOrEqual(10);
       expectProjected(h);
       expect(h.store.getState().workoutSetIds[testUuid(5_000)]).toEqual(before);
+    },
+  );
+
+  it.each([
+    [1, 2],
+    [20, 50],
+  ])(
+    'an exercise taken out, replaced or given other numbers is under a ceiling (%i cards, %i sets)',
+    (cards, sets) => {
+      const db = countingDb(openSettingsDb());
+      const h = runningApp(db);
+      h.add(5_000, SQUAT.slug, sets);
+      for (let card = 0; card < cards; card += 1) h.add(1_000 + card * 10, DEADLIFT.slug, 3);
+      h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(5_002), doneAt: TEST_NOW });
+      const counted = (gesture: () => ReturnType<typeof h.run>['inverse']) => {
+        db.reset();
+        const inverse = gesture();
+        const statements = db.statements();
+        expectProjected(h);
+        return { inverse, statements };
+      };
+      const undo = ({ inverse }: ReturnType<typeof counted>) => {
+        if (inverse === null) throw new Error('the gesture has no «Отменить»');
+        const { statements } = counted(() => {
+          expect(h.dispatch(inverse, { undoable: false }).ok).toBe(true);
+          return null;
+        });
+        return statements;
+      };
+      const id = testUuid(5_000);
+      const before = h.store.getState();
+      const remove = counted(() => h.run(COMMAND_KIND.RemoveWorkoutExercise, { id }).inverse);
+      expect(h.store.getState().workoutExerciseIds[TEST_ID.Workout]).toHaveLength(cards);
+      const removeBack = undo(remove);
+      expect(h.store.getState()).toEqual(before);
+      const replace = counted(() => h.replace(7_000, id, DEADLIFT.slug, sets));
+      const replaceBack = undo(replace);
+      expect(h.store.getState()).toEqual(before);
+      const take = counted(() => h.takeNumbers(8_000, id, sets));
+      expect(remove.statements).toBeLessThanOrEqual(26);
+      expect(removeBack).toBeLessThanOrEqual(27);
+      expect(replace.statements).toBeLessThanOrEqual(27);
+      expect(replaceBack).toBeLessThanOrEqual(31);
+      expect(take.statements).toBeLessThanOrEqual(14);
     },
   );
 

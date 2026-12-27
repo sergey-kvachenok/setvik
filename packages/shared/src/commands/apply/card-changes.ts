@@ -8,8 +8,11 @@ import { deleteRow, insertRow, upsertRow } from './row-change-builders';
 
 // A card that enters a workout or leaves it, with its sets.
 
-const moved = (cards: readonly WorkoutExercise[]): readonly RowChange[] =>
+/** The cards, and the sets of one, that do not stand where the list has them. */
+export const movedCards = (cards: readonly WorkoutExercise[]): readonly RowChange[] =>
   movedToPlace(cards).map((card) => upsertRow(TABLE_NAME.WorkoutExercises, card));
+export const movedSets = (sets: readonly WorkoutSet[]): readonly RowChange[] =>
+  movedToPlace(sets).map((set) => upsertRow(TABLE_NAME.WorkoutSets, set));
 
 /** A new card with its sets, each a whole row. */
 export const newCard = (
@@ -42,7 +45,7 @@ export const cardsRemoved = (
     changes: [
       ...sets.map(({ id }) => deleteRow(TABLE_NAME.WorkoutSets, id)),
       ...gone.map(({ id }) => deleteRow(TABLE_NAME.WorkoutExercises, id)),
-      ...moved(cards.filter((card) => !goes(card) && isPlaced(card))),
+      ...movedCards(cards.filter((card) => !goes(card) && isPlaced(card))),
     ],
     removed: gone.map((card) =>
       storedCardOf(
@@ -65,5 +68,5 @@ export const cardsRestored = (
     model.getWorkoutExercises(workoutId).filter(isStanding),
     back.map(({ card }) => card).filter(isStanding),
   );
-  return [...back.flatMap(({ card, sets }) => newCard(card, sets)), ...moved(cards)];
+  return [...back.flatMap(({ card, sets }) => newCard(card, sets)), ...movedCards(cards)];
 };

@@ -32,7 +32,7 @@ export const newExerciseSets = (newId: () => string): readonly PlannedSet[] =>
   Array.from({ length: NEW_SETS_COUNT }, () => newSet(newId()));
 
 /** Whether the sets are what an exercise nobody gave any has: as many, and nothing entered. */
-export const areNewSets = (sets: readonly PlannedSet[]): boolean =>
+export const areNewSets = (sets: readonly SetValues[]): boolean =>
   sets.length === NEW_SETS_COUNT &&
   sets.every((set) => SET_FIELDS.every((field) => set[field] === null));
 

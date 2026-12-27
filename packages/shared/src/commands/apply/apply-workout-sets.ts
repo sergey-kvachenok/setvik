@@ -7,9 +7,9 @@ import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier, Found } from './apply-result';
 import { changeableSetOf, standingCardOf } from './changeable-of';
-import { movedToPlace, placeAtEnd, withRowsBack } from './place-changes';
+import { movedSets } from './card-changes';
+import { placeAtEnd, withRowsBack } from './place-changes';
 import type { ReadModel } from './read-model';
-import type { RowChange } from './row-change';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 import { setDone } from './set-done';
 import {
@@ -92,9 +92,6 @@ export const applyAddWorkoutSet: Applier<typeof COMMAND_KIND.AddWorkoutSet> = (m
     }),
   ]);
 };
-
-const movedSets = (sets: readonly WorkoutSet[]): readonly RowChange[] =>
-  movedToPlace(sets).map((set) => upsertRow(TABLE_NAME.WorkoutSets, set));
 
 /** «Удалить» at a set, done or not, with the rest that follows it; the later ones close up. The only one
  * stays, and one that runs is stopped first. */

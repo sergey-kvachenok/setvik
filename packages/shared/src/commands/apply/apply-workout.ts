@@ -1,24 +1,20 @@
-import { setsAsRecorded } from '../../exercise/exercise-form';
-import type { SettingDefaults } from '../../exercise/exercise-settings';
 import { hasWeight } from '../../exercise/exercise-type';
 import { isWithinBounds } from '../../exercise/recorded-form';
 import { mayStepBy } from '../../exercise/step-change';
-import type { ExerciseFields, SetValues } from '../../model/exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { isStanding, NOT_DONE, WORKOUT_STATE, type WorkoutSet } from '../../model/workout';
-import { setNumbersOf } from '../../workout/card-sets';
-import { cardSettingsOf } from '../../workout/entry';
+import { WORKOUT_STATE, type WorkoutSet } from '../../model/workout';
+import { runningSetIdOf } from '../../workout/current-timer';
+import { setsTaking } from '../../workout/taken-numbers';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
-import { newCard } from './card-changes';
 import { changeableCardOf } from './changeable-of';
-import { openExerciseOf } from './library-exercise-of';
+import { newCardOf } from './new-card-of';
 import { placeAtEnd } from './place-changes';
-import { applied, insertRow, refuse, upsertRow } from './row-change-builders';
-import { runningWorkoutOf } from './running-workout-of';
+import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 
-// The running workout and its cards (requirements 5.1, 5.5); its sets: apply-workout-sets.ts. Which of the
+// The running workout and its cards (requirements 5.1, 5.5); its sets: apply-workout-sets.ts,
+// a card taken out or replaced: apply-workout-cards.ts. Which of the
 // gestures have an inverse: decisions/commands.md, "A workout is written by its gestures".
 
 /** «Пустая тренировка». One workout runs at a time; the table's unique index says the same. */
@@ -29,44 +25,47 @@ export const applyStartWorkout: Applier<typeof COMMAND_KIND.StartWorkout> = (mod
   return applied([insertRow(TABLE_NAME.Workouts, workout)]);
 };
 
-/** The sets of a new card: the start values read in its units, none of them done. */
-const cardSetsOf = (
-  exercise: ExerciseFields,
-  sets: readonly (SetValues & { readonly id: string })[],
-  defaults: SettingDefaults,
-): readonly Omit<WorkoutSet, 'workoutExerciseId'>[] =>
-  setsAsRecorded(exercise, sets, defaults).map((set, position) => ({
-    id: set.id,
-    position,
-    ...setNumbersOf(set),
-    ...NOT_DONE,
-  }));
-
 /** «+ Упражнение»: the exercise as the last card (requirements 5.5). */
 export const applyAddWorkoutExercise: Applier<typeof COMMAND_KIND.AddWorkoutExercise> = (
   model,
   command,
 ) => {
-  const { sets, ...card } = command.payload;
-  const running = runningWorkoutOf(model, card.workoutId);
-  if (!running.ok) return running;
-  const cards = model.getWorkoutExercises(card.workoutId);
-  if (cards.some(({ id }) => id === card.id)) return refuse(REFUSAL_REASON.WorkoutCardExists);
-  const defaults = model.getSettings();
-  if (defaults === null) return refuse(REFUSAL_REASON.SettingsNotFound);
-  const found = openExerciseOf(model, card);
+  const next = newCardOf(model, command.payload);
+  return next.ok ? applied(next.at(placeAtEnd(next.cards)).rows) : next;
+};
+
+/**
+ * «Как в прошлый раз», «Как в лучший раз» (requirements 3.2): each set that is not done takes the numbers of the
+ * set of the same place, read in the units of the card, and there are as many as that time had.
+ */
+export const applyTakeWorkoutNumbers: Applier<typeof COMMAND_KIND.TakeWorkoutNumbers> = (
+  model,
+  command,
+) => {
+  const { id, numbersFrom, sets: given } = command.payload;
+  const found = changeableCardOf(model, id);
   if (!found.ok) return found;
-  const { exercise } = found;
-  // A number of a field the exercise does not record is left out; one out of its bounds is never lost.
-  if (!sets.every((set) => isWithinBounds(exercise, set))) {
+  const { card } = found;
+  // The timer of another card was refused above, so a set that runs is of this one.
+  if (runningSetIdOf(model.getCurrentTimer()) !== null)
+    return refuse(REFUSAL_REASON.WorkoutSetRuns);
+  if (!given.every((set) => isWithinBounds(card, set))) {
     return refuse(REFUSAL_REASON.ValueNotRecorded);
   }
-  const row = {
-    ...card,
-    ...cardSettingsOf(exercise, defaults),
-    position: placeAtEnd(cards.filter(isStanding)),
-  };
-  return applied(newCard(row, cardSetsOf(exercise, sets, defaults)));
+  const sets = model.getWorkoutSets([id]);
+  const next = setsTaking(card, sets, given);
+  const isThere = ({ id: setId }: WorkoutSet) => sets.some((set) => set.id === setId);
+  return applied([
+    upsertRow(TABLE_NAME.WorkoutExercises, { ...card, numbersFrom }),
+    ...sets
+      .filter((set) => !next.some((left) => left.id === set.id))
+      .map((set) => deleteRow(TABLE_NAME.WorkoutSets, set.id)),
+    ...next.map((set) =>
+      isThere(set)
+        ? upsertRow(TABLE_NAME.WorkoutSets, set)
+        : insertRow(TABLE_NAME.WorkoutSets, set),
+    ),
+  ]);
 };
 
 /** «Шаг веса» in a workout (requirements 5.2): of this card only, never of the library. */

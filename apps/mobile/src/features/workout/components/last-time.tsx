@@ -1,7 +1,6 @@
-import { setsShown, stepInUse } from '@tally/shared/exercise';
 import { lastTimeMessage } from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID, type WorkoutExercise } from '@tally/shared/model';
-import { type PastTime, setsInPlaces } from '@tally/shared/workout';
+import { type PastTime, readInCard, setsInPlaces } from '@tally/shared/workout';
 import { memo } from 'react';
 import { View } from 'react-native';
 
@@ -33,9 +32,7 @@ export const LastTime = memo(function LastTime({ card, last, looks }: Props) {
   const { theme } = useTheme();
   const today = useAppStore((state) => selectRunningWorkout(state)?.localDay);
   if (today === undefined) return null;
-  const { weightUnit, distanceUnit } = card;
-  const units = { weightUnit, weightStep: stepInUse(card), distanceUnit };
-  const sets = setsInPlaces(setsShown(card, last.sets, units))
+  const sets = setsInPlaces(readInCard(card, last.sets))
     .map((set) => (set === null ? NO_NUMBER : setText(looks, set, locale)))
     .join(SET_SEPARATOR);
   const { side, bottom, gap } = theme.layout.workout.lastTime;

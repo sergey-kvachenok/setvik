@@ -58,6 +58,13 @@ export const WITH_DONE_SETS: CountedWord = {
   many: MESSAGE_KEY.WithDoneSetsMany,
 };
 
+/** What stays of a removed exercise: «1 сделанный подход сохранится», «2 сделанных подхода сохранятся». */
+export const KEPT_DONE_SETS: CountedWord = {
+  one: MESSAGE_KEY.KeptDoneSetsOne,
+  few: MESSAGE_KEY.KeptDoneSetsFew,
+  many: MESSAGE_KEY.KeptDoneSetsMany,
+};
+
 /** 2–4, 22–24, …, but not 12–14: the same in Russian and Polish. */
 const isFew = (count: number): boolean => {
   const units = count % 10;

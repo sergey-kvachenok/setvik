@@ -1,4 +1,6 @@
+import { setsShown } from '../exercise/exercise-form';
 import { picked } from '../exercise/exercise-parts';
+import { stepInUse } from '../exercise/exercise-settings';
 import {
   isWeightAdded,
   mayRecord,
@@ -28,6 +30,15 @@ export const withUnits = (
   reps,
   timeSec,
 });
+
+/** Numbers recorded at any time as the card shows them: in its units, a weight by its step. */
+export const readInCard = <S extends SetValues>(
+  card: CardSettings,
+  sets: readonly S[],
+): readonly S[] => {
+  const { weightUnit, distanceUnit } = card;
+  return setsShown(card, sets, { weightUnit, weightStep: stepInUse(card), distanceUnit });
+};
 
 /** Whether a set of the card may hold the numbers. */
 export const mayHold = (card: CardSettings, numbers: SetNumbers): boolean =>
