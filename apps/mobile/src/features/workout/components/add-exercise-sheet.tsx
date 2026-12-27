@@ -24,8 +24,10 @@ import {
   useGroupName,
   useLibrary,
 } from '@/features/library';
+import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 
+import { useCardName } from '../hooks/use-card';
 import { useEnterWorkout } from '../hooks/use-enter-workout';
 import { useFolds } from '../hooks/use-folds';
 import { offeredLists } from '../lib/offered';
@@ -42,17 +44,29 @@ type Section = {
 const NOTHING: readonly FoundExercise[] = [];
 const idOf = ({ id }: FoundExercise): string => id;
 
-type Props = { readonly workoutId: string; readonly onClose: () => void };
+type Props = {
+  readonly workoutId: string;
+  /** «Заменить упражнение»: the exercise the chosen one comes instead of; null: it is added. */
+  readonly replacedId: string | null;
+  readonly onClose: () => void;
+};
 
 /**
- * «Добавить упражнение» (requirements 5.5): the groups of the library, folded, or what a search finds in
- * them. A tap puts the exercise into the workout and closes the sheet; «Создать «…»» leaves it for the form
- * of a new one.
+ * «Добавить упражнение», and the same for «Заменить упражнение» (requirements 5.5): the groups of the library,
+ * folded, or what a search finds in them. A tap puts the exercise into the workout and closes the sheet;
+ * «Создать «…»» leaves it for the form of a new one.
  */
-const Offered = ({ library, workoutId, onClose }: Props & { readonly library: Library }) => {
+const Offered = ({
+  library,
+  workoutId,
+  replacedId,
+  onClose,
+}: Props & { readonly library: Library }) => {
   const t = useMessages();
+  const format = useFormatMessage();
   const nameOf = useGroupName();
-  const { add } = useEnterWorkout(workoutId);
+  const { add } = useEnterWorkout(workoutId, replacedId);
+  const replacedName = useCardName(replacedId ?? '');
   // The sheet goes away under the finger: a second fast tap is not for the workout.
   const oneAtATime = useContext(OneAtATimeContext);
   const [query, setQuery] = useState('');
@@ -85,7 +99,9 @@ const Offered = ({ library, workoutId, onClose }: Props & { readonly library: Li
   const create = (name: string) => {
     oneAtATime(() => {
       onClose();
-      router.push(APP_ROUTES.newWorkoutExercise({ workoutId, name }));
+      router.push(
+        APP_ROUTES.newWorkoutExercise({ workoutId, name, replacedId: replacedId ?? undefined }),
+      );
     });
   };
   return (
@@ -100,7 +116,9 @@ const Offered = ({ library, workoutId, onClose }: Props & { readonly library: Li
       header={
         <>
           <UiText size="sheetTitle" weight="heading" heading>
-            {t(MESSAGE_KEY.WorkoutAddTitle)}
+            {replacedId === null
+              ? t(MESSAGE_KEY.WorkoutAddTitle)
+              : format({ key: MESSAGE_KEY.WorkoutReplaceTitle, params: { name: replacedName } })}
           </UiText>
           <SearchField
             testID={WORKOUT_TEST_ID.AddSearch}

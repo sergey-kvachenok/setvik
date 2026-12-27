@@ -50,7 +50,7 @@ let m: Mounted;
 const hook: { current: ReturnType<typeof useEnterWorkout> | null } = { current: null };
 const { find } = gesturesOn(() => document.body);
 const Gestures = () => {
-  const enter = useEnterWorkout(TEST_ID.Workout);
+  const enter = useEnterWorkout(TEST_ID.Workout, null);
   useEffect(() => {
     hook.current = enter;
   }, [enter]);

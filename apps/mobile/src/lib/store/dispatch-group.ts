@@ -1,4 +1,4 @@
-import type { Command } from '@tally/shared/commands';
+import type { Command, ImplementedKind } from '@tally/shared/commands';
 import type { MessageRef } from '@tally/shared/i18n';
 
 import { ERROR_KIND } from '../errors/constants';
@@ -16,11 +16,19 @@ import { showToast, TOAST_KIND, type ToastRequest, type ToastStore } from './toa
 
 // One gesture that is several commands, and the toast's "Undo" of such a gesture. All or
 // nothing on the phone: they run inside one savepoint; a refusal, or a command without an
-// inverse in a group that has an "Undo", rolls the savepoint back (SQLite and the store) and shows
+// inverse in a group that has an "Undo" and does not name it, rolls the savepoint back (SQLite and the store) and shows
 // why.
 
 /** What the toast of an applied group says beside its "Undo"; or that it has neither. */
-type GroupOptions = { readonly message: MessageRef } | { readonly undoable: false };
+type GroupOptions =
+  | {
+      readonly message: MessageRef;
+      /** What the screen does once the "Undo" was applied. */
+      readonly onUndone?: () => void;
+      /** The command without an inverse whose rows the "Undo" leaves as they are, as the caller means it. */
+      readonly stays?: ImplementedKind;
+    }
+  | { readonly undoable: false };
 
 export type DispatchGroup = (
   inputs: readonly AnyDispatchInput[],
@@ -90,7 +98,7 @@ type GroupDeps = {
 export const createDispatchGroup =
   ({ dispatch, toasts, gesture, report }: GroupDeps): DispatchGroup =>
   (inputs, options) => {
-    const message = 'message' in options ? options.message : null;
+    const undo = 'message' in options ? options : null;
     const results: DispatchResult[] = [];
     const inverses: Command[] = [];
     const apply = (abort: () => never): void => {
@@ -100,7 +108,7 @@ export const createDispatchGroup =
         results.push(result);
         if (!result.ok) abort();
         else if (result.inverse !== null) inverses.unshift(result.inverse);
-        else if (message !== null) abort();
+        else if (undo !== null && input.kind !== undo.stays) abort();
       }
     };
     const isDone = (): boolean => {
@@ -125,6 +133,9 @@ export const createDispatchGroup =
         return result === undefined || result.ok ? ROLLED_BACK : result;
       });
     }
-    if (message !== null && inverses.length > 0) say({ kind: TOAST_KIND.Undo, message, inverses });
+    if (undo !== null && inverses.length > 0) {
+      const { message, onUndone } = undo;
+      say({ kind: TOAST_KIND.Undo, message, inverses, onUndone });
+    }
     return results;
   };

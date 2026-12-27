@@ -10,9 +10,18 @@ import { useCard, useCardName, useCardNote } from '../hooks/use-card';
 import { useMenuGestures } from '../hooks/use-menu-gestures';
 import { NumberChoice } from './number-choice';
 
-type Props = { readonly cardId: string; readonly onClose: () => void };
+type Props = {
+  readonly cardId: string;
+  readonly onClose: () => void;
+  /** «Заменить упражнение»: the sheet of the library comes in the place of this one. */
+  readonly onReplace: (cardId: string) => void;
+};
 
-const Menu = ({ card, onClose }: Pick<Props, 'onClose'> & { readonly card: WorkoutExercise }) => {
+const Menu = ({
+  card,
+  onClose,
+  onReplace,
+}: Omit<Props, 'cardId'> & { readonly card: WorkoutExercise }) => {
   const t = useMessages();
   const { menu } = useTheme().theme.layout.workout;
   const name = useCardName(card.id);
@@ -31,6 +40,14 @@ const Menu = ({ card, onClose }: Pick<Props, 'onClose'> & { readonly card: Worko
       <NumberChoice card={card} onTake={take} />
       <View style={{ gap: menu.actions.gap }}>
         <OutlinedButton
+          testID={WORKOUT_TEST_ID.Replace}
+          label={t(MESSAGE_KEY.WorkoutReplace)}
+          icon={ICON.Merge}
+          onPress={() => {
+            onReplace(card.id);
+          }}
+        />
+        <OutlinedButton
           testID={WORKOUT_TEST_ID.Remove}
           label={t(MESSAGE_KEY.WorkoutRemove)}
           icon={ICON.Trash}
@@ -43,7 +60,7 @@ const Menu = ({ card, onClose }: Pick<Props, 'onClose'> & { readonly card: Worko
 };
 
 /** «⋯» of an exercise in the running workout (requirements 5.5); nothing once the workout has it no more. */
-export const ExerciseMenu = ({ cardId, onClose }: Props) => {
+export const ExerciseMenu = ({ cardId, ...rest }: Props) => {
   const rows = useCard(cardId);
-  return rows === undefined ? null : <Menu card={rows.card} onClose={onClose} />;
+  return rows === undefined ? null : <Menu card={rows.card} {...rest} />;
 };

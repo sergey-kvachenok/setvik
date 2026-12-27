@@ -24,9 +24,9 @@ import { WorkoutEnd } from './workout-end';
 import { WorkoutFeed } from './workout-feed';
 import { WorkoutOver } from './workout-over';
 
-/** What is over the workout: «+ Упражнение», or «⋯» of an exercise. */
+/** What is over the workout: «+ Упражнение», «⋯» of an exercise, or what may come instead of it. */
 type OpenSheet =
-  { readonly kind: 'add' } | { readonly kind: 'menu'; readonly cardId: string } | null;
+  { readonly kind: 'add' } | { readonly kind: 'menu' | 'replace'; readonly cardId: string } | null;
 
 const TODAY = APP_ROUTES.tab(TAB.Today);
 
@@ -47,6 +47,14 @@ export const WorkoutScreen = () => {
     (cardId: string) => {
       oneAtATime(() => {
         if (takeFocusedField()) setSheet({ kind: 'menu', cardId });
+      });
+    },
+    [oneAtATime],
+  );
+  const openReplace = useCallback(
+    (cardId: string) => {
+      oneAtATime(() => {
+        setSheet({ kind: 'replace', cardId });
       });
     },
     [oneAtATime],
@@ -76,10 +84,15 @@ export const WorkoutScreen = () => {
         </FormScroll>
         <RestBar workoutId={workout.id} />
       </Screen>
-      {sheet?.kind === 'add' ? (
-        <AddExerciseSheet workoutId={workout.id} onClose={closeSheet} />
-      ) : null}
-      {sheet?.kind === 'menu' ? <ExerciseMenu cardId={sheet.cardId} onClose={closeSheet} /> : null}
+      {sheet === null ? null : sheet.kind === 'menu' ? (
+        <ExerciseMenu cardId={sheet.cardId} onClose={closeSheet} onReplace={openReplace} />
+      ) : (
+        <AddExerciseSheet
+          workoutId={workout.id}
+          replacedId={sheet.kind === 'replace' ? sheet.cardId : null}
+          onClose={closeSheet}
+        />
+      )}
     </OneAtATimeContext>
   );
 };

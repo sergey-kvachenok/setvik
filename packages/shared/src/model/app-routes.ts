@@ -36,7 +36,12 @@ export type LibraryGroup = MuscleGroup | typeof EXERCISE_TYPE.Cardio | typeof WI
 
 /** What the form of a new exercise opens with, and with what when it is for the running workout. */
 type NewExerciseParams = { readonly name?: string; readonly group?: GroupKey };
-type NewWorkoutExerciseParams = { readonly workoutId: string; readonly name: string };
+type NewWorkoutExerciseParams = {
+  readonly workoutId: string;
+  readonly name: string;
+  /** The exercise of the workout it comes instead of. */
+  readonly replacedId?: string | undefined;
+};
 
 const queryOf = (params: Readonly<Record<string, string | undefined>>): string => {
   const given = Object.entries(params).flatMap(([key, value]) =>

@@ -69,7 +69,9 @@ let db: ReturnType<typeof failingDb>;
 let m: Mounted;
 const { find, byTestId, all, tap, tapTwice, typeIn, enter } = gesturesOn(() => document.body);
 const openForm = (name: string) => {
-  m = mountWithToasts(<NewWorkoutExercise workoutId={TEST_ID.Workout} name={name} />);
+  m = mountWithToasts(
+    <NewWorkoutExercise workoutId={TEST_ID.Workout} name={name} replacedId={null} />,
+  );
 };
 const message = () => find(TOAST_TEST_ID)?.textContent;
 /** The own exercises, and the cards that came after the squat the workout begins with. */
@@ -195,7 +197,9 @@ describe('a workout that is over', () => {
       'is not there',
       () => {
         m.unmount();
-        m = mountWithToasts(<NewWorkoutExercise workoutId={testUuid(999)} name="Приседы" />);
+        m = mountWithToasts(
+          <NewWorkoutExercise workoutId={testUuid(999)} name="Приседы" replacedId={null} />,
+        );
       },
       LOCALE.En,
       'The workout is no longer running; nothing changed',
