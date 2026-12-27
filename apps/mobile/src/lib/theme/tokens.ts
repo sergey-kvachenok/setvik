@@ -428,7 +428,11 @@ export const LAYOUT = {
       sheet: { hintBottom: 14, libraryTop: 6 },
     },
     /** What stands around the exercise that a held one is joined with, and its name over the border. */
-    dropTarget: { border: 3, away: 3, label: { top: 12, right: 12, vertical: 2, side: 10 } },
+    dropTarget: {
+      border: 3,
+      away: 3,
+      label: { top: 12, right: 12, vertical: 2, side: 10, radius: 10 },
+    },
     /** The bar of the rest under what scrolls; `shares` are of the widths of its three buttons. */
     rest: {
       top: 10,

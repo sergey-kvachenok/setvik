@@ -8,7 +8,7 @@ import { framesInLines } from './frames-in-lines';
 import { useIsMotionReduced } from './reduced-motion';
 import { SortableCell, type SortableTouch } from './sortable-cell';
 import { SortingContext } from './sorting-context';
-import { useSorting } from './use-sorting';
+import { type Onto, useSorting } from './use-sorting';
 
 type Heights = ReadonlyMap<string, number>;
 
@@ -129,6 +129,8 @@ type Props = {
   readonly isLined: (over: string, under: string) => boolean;
   /** A drag ended over another order. The list goes on showing `ids`: an order that is not taken goes back. */
   readonly onReorder: (ids: readonly string[]) => void;
+  /** Which elements may be dropped onto another, what that does, and what is drawn over the one meant. */
+  readonly onto?: (Onto & { readonly renderTarget: (id: string) => ReactNode }) | undefined;
 };
 
 /**
@@ -136,7 +138,7 @@ type Props = {
  * phone puts them, so they may be of any heights, also of ones that change while the list is there or an element is
  * held; only a drag draws them elsewhere.
  */
-export const SortableColumn = ({ ids, renderItem, isLined, onReorder }: Props) => {
+export const SortableColumn = ({ ids, renderItem, isLined, onReorder, onto }: Props) => {
   const { hairline } = useTheme().theme.layout;
   // Nothing moves by itself before the phone has answered.
   const isMotionReduced = useIsMotionReduced() ?? true;
@@ -158,7 +160,14 @@ export const SortableColumn = ({ ids, renderItem, isLined, onReorder }: Props) =
     x: 0,
     y: (places.get(id) ?? 0) + (shifts.get(id) ?? 0),
   });
-  const { order, frames, liftedId, touch } = useSorting({ ids, measured, onReorder, drawnAt });
+  const { order, frames, liftedId, ontoId, touch } = useSorting({
+    ids,
+    measured,
+    onReorder,
+    onto,
+    drawnAt,
+  });
+  const target = ontoId === null ? undefined : frames.get(ontoId);
   const isLinedOver = (list: readonly string[], id: string): boolean => {
     const over = list[list.indexOf(id) - 1];
     return over !== undefined && isLined(over, id);
@@ -183,6 +192,22 @@ export const SortableColumn = ({ ids, renderItem, isLined, onReorder }: Props) =
           />
         );
       })}
+      {ontoId === null || target === undefined ? null : (
+        <View
+          pointerEvents="none"
+          // Over the lifted element, which hides the one it is held over. The list is at the top of the view around it.
+          style={{
+            position: 'absolute',
+            top: target.y,
+            left: 0,
+            right: 0,
+            height: target.height,
+            zIndex: 2,
+          }}
+        >
+          {onto?.renderTarget(ontoId)}
+        </View>
+      )}
     </SortingContext>
   );
 };

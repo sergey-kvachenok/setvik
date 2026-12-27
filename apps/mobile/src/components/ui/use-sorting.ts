@@ -4,6 +4,7 @@ import { useOnLeave } from '@/lib/navigation/use-on-leave';
 import { EDGE_SCROLL } from '@/lib/theme/tokens';
 
 import { DragScrollerContext } from './drag-scroller';
+import { type Drop, dropUnder } from './drop-under';
 import { createEdgeScrolling } from './edge-scrolling';
 import {
   type Frame,
@@ -20,6 +21,8 @@ type Held = {
   readonly from: readonly string[];
   /** The order if the finger went up now. */
   readonly order: readonly string[];
+  /** What it would be dropped onto then, instead of that order. */
+  readonly onto: string | null;
   /** The highest the list was since: were it lower, what scrolls it could move it under the finger. */
   readonly height: number;
 };
@@ -30,6 +33,8 @@ type Drag = Held & {
   readonly frame: Frame;
   readonly tile: LiftedTile;
   readonly start: { readonly finger: Point; readonly offset: number };
+  /** How far under the top of the element the finger took it; null until the phone has said it. */
+  readonly grip: number | null;
   readonly finger: Point;
   /** Further than a mere touch: only then the list may scroll by itself. */
   readonly hasMoved: boolean;
@@ -41,10 +46,17 @@ const travelOf = ({ start, finger }: Drag, offset: number): Point => ({
   y: finger.y - start.finger.y + offset - start.offset,
 });
 
+export type Onto = {
+  readonly isFor: (id: string) => boolean;
+  readonly onDrop: (id: string, onto: string) => void;
+};
+
 type Sorting = {
   readonly ids: readonly string[];
   readonly measured: Measured;
   readonly onReorder: (ids: readonly string[]) => void;
+  /** Which elements may be dropped onto another, and what that does; without it a drag only orders. */
+  readonly onto?: Onto | undefined;
   /** Where the layout draws an element that is not moved; without it every one at the start of the list. */
   readonly drawnAt?: (id: string) => Point;
 };
@@ -55,21 +67,35 @@ const isSameOrder = (a: readonly string[], b: readonly string[]): boolean =>
   a.every((id, at) => id === b[at]);
 
 /**
+ * What a release now would do. An element that may be dropped onto another goes by the finger, which is what
+ * the user points with, and by its middle until the phone has said where the finger took it; any other goes
+ * by its middle.
+ */
+const dropOf = (
+  { id, from, grip }: Pick<Drag, 'id' | 'from' | 'grip'>,
+  { top, middle }: { readonly top: number; readonly middle: Point },
+  { measured, onto }: Pick<Sorting, 'measured' | 'onto'>,
+): Drop =>
+  onto?.isFor(id) === true
+    ? dropUnder(from, { id, y: grip === null ? middle.y : top + grip }, measured)
+    : { order: orderUnder(from, { id, middle }, measured), onto: null };
+
+/**
  * A drag in a list: which element is lifted, and where every one is meanwhile. The state changes when the
  * order does, not when the finger moves or the list scrolls. `onReorder` is called once, when the finger
- * goes up over another order; after it the list shows `ids` again, which are the new order only when it
- * was taken. An element that gets another size meanwhile moves the others, and the drag goes on.
+ * goes up over another order, or `onto.onDrop` over another element; after it the list shows `ids` again,
+ * which are the new order only when it was taken. An element that gets another size meanwhile moves the others, and the drag goes on.
  */
-export const useSorting = ({ ids, measured, onReorder, drawnAt }: Sorting) => {
+export const useSorting = ({ ids, measured, onReorder, onto, drawnAt }: Sorting) => {
   const [held, setHeld] = useState<Held | null>(null);
   const lifted = held?.from === ids ? held : null;
   const order = lifted?.order ?? ids;
   const laid = useMemo(() => framesInLines(order, measured), [order, measured]);
   const height = Math.max(laid.height, lifted?.height ?? 0);
 
-  const latest = useRef({ ids, measured, onReorder, drawnAt, laid });
+  const latest = useRef({ ids, measured, onReorder, onto, drawnAt, laid });
   useEffect(() => {
-    latest.current = { ids, measured, onReorder, drawnAt, laid };
+    latest.current = { ids, measured, onReorder, onto, drawnAt, laid };
   });
   // The same drag for the touches and the frames, which may come faster than it is drawn.
   const drag = useRef<Drag | null>(null);
@@ -88,12 +114,12 @@ export const useSorting = ({ ids, measured, onReorder, drawnAt }: Sorting) => {
       // As large as it is by now: it may have changed since it was lifted.
       const size = framesInLines(from, latest.current.measured).frames.get(id) ?? frame;
       const middle = { x: place.x + size.width / 2, y: place.y + size.height / 2 };
-      const next = orderUnder(from, { id, middle }, latest.current.measured);
-      if (!isSameOrder(next, now.order)) {
+      const { order: next, onto } = dropOf(now, { top: place.y, middle }, latest.current);
+      if (!isSameOrder(next, now.order) || onto !== now.onto) {
         const tall = framesInLines(next, latest.current.measured).height;
         const height = Math.max(now.height, tall);
-        drag.current = { ...now, order: next, height };
-        setHeld({ id, from, order: next, height });
+        drag.current = { ...now, order: next, onto, height };
+        setHeld({ id, from, order: next, onto, height });
       }
       return true;
     };
@@ -122,8 +148,14 @@ export const useSorting = ({ ids, measured, onReorder, drawnAt }: Sorting) => {
         const frame = laid.frames.get(id);
         if (frame === undefined) return;
         const start = { finger, offset: scroller.offset() };
-        const lifted: Held = { id, from, order: from, height: laid.height };
-        drag.current = { ...lifted, frame, tile, start, finger, hasMoved: false };
+        const lifted: Held = { id, from, order: from, onto: null, height: laid.height };
+        const held: Drag = { ...lifted, frame, tile, start, grip: null, finger, hasMoved: false };
+        drag.current = held;
+        tile.measure((top) => {
+          // Of this drag only: the answer may come after another one began.
+          if (drag.current?.start === start)
+            drag.current = { ...drag.current, grip: finger.y - top };
+        });
         scroller.hold();
         setHeld(lifted);
       },
@@ -142,7 +174,9 @@ export const useSorting = ({ ids, measured, onReorder, drawnAt }: Sorting) => {
         const done = drag.current;
         end();
         if (done?.from !== latest.current.ids) return;
-        if (!isSameOrder(done.order, done.from)) latest.current.onReorder(done.order);
+        const { onReorder, onto } = latest.current;
+        if (done.onto !== null) onto?.onDrop(done.id, done.onto);
+        else if (!isSameOrder(done.order, done.from)) onReorder(done.order);
       },
       cancel: end,
       loseGrip: (id) => {
@@ -160,5 +194,12 @@ export const useSorting = ({ ids, measured, onReorder, drawnAt }: Sorting) => {
   }, [measured, touch]);
   // The app leaves the foreground, or the screen its place in front.
   useOnLeave(touch.cancel);
-  return { order, frames: laid.frames, height, liftedId: lifted?.id ?? null, touch };
+  return {
+    order,
+    frames: laid.frames,
+    height,
+    liftedId: lifted?.id ?? null,
+    ontoId: lifted?.onto ?? null,
+    touch,
+  };
 };

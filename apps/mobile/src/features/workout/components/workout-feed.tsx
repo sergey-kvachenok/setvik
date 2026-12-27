@@ -12,8 +12,10 @@ import { useBlocks } from '../hooks/use-blocks';
 import { useOpenCard } from '../hooks/use-open-card';
 import { useOpenPage } from '../hooks/use-open-page';
 import { useOrderCards } from '../hooks/use-order-cards';
+import { useSupersetGestures } from '../hooks/use-superset-gestures';
 import { useOpenedId } from '../hooks/workout-ui-store';
 import { selectOpenCardId } from '../lib/read-workout';
+import { DropTarget } from './drop-target';
 import { WorkoutBlock } from './workout-block';
 
 type Props = {
@@ -69,6 +71,13 @@ export const WorkoutFeed = ({ workoutId, onAdd, onMenu }: Props) => {
     (over: string, under: string) => isRow(over) && isRow(under),
     [isRow],
   );
+  const { join } = useSupersetGestures(workoutId);
+  // A superset is dragged only to another place: it joins nothing (requirements 5.6).
+  const onto = {
+    isFor: (id: string) => blockOf(id).length === 1,
+    onDrop: join,
+    renderTarget: (id: string) => <DropTarget isCard={!isRow(id)} />,
+  };
   return (
     <View>
       {ids.length > 0 ? null : (
@@ -84,7 +93,13 @@ export const WorkoutFeed = ({ workoutId, onAdd, onMenu }: Props) => {
           </UiText>
         </View>
       )}
-      <SortableColumn ids={ids} renderItem={renderBlock} isLined={isLined} onReorder={reorder} />
+      <SortableColumn
+        ids={ids}
+        renderItem={renderBlock}
+        isLined={isLined}
+        onReorder={reorder}
+        onto={onto}
+      />
       <View style={{ paddingTop: add.top, paddingBottom: add.bottom }}>
         <AddButton
           testID={WORKOUT_TEST_ID.Add}

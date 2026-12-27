@@ -1,6 +1,6 @@
 import { act, Fragment, type ReactNode, useEffect, useState } from 'react';
 import { Animated, Text } from 'react-native';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { layOut, measured } from '@/testing/layout';
 import { setReducedMotion } from '@/testing/reduced-motion';
@@ -50,7 +50,14 @@ const renderItem = (id: string, isLifted: boolean) => {
 
 /** Another list than the one that is shown, as after a change behind it. */
 let showOnly: (ids: string) => void;
-const List = ({ first }: { readonly first: string }) => {
+const dropped = vi.fn();
+/** Every element but «S» may be dropped onto another. */
+const onto = {
+  isFor: (id: string) => id !== 'S',
+  onDrop: dropped,
+  renderTarget: (id: string) => <Text testID="target">{id}</Text>,
+};
+const List = ({ first, isJoining }: { readonly first: string; readonly isJoining: boolean }) => {
   const [ids, setIds] = useState<readonly string[]>(() => first.split(''));
   useEffect(() => {
     showOnly = (next) => {
@@ -62,6 +69,7 @@ const List = ({ first }: { readonly first: string }) => {
       ids={ids}
       renderItem={renderItem}
       isLined={isLined}
+      onto={isJoining ? onto : undefined}
       onReorder={(next) => {
         if (taken(next)) setIds(next);
       }}
@@ -70,8 +78,8 @@ const List = ({ first }: { readonly first: string }) => {
 };
 
 let layAgain: () => void;
-const open = async (first: string) => {
-  m = mount(<List first={first} />);
+const open = async (first: string, isJoining = false) => {
+  m = mount(<List first={first} isJoining={isJoining} />);
   await measured();
   drawn.mockClear();
 };
@@ -306,4 +314,76 @@ it('draws nothing while the finger moves over the same order, and no other eleme
   drawn.mockClear();
   for (let move = 0; move < 20; move += 1) finger.by(0, 1);
   expect(drawn).not.toHaveBeenCalled();
+});
+
+describe('a list where an element may be dropped onto another', () => {
+  const target = () => m.container.querySelector('[data-testid="target"]');
+  beforeEach(() => {
+    dropped.mockReset();
+  });
+
+  it('marks the one the finger is over the middle of, which stands still, and drops onto it', async () => {
+    await open('abc', true);
+    const finger = drag(handle('a'));
+    // At the near edge of «b» nothing changes.
+    finger.by(0, 40);
+    expect([allSeen('abc'), target()]).toEqual([[40, 61, 122], null]);
+    finger.by(0, 20);
+    expect(allSeen('abc')).toEqual([60, 61, 122]);
+    expect(target()?.textContent).toBe('b');
+    finger.up();
+    expect(dropped).toHaveBeenCalledExactlyOnceWith('a', 'b');
+    expect(taken).not.toHaveBeenCalled();
+    expect([allSeen('abc'), target()]).toEqual([[0, 61, 122], null]);
+  });
+
+  it('past the middle the order changes, and the next one waits for the finger in its place', async () => {
+    await open('abc', true);
+    const finger = drag(handle('a'));
+    finger.by(0, 80);
+    expect([allSeen('bac'), target()]).toEqual([[0, 80, 122], null]);
+    finger.by(0, 42);
+    expect(target()?.textContent).toBe('c');
+    expect(allSeen('bac')).toEqual([0, 122, 122]);
+    finger.by(0, 20);
+    finger.up();
+    expect(order()).toEqual(['bca']);
+    expect(dropped).not.toHaveBeenCalled();
+  });
+
+  it('upwards the same', async () => {
+    await open('abc', true);
+    const finger = drag(handle('c'));
+    finger.by(0, -60);
+    expect(target()?.textContent).toBe('b');
+    finger.by(0, -20);
+    finger.up();
+    expect(order()).toEqual(['acb']);
+  });
+
+  it('a high one goes by the finger on its handle, not by its middle', async () => {
+    // The finger comes down at 500 of the page, 22 under the top of the element.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 478, 300, 400),
+    );
+    await open('Oab', true);
+    const finger = drag(handle(OPEN));
+    await measured();
+    finger.by(0, 255);
+    expect([allSeen('Oab'), target()]).toEqual([[255, 400, 461], null]);
+    // At 430 of the list, where the middle of «a» is.
+    finger.by(0, 153);
+    expect(target()?.textContent).toBe('a');
+    finger.up();
+    expect(dropped).toHaveBeenCalledExactlyOnceWith(OPEN, 'a');
+  });
+
+  it('one that is dropped onto nothing is dragged by its middle, as in a list without it', async () => {
+    await open('Sab', true);
+    const finger = drag(handle('S'));
+    finger.by(0, 31);
+    expect([allSeen('aSb'), target()]).toEqual([[0, 31, 122], null]);
+    finger.up();
+    expect(order()).toEqual(['aSb']);
+  });
 });

@@ -153,7 +153,8 @@ describe('a drag by ⠿', () => {
     ]);
     move(2, -1000);
     expect(shown()).toEqual(['Присед', 'Становая', 'ПЛАНКА']);
-    move(0, 40);
+    // Past the middle of the neighbour, where it would be joined with it (superset-drag.test.tsx).
+    move(0, 80);
     expect(shown()).toEqual(['Становая', 'Присед', 'ПЛАНКА']);
     expect(stored()).toEqual([
       [deadlift, 0],
