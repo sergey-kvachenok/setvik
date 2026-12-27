@@ -26,6 +26,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PART_TEST_ID, TOAST_TEST_ID } from '@/components/ui';
 import { DOUBLE_TAP_MS } from '@/components/ui/use-one-at-a-time';
+import { failingDb } from '@/lib/db/testing/failing-db';
+import { openSettingsDb } from '@/lib/store/testing/harness';
 import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
@@ -53,6 +55,7 @@ const HANG = makeExercise({
 });
 const ARCHIVED = { ...SQUAT, slug: 'front-squat' };
 
+let disk: ReturnType<typeof failingDb>;
 let app: AppHarness;
 let m: Mounted;
 const { find, byTestId, all, tap, tapTwice, typeIn } = gesturesOn(() => document.body);
@@ -62,7 +65,8 @@ const shownIds = () => all(OFFERED).map(({ dataset }) => dataset.testid?.slice(O
 
 beforeEach(() => {
   restartIds();
-  app = startAppHarness(makeCatalog(1, SQUAT, DEADLIFT, PLANK, ARCHIVED));
+  disk = failingDb(openSettingsDb());
+  app = startAppHarness(makeCatalog(1, SQUAT, DEADLIFT, PLANK, ARCHIVED), disk);
   app.seed({
     [TABLE_NAME.UserSettings]: [makeSettings()],
     [TABLE_NAME.Workouts]: [makeWorkout()],
@@ -171,6 +175,15 @@ it('a tap puts the exercise into the workout once, closes the sheet and opens it
   expect(card.contains(byTestId(WORKOUT_TEST_ID.Set))).toBe(true);
   expect(card.textContent).toContain('Приседания с паузой');
   expect(byTestId(TOAST_TEST_ID).textContent).toContain('Добавлено: Приседания с паузой');
+});
+
+it('one that is refused is said over the workout and not under the sheet, and nothing is added', () => {
+  tap(FoldAll);
+  disk.failOnce(`INTO ${TABLE_NAME.WorkoutSets}`);
+  tap(offered(PAUSED.id));
+  expect(find(AddSheet)).toBeNull();
+  expect(byTestId(TOAST_TEST_ID).textContent).toBe('Не получилось, ничего не изменено');
+  expect(app.rows(TABLE_NAME.WorkoutExercises)).toEqual([]);
 });
 
 it('an exercise of the catalog nobody set starts with one empty set', () => {
