@@ -10,3 +10,7 @@ version = '1'
 android {
   namespace "app.tally.nativeshared"
 }
+
+dependencies {
+  implementation "androidx.core:core-ktx:1.17.0"
+}

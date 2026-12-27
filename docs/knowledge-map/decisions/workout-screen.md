@@ -291,6 +291,11 @@ The question of requirements 5.8 and the pause in its stead are one Android noti
   The screen waits for the rows and for the 0s that passed, takes the answer once (`useAnsweredEnd`,
   `apps/mobile/src/features/workout/hooks/use-answered-end.ts`), and opens the sheet, or cancels at once a workout with
   nothing to record.
+- **A link of a notification is followed once, by a killed app too** (`LinksPackage.kt`, `modules/native-shared`). Without
+  it the tap was lost, or an earlier answer was given again, when Android made the activity of a killed app anew: Expo
+  drops a link that comes before the app is loaded, and Android keeps the one the activity was first opened by.
+- **«Отменить» of a finish or a cancel** gives the workout back with its last action, so the phone is told of the same
+  question again, and a button that was left from before answers it.
 - **The lock screen shows it whole**, for «Продолжить» to be there: it says a time and no more. Once it names the
   workout (step 10), that is to be weighed again.
 - **Its texts are made when it is told.** The clock and the zone they were made for stay in them until the app is
