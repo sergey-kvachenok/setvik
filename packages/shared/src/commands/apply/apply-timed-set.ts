@@ -1,5 +1,5 @@
 import { hasTime } from '../../exercise/exercise-type';
-import { isRestTimer } from '../../model/current-timer';
+import { isRestTimer, isSetTimer } from '../../model/current-timer';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import type { WorkoutExercise } from '../../model/workout';
 import { isDone } from '../../workout/card-sets';
@@ -8,6 +8,7 @@ import {
   canBeStarted,
   endedByStop,
   endedBySwitch,
+  endedByTimer,
   setStarted,
   type TimedEnd,
   timedRunOf,
@@ -35,17 +36,27 @@ export const applyStartTimedSet: Applier<typeof COMMAND_KIND.StartTimedSet> = (m
   if (runningSetIdOf(timer) === id) return refuse(REFUSAL_REASON.WorkoutSetRuns);
   if (isDone(set)) return refuse(REFUSAL_REASON.WorkoutSetDone);
   if (!canBeStarted(set)) return refuse(REFUSAL_REASON.WorkoutSetIncomplete);
+  const settings = model.getSettings();
+  if (settings === null) return refuse(REFUSAL_REASON.SettingsNotFound);
   return applied([
     ...(isRestTimer(timer) ? restEndedAt(timer, startedAt) : []),
-    upsertRow(TABLE_NAME.CurrentTimer, setStarted(id, startedAt)),
+    upsertRow(TABLE_NAME.CurrentTimer, setStarted(id, startedAt, settings.restTimerEnabled)),
   ]);
 };
 
-/** The set after its timer: done with the time it took, or still to be done. */
-const settled = (model: ReadModel, found: SetOfCard, end: TimedEnd): ApplyResult =>
-  end.isRecorded
-    ? setDone(model, found, { doneAt: end.doneAt, timeSec: end.timeSec })
-    : applied(currentTimerRemoved(model));
+/**
+ * The set after its timer: done with the time it took, or still to be done. `byItself`: not by «Стоп», so
+ * «По таймеру» goes on, unless its chain was stopped.
+ */
+const settled = (
+  model: ReadModel,
+  found: SetOfCard,
+  { end, byItself }: { readonly end: TimedEnd; readonly byItself: boolean },
+): ApplyResult => {
+  if (!end.isRecorded) return applied(currentTimerRemoved(model));
+  const goesOn = byItself && model.getCurrentTimer()?.goesOn === true;
+  return setDone(model, found, { doneAt: end.doneAt, timeSec: end.timeSec, goesOn });
+};
 
 /** «Стоп», and «По таймеру» at 0 however late that is seen: `endedAt` is when, not what is recorded. */
 export const applyEndTimedSet: Applier<typeof COMMAND_KIND.EndTimedSet> = (model, command) => {
@@ -54,7 +65,18 @@ export const applyEndTimedSet: Applier<typeof COMMAND_KIND.EndTimedSet> = (model
   if (!found.ok) return found;
   const run = timedRunOf(model.getCurrentTimer(), found.set, found.card);
   if (run === null) return refuse(REFUSAL_REASON.TimedSetNotFound);
-  return settled(model, found, endedByStop(run, endedAt));
+  return settled(model, found, {
+    end: endedByStop(run, endedAt),
+    byItself: endedByTimer(run, endedAt) !== null,
+  });
+};
+
+/** The timer of a set goes, and nothing is recorded: its signals broke off while the app was closed. */
+export const applyDropTimedSet: Applier<typeof COMMAND_KIND.DropTimedSet> = (model, command) => {
+  const timer = model.getCurrentTimer();
+  return isSetTimer(timer) && timer.setId === command.payload.id
+    ? applied(currentTimerRemoved(model))
+    : refuse(REFUSAL_REASON.TimedSetNotFound);
 };
 
 /** How the switch to another mode ends the set of the card that runs; null: there is none, or it runs on. */
@@ -85,6 +107,6 @@ export const applyChangeWorkoutTimerMode: Applier<typeof COMMAND_KIND.ChangeWork
   const changed = upsertRow(TABLE_NAME.WorkoutExercises, card);
   const ended = endOfSwitch(model, found.card, [timerMode, changedAt]);
   if (ended === null) return applied([changed]);
-  const result = settled(model, { card, set: ended.set }, ended.end);
+  const result = settled(model, { card, set: ended.set }, { end: ended.end, byItself: true });
   return result.ok ? applied([changed, ...result.changes]) : result;
 };

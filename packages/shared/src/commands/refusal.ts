@@ -48,6 +48,8 @@ export const REFUSAL_REASON = {
   RestNotFound: 'rest_not_found',
   /** The set to end does not run any more. */
   TimedSetNotFound: 'timed_set_not_found',
+  /** The timer the gesture is about does not run any more. */
+  TimerNotFound: 'timer_not_found',
   /** The exercise records no such number, or not in these bounds; the same of a weight step. */
   ValueNotRecorded: 'value_not_recorded',
   /** Sets the exercise does not record, or the group of an exercise that has none. */

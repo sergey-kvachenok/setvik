@@ -25,13 +25,21 @@ export type TimedRun = {
 /** Whether a set can be started: only one with a planned time. */
 export const canBeStarted = ({ timeSec }: Pick<WorkoutSet, 'timeSec'>): boolean => timeSec !== null;
 
-/** The timer of a set whose «Старт» was tapped at `startedAt`. */
-export const setStarted = (setId: string, startedAt: string): SetTimer => ({
+/** The timer of a set whose time begins at `startsAt`. */
+export const setBegun = (setId: string, startsAt: string, goesOn: boolean): SetTimer => ({
   id: ONLY_ROW.Phone,
   setId,
   restEndsAt: null,
-  setStartsAt: movedBy(startedAt, SET_PREPARATION_SEC),
+  setStartsAt: startsAt,
+  goesOn,
 });
+
+/**
+ * The timer of a set whose «Старт» was tapped at `startedAt`. It begins a chain, which goes on through rests
+ * only: with «Таймер отдыха» off there is none.
+ */
+export const setStarted = (setId: string, startedAt: string, isRestOn: boolean): SetTimer =>
+  setBegun(setId, movedBy(startedAt, SET_PREPARATION_SEC), isRestOn);
 
 /** How the set of the card is timed; null: the timer is not of that set. */
 export const timedRunOf = (

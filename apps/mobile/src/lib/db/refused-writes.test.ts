@@ -63,6 +63,7 @@ describe('a value outside its domain is refused', () => {
   eachOf([
     ['a word that is not on the list', "UPDATE user_settings SET theme = 'neon'"],
     ['a flag that is neither on nor off', 'UPDATE user_settings SET rest_timer_enabled = 2'],
+    ['a timer that neither goes on by itself nor does not', `${TIMER} goes_on = 2`],
     ['a rest shorter than the shortest', REST, 4],
     ['a rest below none', REST, -1],
     ['a rest with a part of a second', REST, 90.5],

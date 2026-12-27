@@ -79,6 +79,12 @@ export const hasSetToDo = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean
 export const isCardDone = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean =>
   sets.length > 0 && !hasSetToDo(sets);
 
+/** The sets with the changed ones in their places. */
+export const withChangedSets = (
+  sets: readonly WorkoutSet[],
+  changed: readonly WorkoutSet[],
+): readonly WorkoutSet[] => sets.map((set) => changed.find(({ id }) => id === set.id) ?? set);
+
 /**
  * The sets that change when `set` of the card is done (requirements 5.2): that one, and the later ones that
  * are not done and have nothing where it has a number. An added weight nobody entered passes on to none.

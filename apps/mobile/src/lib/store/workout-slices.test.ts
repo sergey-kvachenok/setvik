@@ -1,6 +1,12 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
 import { chosenOwnStep, chosenStep } from '@tally/shared/exercise';
-import { isRestTimer, SET_TIMER_MODE, type SetTimerMode, TABLE_NAME } from '@tally/shared/model';
+import {
+  isRestTimer,
+  isSetTimer,
+  SET_TIMER_MODE,
+  type SetTimerMode,
+  TABLE_NAME,
+} from '@tally/shared/model';
 import { isDone } from '@tally/shared/workout';
 import {
   DEADLIFT,
@@ -21,7 +27,15 @@ import { EXERCISES, runningApp, SLUGS } from './testing/running-app';
 
 describe('the workout in the store', () => {
   /** What has to come up among the random gestures of all the workouts. */
-  const seen = { locked: 0, ended: 0, recorded: 0, timed: 0, switchedOff: 0, timerBack: 0 };
+  const seen = {
+    locked: 0,
+    ended: 0,
+    recorded: 0,
+    timed: 0,
+    switchedOff: 0,
+    timerBack: 0,
+    ledOn: 0,
+  };
   /** A workout from its start: random gestures, and after each the store is what the database gives. */
   const playWorkout = (seed: number): void => {
     const h = runningApp();
@@ -95,12 +109,16 @@ describe('the workout in the store', () => {
         if (timer !== null && h.store.getState().currentTimer === null) seen.switchedOff += 1;
       } else if (isRestTimer(timer)) {
         const { setId } = timer;
-        if (gesture === 15) h.run(COMMAND_KIND.MoveRestEnd, { setId, bySec: 15 });
+        const bySec = pick(2) === 0 ? 15 : -15;
+        if (gesture === 15) h.run(COMMAND_KIND.MoveRestEnd, { setId, bySec, movedAt: now });
+        else if (gesture === 16) h.run(COMMAND_KIND.StopTimerChain, { setId });
         else h.run(COMMAND_KIND.EndRest, { setId, endedAt: now });
-        seen.ended += gesture === 15 ? 0 : 1;
+        seen.ended += gesture > 16 ? 1 : 0;
+        if (isSetTimer(h.store.getState().currentTimer)) seen.ledOn += 1;
       } else if (timer !== null) {
         const { setId: id } = timer;
-        h.run(COMMAND_KIND.EndTimedSet, { id, endedAt: now });
+        if (gesture === 15) h.run(COMMAND_KIND.DropTimedSet, { id });
+        else h.run(COMMAND_KIND.EndTimedSet, { id, endedAt: now });
         const after = h.store.getState().workoutSets[id];
         if (after !== undefined && isDone(after)) seen.timed += 1;
       }
@@ -172,7 +190,9 @@ describe('the workout in the store', () => {
             change: chosenStep(1),
           }),
         ),
-        moveRest: counted(() => h.run(COMMAND_KIND.MoveRestEnd, { setId: id, bySec: 15 })),
+        moveRest: counted(() =>
+          h.run(COMMAND_KIND.MoveRestEnd, { setId: id, bySec: 15, movedAt: TEST_NOW }),
+        ),
         endRest: counted(() => h.run(COMMAND_KIND.EndRest, { setId: id, endedAt: testIsoAt(20) })),
         next: counted(() =>
           h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(1_002), doneAt: testIsoAt(30) }),
@@ -225,6 +245,9 @@ describe('the workout in the store', () => {
         startAfterRest: counted(() => start(second, 60)),
         switchBefore: counted(() => switchTo(SET_TIMER_MODE.UntilStopped, 70)),
         switchPast: counted(() => switchTo(SET_TIMER_MODE.Planned, 100)),
+        leadOn: counted(() =>
+          h.run(COMMAND_KIND.EndRest, { setId: second, endedAt: testIsoAt(400) }),
+        ),
       };
       const done = [first, second].map((id) => h.store.getState().workoutSets[id]?.timeSec);
       expect(done).toEqual([20, 35]);
@@ -245,6 +268,10 @@ describe('the workout in the store', () => {
       [`insert ${CurrentTimer}`]: 1,
     });
     expect(written(few.switchBefore)).toEqual({ [`insert ${WorkoutExercises}`]: 1 });
+    expect(written(few.leadOn)).toEqual({
+      [`insert ${EndedRest}`]: 1,
+      [`insert ${CurrentTimer}`]: 1,
+    });
     expect(written(few.switchPast)).toEqual({
       [`insert ${WorkoutExercises}`]: 1,
       [`insert ${WorkoutSets}`]: 1,

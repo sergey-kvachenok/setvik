@@ -85,7 +85,7 @@ adds its rules here.
   `packages/shared/src/commands/apply/set-done.ts`): the set takes the rest before it, and the next one takes
   the row of the timer that ended. None begins while «Таймер отдыха» is off, for a planned rest of none and after the
   last set to do of the workout. `EditWorkoutSet` of a done set touches no rest.
-  - `MoveRestEnd` («−15 с», «+15 с») and `EndRest` («Начать подход», with the time of the tap) name the set
+  - `MoveRestEnd` («−15 с», «+15 с») and `EndRest` («Начать подход») carry the time of the tap and name the set
     the rest follows, so a late tap never reaches the rest after it. Neither has an inverse: the requirements
     give them no «Отменить».
   - What takes a set along takes the timer and the ended rest of that set, and carries their rows in its inverse
@@ -109,9 +109,20 @@ adds its rules here.
     recorded stays to be done, and the rest before it waits for the next «Старт».
   - `ChangeWorkoutTimerMode` carries the time of the tap too: «По таймеру» past the plan ends the set in the same
     command. What happens at 0 is read from the card then, not at «Старт».
+  - `DropTimedSet` takes the timer of a set away and records nothing: its signals broke off while the app was
+    closed (requirements 5.4), so nobody knows how it went.
   - None of them has an inverse: the requirements give them no «Отменить».
   - While a set runs, its planned time cannot be edited and it cannot be deleted, its other numbers can be
     entered, and the other sets of its card refuse every command but a restore.
+- **«По таймеру» goes on one command at a time** (requirements 5.4; what follows what:
+  `packages/shared/src/workout/timer-chain.ts`). `EndTimedSet` begins the rest, or without one the next set, and
+  `EndRest` ends it and begins the next set in one transaction. At its own end the rest takes that end, not the
+  time it was seen at, so an app that was closed writes the rows that an open one does. Whether the timer goes
+  on is `goesOn` in its row; whether the next set begins by itself is asked of the card when the rest ends.
+  - «Старт» begins a chain while «Таймер отдыха» is on, and nothing else does. «Стоп», the setting switched off
+    and `StopTimerChain` end it for good; the timer that runs goes on. The app sends the last one as the sheet
+    of the finish opens, at the end of a rest that did not lead on, and when signals broke off.
+  - `MoveRestEnd` and `EndRest` during such a rest begin the next set at the tap.
 - **The weight step of a workout is of its card.** `ChangeWorkoutWeightStep` carries one choice of the row
   «Шаг веса» (`StepChange`, `packages/shared/src/exercise/step-change.ts`), which the form of an exercise
   applies to its settings (`withStepChange`) and a workout to the card; the library never follows. A card

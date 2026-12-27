@@ -18,9 +18,14 @@ import {
   renameGroupPayloadSchema,
   unarchiveGroupPayloadSchema,
 } from './groups';
-import { endRestPayloadSchema, moveRestEndPayloadSchema } from './rest';
+import {
+  endRestPayloadSchema,
+  moveRestEndPayloadSchema,
+  stopTimerChainPayloadSchema,
+} from './rest';
 import {
   changeWorkoutTimerModePayloadSchema,
+  dropTimedSetPayloadSchema,
   endTimedSetPayloadSchema,
   startTimedSetPayloadSchema,
 } from './timed-set';
@@ -74,8 +79,10 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.RestoreWorkoutSet]: restoreWorkoutSetPayloadSchema,
   [COMMAND_KIND.StartTimedSet]: startTimedSetPayloadSchema,
   [COMMAND_KIND.EndTimedSet]: endTimedSetPayloadSchema,
+  [COMMAND_KIND.DropTimedSet]: dropTimedSetPayloadSchema,
   [COMMAND_KIND.MoveRestEnd]: moveRestEndPayloadSchema,
   [COMMAND_KIND.EndRest]: endRestPayloadSchema,
+  [COMMAND_KIND.StopTimerChain]: stopTimerChainPayloadSchema,
 } as const;
 
 export type ImplementedKind = keyof typeof COMMAND_PAYLOADS;

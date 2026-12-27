@@ -222,6 +222,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   set_id TEXT NOT NULL CHECK (typeof(set_id) = 'text' AND length(CAST(set_id AS BLOB)) = length(set_id) AND (set_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR set_id GLOB '00000000-0000-0000-0000-000000000000' OR set_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
   rest_ends_at TEXT CHECK (rest_ends_at IS NULL OR (typeof(rest_ends_at) = 'text' AND rest_ends_at GLOB '[0-9][0-9][0-9][0-9]-*' AND rest_ends_at >= '0001-01-01T00:00:00.000Z' AND rest_ends_at IS strftime('%Y-%m-%dT%H:%M:%fZ', rest_ends_at, '+0 seconds'))),
   set_starts_at TEXT CHECK (set_starts_at IS NULL OR (typeof(set_starts_at) = 'text' AND set_starts_at GLOB '[0-9][0-9][0-9][0-9]-*' AND set_starts_at >= '0001-01-01T00:00:00.000Z' AND set_starts_at IS strftime('%Y-%m-%dT%H:%M:%fZ', set_starts_at, '+0 seconds'))),
+  goes_on INTEGER NOT NULL CHECK (goes_on IN (0, 1)),
   CHECK ((rest_ends_at IS NOT NULL) + (set_starts_at IS NOT NULL) = 1),
   FOREIGN KEY (set_id) REFERENCES workout_sets (id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
 );`,

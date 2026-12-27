@@ -44,7 +44,10 @@ it('runs on with the same end, moved too, and is recorded exactly after «Нач
   let app = begin();
   complete(app, FIRST, 10);
   app = expectKept(app, rest(FIRST, 100));
-  app.run({ kind: COMMAND_KIND.MoveRestEnd, payload: { setId: FIRST, bySec: 15 } });
+  app.run({
+    kind: COMMAND_KIND.MoveRestEnd,
+    payload: { setId: FIRST, bySec: 15, movedAt: testIsoAt(20) },
+  });
   app = expectKept(app, rest(FIRST, 115));
   app.run({ kind: COMMAND_KIND.EndRest, payload: { setId: FIRST, endedAt: testIsoAt(140) } });
   app = expectKept(app, { currentTimer: null });

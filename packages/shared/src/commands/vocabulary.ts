@@ -33,6 +33,8 @@ export const COMMAND_KIND = {
   RestoreWorkoutSet: 'RestoreWorkoutSet',
   StartTimedSet: 'StartTimedSet',
   EndTimedSet: 'EndTimedSet',
+  DropTimedSet: 'DropTimedSet',
   MoveRestEnd: 'MoveRestEnd',
   EndRest: 'EndRest',
+  StopTimerChain: 'StopTimerChain',
 } as const;

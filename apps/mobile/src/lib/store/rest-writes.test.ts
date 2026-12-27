@@ -61,7 +61,7 @@ it('a button of the rest leaves the objects of the sets and the cards', () => {
   h.add(300, SQUAT.slug, 2);
   h.run(COMMAND_KIND.CompleteWorkoutSet, { id: FIRST, doneAt: TEST_NOW });
   const before = h.store.getState();
-  h.run(COMMAND_KIND.MoveRestEnd, { setId: FIRST, bySec: 15 });
+  h.run(COMMAND_KIND.MoveRestEnd, { setId: FIRST, bySec: 15, movedAt: TEST_NOW });
   expect(h.store.getState().currentTimer).toMatchObject({ restEndsAt: testIsoAt(105) });
   h.run(COMMAND_KIND.EndRest, { setId: FIRST, endedAt: testIsoAt(5) });
   const after = h.store.getState();

@@ -14,7 +14,10 @@ export const useRestGestures = (setId: string) => {
       move: (bySec: PayloadOf<typeof COMMAND_KIND.MoveRestEnd>['bySec']) => {
         oneAtATime(
           () => {
-            gesture({ kind: COMMAND_KIND.MoveRestEnd, payload: { setId, bySec } });
+            gesture({
+              kind: COMMAND_KIND.MoveRestEnd,
+              payload: ({ now }) => ({ setId, bySec, movedAt: now }),
+            });
           },
           { isRepeated: true },
         );

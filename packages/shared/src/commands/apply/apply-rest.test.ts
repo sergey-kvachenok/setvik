@@ -87,7 +87,7 @@ const complete = (id: string, at: number) =>
 const begin = (setId: string, at: number) =>
   makeCommand(COMMAND_KIND.EndRest, { setId, endedAt: testIsoAt(at) });
 const move = (setId: string, bySec: -15 | 15) =>
-  makeCommand(COMMAND_KIND.MoveRestEnd, { setId, bySec });
+  makeCommand(COMMAND_KIND.MoveRestEnd, { setId, bySec, movedAt: testIsoAt(1) });
 const remove = (id: string) => makeCommand(COMMAND_KIND.DeleteWorkoutSet, { id });
 const timer = (restTimerEnabled: boolean) =>
   makeCommand(COMMAND_KIND.UpdateSettings, { restTimerEnabled });
@@ -110,6 +110,7 @@ describe('«Готово»', () => {
       setId: set(0, 0),
       restEndsAt: testIsoAt(100),
       setStartsAt: null,
+      goesOn: false,
     });
     expect(restOf(model, set(0, 0))).toEqual([null, false]);
   });
@@ -206,9 +207,17 @@ describe('«−15 с» and «+15 с»', () => {
     expect(model.getCurrentTimer()?.restEndsAt).toBe(testIsoAt(190));
   });
 
+  it('past now leave an ordinary rest over, until «Начать подход»', () => {
+    const model = workoutOf();
+    run(model, complete(set(0, 0), -80));
+    run(model, move(set(0, 0), -15));
+    expect(model.getCurrentTimer()?.restEndsAt).toBe(testIsoAt(-5));
+    expect(model.getEndedRest()).toBeNull();
+  });
+
   it('take no other step', () => {
     for (const bySec of [30, 0, -14.9]) {
-      const payload = { setId: set(0, 0), bySec };
+      const payload = { setId: set(0, 0), bySec, movedAt: testIsoAt(1) };
       expect(parseCommand({ kind: COMMAND_KIND.MoveRestEnd, payload }).ok).toBe(false);
     }
   });

@@ -10,6 +10,7 @@ describe('restAfter', () => {
       setId: TEST_ID.WorkoutSet,
       restEndsAt: '2026-01-05T10:01:30.000Z',
       setStartsAt: null,
+      goesOn: false,
     });
   });
 

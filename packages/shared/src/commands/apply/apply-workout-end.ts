@@ -1,6 +1,6 @@
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { WORKOUT_STATE, type WorkoutSet, workoutSchema } from '../../model/workout';
-import { hasDoneSet, isDone } from '../../workout/card-sets';
+import { hasDoneSet, isDone, withChangedSets } from '../../workout/card-sets';
 import { endedByTimer } from '../../workout/timed-set';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
@@ -30,7 +30,7 @@ const settledSets = (
   if (running === null || done === null) return { sets, due: [] };
   const ofCard = sets.filter(({ workoutExerciseId }) => workoutExerciseId === running.card.id);
   const due = rowsDone(model, { ...running, sets: ofCard }, done);
-  return { sets: sets.map((set) => due.find(({ id }) => id === set.id) ?? set), due };
+  return { sets: withChangedSets(sets, due), due };
 };
 
 /**

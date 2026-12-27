@@ -81,8 +81,9 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   place. A last time that cannot be read is reported and leaves the line out: the workout goes on.
 - **One current timer**, persisted on the phone: a table of one row for a rest or for a set with a time
   (`packages/shared/src/model/current-timer.ts`), so the database refuses a second timer of either kind. It
-  says which set, and one of two times: when the rest ends, or when the time of the set begins.
-  Everything else is counted, never stored (owner, 26 Dec 2026): a rest began with the «Готово» of its set,
+  says which set, one of two times (when the rest ends, or when the time of the set begins), and whether it goes
+  on by itself (`goesOn`, 27 Dec 2026): a rest after «Стоп» is stored as one after 0, and only the second leads to
+  the next set (requirements 5.4). Everything else is counted, never stored (owner, 26 Dec 2026): a rest began with the «Готово» of its set,
   every «−15 с» and «+15 с» is in its end, and the exercise is the one of the set. A killed app
   resumes from it when reopened; it is not in the file (`backup-file.md`).
   - A rest that was ended before the next set is done waits in a row of its own, with the time it ended

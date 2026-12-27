@@ -84,7 +84,7 @@ const complete = (id: string, seconds: number): Command => ({
 });
 const move = (bySec: -15 | 15): Command => ({
   kind: COMMAND_KIND.MoveRestEnd,
-  payload: { setId: FIRST, bySec },
+  payload: { setId: FIRST, bySec, movedAt: new Date().toISOString() },
 });
 const settings = (payload: Partial<ReturnType<typeof makeSettings>>): Command => ({
   kind: COMMAND_KIND.UpdateSettings,
