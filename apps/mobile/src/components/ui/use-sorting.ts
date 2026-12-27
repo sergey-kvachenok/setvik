@@ -85,7 +85,9 @@ export const useSorting = ({ ids, measured, onReorder, drawnAt }: Sorting) => {
       const place = { x: frame.x + travel.x, y: frame.y + travel.y };
       const drawn = latest.current.drawnAt?.(id) ?? AT_START;
       now.tile.show({ x: place.x - drawn.x, y: place.y - drawn.y });
-      const middle = { x: place.x + frame.width / 2, y: place.y + frame.height / 2 };
+      // As large as it is by now: it may have changed since it was lifted.
+      const size = framesInLines(from, latest.current.measured).frames.get(id) ?? frame;
+      const middle = { x: place.x + size.width / 2, y: place.y + size.height / 2 };
       const next = orderUnder(from, { id, middle }, latest.current.measured);
       if (!isSameOrder(next, now.order)) {
         const tall = framesInLines(next, latest.current.measured).height;
