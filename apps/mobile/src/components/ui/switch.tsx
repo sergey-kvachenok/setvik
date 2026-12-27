@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '@/lib/theme/use-theme';
 
 import type { Choice } from './choice-chips';
 import { useChoiceOpacity } from './read-only';
+import { roomInLines } from './room-in-lines';
 import { TapArea } from './tap-area';
 import type { TouchRoom } from './touch-growth';
 import { UiText } from './ui-text';
@@ -35,6 +37,8 @@ export const Switch = <T extends string>({
   const option = size === 'small' ? bar.small : bar.option;
   const c = theme.colors;
   const opacityOf = useChoiceOpacity();
+  /** Where each stands: until that is known, in one line. */
+  const [tops, setTops] = useState<readonly number[]>(() => choices.map(() => 0));
   return (
     <View
       testID={testID}
@@ -60,12 +64,11 @@ export const Switch = <T extends string>({
               onChoose(value);
             }}
             drawnHeight={option.height}
-            // The zones of neighbours meet at their border.
-            room={{
-              ...room,
-              ...(index === 0 ? {} : { left: 0 }),
-              ...(index === choices.length - 1 ? {} : { right: 0 }),
+            onLayout={({ nativeEvent }) => {
+              const { y } = nativeEvent.layout;
+              setTops((known) => known.map((top, place) => (place === index ? y : top)));
             }}
+            room={roomInLines(tops, index, room)}
             style={{
               minWidth: option.minWidth,
               alignItems: 'center',

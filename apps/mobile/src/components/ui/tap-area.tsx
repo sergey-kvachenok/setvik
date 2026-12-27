@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   type AccessibilityActionEvent,
+  type LayoutChangeEvent,
   Pressable,
   type StyleProp,
   type ViewStyle,
@@ -23,6 +24,7 @@ export type TapAreaProps = {
   readonly onTouchEnd?: () => void;
   /** The system took the touch away (a scroll began). */
   readonly onTouchCancel?: () => void;
+  readonly onLayout?: (event: LayoutChangeEvent) => void;
   readonly accessibilityRole?: 'button' | 'checkbox' | 'tab' | 'adjustable' | 'menuitem';
   readonly accessibilityState?: {
     readonly selected?: boolean;
