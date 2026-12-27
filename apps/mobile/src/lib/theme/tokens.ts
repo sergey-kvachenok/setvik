@@ -453,6 +453,8 @@ export const LAYOUT = {
     side: 14,
     /** Between the toast and the tab bar under it. */
     aboveTabBar: 14,
+    /** Between it and a bar that a screen has there instead. */
+    aboveBar: 12,
     minHeight: 52,
     left: 16,
     right: 8,

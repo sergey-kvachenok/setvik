@@ -1,5 +1,6 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { useEffect } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { takeFocusedField, TOAST_TEST_ID, UndoToast } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
@@ -14,10 +15,21 @@ import {
   toastLifetimeMs,
   toastStore,
 } from '@/lib/store/toast-store';
-import { useToast } from '@/lib/store/use-app-store';
+import { useToast, useToastFloor } from '@/lib/store/use-app-store';
+import { useTheme } from '@/lib/theme/use-theme';
 
 const onPlaced = (top: number) => {
   placeToast(toastStore, top);
+};
+
+/** How far from the bottom of the window a toast stands: above the bar of the screen, or where the tab bar is. */
+const useToastBottom = (): number => {
+  const { toast, tabBar } = useTheme().theme.layout;
+  const insets = useSafeAreaInsets();
+  const floor = useToastFloor();
+  return floor === null
+    ? insets.bottom + tabBar.minHeight + toast.aboveTabBar
+    : floor + toast.aboveBar;
 };
 
 /** Shows the current toast for its lifetime; "Undo" dispatches the inverse. */
@@ -26,6 +38,7 @@ export const ToastHost = () => {
   const toast = useToast();
   const t = useMessages();
   const format = useFormatMessage();
+  const bottom = useToastBottom();
   useEffect(() => {
     if (toast === null) return undefined;
     const timer = setTimeout(() => {
@@ -56,6 +69,7 @@ export const ToastHost = () => {
     <UndoToast
       testID={TOAST_TEST_ID}
       message={format(toast.message)}
+      bottom={bottom}
       onPlaced={onPlaced}
       {...(onUndo ? { action: { label: t(MESSAGE_KEY.Undo), onPress: onUndo } } : {})}
     />

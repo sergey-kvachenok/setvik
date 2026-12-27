@@ -110,6 +110,10 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   which would hide it. A superset is lifted by the ⠿ of its head and only changes its place.
 - **The dots of an open exercise stand under its name** (requirements 5.2; owner, 27 Dec 2026), as wide as the
   name: with them beside it a name was broken inside a word. A closed exercise has them beside it.
+- **A message stands above the bar of the rest** (requirements 1; owner, 27 Dec 2026). A screen puts such a bar
+  into `ToastFloor` (`apps/mobile/src/components/toast-floor.tsx`), which measures it, and the host of the
+  messages asks only how high it is. So a message moves when the bar comes, grows with the font or goes, and a
+  screen that covers the workout has it in the usual place.
 - **A timer that comes to 0 during a drag is recorded as always.** The drag goes on, unless it is of the very
   exercise that closes or opens then: its ⠿ is another one from then on, and the drag ends with the order as it
   was.

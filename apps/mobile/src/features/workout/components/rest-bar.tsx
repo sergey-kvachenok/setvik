@@ -1,3 +1,4 @@
+import { ToastFloor } from '@/components/toast-floor';
 import { useRenderProbe } from '@/lib/perf/render-probe';
 import { useAppStore } from '@/lib/store/use-app-store';
 
@@ -27,19 +28,21 @@ export const RestBar = ({ workoutId }: Props) => {
   const open = useOpenCard(workoutId);
   if (rest === null || beganAt === null || cardId === null) return null;
   return (
-    // The rest after another set begins with the time of its own.
-    <RunningRest
-      key={rest.setId}
-      rest={rest}
-      beganAt={beganAt}
-      leadsOn={leadsOn}
-      name={name}
-      isAfterRound={isAfterRound}
-      onOpen={() => {
-        open(cardId);
-      }}
-    >
-      <RestButtons setId={rest.setId} />
-    </RunningRest>
+    <ToastFloor>
+      {/* The rest after another set begins with the time of its own. */}
+      <RunningRest
+        key={rest.setId}
+        rest={rest}
+        beganAt={beganAt}
+        leadsOn={leadsOn}
+        name={name}
+        isAfterRound={isAfterRound}
+        onOpen={() => {
+          open(cardId);
+        }}
+      >
+        <RestButtons setId={rest.setId} />
+      </RunningRest>
+    </ToastFloor>
   );
 };
