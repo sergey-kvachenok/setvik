@@ -412,15 +412,15 @@ export const LAYOUT = {
  */
 export const MAX_FONT_SCALE = { tab: 1.08, picture: 1 } as const;
 /**
- * Opacity of pressed and inactive controls, of a form that is only looked at, of numbers that wait for a rest,
- * and of a muted row's sign.
+ * Opacity of pressed and inactive controls, of a form that is only looked at, of numbers that wait for a timer
+ * (they are read, so they keep MIN_TEXT_CONTRAST in every palette), and of a muted row's sign.
  */
 export const OPACITY = {
   pressed: 0.85,
   inactive: 0.4,
   chosenDetail: 0.7,
   notChosen: 0.35,
-  locked: 0.55,
+  locked: 0.62,
   mutedSign: 0.6,
 } as const;
 /** How long a thing that is new on the screen is marked. */

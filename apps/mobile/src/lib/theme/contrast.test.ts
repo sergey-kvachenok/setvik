@@ -1,9 +1,9 @@
 import { COLOR_SCHEME } from '@tally/shared/model';
 import { describe, expect, it } from 'vitest';
 
-import { contrastRatio } from './contrast';
+import { blended, contrastRatio } from './contrast';
 import { THEMES } from './themes';
-import { MIN_TEXT_CONTRAST } from './tokens';
+import { MIN_TEXT_CONTRAST, OPACITY } from './tokens';
 
 const TEXT_ON_SURFACE_PAIRS = ['background', 'surface', 'surfaceRaised'] as const;
 
@@ -31,6 +31,10 @@ describe('theme palettes', () => {
         expect(contrastRatio(p.success, p.background)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
         expect(contrastRatio(p.warning, p.background)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
         expect(contrastRatio(p.onWarning, p.warning)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      });
+      it(`${theme.name}/${scheme}: the numbers of a locked exercise read`, () => {
+        const seen = blended(p.text, p.background, OPACITY.locked);
+        expect(contrastRatio(seen, p.background)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
       });
       it(`${theme.name}/${scheme}: the toast's text and action read on the toast`, () => {
         expect(contrastRatio(p.onToast, p.toast)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
