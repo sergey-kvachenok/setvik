@@ -25,12 +25,13 @@ export const cardSettingsOf = (
   exercise: ExerciseSettings & Recording,
   defaults: SettingDefaults,
 ): CardSettings => {
-  const { distanceUnit, restSec } = resolveSettings(exercise, defaults);
+  const { distanceUnit, restSec, timerMode } = resolveSettings(exercise, defaults);
   return {
     ...recordingOf(exercise),
     ...resolveSteps(exercise, defaults),
     distanceUnit,
     restSec,
+    timerMode,
   };
 };
 

@@ -86,7 +86,7 @@ adds its rules here.
     `RestoreExercise`). The restore leaves it out while another one is there, once a set was done
     since the delete (a later set would record it), and one that ran while «Таймер отдыха» is off; the
     rows of the workout come back all the same.
-  - While the rest of one card runs, the commands on the sets and the weight step of another refuse
+  - While the rest of one card runs, the commands on the sets, the weight step and the timer mode of another refuse
     (`refusedByRest`, `packages/shared/src/commands/apply/rest-changes.ts`), but for a restore. The
     commands that add a card or delete an own exercise do not.
   - `UpdateSettings` that switches «Таймер отдыха» off ends the rest that runs, unrecorded, and its inverse
@@ -96,6 +96,8 @@ adds its rules here.
   «Шаг веса» (`StepChange`, `packages/shared/src/exercise/step-change.ts`), which the form of an exercise
   applies to its settings (`withStepChange`) and a workout to the card; the library never follows. A card
   keeps the offered step under an own one, so an own step that is emptied returns to it.
+- **What the timer of a set does is of the card too** (requirements 5.4; owner, 27 Dec 2026):
+  `ChangeWorkoutTimerMode` changes it for this workout only, and the library never follows.
 - **An exercise with a time enters a workout from step 6b**, with the timer of a set. Until then the
   list does not offer it and the command refuses it, by one predicate (`entersWorkout`,
   `packages/shared/src/workout/entry.ts`), which goes with that step, and with it all that only carries

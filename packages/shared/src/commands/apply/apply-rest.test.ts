@@ -232,7 +232,11 @@ describe('the lock', () => {
     const model = workoutOf();
     run(model, complete(set(0, 0), 0));
     const before = model.domainState();
-    for (const command of inSecond()) {
+    const changeTimer = makeCommand(COMMAND_KIND.ChangeWorkoutTimerMode, {
+      id: CARD[1],
+      timerMode: 'until_stopped',
+    });
+    for (const command of [...inSecond(), changeTimer]) {
       expect(model.execute(command)).toEqual(refused('workout_card_locked'));
     }
     expect(model.domainState()).toEqual(before);

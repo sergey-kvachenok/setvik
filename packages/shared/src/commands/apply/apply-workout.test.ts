@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { EMPTY_SET_VALUES, newSet } from '../../exercise/set-editor';
 import { chosenOwnStep, chosenStep, NO_OWN_STEP } from '../../exercise/step-change';
-import { EXERCISE_TYPE } from '../../model/exercise-constants';
+import { EXERCISE_TYPE, type SetTimerMode } from '../../model/exercise-constants';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import {
   createMemoryModel,
@@ -117,6 +117,7 @@ describe('AddWorkoutExercise', () => {
         usesOwnWeightStep: true,
         // The app's, as the exercise has none of its own.
         restSec: 90,
+        timerMode: 'planned',
       },
     ]);
     const common = { workoutExerciseId: TEST_ID.WorkoutExercise, doneAt: null };
@@ -366,5 +367,46 @@ describe('ChangeWorkoutWeightStep', () => {
     const row = makeFinishedWorkout();
     model.commit([{ table: Workouts, op: 'upsert', id: row.id, row }]);
     expect(model.execute(change(chosenStep(1)))).toEqual(refused('workout_finished'));
+  });
+});
+
+describe('ChangeWorkoutTimerMode', () => {
+  const change = (timerMode: SetTimerMode, id: string = TEST_ID.WorkoutExercise) =>
+    makeCommand(COMMAND_KIND.ChangeWorkoutTimerMode, { id, timerMode });
+  const timed = { type: EXERCISE_TYPE.Time } as const;
+  const withCards = (card: Parameters<typeof makeWorkoutExercise>[0] = timed) =>
+    modelOf({
+      [Workouts]: [makeWorkout()],
+      [WorkoutExercises]: [
+        makeWorkoutExercise(card),
+        makeWorkoutExercise({ ...timed, id: testUuid(200) }),
+      ],
+      [Exercises]: [makeExercise(timed)],
+    });
+
+  it('changes what the timer of that card does, and nothing in the library', () => {
+    const model = withCards();
+    const before = model.domainState();
+    const result = model.execute(change('until_stopped'));
+    expect(model.domainState()).toEqual({
+      ...before,
+      [WorkoutExercises]: before[WorkoutExercises].map((card) =>
+        card.id === TEST_ID.WorkoutExercise ? { ...card, timerMode: 'until_stopped' } : card,
+      ),
+    });
+    expect(inverseOf(result)).toBeNull();
+  });
+
+  it('is there for cardio with a time, and not for an exercise without one', () => {
+    const jumpRope = withCards({ type: 'cardio', recordsTime: true, recordsReps: true });
+    expect(jumpRope.execute(change('until_stopped')).ok).toBe(true);
+    for (const card of [{}, { type: 'cardio', recordsDistance: true } as const]) {
+      expect(withCards(card).execute(change('until_stopped'))).toEqual(
+        refused('value_not_recorded'),
+      );
+    }
+    expect(withCards().execute(change('planned', testUuid(299)))).toEqual(
+      refused('workout_card_not_found'),
+    );
   });
 });

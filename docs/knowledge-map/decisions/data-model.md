@@ -21,8 +21,8 @@ database is opened, checked and migrated: `local-data.md`.
   `ROW_SCHEMAS`, the catalog's: `CATALOG_TABLES`, `packages/shared/src/model/table-shape`; the
   service tables: `apps/mobile/src/lib/db`). What a schema does not say of a user's table is declared
   beside it, typed by its fields: its key, what is unique, also over the rows where a column holds a value,
-  what it refers to and what a delete of that does, what else its rows are found by, the operations a
-  command may write, and whether its rows are the phone's alone and never of the file (`TABLE_FACTS`). A rule between two
+  what it refers to and what a delete of that does, what else its rows are found by, and the
+  operations a command may write (`TABLE_FACTS`). A rule between two
   columns of a row is in `ROW_RULES` (a weight needs its unit). The phone's tables are generated from
   these: the column names, storage types, nullability, keys, indexes, checks
   and references. Which fields an exercise of each type has and
@@ -124,7 +124,8 @@ database is opened, checked and migrated: `local-data.md`.
     and the names of the workout and of its program as they were that day, which outlive both. Until then
     a workout has no title and the screen says «Тренировка».
   - A card names its exercise (above; the same one may stand in a workout twice) and keeps what the
-    exercise was when it entered: its type, what cardio records, the units, and the steps of a weight. All
+    exercise was when it entered: its type, what cardio records, the units, the steps of a weight, and
+    what the timer of a set does. All
     of it is resolved then (`cardSettingsOf`, `packages/shared/src/workout/entry.ts`), so none of it
     follows a later change of the library or of the app's settings. The name and the note are not kept
     on a card: they are the library's (requirements 5.5).

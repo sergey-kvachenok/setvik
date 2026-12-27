@@ -24,6 +24,7 @@ import { applyEndRest, applyMoveRestEnd } from './apply-rest';
 import { applyUpdateSettings } from './apply-update-settings';
 import {
   applyAddWorkoutExercise,
+  applyChangeWorkoutTimerMode,
   applyChangeWorkoutWeightStep,
   applyStartWorkout,
 } from './apply-workout';
@@ -60,6 +61,7 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.RestoreWorkout]: applyRestoreWorkout,
   [COMMAND_KIND.AddWorkoutExercise]: applyAddWorkoutExercise,
   [COMMAND_KIND.ChangeWorkoutWeightStep]: applyChangeWorkoutWeightStep,
+  [COMMAND_KIND.ChangeWorkoutTimerMode]: applyChangeWorkoutTimerMode,
   [COMMAND_KIND.AddWorkoutSet]: applyAddWorkoutSet,
   [COMMAND_KIND.EditWorkoutSet]: applyEditWorkoutSet,
   [COMMAND_KIND.CompleteWorkoutSet]: applyCompleteWorkoutSet,

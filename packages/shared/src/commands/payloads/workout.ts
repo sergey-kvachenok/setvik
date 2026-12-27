@@ -63,6 +63,11 @@ export const changeWorkoutWeightStepPayloadSchema = z.strictObject({
   change: stepChangeSchema,
 });
 
+/** ChangeWorkoutTimerMode: which card, and what its timer does from now on. */
+export const changeWorkoutTimerModePayloadSchema = z.strictObject(
+  workoutExerciseSchema.pick({ id: true, timerMode: true }).shape,
+);
+
 /** AddWorkoutSet: the id of the new set, and of which card it is. */
 export const addWorkoutSetPayloadSchema = z.strictObject(
   workoutSetSchema.pick({ id: true, workoutExerciseId: true }).shape,
