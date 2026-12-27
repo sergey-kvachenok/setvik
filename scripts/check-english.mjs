@@ -1,5 +1,6 @@
 // pnpm english:check — documentation and code comments are English (CLAUDE.md, "Invariants"). Fails on
-// Cyrillic in Markdown prose, in TS/JS comments and in YAML comments. Data paths (i18n catalogs,
+// Cyrillic in Markdown prose, in TS/JS and YAML comments and in the native code of our own modules, which
+// shows no text of its own. Data paths (i18n catalogs,
 // voice grammar, fixtures) are skipped; string literals in code are data and never checked. A
 // quoted example ("…", «…», „…“, `…`) inside prose or a comment is allowed: it quotes a UI string.
 // Exit 1 on any problem.
@@ -14,6 +15,8 @@ const CYRILLIC = /[Ѐ-ӿ]/;
 const QUOTED = /"[^"\n]*"|«[^»\n]*»|„[^“”\n]*[“”]|`[^`\n]*`/g;
 const DATA_PATHS = [/\/i18n\/messages\//, /\/grammar\//, /\/fixtures?\//];
 const TS_EXT = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|json5)$/;
+
+const NATIVE_EXT = /\.(kt|gradle|xml)$/;
 
 const problems = [];
 const lineOf = (text, pos) => text.slice(0, pos).split('\n').length;
@@ -53,6 +56,14 @@ const hashComments = (file, text) => {
   }
 };
 
+const everyLine = (file, text) => {
+  let pos = 0;
+  for (const line of text.split('\n')) {
+    report(file, text, pos, line);
+    pos += line.length + 1;
+  }
+};
+
 const markdown = (file, text) => {
   let pos = 0;
   let fenced = false;
@@ -73,7 +84,9 @@ for (const file of files) {
       ? hashComments
       : file.endsWith('.md')
         ? markdown
-        : null;
+        : NATIVE_EXT.test(file)
+          ? everyLine
+          : null;
   if (!check) continue;
   const text = readFileSync(join(ROOT, file), 'utf8');
   if (CYRILLIC.test(text)) check(file, text);
