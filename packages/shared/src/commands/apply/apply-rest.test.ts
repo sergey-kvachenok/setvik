@@ -289,6 +289,25 @@ describe('the delete of the set a rest follows', () => {
     expect(model.rows(CurrentRest)).toEqual([newer]);
   });
 
+  it('is undone without the rest once a set was done, which began none', () => {
+    const drops = [
+      remove(set(0, 0)),
+      makeCommand(COMMAND_KIND.DeleteExercise, { id: EXERCISE[0] }),
+    ];
+    for (const drop of drops) {
+      // The second exercise has no rest, so nothing is left in the place of the one that went.
+      const model = workoutOf({ restSec: [90, 0] });
+      run(model, complete(set(0, 0), 0));
+      const undo = undoOf(run(model, drop));
+      run(model, complete(set(1, 0), 3));
+      expect(model.execute(undo).ok).toBe(true);
+      expect(model.getWorkoutSet(set(0, 0))).toMatchObject({ doneAt: TEST_NOW });
+      expect(model.getCurrentRest()).toBeNull();
+      run(model, complete(set(1, 1), 60));
+      expect(restOf(model, set(1, 1))).toEqual([null, false]);
+    }
+  });
+
   it('is undone without the rest once «Таймер отдыха» is off', () => {
     const model = workoutOf();
     run(model, complete(set(0, 0), 0));

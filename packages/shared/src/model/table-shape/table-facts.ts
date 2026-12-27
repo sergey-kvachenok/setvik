@@ -57,11 +57,6 @@ type TableFacts<T extends TableName> = {
   readonly references?: readonly Reference<FieldOf<T>>[];
   /** Each field a query finds the rows by that no key and no rule above finds them by. */
   readonly foundBy?: readonly FieldOf<T>[];
-  /**
-   * Its rows are not of the user's history: they say what the phone is doing now, and never enter the file
-   * (decisions/backup-file.md). This is the one place that tells such a table from the user's.
-   */
-  readonly isOfPhoneOnly?: true;
 };
 
 /** What a table that says something of a group holds once for each group, of either kind. */
@@ -151,6 +146,5 @@ export const TABLE_FACTS = {
     key: 'id',
     ops: [Insert, Upsert, Delete],
     references: [{ field: 'setId', to: 'workout_sets', onDelete: Cascade }],
-    isOfPhoneOnly: true,
   },
 } as const satisfies { readonly [T in TableName]: TableFacts<T> };

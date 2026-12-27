@@ -1,7 +1,8 @@
 // pnpm english:check — documentation and code comments are English (CLAUDE.md, "Invariants"). Fails on
-// Cyrillic in Markdown prose, in TS/JS comments and in YAML comments. Data paths (i18n catalogs,
-// voice grammar, fixtures) are skipped; string literals in code are data and never checked. A
-// quoted example ("…", «…», „…“, `…`) inside prose or a comment is allowed: it quotes a UI string.
+// Cyrillic in Markdown prose, in TS/JS and YAML comments and in the native code of our own modules. Data
+// paths (i18n catalogs, voice grammar, fixtures) are skipped; string literals in TS/JS are data and never
+// checked. A quoted example ("…", «…», „…“, `…`) inside prose or a comment is allowed: it quotes a UI
+// string. Native code shows no text of its own, so there a "…" is a string and is checked, all of it.
 // Exit 1 on any problem.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -15,11 +16,15 @@ const QUOTED = /"[^"\n]*"|«[^»\n]*»|„[^“”\n]*[“”]|`[^`\n]*`/g;
 const DATA_PATHS = [/\/i18n\/messages\//, /\/grammar\//, /\/fixtures?\//];
 const TS_EXT = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|json5)$/;
 
+const NATIVE_EXT = /\.(kt|gradle|xml)$/;
+
 const problems = [];
 const lineOf = (text, pos) => text.slice(0, pos).split('\n').length;
+const problemAt = (file, text, pos, piece) =>
+  `${file}:${lineOf(text, pos)}: ${piece.trim().split('\n')[0].slice(0, 100)}`;
 const report = (file, text, pos, piece) => {
   if (CYRILLIC.test(piece.replace(QUOTED, ''))) {
-    problems.push(`${file}:${lineOf(text, pos)}: ${piece.trim().split('\n')[0].slice(0, 100)}`);
+    problems.push(problemAt(file, text, pos, piece));
   }
 };
 
@@ -53,6 +58,16 @@ const hashComments = (file, text) => {
   }
 };
 
+const native = (file, text) => {
+  let pos = 0;
+  for (const line of text.split('\n')) {
+    const isStringWrong = line.match(QUOTED)?.some((q) => q.startsWith('"') && CYRILLIC.test(q));
+    if (isStringWrong) problems.push(problemAt(file, text, pos, line));
+    else report(file, text, pos, line);
+    pos += line.length + 1;
+  }
+};
+
 const markdown = (file, text) => {
   let pos = 0;
   let fenced = false;
@@ -73,7 +88,9 @@ for (const file of files) {
       ? hashComments
       : file.endsWith('.md')
         ? markdown
-        : null;
+        : NATIVE_EXT.test(file)
+          ? native
+          : null;
   if (!check) continue;
   const text = readFileSync(join(ROOT, file), 'utf8');
   if (CYRILLIC.test(text)) check(file, text);

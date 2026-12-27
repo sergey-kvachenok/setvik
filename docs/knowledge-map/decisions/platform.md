@@ -73,8 +73,9 @@
   (`eas build --profile development`) before OTA updates reach phones; when CI makes its own build:
   "Runtime version policy" above.
 - **Haptics, the lock screen, notifications and sound** (what they do: `workout-screen.md`)
-  need native modules: each arrives with its step and its row in `docs/dependencies.md`, and
-  changes the fingerprint (a new development build).
+  need native modules: each arrives with its step, as a package with its row in `docs/dependencies.md`
+  or as code of ours in `apps/mobile/modules`, and changes the fingerprint (a new development build).
+  CI does not compile the Kotlin of a pull request: a local build does, and then the build of EAS.
 - **React Compiler is not enabled:** `app.config.ts` sets no `reactCompiler` (the Babel plugin
   arrives only through `babel-preset-expo`), and enabling it is a build change of its own. Memo,
   stable callbacks and per-id selectors are written by hand and held by render tests.
@@ -105,7 +106,8 @@
   `PREVIEW_EXERCISE`). A command goes through the production command builder and the shared appliers
   into that model and the store (`src/lib/preview/preview-dispatcher.ts`), so a saved form leads
   where it does on the phone, a command with an inverse shows its "Undo" toast, and a reload forgets
-  it all. Production logic never branches on the platform; only `.web.ts` files differ. Hermes
+  it all. Production logic never branches on the platform; only `.web.ts` files differ, and the way to the
+  signals, which Android alone has (`src/lib/timer-signal/timer-signal-module.android.ts`). Hermes
   bytecode is not built in the screenshot path.
 - **Screenshots** are generated, not kept: `docs/screenshots/` is ignored; the script
   (`scripts/screenshots.mjs`) writes every tab × theme × mode, and the library and the form of an

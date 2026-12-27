@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+  <application>
+    <!-- Why this type and no other: docs/knowledge-map/decisions/workout-screen.md, "How the end of a rest is signalled". -->
+    <service
+      android:name=".RestSignalService"
+      android:exported="false"
+      android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Workout rest timer. The user starts it by marking a set as done; it counts the planned rest down, usually one to five minutes, and signals its end by vibration or a short sound with the screen off. It must not be deferred or interrupted: a late signal is useless. It ends with the signal, or when the user begins the next set." />
+    </service>
+  </application>
+</manifest>

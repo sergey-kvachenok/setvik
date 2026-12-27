@@ -61,6 +61,10 @@ export const applyRestoreExercise: Applier<typeof COMMAND_KIND.RestoreExercise> 
     insertRow(TABLE_NAME.Exercises, exercise),
     ...setChanges(TABLE_NAME.ExerciseSets, { exerciseId: exercise.id }, { sets, stored: [] }),
     ...(running === null ? [] : cardsRestored(model, running.id, cards)),
-    ...restRestored(model, rest),
+    ...restRestored(
+      model,
+      rest,
+      cards.flatMap((card) => card.sets),
+    ),
   ]);
 };

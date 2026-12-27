@@ -16,7 +16,7 @@ import {
   setNumbersOf,
   setsOnDone,
 } from '../../workout/card-sets';
-import { restAfter, restBefore } from '../../workout/rest';
+import { restAfter, restBefore, restBeganAt } from '../../workout/rest';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier, Found } from './apply-result';
@@ -89,7 +89,7 @@ export const applyCompleteWorkoutSet: Applier<typeof COMMAND_KIND.CompleteWorkou
   if (settings === null) return refuse(REFUSAL_REASON.SettingsNotFound);
   const sets = model.getWorkoutSets([card.id]);
   const rest = model.getCurrentRest();
-  const beganAt = rest === null ? null : (model.getWorkoutSet(rest.setId)?.doneAt ?? null);
+  const beganAt = restBeganAt(rest, (setId) => model.getWorkoutSet(setId));
   const before =
     rest === null || beganAt === null ? NO_REST_BEFORE : restBefore(rest, beganAt, doneAt);
   const left = sets.filter((one) => one.id !== id);
@@ -170,6 +170,6 @@ export const applyRestoreWorkoutSet: Applier<typeof COMMAND_KIND.RestoreWorkoutS
   return applied([
     insertRow(TABLE_NAME.WorkoutSets, set),
     ...movedSets(withRowsBack(found.sets, [set])),
-    ...restRestored(model, rest),
+    ...restRestored(model, rest, [set]),
   ]);
 };

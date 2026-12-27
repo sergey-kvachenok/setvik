@@ -6,6 +6,8 @@ import type { AppState } from './app-state';
 // Selectors return slices of the state or primitives, so the result is referentially stable
 // while its inputs are unchanged (store writes share unchanged objects).
 
+/** Whether the rows of the phone are read; it always has the settings, and all are read at once. */
+export const selectIsRead = (state: AppState): boolean => state.settings !== null;
 export const selectSettings = (state: AppState) => state.settings;
 /** The user's own exercises by id. */
 export const selectOwnExercises = (state: AppState) => state.exercises;

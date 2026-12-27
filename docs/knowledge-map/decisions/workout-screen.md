@@ -76,7 +76,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
     unrecorded: how long it was is not known.
   - What deletes the set takes the rest that follows it along, and the finish of the workout ends it.
     «Отменить» of the delete brings both back as if the rest had never stopped (owner, 26 Dec 2026), unless
-    a newer rest runs by then: that one stays. How each command treats it: `commands.md`, "The rest is
+    a set was done by then: a newer rest stays, and without one none runs. How each command treats it: `commands.md`, "The rest is
     begun and recorded by «Готово»".
 - **While the rest of one exercise runs, another is only looked at** (requirements 5.2
   «Пока идёт отдых»). One predicate says so to the screen and to the commands (`isLockedByRest`,
@@ -86,15 +86,12 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   renders only what it changes (`RunningRest`, beside it). TalkBack reads the time when it is asked and is
   not told of each second.
 - **On Android the app's own native code plays the signals** of requirements 5.4, vibration and
-  sound, with alarm usage. They are never left to a notification channel, which the system mutes
-  ("What the device showed", below). They fire with the screen off and are rescheduled whenever the
-  timer record changes. The three short and the long one are one pattern started before the set, not
-  four alarms.
-- **Exact alarms may be refused.** Android gives them only with a permission that is off by default,
-  so a signal must also fire without it: the foreground service of the running workout did. Which of
-  the two starts the signal, or both, is settled in step 6a, where the service appears; its card
-  comes in step 18. How the forgotten-workout question of 5.8 is delivered is settled in step 8, and
-  iOS is not checked.
+  sound, with alarm usage (`apps/mobile/modules/timer-signal`; how each signal feels and sounds:
+  `SignalPlayer.kt` there, after the prototype). They are never left to a notification channel, which the
+  system mutes ("What the device showed", below). They ask for no audio focus, so the user's music goes on.
+  The three short and the long one of a timed set are one pattern started before the set, not four alarms.
+  iOS has none of it yet: there no signal comes, the example of the settings included, and nothing else
+  changes. How the forgotten-workout question of 5.8 is delivered is settled in step 8.
 - **The lock-screen card** (requirements 5.7) is the Android persistent notification first; the iOS
   Live Activity comes with iOS, after it is checked on a device. Its buttons and the notification's
   buttons call the same commands as the screen (CLAUDE.md, "Invariants"). The notification libraries
@@ -106,6 +103,36 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   (requirements 5.8); nothing finishes a workout automatically.
 - **Steppers are action-sized** (`TOUCH.actionDp`) like every button of the set editor
   (decision of the author): the touch zone is that size; the button is drawn as in the prototype.
+
+## How the end of a rest is signalled
+
+- **The foreground service starts the signal, and no alarm does** (`RestSignalService.kt`). It keeps the
+  processor awake and counts the rest down itself. Android gives exact alarms only with a permission that is
+  off by default, and the app never asks for it; the exact alarm that needs none lives in the process as the
+  service does and waits in deep idle, so it would add nothing. Once the signal has played the service
+  is gone and nothing keeps the processor awake.
+- **Its type is `specialUse`.** The other types do not fit: `shortService` ends after about three minutes and
+  may not sound in the background from Android 17; `health` asks for a permission to a sensor or to
+  activity, `mediaPlayback` is for media the user plays, `systemExempted` needs the exact alarms.
+  Google Play reviews this type: the reason is in the manifest of the module, and the Play Console asks for a
+  description and a video before the first release there.
+- **Android starts the service again after it killed the process**, with the rest it was told, and the signal
+  comes on time if the service is back by then; Android decides when (measured below). What the user stops in
+  the system's list of active apps is stopped with its signal until the app is opened.
+- **Late is silent.** A signal that could come only more than `LATE_MS` after the end does not come. Neither
+  does one for a rest that was over when the phone was first told of it: a start of the app, or an
+  «Отменить» that brings it back. «−15 с» that ends a rest signals at once, as in the prototype.
+- **One place tells the native code of the rest** (`useRestSignal`,
+  `apps/mobile/src/features/workout/hooks/use-rest-signal.ts`), whichever screen is open. It follows the
+  store, which has only what was written, so a gesture that rolled back changes no signal, and until the rows
+  are read it says nothing. A failure of the native code fails no gesture; it is reported.
+  What was told last wins at once: an end that comes due while a stop or another rest is on its way does not
+  sound and leaves no line (`RestSignalService.kt`).
+- **Until step 18 a quiet line stands among the notifications** (owner, 26 Dec 2026): the exercise with the time
+  running down, and «Отдых окончен» after the end. It has no buttons and no sound, a tap opens the workout, and
+  it goes with the rest. It is a makeshift that Android's service needs: neither the requirements nor the
+  prototype have it, and the card of step 18 takes its place.
+- **The notifications are asked for once, as the first rest begins.** Refused, only the line is missing.
 
 ## What the device showed
 
@@ -125,3 +152,20 @@ really sleeps: those wait for the owner's phone (`docs/acceptance.md`, step 17v)
 | «Готово»                                                     | Asked for the PIN, then recorded the set; with the PIN cancelled nothing was recorded                                                         |
 | A JS service started from the background without a tap       | Refused by Android                                                                                                                            |
 | The look of the card                                         | Our layout works inside the system's frame. The card arrives collapsed; what the collapsed row shows is requirements 5.7 (owner, 22 Dec 2026) |
+
+Step 6a, 27 Dec 2026: release builds of the app on the same emulator, without a permission for exact
+alarms and with no alarm of the app in `dumpsys alarm`. "Late" is from the end of the rest to the service noticing it; the
+vibration or the sound began within 20 ms after that.
+
+| Question                                               | What was seen                                                                                                                                   |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen off, notifications refused                      | 27 ms late                                                                                                                                      |
+| Screen off, app swiped away                            | 8 ms late                                                                                                                                       |
+| Process killed (`am crash`), screen off                | Android started the service again after 9.5 s; 22 ms late                                                                                       |
+| Forced deep idle, screen off                           | 19 ms late; the wake lock of the service was not disabled                                                                                       |
+| Sound while a test tone played as music                | The tone lost no frame, and the app took no audio focus. A real music app was not tried                                                         |
+| Sound, ringer silent, process killed, screen off       | Started 23 ms late                                                                                                                              |
+| «−15 с», «+15 с», «Начать подход»                      | The end moved each time; «−15 с» past the end signalled once; after «Начать подход» no service, no line and no signal                           |
+| «Начать подход» within 250 ms around the end, 24 times | No line, no service and no wake lock left. With the main thread held up on purpose, 4 of 4 were left clean; before the fix 4 of 4 left the line |
+| Stopped as in the system's list of active apps         | No signal and no line until the app was opened again; then the rest went on and signalled                                                       |
+| Tap on the line, the app killed                        | The app opened at the workout, with no signal for the rest that was over                                                                        |
