@@ -106,6 +106,9 @@ adds its rules here.
     that is asked about it ends the rest the user left in, and one that waits to be recorded: both rows go, so the
     next set records none, as after no rest. While a set runs the rows stay, for they are that set's. Of a workout
     that is neither paused nor asked about it changes nothing.
+  - Any other command that changes the workout while the question stands is that answer too, so the same rows go before
+    it (`appliedWithout`, `rest-left.ts` beside the appliers): «Готово» then records no rest. «+15 с» and
+    «Начать подход» of that very rest are no more than the answer.
   - An «Отменить» is an action too, so it brings back every row but this one time.
   - An edit of a finished workout (step 12) is none of the running one, and has to be told apart here.
 - **The rest is begun and recorded by the set that is done** (requirements 5.3;
