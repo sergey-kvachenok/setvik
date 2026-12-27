@@ -90,17 +90,17 @@ describe('«Завершить тренировку»', () => {
     [
       LOCALE.Ru,
       ['Завершить тренировку?', 'Сделано 1 из 5 подходов', '4 не сделаны', 'уйдёт в историю'],
-      'Тренировка сохранена',
+      'Тренировка сохраненаОтменить',
     ],
     [
       LOCALE.En,
       ['Finish the workout?', '1 of 5 sets done', '4 not done', 'goes to your history'],
-      'Workout saved',
+      'Workout savedUndo',
     ],
     [
       LOCALE.Pl,
       ['Zakończyć trening?', 'Zrobiono 1 z 5 serii', '4 niezrobione', 'trafi do historii'],
-      'Trening zapisany',
+      'Trening zapisanyCofnij',
     ],
   ])(
     'says what will happen, sends it to the history and shows «Сегодня» (%s)',
@@ -125,11 +125,55 @@ describe('«Завершить тренировку»', () => {
       expect(app.rows(WorkoutSets)).toHaveLength(3);
       expect(router.dismissTo).toHaveBeenCalledExactlyOnceWith('/(tabs)/today');
       expect(said()).toBe(done);
-      // Only «Отменить» of a cancelled one: a finished workout has none (requirements 5.5).
-      expect(find(UNDO)).toBeNull();
       expect(readWorkoutUi()).toEqual(AT_START);
     },
   );
+
+  it('comes back by «Отменить» as it was, with what was open and the rest that runs; twice is once', () => {
+    seedCard(app, 0, SQUAT.slug, [EIGHT, EIGHT]);
+    seedCard(app, 1, DEADLIFT.slug, [EIGHT, EIGHT, EIGHT]);
+    open();
+    tap(card(1));
+    later();
+    tap(Complete);
+    later();
+    const ALL = [Workouts, WorkoutExercises, WorkoutSets, TABLE_NAME.CurrentTimer];
+    const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
+    const rows = () => ALL.map((table) => [...app.rows(table)].sort(byId));
+    const [before, ui] = [rows(), readWorkoutUi()];
+    expect(app.rows(TABLE_NAME.CurrentTimer)).toHaveLength(1);
+    expect(ui.openedId).not.toBeNull();
+    tap(Finish);
+    later();
+    tap(YES);
+    expect(app.rows(WorkoutExercises)).toHaveLength(1);
+    expect(app.rows(TABLE_NAME.CurrentTimer)).toEqual([]);
+    tapTwice(UNDO);
+    expect(rows()).toEqual(before);
+    expect(readWorkoutUi()).toEqual(ui);
+    expect(router.push).toHaveBeenCalledExactlyOnceWith('/workout');
+    expect(find(TOAST_TEST_ID)).toBeNull();
+  });
+
+  it('stays in the history when another workout runs by the time of «Отменить», which says so', () => {
+    seedCard(app, 0, SQUAT.slug, [EIGHT], [0]);
+    open();
+    tap(Finish);
+    later();
+    tap(YES);
+    act(() => {
+      app.dispatch({
+        kind: COMMAND_KIND.StartWorkout,
+        payload: { id: testUuid(299), startedAt: TEST_NOW, localDay: TEST_DAY },
+      });
+    });
+    const before = stored();
+    tap(UNDO);
+    expect(stored()).toEqual(before);
+    expect(app.rows(Workouts)).toHaveLength(2);
+    expect(said()).toBe('Отменить не получилось');
+    expect(router.push).not.toHaveBeenCalled();
+  });
 
   it('is not answered by a second fast tap: «Завершить» comes under the finger', () => {
     seedCard(app, 0, SQUAT.slug, [EIGHT, EIGHT], [0]);
@@ -216,6 +260,7 @@ describe('«Отменить тренировку»', () => {
     open();
     tap(card(1));
     later();
+    const ui = readWorkoutUi();
     tapTwice(Cancel);
     expect(stored()).toEqual([[], [], []]);
     expect(app.applied()).toBe(1);
@@ -224,6 +269,7 @@ describe('«Отменить тренировку»', () => {
     expect(said()).toBe(`${text}${undo}`);
     tap(UNDO);
     expect(stored()).toEqual(before);
+    expect(readWorkoutUi()).toEqual(ui);
     expect(router.push).toHaveBeenCalledExactlyOnceWith('/workout');
   });
 

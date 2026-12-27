@@ -149,7 +149,7 @@ export const numbersOfDayMessage = (
   params: { source: numbersFromMessage(from), day: dayMessage(localDay, today) },
 });
 
-/** «Лучший раз — тренировка с лучшим подходом (расчётный максимум)», by the main measure of the exercise. */
+/** «Лучший раз — тренировка с лучшим подходом (расчётный максимум).», by the main measure of the exercise. */
 export const bestTimeMessage = (measure: MeasureName): MessageRef => ({
   key: MESSAGE_KEY.WorkoutNumbersBestHint,
   params: { measure: { key: BEST_BY[measure] } },
@@ -161,21 +161,24 @@ export const restMessage = (name: string): MessageRef => ({
   params: { rest: { key: MESSAGE_KEY.Rest }, name },
 });
 
-/** What the rest that runs is called where it is counted: of a superset it is the one after a round. */
+/** What the rest that runs is called, on its bar and where an exercise waits for it: of a superset it is the one after a round. */
 export const runningRestMessage = (name: string, isAfterRound: boolean): MessageRef =>
   isAfterRound ? { key: MESSAGE_KEY.WorkoutRestAfterRound } : restMessage(name);
 
 /** Why a set of another exercise cannot be done now, and what the button of the rest is called. */
-export const lockedMessage = (restingName: string): MessageRef => ({
+export const lockedMessage = (restingName: string, isAfterRound: boolean): MessageRef => ({
   key: MESSAGE_KEY.WorkoutLocked,
-  params: { rest: restMessage(restingName), start: { key: MESSAGE_KEY.WorkoutStartSet } },
+  params: {
+    rest: runningRestMessage(restingName, isAfterRound),
+    start: { key: MESSAGE_KEY.WorkoutStartSet },
+  },
 });
 
-/** Why something waits, by the exercise whose timer runs: «Идёт отдых · Планка», «Идёт подход · Планка». */
-export const restRunsMessage = (name: string): MessageRef => ({
-  key: MESSAGE_KEY.WorkoutRestRunsOf,
-  params: { name },
-});
+/** Why something waits: «Идёт отдых · Планка», of a superset «Идёт отдых после круга», «Идёт подход · Планка». */
+export const restRunsMessage = (name: string, isAfterRound: boolean): MessageRef =>
+  isAfterRound
+    ? { key: MESSAGE_KEY.WorkoutRestAfterRoundRuns }
+    : { key: MESSAGE_KEY.WorkoutRestRunsOf, params: { name } };
 export const setRunsMessage = (name: string): MessageRef => ({
   key: MESSAGE_KEY.WorkoutSetRunsOf,
   params: { name },

@@ -58,7 +58,7 @@ Parts not listed (1, 2a, 2b, 12a, 17v) are proved by their own rows.
 | 7v   | 2026-12-27 | pending    | 2026-12-27 | pending    | 2026-12-27 | n/a (5) | 2026-12-27 | pending    |
 | 8a   | 2026-12-27 | pending    | n/a (U)    | pending    | 2026-12-27 | n/a (5) | 2026-12-27 | pending    |
 | 8b   | pending    | pending    | pending    | pending    | pending    | n/a (5) | pending    | pending    |
-| 8v   | pending    | pending    | pending    | pending    | pending    | n/a (5) | pending    | pending    |
+| 8v   | 2026-12-28 | pending    | 2026-12-28 | pending    | n/a (T)    | n/a (5) | 2026-12-28 | pending    |
 | 9a   | pending    | pending    | pending    | pending    | pending    | n/a (5) | pending    | pending    |
 | 9b   | pending    | pending    | pending    | pending    | pending    | n/a (5) | pending    | pending    |
 | 9v   | pending    | pending    | pending    | pending    | pending    | n/a (5) | pending    | pending    |
@@ -163,7 +163,7 @@ Parts not listed (1, 2a, 2b, 12a, 17v) are proved by their own rows.
 | 8a   | With a substituted clock: the moments of the question and of the pause, and the end time, of requirements 5.8; «Продолжить» and a second pause; no pause is in the duration, and no rest that went into one is recorded; nothing finishes by itself (tests)                                                                                                                                                       | `dev`   | `merge`  | 2026-12-27 |
 | 8b   | The two notifications of requirements 5.8 and their buttons: the texts, the moments, an old button that changes nothing, with the app killed                                                                                                                                                                                                                                                                      | `dev`   | `merge`  | pending    |
 | 8b   | One real wait on the phone: the notification and the card of «Сегодня»                                                                                                                                                                                                                                                                                                                                            | `owner` | `live`   | pending    |
-| 8v   | «Отменить» of «Завершить» (requirements 5.5): the workout is as it was before the finish, a paused one paused, and nothing of it is left in the history                                                                                                                                                                                                                                                           | `dev`   | `merge`  | pending    |
+| 8v   | «Отменить» of «Завершить» (requirements 5.5): the workout is as it was before the finish, a paused one paused, and nothing of it is left in the history                                                                                                                                                                                                                                                           | `dev`   | `merge`  | 2026-12-28 |
 
 ## Stage 3 — Program
 

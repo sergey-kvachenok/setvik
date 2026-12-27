@@ -855,6 +855,24 @@ const workoutStates = (words) => [
     hides: [Locked],
   },
   {
+    // The exercise that waits for that rest names it so, in place of «Готово» and in its menu.
+    state: 'workout-superset-rest-locked',
+    workout: PREVIEW_WORKOUT.Superset,
+    act: inOrder(tap(Complete), apart, tap(Complete), apart, tap(card(2))),
+    shows: [Locked, ToTimer, RestOpen],
+    inside: [card(2), WORKOUT_TEST_ID.Set],
+    hides: [Complete],
+    scrollTo: ToTimer,
+  },
+  {
+    state: 'workout-superset-rest-menu',
+    workout: PREVIEW_WORKOUT.Superset,
+    act: inOrder(tap(Complete), apart, tap(Complete), apart, tap(card(2)), apart, openMenu),
+    shows: [MenuLocked, MenuSheet],
+    inactive: numbers(NUMBERS_FROM.Last),
+    hides: [WORKOUT_TEST_ID.SupersetSheet],
+  },
+  {
     state: 'workout-superset-closed',
     workout: PREVIEW_WORKOUT.Superset,
     act: tap(card(2)),
@@ -1249,13 +1267,23 @@ const workoutStates = (words) => [
     hides: [TOAST_TEST_ID],
   },
   {
-    // «Сегодня» again, and a message without «Отменить».
+    // «Сегодня» again, and the message with its «Отменить».
     state: 'workout-finished',
     workout: PREVIEW_WORKOUT.Several,
     act: finishWorkout,
     left: PREVIEW_WORKOUT.None,
-    shows: [WORKOUT_TEST_ID.Start, TOAST_TEST_ID],
-    hides: [WORKOUT_TEST_ID.Screen, PART_TEST_ID.action(TOAST_TEST_ID)],
+    shows: [WORKOUT_TEST_ID.Start, TOAST_TEST_ID, PART_TEST_ID.action(TOAST_TEST_ID)],
+    hides: [WORKOUT_TEST_ID.Screen],
+  },
+  {
+    // The workout again, with the exercise that was open and those that were not done.
+    state: 'workout-finish-undone',
+    workout: PREVIEW_WORKOUT.Several,
+    act: inOrder(finishWorkout, apart, tap(PART_TEST_ID.action(TOAST_TEST_ID))),
+    shows: [WORKOUT_TEST_ID.card(0), WORKOUT_TEST_ID.card(1), WORKOUT_TEST_ID.card(2)],
+    labels: { [WORKOUT_TEST_ID.card(0)]: /\b3\D+3\b/, [WORKOUT_TEST_ID.card(2)]: /\b0\D+2\b/ },
+    inside: [WORKOUT_TEST_ID.card(1), WORKOUT_TEST_ID.Set],
+    hides: [TOAST_TEST_ID],
   },
   {
     // An own exercise with a finished workout.

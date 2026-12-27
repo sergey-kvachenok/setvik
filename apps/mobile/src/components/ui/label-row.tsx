@@ -12,10 +12,15 @@ type Props = {
   /** The control at the end of the row. */
   readonly children: ReactNode;
   /**
-   * The least width a label of several words is broken into lines for, at the usual system font;
-   * without it the control goes under any label it has no room beside.
+   * The least width a label has beside the control at the usual system font, where one of several words is
+   * broken into lines: `long` when the first of them has `longFrom` characters or more. Without it the control
+   * goes under any label it has no room beside.
    */
-  readonly labelLeast?: number;
+  readonly labelLeast?: {
+    readonly usual: number;
+    readonly long: number;
+    readonly longFrom: number;
+  };
   readonly testID: string;
   readonly style?: StyleProp<ViewStyle>;
 };
@@ -29,6 +34,7 @@ export const LabelRow = ({ label, children, labelLeast, testID, style }: Props) 
   const rest = label.slice(first.length).trim();
   // One word is never broken: a longer one has the control under it.
   const isWord = rest === '';
+  const isLong = !isWord && first.length >= (labelLeast?.longFrom ?? Infinity);
   return (
     <View
       testID={testID}
@@ -45,7 +51,7 @@ export const LabelRow = ({ label, children, labelLeast, testID, style }: Props) 
         style,
       ]}
     >
-      <LabelBox least={labelLeast} isWhole={isWord}>
+      <LabelBox least={isLong ? labelLeast?.long : labelLeast?.usual} isWhole={isWord}>
         {labelLeast === undefined || isWord ? (
           <UiText weight="semiBold">{label}</UiText>
         ) : (

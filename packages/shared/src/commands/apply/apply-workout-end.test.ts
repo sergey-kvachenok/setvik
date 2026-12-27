@@ -11,6 +11,8 @@ import {
   makeCommand,
   makeExercise,
   makeFinishedWorkout,
+  makeRestTimer,
+  makeSettings,
   makeWorkout,
   makeWorkoutExercise,
   makeWorkoutSet,
@@ -22,7 +24,7 @@ import {
   testIsoAt,
   testUuid,
 } from '../../testing';
-import { parseCommand } from '../command';
+import { type Command, parseCommand } from '../command';
 import { describeCommand } from '../describe/describe-command';
 import { COMMAND_KIND } from '../vocabulary';
 import { ROW_CHANGE_OP } from './row-change';
@@ -68,6 +70,10 @@ const workoutOf = (cards: readonly (readonly boolean[])[], seed: MemorySeed = {}
     },
     makeCatalog(1, SQUAT),
   );
+const saidOf = (command: Command) => {
+  const said = describeCommand(command, workoutOf([]));
+  return said?.ok === true && formatMessage('ru', said.message);
+};
 const NOTHING_DONE = [[false, false], [false]];
 
 describe('FinishWorkout', () => {
@@ -75,7 +81,6 @@ describe('FinishWorkout', () => {
     const model = workoutOf([[false], [true, false, false], [false, false], [true]]);
     const result = model.execute(finish());
     expect(result).toMatchObject({ ok: true });
-    expect(result).not.toHaveProperty('inverse');
     expect(result).not.toHaveProperty('problem');
     expect(model.rows(Workouts)).toEqual([
       {
@@ -195,8 +200,7 @@ describe('CancelWorkout', () => {
   });
 
   it('is said', () => {
-    const said = describeCommand(cancel, workoutOf([]));
-    expect(said?.ok === true && formatMessage('ru', said.message)).toBe('Тренировка отменена');
+    expect(saidOf(cancel)).toBe('Тренировка отменена');
   });
 
   it('is refused once a set is done, and of a workout there is not', () => {
@@ -205,6 +209,151 @@ describe('CancelWorkout', () => {
     expect(model.execute(cancel)).toEqual(refused('workout_set_done'));
     expect(model.domainState()).toEqual(before);
     expect(createMemoryModel().execute(cancel)).toEqual(refused('workout_not_found'));
+  });
+});
+
+describe('the «Отменить» of a finished workout', () => {
+  const minute = (at: number): string => testIsoAt(at * 60);
+  const TAKEN_OUT = testUuid(205);
+
+  /**
+   * After a pause of ten minutes: a superset of 0:2 and 1:3 sets, then 0:1, and one taken out with a done set. The
+   * rest after the set done at 10:15 runs to 10:18.
+   */
+  const begun = (seed: MemorySeed = {}) => {
+    const model = workoutOf([[false, false], [true, false, false], [false]], {
+      [TABLE_NAME.UserSettings]: [makeSettings()],
+      [Workouts]: [makeWorkout({ pausedSec: 600, lastActionAt: minute(15) })],
+      ...seed,
+    });
+    const [first] = model.getWorkoutSets([cardId(1)]);
+    const second = model.getWorkoutExercise(cardId(1));
+    if (first === undefined || second === null) throw new Error('no such card');
+    const gone = makeWorkoutExercise({ id: TAKEN_OUT, position: null, ...SQUAT_CARD });
+    const done = makeWorkoutSet({
+      id: testUuid(290),
+      workoutExerciseId: gone.id,
+      doneAt: TEST_NOW,
+    });
+    const { Insert, Upsert } = ROW_CHANGE_OP;
+    const timer = makeRestTimer({ setId: first.id, restEndsAt: minute(18) });
+    model.commit([
+      { table: WorkoutExercises, op: Insert, id: gone.id, row: gone },
+      { table: WorkoutSets, op: Insert, id: done.id, row: done },
+      {
+        table: WorkoutExercises,
+        op: Upsert,
+        id: cardId(1),
+        row: { ...second, isWithPrevious: true },
+      },
+      { table: WorkoutSets, op: Upsert, id: first.id, row: { ...first, doneAt: minute(15) } },
+      { table: TABLE_NAME.CurrentTimer, op: Insert, id: timer.id, row: timer },
+    ]);
+    return model;
+  };
+  type Model = ReturnType<typeof begun>;
+  /** Finishes at 10:16, and gives what brings it back, read as the phone reads it. */
+  const finished = (model: Model, command: Command = finish(minute(16))) => {
+    const parsed = parseCommand(inverseOf(model.execute(command, minute(16))));
+    if (!parsed.ok) throw new Error('no «Отменить»');
+    return parsed.command;
+  };
+  const counts = (model: Model) =>
+    [WorkoutExercises, WorkoutSets, TABLE_NAME.CurrentTimer].map((t) => model.rows(t).length);
+
+  it('is said', () => {
+    expect(saidOf(finish())).toBe('Тренировка сохранена');
+  });
+
+  it('gives every row as it was: what went, the places, the superset, the rest, the pauses, the last action', () => {
+    const model = begun();
+    const before = model.domainState();
+    expect(counts(model)).toEqual([4, 7, 1]);
+    const undo = finished(model);
+    expect(counts(model)).toEqual([2, 4, 0]);
+    expect(model.getWorkoutExercises(TEST_ID.Workout)).toMatchObject([
+      { id: cardId(1), position: 0, isWithPrevious: false },
+      { id: TAKEN_OUT, position: 1 },
+    ]);
+    expect(model.execute(undo, minute(17)).ok).toBe(true);
+    expect(counts(model)).toEqual([4, 7, 1]);
+    expect(model.domainState()).toEqual(before);
+    expect(model.getRunningWorkout()).toMatchObject({ pausedSec: 600, lastActionAt: minute(15) });
+  });
+
+  it('gives back the rest that waits to be recorded with the next set', () => {
+    const model = begun();
+    const begin = { setId: setId(1, 0), endedAt: minute(15.5) };
+    expect(model.execute(makeCommand(COMMAND_KIND.EndRest, begin), minute(15.5)).ok).toBe(true);
+    const before = model.domainState();
+    const undo = finished(model);
+    expect(model.getEndedRest()).toBeNull();
+    expect(model.execute(undo, minute(17)).ok).toBe(true);
+    expect(model.domainState()).toEqual(before);
+    expect(model.getEndedRest()).toMatchObject({ endedAt: minute(15.5) });
+  });
+
+  it('brings back one that ended before its start, by a clock that was set back, too', () => {
+    const model = begun();
+    const before = model.domainState();
+    const undo = finished(model, finish(testIsoAt(-60)));
+    expect(model.rows(Workouts)).toMatchObject([{ state: 'finished', finishedAt: null }]);
+    expect(model.execute(undo, minute(17)).ok).toBe(true);
+    expect(model.domainState()).toEqual(before);
+  });
+
+  it('leaves nothing of it in the history', () => {
+    const model = begun();
+    const seen = () => [
+      model.countFinishedWorkouts(TEST_ID.Exercise),
+      model.getPastSets(TEST_ID.Exercise).length,
+    ];
+    expect(seen()).toEqual([0, 0]);
+    const undo = finished(model);
+    expect(seen()).toEqual([1, 3]);
+    expect(model.execute(undo, minute(17)).ok).toBe(true);
+    expect(seen()).toEqual([0, 0]);
+  });
+
+  it('is refused while another one runs, and leaves both', () => {
+    const model = begun();
+    const undo = finished(model);
+    const start = { id: testUuid(299), startedAt: minute(17), localDay: '2026-01-05' };
+    expect(model.execute(makeCommand(COMMAND_KIND.StartWorkout, start)).ok).toBe(true);
+    const before = model.domainState();
+    expect(model.execute(undo, minute(18))).toEqual(refused('active_workout_exists'));
+    expect(model.domainState()).toEqual(before);
+  });
+
+  it('changes nothing the second time', () => {
+    const model = begun();
+    const undo = finished(model);
+    expect(model.execute(undo, minute(17)).ok).toBe(true);
+    const more = makeCommand(COMMAND_KIND.CompleteWorkoutSet, {
+      id: setId(0, 1),
+      doneAt: minute(17),
+    });
+    expect(model.execute(more, minute(17)).ok).toBe(true);
+    const before = model.domainState();
+    expect(model.execute(undo, minute(17))).toEqual(refused('workout_exists'));
+    expect(model.domainState()).toEqual(before);
+  });
+
+  it('is refused once an own exercise without a done set was deleted: the history stays', () => {
+    const own = makeExercise({ id: testUuid(161) });
+    const model = begun({ [Exercises]: [makeExercise(), own] });
+    const row = makeWorkoutExercise({
+      id: testUuid(219),
+      position: 3,
+      ...namedExerciseOf(own.id, true),
+    });
+    model.commit([{ table: WorkoutExercises, op: ROW_CHANGE_OP.Insert, id: row.id, row }]);
+    const undo = finished(model);
+    const remove = makeCommand(COMMAND_KIND.DeleteExercise, { id: own.id });
+    expect(model.execute(remove, minute(17)).ok).toBe(true);
+    const before = model.domainState();
+    expect(model.execute(undo, minute(17))).toEqual(refused('exercise_not_found'));
+    expect(model.domainState()).toEqual(before);
   });
 });
 

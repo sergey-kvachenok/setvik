@@ -75,6 +75,11 @@ export const showStepChoices = (cardId: string, isOpen: boolean): void => {
   useWorkoutUi.setState(({ stepOpen }) => ({ stepOpen: { ...stepOpen, [cardId]: isOpen } }));
 };
 
+/** The workout is back by an «Отменить»: what was open when it ended is open again. */
+export const restoreWorkoutUi = (ui: WorkoutUi): void => {
+  useWorkoutUi.setState(ui);
+};
+
 /** The workout is over, or a test begins: nothing of it is remembered, as after a start of the app. */
 export const forgetWorkoutUi = (): void => {
   useWorkoutUi.setState(AT_START);

@@ -403,6 +403,24 @@ describe('«Завершить тренировку» while a set runs', () => {
 });
 
 describe('«Отменить» brings a timer back as if it had never stopped', () => {
+  it.each([
+    ['that ran', 70],
+    ['that its timer had ended, which the finish recorded', 85],
+  ])('with a finished workout: a set %s runs again, and is done at its 0', (_name, at) => {
+    const model = workoutOf();
+    run(model, start());
+    run(model, end(25));
+    run(model, start(SECOND, 60));
+    const before = model.domainState();
+    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(at) };
+    const undo = undoOf(run(model, makeCommand(COMMAND_KIND.FinishWorkout, finish)));
+    expect(model.getCurrentTimer()).toBeNull();
+    run(model, undo);
+    expect(model.domainState()).toEqual(before);
+    run(model, end(90, SECOND));
+    expect(doneOf(model, SECOND)).toEqual([20, testIsoAt(85)]);
+  });
+
   it('with its exercise and with its workout', () => {
     const cancel = makeCommand(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout });
     for (const gone of [drop(0), cancel]) {
