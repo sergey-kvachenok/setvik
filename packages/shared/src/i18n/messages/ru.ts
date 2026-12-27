@@ -207,8 +207,11 @@ export const ru: Messages = {
   [MESSAGE_KEY.WorkoutNumbersLast]: 'Как в прошлый раз',
   [MESSAGE_KEY.WorkoutNumbersBest]: 'Как в лучший раз',
   [MESSAGE_KEY.WorkoutNumbersOfDay]: '{source}, {day}',
-  [MESSAGE_KEY.WorkoutNumbersBestHint]:
-    'Лучший раз — тренировка с лучшим подходом (расчётный максимум)',
+  [MESSAGE_KEY.WorkoutNumbersBestHint]: 'Лучший раз — тренировка с лучшим подходом ({measure})',
+  [MESSAGE_KEY.BestByMaximum]: 'расчётный максимум',
+  [MESSAGE_KEY.BestByReps]: 'повторов в подходе',
+  [MESSAGE_KEY.BestByTime]: 'самый долгий подход',
+  [MESSAGE_KEY.BestByDistance]: 'дистанция',
   [MESSAGE_KEY.WorkoutRestRunsOf]: 'Идёт отдых · {name}',
   [MESSAGE_KEY.WorkoutSetRunsOf]: 'Идёт подход · {name}',
   [MESSAGE_KEY.WorkoutReplace]: 'Заменить упражнение',

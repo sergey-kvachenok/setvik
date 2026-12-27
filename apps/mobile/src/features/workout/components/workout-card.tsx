@@ -19,12 +19,21 @@ type Props = {
   readonly place: number;
   readonly isOpen: boolean;
   readonly onOpen: (id: string) => void;
+  /** «⋯» of the open one. */
+  readonly onMenu: (id: string) => void;
   /** Of the open set. */
   readonly frame: RefObject<ComponentRef<typeof View> | null>;
 };
 
 /** An exercise of the workout. A number that changed or a set that was done renders only its card. */
-export const WorkoutCard = memo(function WorkoutCard({ id, place, isOpen, onOpen, frame }: Props) {
+export const WorkoutCard = memo(function WorkoutCard({
+  id,
+  place,
+  isOpen,
+  onOpen,
+  onMenu,
+  frame,
+}: Props) {
   useRenderProbe('WorkoutCard');
   const { colors, layout, radii } = useTheme().theme;
   const edge = useTimerEdge();
@@ -74,6 +83,7 @@ export const WorkoutCard = memo(function WorkoutCard({ id, place, isOpen, onOpen
         sets={sets}
         timedId={timedId}
         onOpenCard={onOpen}
+        onMenu={onMenu}
         frame={frame}
       />
     </View>

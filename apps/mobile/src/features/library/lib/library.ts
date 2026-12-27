@@ -32,6 +32,7 @@ export type LibraryExercise = GroupFields &
   Recording & {
     readonly id: string;
     readonly name: string;
+    readonly note: string | null;
     /** The other names a search finds it by. */
     readonly synonyms: readonly string[];
   };
@@ -140,13 +141,14 @@ const asListed = (
 ): LibraryExercise => {
   const catalog = catalogFields(entry, locale);
   const exercise = exerciseAsEdited(catalog, edits);
-  const { name } = exercise;
+  const { name, note } = exercise;
   const synonyms = entry.synonyms[locale];
   return {
     id: entry.slug,
     ...recordingOf(exercise),
     ...groupPartOf(exercise),
     name,
+    note,
     synonyms: name === catalog.name ? synonyms : [catalog.name, ...synonyms],
   };
 };
@@ -177,6 +179,7 @@ const ofOwn = madeOnce((exercise: Exercise): LibraryExercise => ({
   ...recordingOf(exercise),
   ...groupPartOf(exercise),
   name: exercise.name,
+  note: exercise.note,
   synonyms: [],
 }));
 

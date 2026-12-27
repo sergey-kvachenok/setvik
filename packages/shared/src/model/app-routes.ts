@@ -3,6 +3,7 @@
 
 import type { EXERCISE_TYPE, ExerciseType, MuscleGroup, SetTimerMode } from './exercise-constants';
 import type { GroupKey } from './group';
+import type { NumbersFrom } from './workout';
 
 export const TAB = {
   Today: 'today',
@@ -193,6 +194,16 @@ export const WORKOUT_TEST_ID = {
   LastTime: 'workout-last-time',
   /** The sets of the open exercise spread out, a row each. */
   Rows: 'workout-rows',
+  /** «⋯» of the open exercise, its sheet, the note in it, and why the numbers wait. */
+  Menu: 'workout-menu',
+  MenuSheet: 'workout-menu-sheet',
+  MenuNote: 'workout-menu-note',
+  MenuLocked: 'workout-menu-locked',
+  Replace: 'workout-menu-replace',
+  EditInLibrary: 'workout-menu-edit',
+  Remove: 'workout-menu-remove',
+  /** «Как в прошлый раз», «Как в лучший раз». */
+  numbers: (from: NumbersFrom): string => `workout-menu-numbers-${from}`,
   /** An exercise by its place in the workout. */
   card: (place: number): string => `workout-card-${place}`,
   /** A group of the sheet, and an exercise in it. */

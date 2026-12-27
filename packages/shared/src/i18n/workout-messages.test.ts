@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { formatParam } from './format';
 import {
   begunMessage,
+  bestTimeMessage,
   exerciseHistoryMessage,
   finishDoneMessage,
   finishLeftMessage,
@@ -11,6 +12,7 @@ import {
   lockedBySetMessage,
   lockedMessage,
   numbersFromMessage,
+  numbersOfDayMessage,
   removedMessage,
   runningSetMessage,
   setLockedMessage,
@@ -173,8 +175,19 @@ describe('what is said of an exercise taken out of the workout', () => {
 });
 
 it('a time the numbers may be taken from has its day, once there was one', () => {
-  const said = (day: string | null) =>
-    formatParam('ru', numbersFromMessage('last', day, '2026-12-27'));
-  expect(said('2026-12-01')).toBe('Как в прошлый раз, 1 дек');
-  expect(said(null)).toBe('Как в прошлый раз');
+  expect(formatParam('ru', numbersOfDayMessage('last', '2026-12-01', '2026-12-27'))).toBe(
+    'Как в прошлый раз, 1 дек',
+  );
+  expect(formatParam('ru', numbersFromMessage('best'))).toBe('Как в лучший раз');
+});
+
+it.each([
+  ['weight_reps', 'расчётный максимум'],
+  ['bodyweight', 'повторов в подходе'],
+  ['time', 'самый долгий подход'],
+  ['cardio', 'дистанция'],
+] as const)('the best time of %s is by its main measure', (type, measure) => {
+  expect(formatParam('ru', bestTimeMessage(type))).toBe(
+    `Лучший раз — тренировка с лучшим подходом (${measure})`,
+  );
 });

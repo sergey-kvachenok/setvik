@@ -31,6 +31,8 @@ const row = (index: number) => PART_TEST_ID.row(Rows, index);
 const WORKOUT = makeWorkout();
 const EIGHTS = Array.from({ length: 5 }, () => [80, 8] as const);
 
+const nothing = () => undefined;
+
 let db: ReturnType<typeof countingDb>;
 let app: AppHarness;
 let m: Mounted;
@@ -215,7 +217,7 @@ it('the open set is brought into view when the pages move it, and not when a num
   const reveal = vi.fn();
   m = mount(
     <RevealContext value={reveal}>
-      <WorkoutFeed workoutId={WORKOUT.id} onAdd={() => undefined} />
+      <WorkoutFeed workoutId={WORKOUT.id} onAdd={nothing} onMenu={nothing} />
     </RevealContext>,
   );
   tapSlowly(PART_TEST_ID.more(REPS));

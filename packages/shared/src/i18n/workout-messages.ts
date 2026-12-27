@@ -1,4 +1,4 @@
-import { SET_TIME_MIN_SEC } from '../model/exercise-constants';
+import { EXERCISE_TYPE, type ExerciseType, SET_TIME_MIN_SEC } from '../model/exercise-constants';
 import { NUMBERS_FROM, type NumbersFrom } from '../model/workout';
 import { dayMessage } from './day-messages';
 import type { MessageRef } from './format';
@@ -9,6 +9,14 @@ import { DID, KEPT_DONE_SETS, NOT_DONE, OF_SETS, WITH_DONE_SETS, WORKOUTS } from
 const NUMBERS_FROM_TEXT: Readonly<Record<NumbersFrom, MessageKey>> = {
   [NUMBERS_FROM.Last]: MESSAGE_KEY.WorkoutNumbersLast,
   [NUMBERS_FROM.Best]: MESSAGE_KEY.WorkoutNumbersBest,
+};
+
+/** What the main measure of an exercise (mainMeasureOf) is called, by its type. */
+const BEST_BY: Readonly<Record<ExerciseType, MessageKey>> = {
+  [EXERCISE_TYPE.WeightReps]: MESSAGE_KEY.BestByMaximum,
+  [EXERCISE_TYPE.Bodyweight]: MESSAGE_KEY.BestByReps,
+  [EXERCISE_TYPE.Time]: MESSAGE_KEY.BestByTime,
+  [EXERCISE_TYPE.Cardio]: MESSAGE_KEY.BestByDistance,
 };
 
 /** How many of its sets an exercise of a workout has done. */
@@ -73,20 +81,26 @@ export const lastTimeMessage = (localDay: string, today: string, sets: string): 
   params: { day: dayMessage(localDay, today), sets },
 });
 
-/** «Как в прошлый раз, 1 дек», and without a day when there was no such time. */
-export const numbersFromMessage = (
+/** «Как в прошлый раз». */
+export const numbersFromMessage = (from: NumbersFrom): MessageRef => ({
+  key: NUMBERS_FROM_TEXT[from],
+});
+
+/** «Как в прошлый раз, 1 дек», the day as of `today`. */
+export const numbersOfDayMessage = (
   from: NumbersFrom,
-  localDay: string | null,
+  localDay: string,
   today: string,
-): MessageRef => {
-  const source = { key: NUMBERS_FROM_TEXT[from] };
-  return localDay === null
-    ? source
-    : {
-        key: MESSAGE_KEY.WorkoutNumbersOfDay,
-        params: { source, day: dayMessage(localDay, today) },
-      };
-};
+): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutNumbersOfDay,
+  params: { source: numbersFromMessage(from), day: dayMessage(localDay, today) },
+});
+
+/** «Лучший раз — тренировка с лучшим подходом (расчётный максимум)», by the type of the exercise. */
+export const bestTimeMessage = (type: ExerciseType): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutNumbersBestHint,
+  params: { measure: { key: BEST_BY[type] } },
+});
 
 /** The rest that runs, by the exercise of the set before it: «Отдых · Приседания со штангой». */
 export const restMessage = (name: string): MessageRef => ({

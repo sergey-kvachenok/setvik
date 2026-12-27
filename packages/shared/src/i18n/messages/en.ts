@@ -212,8 +212,11 @@ export const en: Messages = {
   [MESSAGE_KEY.WorkoutNumbersLast]: 'As last time',
   [MESSAGE_KEY.WorkoutNumbersBest]: 'As at your best',
   [MESSAGE_KEY.WorkoutNumbersOfDay]: '{source}, {day}',
-  [MESSAGE_KEY.WorkoutNumbersBestHint]:
-    'Your best is the workout with the best set (estimated maximum)',
+  [MESSAGE_KEY.WorkoutNumbersBestHint]: 'Your best is the workout with the best set ({measure})',
+  [MESSAGE_KEY.BestByMaximum]: 'estimated maximum',
+  [MESSAGE_KEY.BestByReps]: 'repetitions in a set',
+  [MESSAGE_KEY.BestByTime]: 'longest set',
+  [MESSAGE_KEY.BestByDistance]: 'distance',
   [MESSAGE_KEY.WorkoutRestRunsOf]: 'Rest running · {name}',
   [MESSAGE_KEY.WorkoutSetRunsOf]: 'Set running · {name}',
   [MESSAGE_KEY.WorkoutReplace]: 'Replace the exercise',

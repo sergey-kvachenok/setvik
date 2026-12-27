@@ -209,8 +209,11 @@ export const pl: Messages = {
   [MESSAGE_KEY.WorkoutNumbersLast]: 'Jak ostatnio',
   [MESSAGE_KEY.WorkoutNumbersBest]: 'Jak najlepiej',
   [MESSAGE_KEY.WorkoutNumbersOfDay]: '{source}, {day}',
-  [MESSAGE_KEY.WorkoutNumbersBestHint]:
-    'Najlepiej to trening z najlepszą serią (szacowane maksimum)',
+  [MESSAGE_KEY.WorkoutNumbersBestHint]: 'Najlepiej to trening z najlepszą serią ({measure})',
+  [MESSAGE_KEY.BestByMaximum]: 'szacowane maksimum',
+  [MESSAGE_KEY.BestByReps]: 'powtórzeń w serii',
+  [MESSAGE_KEY.BestByTime]: 'najdłuższa seria',
+  [MESSAGE_KEY.BestByDistance]: 'dystans',
   [MESSAGE_KEY.WorkoutRestRunsOf]: 'Trwa przerwa · {name}',
   [MESSAGE_KEY.WorkoutSetRunsOf]: 'Trwa seria · {name}',
   [MESSAGE_KEY.WorkoutReplace]: 'Zamień ćwiczenie',

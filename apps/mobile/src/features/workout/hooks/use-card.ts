@@ -18,11 +18,17 @@ export const useCard = (id: string): CardRows | undefined => {
   return card && { card, sets };
 };
 
-/** The name the exercise of a card has in the library now. */
-export const useCardName = (id: string): string => {
-  const key = useAppStore((state) => {
+/** What the library lists the exercise of a card under; none: there is no such card. */
+const useCardKey = (id: string): string =>
+  useAppStore((state) => {
     const card = selectCard(state, id);
     return card === undefined ? null : exerciseKeyOf(card);
-  });
-  return useExerciseField(key ?? '', 'name') ?? NO_NUMBER;
-};
+  }) ?? '';
+
+/** The name the exercise of a card has in the library now. */
+export const useCardName = (id: string): string =>
+  useExerciseField(useCardKey(id), 'name') ?? NO_NUMBER;
+
+/** The note it has there now; null: none. */
+export const useCardNote = (id: string): string | null =>
+  useExerciseField(useCardKey(id), 'note') ?? null;

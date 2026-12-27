@@ -1,0 +1,57 @@
+import { COMMAND_KIND } from '@tally/shared/commands';
+import { numbersFromMessage } from '@tally/shared/i18n';
+import type { NumbersFrom, WorkoutExercise } from '@tally/shared/model';
+import { givenSets, type PastTime } from '@tally/shared/workout';
+import { useContext } from 'react';
+
+import { OneAtATimeContext } from '@/components/ui';
+import { showDone } from '@/lib/store/show-message';
+import { useGesture } from '@/lib/store/use-gesture';
+
+import { openOtherCard } from './open-other-card';
+import { useCardGesture } from './use-card-gesture';
+import { openSet } from './workout-ui-store';
+
+/** What the user does to an exercise in its «⋯». The sheet goes away with each, and stays when one was refused. */
+export const useMenuGestures = (
+  { id, workoutId }: Pick<WorkoutExercise, 'id' | 'workoutId'>,
+  onClose: () => void,
+) => {
+  const gesture = useGesture();
+  const cardGesture = useCardGesture(id);
+  // The sheet goes away under the finger: a second fast tap is not for the workout.
+  const oneAtATime = useContext(OneAtATimeContext);
+  return {
+    /** «Как в прошлый раз», «Как в лучший раз»: at once and without «Отменить», for another choice undoes it. */
+    take: (from: NumbersFrom, time: PastTime) => {
+      oneAtATime(() => {
+        const isTaken = cardGesture(
+          {
+            kind: COMMAND_KIND.TakeWorkoutNumbers,
+            payload: ({ newId }) => ({ id, numbersFrom: from, sets: givenSets(time.sets, newId) }),
+          },
+          { undoable: false },
+        );
+        if (!isTaken) return;
+        // At the set to go on with: the one it was open at may be gone.
+        openSet({ cardId: id, setId: null });
+        onClose();
+        showDone(numbersFromMessage(from));
+      });
+    },
+    /** «Убрать из тренировки»; the card opened next is the one whose turn it is. */
+    remove: () => {
+      oneAtATime(() => {
+        const isRemoved = gesture(
+          { kind: COMMAND_KIND.RemoveWorkoutExercise, payload: { id } },
+          {
+            onUndone: () => {
+              openOtherCard(workoutId, id);
+            },
+          },
+        );
+        if (isRemoved) onClose();
+      });
+    },
+  };
+};
