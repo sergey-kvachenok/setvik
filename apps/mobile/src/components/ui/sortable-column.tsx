@@ -7,7 +7,7 @@ import type { Measured, Point } from './frames-in-lines';
 import { framesInLines } from './frames-in-lines';
 import { useIsMotionReduced } from './reduced-motion';
 import { SortableCell, type SortableTouch } from './sortable-cell';
-import { SortingContext, useIsSorting } from './sorting-context';
+import { SortingContext } from './sorting-context';
 import { useSorting } from './use-sorting';
 
 type Heights = ReadonlyMap<string, number>;
@@ -15,30 +15,21 @@ type Heights = ReadonlyMap<string, number>;
 /** Each element is as wide as the list, so it has a line of its own; how wide that is decides nothing. */
 const FULL_WIDTH = 100;
 
-/** The line between an element and the one over it, in the room the list keeps for it; dashed during a drag. */
+/** The line between an element and the one over it, in the room the list keeps for it. */
 const LineOver = () => {
   const { colors, layout } = useTheme().theme;
-  const isSorting = useIsSorting();
+  const { hairline } = layout;
   return (
     <View
       style={{
         position: 'absolute',
-        top: -layout.hairline,
+        top: -hairline,
         left: 0,
         right: 0,
-        height: layout.hairline,
-        overflow: 'hidden',
+        height: hairline,
+        backgroundColor: colors.line,
       }}
-    >
-      <View
-        style={{
-          height: 2 * layout.hairline,
-          borderWidth: layout.hairline,
-          borderStyle: isSorting ? 'dashed' : 'solid',
-          borderColor: colors.line,
-        }}
-      />
-    </View>
+    />
   );
 };
 
