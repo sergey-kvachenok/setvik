@@ -40,6 +40,7 @@ describe('the workout in the store', () => {
     broughtBack: 0,
     stayedReplaced: 0,
     taken: 0,
+    ordered: 0,
   };
   /** A workout from its start: random gestures, and after each the store is what the database gives. */
   const playWorkout = (seed: number): void => {
@@ -76,7 +77,7 @@ describe('the workout in the store', () => {
       const locked = h.locked();
       // A rest that goes on by itself is rare: without a push it would seldom lead to a set.
       const isInChain = isRestTimer(timer) && timer.goesOn;
-      const gesture = isInChain && pick(2) === 0 ? 17 : pick(21);
+      const gesture = isInChain && pick(2) === 0 ? 17 : pick(22);
       if (undo !== null && gesture < 3) {
         const isOfCard = undo.kind === COMMAND_KIND.RestoreWorkoutExercise;
         const result = h.dispatch(undo, { undoable: false });
@@ -106,6 +107,19 @@ describe('the workout in the store', () => {
           h.takeNumbers(n, card, 1 + pick(4));
           if (h.locked() === before) seen.taken += 1;
         }
+      } else if (gesture === 21) {
+        // The finger takes one of them to another place, or puts it back where it was.
+        const before = [...standing()];
+        const [card] = before.splice(pick(before.length), 1);
+        const order = before.toSpliced(pick(before.length + 1), 0, card ?? '');
+        const { workoutExercises, workoutExerciseIds } = h.store.getState();
+        const isSame = order.every((id, at) => id === standing()[at]);
+        h.run(COMMAND_KIND.OrderWorkoutExercises, { workoutId: TEST_ID.Workout, order });
+        expect(standing()).toEqual(order);
+        if (isSame) {
+          expect(h.store.getState().workoutExercises).toBe(workoutExercises);
+          expect(h.store.getState().workoutExerciseIds).toBe(workoutExerciseIds);
+        } else seen.ordered += 1;
       } else if (gesture < 5 && toDo !== undefined) {
         const { id } = toDo;
         if (toDo.timeSec === null)
@@ -251,6 +265,26 @@ describe('the workout in the store', () => {
     expect(few.moveRest).not.toHaveProperty(`select ${WorkoutSets}`);
     expect(few.addSet).not.toHaveProperty(`insert ${WorkoutExercises}`);
     expect(few.edit).not.toHaveProperty(`insert ${WorkoutExercises}`);
+  });
+
+  it('a new order writes the exercises that change places, and reads the same however many there are', () => {
+    const statementsWith = (cards: number) => {
+      const db = countingDb(openSettingsDb());
+      const h = runningApp(db);
+      for (let card = 0; card < cards; card += 1) h.add(1_000 + card * 10, SQUAT.slug, 3);
+      const ids = () => h.store.getState().workoutExerciseIds[TEST_ID.Workout] ?? [];
+      const [first = '', second = '', ...rest] = ids();
+      db.reset();
+      const order = [second, first, ...rest];
+      h.run(COMMAND_KIND.OrderWorkoutExercises, { workoutId: TEST_ID.Workout, order });
+      expect(ids()).toEqual(order);
+      return db.byOp();
+    };
+    const few = statementsWith(2);
+    expect(statementsWith(20)).toEqual(few);
+    expect(Object.keys(few).filter((op) => /^(insert|delete)/.test(op))).toEqual([
+      `insert ${TABLE_NAME.WorkoutExercises}`,
+    ]);
   });
 
   it('so do «Старт», the end of a set and the switch past the plan', () => {

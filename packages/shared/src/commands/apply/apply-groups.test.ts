@@ -193,10 +193,10 @@ describe('OrderGroups', () => {
     const of = (keys: readonly GroupKey[], ids?: number) => model.execute(order(keys, { ids }));
     expect(of([...MUSCLE_GROUPS, OTHER])).toEqual(refusal('group_not_found'));
     expect(of([TEST_ID.OwnGroup, ...MUSCLE_GROUPS])).toEqual(refusal('group_archived'));
-    expect(of([...MUSCLE_GROUPS, 'chest'])).toEqual(refusal('group_named_twice'));
-    expect(of(['calves', ...MUSCLE_GROUPS.slice(1)])).toEqual(refusal('group_named_twice'));
-    expect(of(MUSCLE_GROUPS.slice(1))).toEqual(refusal('group_left_out'));
-    expect(of([])).toEqual(refusal('group_left_out'));
+    expect(of([...MUSCLE_GROUPS, 'chest'])).toEqual(refusal('order_names_twice'));
+    expect(of(['calves', ...MUSCLE_GROUPS.slice(1)])).toEqual(refusal('order_names_twice'));
+    expect(of(MUSCLE_GROUPS.slice(1))).toEqual(refusal('order_leaves_out'));
+    expect(of([])).toEqual(refusal('order_leaves_out'));
     expect(of([...MUSCLE_GROUPS].reverse(), 1)).toEqual(refusal('place_id_missing'));
     expect(model.rows(PLACES)).toEqual([makeGroupPlace()]);
   });
