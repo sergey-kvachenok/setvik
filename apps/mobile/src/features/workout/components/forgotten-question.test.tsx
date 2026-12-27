@@ -22,7 +22,7 @@ import { act } from 'react';
 import { AppState } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PART_TEST_ID } from '@/components/ui';
+import { PART_TEST_ID, TOAST_TEST_ID } from '@/components/ui';
 import { systemClock } from '@/lib/runtime/system-clock';
 import { INITIAL_APP_STATE } from '@/lib/store/app-state';
 import { appStore } from '@/lib/store/app-store';
@@ -62,7 +62,7 @@ vi.mock('@/lib/runtime/system-clock', async (original) => ({
 }));
 vi.mock('expo-linking', () => ({ createURL: (path: string) => `tally-test:/${path}` }));
 
-const { Workouts, WorkoutSets, CurrentTimer, UserSettings } = TABLE_NAME;
+const { Workouts, WorkoutExercises, WorkoutSets, CurrentTimer, UserSettings } = TABLE_NAME;
 const { FinishSheet, Paused } = WORKOUT_TEST_ID;
 const EIGHT = [80, 8] as const;
 const at = (time: string): string => `2026-01-05T${time}.000Z`;
@@ -383,6 +383,39 @@ describe('«Завершить» of the notification', () => {
     expect(app.rows(Workouts)).toMatchObject([{ state: 'running' }]);
     tap(FINISH);
     expect(app.rows(Workouts)).toMatchObject([{ state: 'finished', finishedAt: at('19:42:00') }]);
+    expect(find(FinishSheet)).toBeNull();
+  });
+
+  it.each([
+    ['the question', '20:16:00'],
+    ['the pause', '20:21:00'],
+  ])('finished from %s and undone, it is asked about again as before', async (_name, time) => {
+    forget();
+    beAt(time);
+    launch(
+      <>
+        <ForgottenQuestion />
+        <TodayScreen asked={ABOUT} />
+      </>,
+    );
+    const before = [Workouts, WorkoutExercises, WorkoutSets, CurrentTimer].map((table) =>
+      app.rows(table),
+    );
+    const asked = told();
+    tap(FINISH);
+    pass(1);
+    expect(phone.question.stop).toHaveBeenCalledTimes(1);
+    phone.question.follow.mockClear();
+    // The button of the finished one, left in the shade for that second.
+    await act(() => answerQuestion({ about: ABOUT }));
+    expect(app.rows(Workouts)).toMatchObject([{ state: 'finished' }]);
+    expect(phone.question.stop).toHaveBeenCalledTimes(2);
+    tap(PART_TEST_ID.action(TOAST_TEST_ID));
+    pass(1);
+    expect(
+      [Workouts, WorkoutExercises, WorkoutSets, CurrentTimer].map((table) => app.rows(table)),
+    ).toEqual(before);
+    expect(told()).toEqual(asked);
     expect(find(FinishSheet)).toBeNull();
   });
 

@@ -280,6 +280,38 @@ describe('a paused workout', () => {
     expect(model.execute(edit, at('22:00:06'))).toEqual(PAUSED);
   });
 
+  it.each([
+    ['the question', '20:16:00'],
+    ['the pause', '20:21:00'],
+  ])('finished by the answer to %s, is as it was by «Отменить», the rest too', (_name, time) => {
+    const model = doneAt1942();
+    const before = model.domainState();
+    const undo = undoOf(run(model, finish(time, true), time));
+    expect(model.rows(Workouts)).toMatchObject([{ finishedAt: at('19:42:00') }]);
+    run(model, undo, '20:21:05');
+    expect(model.domainState()).toEqual(before);
+    expect(model.execute(edit, at('20:21:06'))).toEqual(PAUSED);
+  });
+
+  it('gets no rest back that «Продолжить» had ended before the finish', () => {
+    const model = doneAt1942();
+    run(model, resume('20:16:00'), '20:16:00');
+    const undo = undoOf(run(model, finish('20:17:00'), '20:17:00'));
+    run(model, undo, '20:17:05');
+    expect([model.rows(CurrentTimer), model.rows(EndedRest)]).toEqual([[], []]);
+    expect(kept(model)).toEqual([at('20:16:00'), 0]);
+  });
+
+  it('goes on after that «Отменить» as after any question: its rest is over, and the next set has none', () => {
+    const model = doneAt1942();
+    const undo = undoOf(run(model, finish('20:16:00', true), '20:16:00'));
+    run(model, undo, '20:16:05');
+    run(model, resume('20:16:10'), '20:16:10');
+    expect([model.rows(CurrentTimer), model.rows(EndedRest)]).toEqual([[], []]);
+    run(model, complete(1, '20:18:00'), '20:18:00');
+    expect(model.rows(WorkoutSets).find(({ id }) => id === set(1))?.restBeforeSec).toBeNull();
+  });
+
   it('is none that was finished in time: the «Отменить» is no action, the last one stands', () => {
     const model = doneAt1942();
     const undo = undoOf(run(model, finish('20:00:00'), '20:00:00'));
