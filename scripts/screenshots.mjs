@@ -1,6 +1,6 @@
 // pnpm screenshots — web previews of every tab in every theme × mode at 390×844, of the library after
 // the taps and the typing that open its other states, of the running workout in each of its states and of a
-// database that is refused.
+// database that is refused; what has little room beside something else on a phone 360 wide too.
 // Builds the web target (expo export -p web), serves it with a one-page fallback and captures every preview of apps/mobile/src/lib/preview
 // with Playwright (decisions/platform.md). Each capture is checked right before it is written:
 // the screen's own testID is on the page with text in it, and the page root says the store holds
@@ -603,6 +603,8 @@ const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToTimer } = WOR
 /** «⋯» of the open exercise. */
 const { MenuSheet, MenuNote, MenuLocked, Replace, EditInLibrary, Remove, numbers } =
   WORKOUT_TEST_ID;
+/** Of a superset. */
+const { SupersetHead, partner, card } = WORKOUT_TEST_ID;
 const openMenu = tap(WORKOUT_TEST_ID.Menu);
 const INACTIVE = '[aria-disabled="true"]';
 
@@ -616,6 +618,16 @@ const finishWorkout = inOrder(
 );
 /** The form of the own exercise of the workout that was just finished, which began with it. */
 const openOwnAfterFinish = inOrder(finishWorkout, tap(tabTestId(TAB.Library)), openOwn);
+
+const VIEWPORT = { width: 390, height: 844 };
+/** The narrowest phone: what has little room beside something else is shown on it too. */
+const NARROW_WIDTH = 360;
+const atEachWidth = ({ isNarrowToo = false, ...shown }) => [
+  shown,
+  ...(isNarrowToo
+    ? [{ ...shown, state: `${shown.state}-${NARROW_WIDTH}`, width: NARROW_WIDTH }]
+    : []),
+];
 
 /**
  * The workout, and what only each of its states shows; `left` is the workout that runs at the end, when it
@@ -748,6 +760,117 @@ const workoutStates = (words) => [
     shows: [Begun],
     text: words.untouched,
     hides: [PagesBefore],
+  },
+  {
+    // Its turn is in the first exercise; the other one is a line under it.
+    state: 'workout-superset',
+    workout: PREVIEW_WORKOUT.Superset,
+    shows: [SupersetHead, card(1), card(2)],
+    labels: { [SupersetHead]: /4/, [card(1)]: /\b1\D+5\b/ },
+    inside: [card(0), WORKOUT_TEST_ID.Set],
+    hides: [Begun],
+  },
+  {
+    state: 'workout-superset-spread',
+    workout: PREVIEW_WORKOUT.Superset,
+    act: tap(card(1)),
+    shows: [PART_TEST_ID.row(WORKOUT_TEST_ID.within(1, Rows), 4)],
+    inside: [card(0), WORKOUT_TEST_ID.Set],
+    hides: [PART_TEST_ID.toggle(Rows)],
+  },
+  {
+    // Both sets of the second round are done: the rest is of the round.
+    state: 'workout-superset-rest',
+    workout: PREVIEW_WORKOUT.Superset,
+    act: inOrder(tap(Complete), apart, tap(Complete)),
+    shows: [RestOpen, RestTime],
+    labels: { [SupersetHead]: /3/, [card(1)]: /\b2\D+5\b/ },
+    inside: [card(0), WORKOUT_TEST_ID.Set],
+    hides: [Locked],
+  },
+  {
+    state: 'workout-superset-closed',
+    workout: PREVIEW_WORKOUT.Superset,
+    act: tap(card(2)),
+    shows: [SupersetHead, card(0), card(1), Begun],
+    inside: [card(2), WORKOUT_TEST_ID.Set],
+    hides: [WORKOUT_TEST_ID.SupersetSheet],
+  },
+  {
+    // An exercise that stands alone may join the superset by either of its own.
+    state: 'workout-superset-sheet',
+    workout: PREVIEW_WORKOUT.Superset,
+    act: inOrder(tap(card(2)), apart, openMenu, apart, tap(WORKOUT_TEST_ID.SupersetWith)),
+    shows: [partner(0), partner(1), WORKOUT_TEST_ID.SupersetFromLibrary],
+    hides: [MenuSheet, partner(2)],
+  },
+  {
+    // The count of its title beside «Удалить», and a long name beside the dots of six sets.
+    state: 'workout-superset-timed',
+    workout: PREVIEW_WORKOUT.SupersetTimed,
+    isNarrowToo: true,
+    shows: [SupersetHead, card(1), WORKOUT_TEST_ID.StartTimer],
+    labels: { [card(1)]: /\b1\D+6\b/ },
+    inside: [card(0), WORKOUT_TEST_ID.Set],
+    hides: [Begun],
+  },
+  {
+    state: 'workout-superset-timed-closed',
+    workout: PREVIEW_WORKOUT.SupersetTimed,
+    isNarrowToo: true,
+    act: tap(card(2)),
+    shows: [card(0), card(1), Begun],
+    inside: [card(2), WORKOUT_TEST_ID.Set],
+    hides: [StartTimer],
+    scrollTo: SupersetHead,
+  },
+  {
+    // The longest names, of words and of one word: closed, open and spread.
+    state: 'workout-longest-names',
+    workout: PREVIEW_WORKOUT.LongestNames,
+    isNarrowToo: true,
+    act: inOrder(tap(card(1)), apart, tap(card(2))),
+    shows: [card(0), SupersetHead, PART_TEST_ID.row(WORKOUT_TEST_ID.within(2, Rows), 4)],
+    inside: [card(1), WORKOUT_TEST_ID.Set],
+    hides: [Locked],
+    scrollTo: card(0),
+  },
+  {
+    // The message names three of them, and has its «Отменить».
+    state: 'workout-longest-names-joined',
+    workout: PREVIEW_WORKOUT.LongestNames,
+    isNarrowToo: true,
+    act: inOrder(
+      tap(card(1)),
+      apart,
+      openMenu,
+      apart,
+      tap(WORKOUT_TEST_ID.SupersetWith),
+      apart,
+      tap(partner(3)),
+    ),
+    shows: [TOAST_TEST_ID, PART_TEST_ID.action(TOAST_TEST_ID)],
+    hides: [WORKOUT_TEST_ID.SupersetSheet],
+  },
+  {
+    // The rest of one of them: its name in the bar, and in what says why another one waits.
+    state: 'workout-longest-names-locked',
+    workout: PREVIEW_WORKOUT.LongestNames,
+    isNarrowToo: true,
+    act: inOrder(tap(card(3)), apart, tap(Complete), apart, tap(card(0))),
+    shows: [Locked, RestOpen, RestTime],
+    hides: [Complete],
+    scrollTo: Locked,
+  },
+  {
+    // The most sets with the largest numbers, and a name of three words.
+    state: 'workout-limits',
+    workout: PREVIEW_WORKOUT.Limits,
+    act: tap(card(0)),
+    shows: [Line],
+    text: /1000×9999$/,
+    inside: [card(0), WORKOUT_TEST_ID.Set],
+    hides: [Rows],
   },
   {
     // The second number is still being typed, and «Готово» is ready to take it.
@@ -1204,18 +1327,20 @@ const scenesIn = (language) => [
     database,
     expected: { shows: [RUNTIME_FAILED_TEST_ID], hides: [tabScreenTestId(TAB.Today)] },
   })),
-  ...workoutStates(CATALOG_NAME[language]).map((expected) => ({
-    tab: TAB.Today,
-    path: APP_ROUTES.workout(),
-    state: expected.state,
-    workout: expected.workout,
-    act: expected.act,
-    left: expected.left,
-    expected,
-  })),
+  ...workoutStates(CATALOG_NAME[language])
+    .flatMap(atEachWidth)
+    .map((expected) => ({
+      tab: TAB.Today,
+      path: APP_ROUTES.workout(),
+      state: expected.state,
+      width: expected.width,
+      workout: expected.workout,
+      act: expected.act,
+      left: expected.left,
+      expected,
+    })),
 ];
 const APART_MS = 1000;
-const VIEWPORT = { width: 390, height: 844 };
 const SETTLE_MS = 600;
 const TYPES = {
   '.html': 'text/html',
@@ -1337,6 +1462,7 @@ const expectState = async (
 const capture = async (page, base, shot) => {
   const selection = previewSelection(shot.theme, shot.mode, shot.workout, shot.database);
   const search = previewSearch(selection);
+  await page.setViewportSize({ ...VIEWPORT, width: shot.width ?? VIEWPORT.width });
   await page.goto(`${base}${shot.path ?? APP_ROUTES.tab(shot.tab)}${search}`);
   const what = `${shot.tab} ${shot.state ?? ''} ${search}`;
   await page.evaluate('document.fonts.ready');

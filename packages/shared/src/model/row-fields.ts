@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-import { REST_MIN_SEC, REST_NONE_SEC } from './constants';
+import { REST_MAX_SEC, REST_MIN_SEC, REST_NONE_SEC } from './constants';
 import {
   calendarDaySchema,
   INT32_MAX,
-  noneOrAtLeastSchema,
+  noneOrBetweenSchema,
   wholeBetweenSchema,
 } from './table-shape/scalar-domain';
 
@@ -16,17 +16,17 @@ export const uuidSchema = z.uuid();
 export const ONLY_ROW = { Phone: 'phone' } as const;
 export const onlyRowKeySchema = z.enum(ONLY_ROW);
 
-const REST_TOO_SHORT_MESSAGE = 'rest_too_short';
+const NOT_A_PLANNED_REST_MESSAGE = 'not_a_planned_rest';
 
-/** A rest in whole seconds: none, or at least REST_MIN_SEC. */
-export const restSecondsSchema = noneOrAtLeastSchema(
-  { none: REST_NONE_SEC, min: REST_MIN_SEC },
-  REST_TOO_SHORT_MESSAGE,
+/** A planned rest in whole seconds: none, or from REST_MIN_SEC to REST_MAX_SEC. */
+export const restSecondsSchema = noneOrBetweenSchema(
+  { none: REST_NONE_SEC, min: REST_MIN_SEC, max: REST_MAX_SEC },
+  NOT_A_PLANNED_REST_MESSAGE,
 );
 
 const NOT_A_TAKEN_REST_MESSAGE = 'not_a_taken_rest';
 
-/** The seconds a rest took, whole: it may end as soon as it began, before a planned one could. */
+/** The seconds a rest took, whole: it may be shorter and longer than a planned one can be. */
 export const takenRestSchema = wholeBetweenSchema(
   { min: 0, max: INT32_MAX },
   NOT_A_TAKEN_REST_MESSAGE,

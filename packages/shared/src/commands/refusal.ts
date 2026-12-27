@@ -24,6 +24,10 @@ export const REFUSAL_REASON = {
   WorkoutNothingDone: 'workout_nothing_done',
   WorkoutCardExists: 'workout_card_exists',
   WorkoutCardNotFound: 'workout_card_not_found',
+  /** The two exercises are of one superset already. */
+  WorkoutCardsTogether: 'workout_cards_together',
+  /** The exercise to leave a superset is in none. */
+  WorkoutCardAlone: 'workout_card_alone',
   WorkoutSetNotFound: 'workout_set_not_found',
   WorkoutSetExists: 'workout_set_exists',
   /** The set is done; or, of a workout to cancel, one of its sets. */
@@ -53,6 +57,8 @@ export const REFUSAL_REASON = {
   /** A new order names each of what it orders once: one is named again, or not at all. */
   OrderNamesTwice: 'order_names_twice',
   OrderLeavesOut: 'order_leaves_out',
+  /** An order of the exercises that takes a superset apart, or puts it in another order. */
+  OrderTearsSuperset: 'order_tears_superset',
   /** Sets the exercise does not record, or the group of an exercise that has none. */
   InvalidPayload: 'invalid_payload',
   /** A second running workout. */

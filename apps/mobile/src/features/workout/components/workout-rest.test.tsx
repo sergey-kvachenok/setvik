@@ -248,8 +248,9 @@ describe('the bar', () => {
   it('stands under what scrolls, not over it', () => {
     seedRest();
     open();
-    expect(byTestId(WORKOUT_TEST_ID.Screen).lastElementChild).toBe(byTestId(Rest));
-    expect(byTestId(Rest).style.position).toBe('');
+    const last = byTestId(WORKOUT_TEST_ID.Screen).lastElementChild as HTMLElement;
+    expect(last.firstElementChild).toBe(byTestId(Rest));
+    for (const part of [last, byTestId(Rest)]) expect(part.style.position).toBe('');
   });
 
   it('with a font of 200% its name has a second line', () => {

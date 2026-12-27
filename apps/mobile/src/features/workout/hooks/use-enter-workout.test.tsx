@@ -25,6 +25,7 @@ import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn } from '@/testing/screen-gestures';
 
+import { AT_THE_END } from '../lib/entry-place';
 import { forgetWorkoutUi } from './workout-ui-store';
 import { useEnterWorkout } from './use-enter-workout';
 
@@ -50,7 +51,7 @@ let m: Mounted;
 const hook: { current: ReturnType<typeof useEnterWorkout> | null } = { current: null };
 const { find } = gesturesOn(() => document.body);
 const Gestures = () => {
-  const enter = useEnterWorkout(TEST_ID.Workout, null);
+  const enter = useEnterWorkout(TEST_ID.Workout, AT_THE_END);
   useEffect(() => {
     hook.current = enter;
   }, [enter]);

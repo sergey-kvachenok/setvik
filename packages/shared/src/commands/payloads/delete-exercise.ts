@@ -4,6 +4,7 @@ import { exerciseSchema, EXERCISE_RULES } from '../../model/exercise';
 import { keepsRowRules } from '../../model/table-shape/row-rules';
 import { type StoredSet, storedSetsOf, storedSetsSchema } from './stored-sets';
 import { isOfSets, type StoredTimers, storedTimersShape, WRONG_TIMER_MESSAGE } from './timers';
+import { supersetSchema } from './supersets';
 import { type StoredCard, storedCardsSchema } from './workout';
 
 /** DeleteExercise: which of the user's own. */
@@ -18,6 +19,8 @@ export const restoreExercisePayloadSchema = z
     ...exerciseSchema.shape,
     sets: storedSetsSchema,
     cards: storedCardsSchema,
+    /** The supersets the cards were in. */
+    supersets: z.array(supersetSchema),
     ...storedTimersShape,
   })
   .superRefine(keepsRowRules(EXERCISE_RULES))
@@ -30,15 +33,21 @@ export const restoreExercisePayloadSchema = z
     { error: WRONG_TIMER_MESSAGE },
   );
 
+type StoredCards = {
+  readonly cards: readonly StoredCard[];
+  readonly supersets: readonly (readonly string[])[];
+};
+
 /** The payload that brings the stored rows back. */
 export const restoreExercisePayloadOf = (
   exercise: z.input<typeof exerciseSchema>,
   sets: readonly StoredSet[],
-  cards: readonly StoredCard[],
+  { cards, supersets }: StoredCards,
   timers: StoredTimers,
 ): z.infer<typeof restoreExercisePayloadSchema> => ({
   ...exerciseSchema.parse(exercise),
   sets: storedSetsOf(sets),
   cards: [...cards],
+  supersets: supersets.map((ids) => [...ids]),
   ...timers,
 });

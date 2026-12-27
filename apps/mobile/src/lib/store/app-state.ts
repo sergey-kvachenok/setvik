@@ -2,6 +2,7 @@ import type {
   ArchivedExercise,
   ArchivedGroup,
   CurrentTimer,
+  EndedRest,
   Exercise,
   ExerciseEdits,
   ExerciseEditSet,
@@ -50,8 +51,10 @@ export type AppState = {
   readonly workoutExerciseIds: IdLists;
   readonly workoutSets: RowsById<WorkoutSet>;
   readonly workoutSetIds: IdLists;
-  /** The timer that runs, of a rest or of a set. The rest that waits to be recorded no screen shows. */
+  /** The timer that runs, of a rest or of a set. */
   readonly currentTimer: CurrentTimer | null;
+  /** The rest that waits to be recorded. No screen shows it; it says that a round is over (turnCardsOf). */
+  readonly endedRest: EndedRest | null;
 };
 
 export const INITIAL_APP_STATE: AppState = {
@@ -72,4 +75,5 @@ export const INITIAL_APP_STATE: AppState = {
   workoutSets: {},
   workoutSetIds: {},
   currentTimer: null,
+  endedRest: null,
 };

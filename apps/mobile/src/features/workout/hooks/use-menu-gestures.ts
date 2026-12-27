@@ -16,6 +16,7 @@ import { useGesture } from '@/lib/store/use-gesture';
 
 import { openOtherCard } from './open-other-card';
 import { useCardGesture } from './use-card-gesture';
+import { useSupersetGestures } from './use-superset-gestures';
 import { openSet } from './workout-ui-store';
 
 /**
@@ -26,6 +27,7 @@ export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
   const { id, workoutId } = card;
   const gesture = useGesture();
   const cardGesture = useCardGesture(id);
+  const { leave: leaveSuperset } = useSupersetGestures(workoutId);
   // The sheet goes away under the finger: a second fast tap is not for the workout.
   const oneAtATime = useContext(OneAtATimeContext);
   return {
@@ -53,6 +55,13 @@ export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
       oneAtATime(() => {
         onClose();
         router.push(APP_ROUTES.workoutExercise(key));
+      });
+    },
+    /** «Убрать из суперсета»: the exercise stays open. */
+    leave: () => {
+      oneAtATime(() => {
+        onClose();
+        leaveSuperset(id);
       });
     },
     /** «Убрать из тренировки»; the card opened next is the one whose turn it is. */

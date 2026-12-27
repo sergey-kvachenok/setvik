@@ -4,15 +4,15 @@ import { isCardDone } from '@tally/shared/workout';
 
 import { StyleSheet, View } from 'react-native';
 
-import { DragHandle, SignBox, TapArea, UiText, useLiftedLook } from '@/components/ui';
+import { DragHandle, SignBox, TapArea, useLiftedLook } from '@/components/ui';
 import { TYPE_ICON } from '@/features/library';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { useTimerEdge } from '../hooks/use-timer-edge';
+import { useLimeEdge } from '../hooks/use-lime-edge';
 import { progressOf } from '../lib/read-workout';
-import { SetDots } from './set-dots';
+import { NameAndDots } from './name-and-dots';
 
 type Props = {
   readonly name: string;
@@ -37,7 +37,7 @@ export const ClosedCard = ({ name, type, sets, isLifted, timerKey, onPress, plac
   const { closed } = layout.workout;
   const isFinished = isCardDone(sets);
   const lifted = useLiftedLook();
-  const edge = useTimerEdge();
+  const edge = useLimeEdge('timer');
   const said = `${name}, ${format(setsDoneMessage(progressOf(sets)))}`;
   return (
     <View
@@ -74,15 +74,7 @@ export const ClosedCard = ({ name, type, sets, isLifted, timerKey, onPress, plac
         }}
       >
         <SignBox sign={isFinished ? 'done' : TYPE_ICON[type]} />
-        <UiText
-          size="item"
-          weight="bold"
-          tone={isFinished ? 'textSecondary' : 'text'}
-          style={{ flex: 1, minWidth: 0 }}
-        >
-          {name}
-        </UiText>
-        <SetDots sets={sets} />
+        <NameAndDots name={name} sets={sets} />
       </TapArea>
       {isLifted ? (
         <View

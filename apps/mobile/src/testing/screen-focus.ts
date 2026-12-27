@@ -15,11 +15,20 @@ export const useFocusEffect = (effect: () => () => void): void => {
   }, [effect]);
 };
 
-export const leaveAndReturn = (): void => {
+/** Another screen comes over it. */
+export const leaveFront = (): void => {
   act(() => {
     for (const leave of focused.values()) leave();
   });
+};
+
+export const returnToFront = (): void => {
   act(() => {
     for (const effect of [...focused.keys()]) focused.set(effect, effect());
   });
+};
+
+export const leaveAndReturn = (): void => {
+  leaveFront();
+  returnToFront();
 };

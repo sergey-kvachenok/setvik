@@ -1,4 +1,9 @@
-import { MESSAGE_KEY, type MessageRef, restMessage, runningSetMessage } from '@tally/shared/i18n';
+import {
+  MESSAGE_KEY,
+  type MessageRef,
+  runningRestMessage,
+  runningSetMessage,
+} from '@tally/shared/i18n';
 import { PHASE, type TimerPhase } from '@tally/shared/workout';
 
 import type { FollowedLine } from '@/lib/timer-signal/timer-signal';
@@ -9,11 +14,13 @@ type Texts = {
   readonly name: string;
   /** How many sets it has. */
   readonly count: number;
+  /** The rest is the one after a round of its superset. */
+  readonly isAfterRound: boolean;
 };
 
 const messageOf = (
   phase: Exclude<TimerPhase, { kind: null }>,
-  { name, count }: Texts,
+  { name, count, isAfterRound }: Texts,
 ): MessageRef => {
   switch (phase.kind) {
     case PHASE.Preparation:
@@ -22,7 +29,7 @@ const messageOf = (
     case PHASE.OverPlan:
       return runningSetMessage(phase.setNumber, count);
     case PHASE.Rest:
-      return restMessage(name);
+      return runningRestMessage(name, isAfterRound);
     case PHASE.RestLeadingOn:
       return { key: MESSAGE_KEY.WorkoutNextSetIn };
     case PHASE.RestOver:

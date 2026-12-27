@@ -39,6 +39,7 @@ import { gesturesOn } from '@/testing/screen-gestures';
 import { seedCard } from '@/testing/workout-cards';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
+import { AT_THE_END } from '../lib/entry-place';
 import { NewWorkoutExercise } from './new-workout-exercise';
 import { WorkoutScreen } from './workout-screen';
 
@@ -70,7 +71,7 @@ let m: Mounted;
 const { find, byTestId, all, tap, tapTwice, typeIn, enter } = gesturesOn(() => document.body);
 const openForm = (name: string) => {
   m = mountWithToasts(
-    <NewWorkoutExercise workoutId={TEST_ID.Workout} name={name} replacedId={null} />,
+    <NewWorkoutExercise workoutId={TEST_ID.Workout} name={name} entry={AT_THE_END} />,
   );
 };
 const message = () => find(TOAST_TEST_ID)?.textContent;
@@ -198,7 +199,7 @@ describe('a workout that is over', () => {
       () => {
         m.unmount();
         m = mountWithToasts(
-          <NewWorkoutExercise workoutId={testUuid(999)} name="Приседы" replacedId={null} />,
+          <NewWorkoutExercise workoutId={testUuid(999)} name="Приседы" entry={AT_THE_END} />,
         );
       },
       LOCALE.En,

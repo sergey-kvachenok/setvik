@@ -138,6 +138,11 @@ export const TYPE_SCALE = {
   lettersChoice: { size: 12, line: 1.25, tracking: 0 },
   lettersTile: { size: 17, line: 1.25, tracking: 0 },
   lettersHead: { size: 20, line: 1.25, tracking: 0 },
+  /** «СУПЕРСЕТ», how many rounds are left of it, and what a held exercise would become. */
+  superset: { size: 12, line: 1.3, tracking: 0 },
+  supersetName: { size: 12, line: 1.3, tracking: 0.08 },
+  /** Of an exercise in it. */
+  supersetLetter: { size: 13, line: 1.25, tracking: 0 },
 } as const satisfies Readonly<Record<string, TextStyleToken>>;
 /** Fixed sizes of layout pieces (dp), measured on the prototype. */
 export const LAYOUT = {
@@ -268,6 +273,8 @@ export const LAYOUT = {
   /** The list of sets: the columns between the set's number and the end, a row, and the open set. */
   setList: {
     first: 32,
+    /** Around each number, seen when a large font makes it as wide as its column. */
+    apart: 3,
     end: 28,
     headMinHeight: 34,
     rowMinHeight: 52,
@@ -344,16 +351,22 @@ export const LAYOUT = {
     /** «Завершить тренировку» or «Отменить тренировку» under it. */
     end: { top: 6 },
     closed: { minHeight: 60, vertical: 8, side: 14, gap: 10 },
+    /**
+     * The name and the dots of an exercise that is one row. `name`: the least room it has beside them, and that
+     * of a letter of its longest word (the widest of the catalog, `wspomaganiem`, has 10 for each); `dotsTop`:
+     * over the dots that stand under it.
+     */
+    row: { gap: 10, dotsTop: 5, name: { least: 96, letter: 10 } },
     open: {
       outside: 8,
       top: 2,
       side: 14,
       bottom: 14,
-      title: { top: 10, bottom: 4, left: 2, gap: 8, minHeight: 44 },
+      title: { top: 10, bottom: 4, left: 2, gap: 8, minHeight: 44, dotsTop: 5 },
     },
     /** «Прошлый раз» between the title and the spread sets. */
     lastTime: { side: 2, bottom: 8, gap: 6 },
-    /** A dot per set; `inLine` as wide as they may stand beside the name. */
+    /** A dot per set; `maxWidth` is of those beside the name, in a closed exercise. */
     dots: { size: 9, gap: 3, maxWidth: 80 },
     /**
      * The sets before the open one and after it, as sheets of paper under it: of each `seen` is seen,
@@ -376,14 +389,14 @@ export const LAYOUT = {
     fold: { bottom: 8, height: 32, left: 12, right: 6, gap: 4 },
     /**
      * The open set that is timed, before it is done. «Удалить» lies in its corner, beside its name in the
-     * middle, on a screen `cornerFrom` wide, by the size of the font; on a narrower one, or with a larger font,
-     * they would meet.
+     * middle, on a screen `cornerFrom` wide, by the size of the font: there the longest name, «Подход 10 из 12»,
+     * is 8 from it. On a narrower one, or with a larger font, the two are a line, before the start as after it.
      */
     timed: {
       vertical: 14,
       side: 12,
       gap: 10,
-      remove: { top: 8, right: 12, cornerFrom: 360 },
+      remove: { top: 8, right: 12, cornerFrom: 388 },
     },
     complete: { top: 8, bottom: 10, height: 56, radius: 14, gap: 8 },
     /**
@@ -408,8 +421,27 @@ export const LAYOUT = {
       numbers: { top: 12, titleBottom: 8, gap: 6, hintBottom: 14 },
       actions: { gap: 10, hintBottom: 14 },
     },
-    /** The edge of the exercise whose timer runs. */
-    timerEdge: 3,
+    /** The lime edge at the left: of the exercise whose timer runs, and of a superset. */
+    edge: { timer: 3, superset: 7 },
+    /**
+     * Exercises done in turns, in one card. `line`: one that is not open, as a row; `body`: one
+     * with its sets.
+     * The prototype has 6 under a body: with 8 the line of its sets has the least touch zone.
+     */
+    superset: {
+      head: { top: 8, right: 12, bottom: 2, left: 16, gap: 8 },
+      line: { minHeight: 50, vertical: 4, right: 14, left: 18, gap: 10 },
+      body: { top: 0, right: 14, bottom: 8, left: 20 },
+      letter: { side: 26, radius: 8 },
+      /** «Суперсет с…»: under its hint, and over «+ Из библиотеки». */
+      sheet: { hintBottom: 14, libraryTop: 6 },
+    },
+    /** What stands around the exercise that a held one is joined with, and its name over the border. */
+    dropTarget: {
+      border: 3,
+      away: 3,
+      label: { top: 12, right: 12, vertical: 2, side: 10, radius: 10 },
+    },
     /** The bar of the rest under what scrolls; `shares` are of the widths of its three buttons. */
     rest: {
       top: 10,
@@ -427,12 +459,16 @@ export const LAYOUT = {
     side: 14,
     /** Between the toast and the tab bar under it. */
     aboveTabBar: 14,
+    /** Between it and a bar that a screen has there instead. */
+    aboveBar: 12,
     minHeight: 52,
     left: 16,
     right: 8,
     padding: 6,
     gap: 8,
     actionPadding: 8,
+    /** Three of the longest names on a phone 360 wide; with a font of 200% they would be higher than the screen. */
+    lines: 10,
   },
 } as const;
 /**

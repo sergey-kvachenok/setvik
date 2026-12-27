@@ -17,11 +17,15 @@ type Props = {
   readonly card: WorkoutExercise;
   readonly set: WorkoutSet;
   readonly index: number;
+  /** As the head of it says. */
+  readonly title: string;
   readonly looks: readonly SetFieldLook[];
   /** The only set of its card stays. */
   readonly isOnly: boolean;
   /** Why it waits for a timer, in place of «Готово»; null: it does not wait. */
-  readonly lockedNote: ReactNode;
+  readonly waitingNote: ReactNode;
+  /** Its numbers wait too. */
+  readonly isReadOnly: boolean;
   readonly onOpenCard: (id: string) => void;
   /** What the screen brings into view when another set is opened, and when the sets are spread or stacked. */
   readonly frame: RefObject<ComponentRef<typeof View> | null>;
@@ -31,15 +35,18 @@ type Typing = { readonly field: SetField; readonly value: number | null };
 
 /**
  * The open set: its numbers, the weight step of its exercise, and «Готово» once it can be done with them. A
- * done one is corrected: «Сохранить», and no number of it is emptied. While it is locked it is only looked at.
+ * done one is corrected: «Сохранить», and no number of it is emptied. While it waits it has no
+ * button, and a read-only one is only looked at.
  */
 export const CurrentSet = ({
   card,
   set,
   index,
+  title,
   looks,
   isOnly,
-  lockedNote,
+  waitingNote,
+  isReadOnly,
   onOpenCard,
   frame,
 }: Props) => {
@@ -49,7 +56,6 @@ export const CurrentSet = ({
   const [typing, setTyping] = useState<Typing | null>(null);
   const numbers = typing === null ? set : { ...set, [typing.field]: typing.value };
   const isSaving = isDone(set);
-  const isLocked = lockedNote !== null;
   return (
     // The edges of the other sets lie in its margins, and a tap there is theirs.
     <View ref={frame} collapsable={false} pointerEvents="box-none">
@@ -57,20 +63,19 @@ export const CurrentSet = ({
         testID={WORKOUT_TEST_ID.Set}
         set={set}
         index={index}
+        title={title}
         looks={looks}
         onChange={({ field }, value) => change(field, value)}
         onTyping={(field, value) => {
           setTyping(value === undefined ? null : { field, value });
         }}
         isRequired={(field) => editedNumbers(card, set, { [field]: null }) === null}
-        onRemove={isOnly || isLocked ? undefined : remove}
-        isLocked={isLocked}
+        onRemove={isOnly || isReadOnly ? undefined : remove}
+        isLocked={isReadOnly}
       >
-        {isLocked ? (
-          lockedNote
-        ) : (
+        {isReadOnly || !hasWeight(card) ? null : <CardWeightStep card={card} />}
+        {waitingNote ?? (
           <>
-            {hasWeight(card) ? <CardWeightStep card={card} /> : null}
             {begunId === null || isSaving ? null : (
               <BegunReminder id={begunId} onOpen={onOpenCard} />
             )}

@@ -36,6 +36,7 @@ import { gesturesOn } from '@/testing/screen-gestures';
 import { seedCard, seedTimedCard, setId } from '@/testing/workout-cards';
 
 import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
+import { insteadOf } from '../lib/entry-place';
 import { NewWorkoutExercise } from './new-workout-exercise';
 import { WorkoutScreen } from './workout-screen';
 
@@ -224,7 +225,7 @@ describe('one of the library', () => {
 describe('a new one', () => {
   const openForm = (name: string) => {
     m = mountWithToasts(
-      <NewWorkoutExercise workoutId={TEST_ID.Workout} name={name} replacedId={squat} />,
+      <NewWorkoutExercise workoutId={TEST_ID.Workout} name={name} entry={insteadOf(squat)} />,
     );
   };
 

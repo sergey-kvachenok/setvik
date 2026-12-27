@@ -34,12 +34,9 @@ export const setBegun = (setId: string, startsAt: string, goesOn: boolean): SetT
   goesOn,
 });
 
-/**
- * The timer of a set whose «Старт» was tapped at `startedAt`. It begins a chain, which goes on through rests
- * only: with «Таймер отдыха» off there is none.
- */
-export const setStarted = (setId: string, startedAt: string, isRestOn: boolean): SetTimer =>
-  setBegun(setId, movedBy(startedAt, SET_PREPARATION_SEC), isRestOn);
+/** The timer of a set whose «Старт» was tapped at `startedAt`; `goesOn`: it begins a chain (mayGoOn). */
+export const setStarted = (setId: string, startedAt: string, goesOn: boolean): SetTimer =>
+  setBegun(setId, movedBy(startedAt, SET_PREPARATION_SEC), goesOn);
 
 /** How the set of the card is timed; null: the timer is not of that set. */
 export const timedRunOf = (

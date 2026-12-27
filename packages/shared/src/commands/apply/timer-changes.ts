@@ -1,11 +1,12 @@
 import { isRestTimer, type RestTimer } from '../../model/current-timer';
 import type { EndedRest } from '../../model/ended-rest';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import type { WorkoutSet } from '../../model/workout';
+import type { WorkoutExercise, WorkoutSet } from '../../model/workout';
 import { isDone } from '../../workout/card-sets';
 import {
   cardOfTimer,
   isCardLocked,
+  isSetHeldUp,
   isSetLocked,
   runningSetIdOf,
 } from '../../workout/current-timer';
@@ -13,6 +14,7 @@ import { restBeganAt, restEnded } from '../../workout/rest';
 import type { StoredTimers } from '../payloads/timers';
 import { REFUSAL_REASON } from '../refusal';
 import type { ApplyRefusal } from './apply-result';
+import { standingIn } from './cards-of-workout';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
@@ -21,17 +23,32 @@ import { setsOfWorkout } from './sets-of-workout';
 // What the other gestures of a workout do to its timer and to the rest that waits to be recorded, and what the
 // timer does to them (requirements 5.2, 5.3).
 
-/** Refuses a gesture in the card while the timer of another one runs; null: it may go on. */
-export const refusedByOtherCard = (model: ReadModel, cardId: string): ApplyRefusal | null => {
-  const timedCardId = cardOfTimer(model.getCurrentTimer(), (id) => model.getWorkoutSet(id));
-  return isCardLocked(cardId, timedCardId) ? refuse(REFUSAL_REASON.WorkoutCardLocked) : null;
+type CardOfWorkout = Pick<WorkoutExercise, 'id' | 'workoutId'>;
+
+/** Refuses a gesture in the card while the timer of another block runs; null: it may go on. */
+export const refusedByOtherCard = (
+  model: ReadModel,
+  { id, workoutId }: CardOfWorkout,
+): ApplyRefusal | null => {
+  const timedCardId = cardOfTimer(model.getCurrentTimer(), (setId) => model.getWorkoutSet(setId));
+  // Without a timer there is no need to read the cards.
+  return timedCardId !== null && isCardLocked(standingIn(model, workoutId), id, timedCardId)
+    ? refuse(REFUSAL_REASON.WorkoutCardLocked)
+    : null;
 };
 
-/** Refuses a gesture on the set while another one runs, and, if it runs itself, one it must be stopped for. */
-export const refusedByOtherSet = (model: ReadModel, setId: string): ApplyRefusal | null =>
-  isSetLocked(setId, runningSetIdOf(model.getCurrentTimer()))
+/** Refuses a gesture on the set while another one of its card runs. */
+export const refusedByOtherSet = (model: ReadModel, set: WorkoutSet): ApplyRefusal | null => {
+  const runningId = runningSetIdOf(model.getCurrentTimer());
+  const running = runningId === null ? null : model.getWorkoutSet(runningId);
+  return isSetLocked(set, running) ? refuse(REFUSAL_REASON.WorkoutSetLocked) : null;
+};
+/** Refuses to do or to start the set while any other one runs. */
+export const refusedWhileOtherRuns = (model: ReadModel, setId: string): ApplyRefusal | null =>
+  isSetHeldUp(setId, runningSetIdOf(model.getCurrentTimer()))
     ? refuse(REFUSAL_REASON.WorkoutSetLocked)
     : null;
+/** Refuses a gesture on the set for which it must be stopped first. */
 export const refusedIfRuns = (model: ReadModel, setId: string): ApplyRefusal | null =>
   runningSetIdOf(model.getCurrentTimer()) === setId ? refuse(REFUSAL_REASON.WorkoutSetRuns) : null;
 

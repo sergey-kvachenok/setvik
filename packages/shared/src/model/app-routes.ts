@@ -46,6 +46,8 @@ type NewWorkoutExerciseParams = {
   readonly name: string;
   /** The exercise of the workout it comes instead of. */
   readonly replacedId?: string | undefined;
+  /** The one it is to be done in turns with. */
+  readonly partnerId?: string | undefined;
 };
 
 const queryOf = (params: Readonly<Record<string, string | undefined>>): string => {
@@ -216,6 +218,19 @@ export const WORKOUT_TEST_ID = {
   Remove: 'workout-menu-remove',
   /** «Как в прошлый раз», «Как в лучший раз». */
   numbers: (from: NumbersFrom): string => `workout-menu-numbers-${from}`,
+  /** «Суперсет с…» with its sheet, an exercise in it by its place in the workout, and «+ Из библиотеки». */
+  SupersetWith: 'workout-menu-superset',
+  SupersetLeave: 'workout-menu-superset-leave',
+  SupersetSheet: 'workout-superset-sheet',
+  partner: (place: number): string => `workout-superset-with-${place}`,
+  SupersetFromLibrary: 'workout-superset-library',
+  /** A superset by the place of its first exercise, and how many rounds are left of it. */
+  superset: (place: number): string => `workout-superset-${place}`,
+  SupersetHead: 'workout-superset-head',
+  /** What says that an exercise held over another one is joined with it. */
+  DropTarget: 'workout-drop-target',
+  /** A part of an open exercise, in one that is spread out beside the open one of its superset. */
+  within: (place: number, part: string): string => `${part}-of-${place}`,
   /** An exercise by its place in the workout. */
   card: (place: number): string => `workout-card-${place}`,
   /** ⠿ of it. */

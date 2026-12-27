@@ -61,7 +61,12 @@ export const newCardOf = (
     ok: true,
     cards: cards.filter(isStanding),
     at: (position) => {
-      const card = { ...named, ...cardSettingsOf(exercise, defaults), position };
+      const card = {
+        ...named,
+        ...cardSettingsOf(exercise, defaults),
+        position,
+        isWithPrevious: false,
+      };
       return { card, rows: newCard(card, cardSetsOf(exercise, sets, defaults)) };
     },
   };

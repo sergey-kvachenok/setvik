@@ -135,7 +135,7 @@ describe('the end of a workout in the store', () => {
     });
     db.reset();
     h.run(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(9) });
-    expect(db.statements()).toBeLessThanOrEqual(cards === 1 ? 13 : 19);
+    expect(db.statements()).toBeLessThanOrEqual(cards === 1 ? 14 : 20);
     expect(notified).toBe(1);
     const model = createSqliteReadModel(db);
     expect(model.getWorkoutExercises(TEST_ID.Workout)).toMatchObject([
@@ -263,7 +263,7 @@ describe('the end of a workout in the store', () => {
     const before = projectionOf(h.store.getState());
     db.reset();
     const { inverse } = h.run(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout });
-    expect(db.statements()).toBeLessThanOrEqual(15);
+    expect(db.statements()).toBeLessThanOrEqual(16);
     expectProjected(h);
     if (inverse === null) throw new Error('no «Отменить»');
     db.reset();

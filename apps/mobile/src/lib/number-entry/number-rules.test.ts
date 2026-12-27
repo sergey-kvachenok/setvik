@@ -52,7 +52,7 @@ describe('a rest', () => {
     expect([0, 5, 90, 600].map(formatMinutesSeconds)).toEqual(['0:00', '0:05', '1:30', '10:00']);
   });
 
-  it('steps by 15 s, down to no rest and never to a rest that cannot be stored', () => {
+  it('steps by 15 s, down to no rest and never to a rest that cannot be planned', () => {
     const steps = [
       [90, 1, 105],
       [90, -1, 75],
@@ -61,6 +61,9 @@ describe('a rest', () => {
       [0, -1, 0],
       [0, 1, 15],
       [null, 1, 15],
+      [585, 1, 600],
+      [590, 1, 590],
+      [600, 1, 600],
     ] as const;
     for (const [from, direction, to] of steps)
       expect(nextNumber(REST_RULES, from, direction), String(from)).toBe(to);
@@ -79,7 +82,10 @@ describe('a rest', () => {
     ['1,5', 'toast.wrongTime'],
     ['abc', 'toast.wrongTime'],
     ['-15', 'toast.wrongTime'],
-    ['99999999999', 'toast.wrongTime'],
+    ['10:00', 600],
+    ['10:01', 'toast.tooLarge 10:00'],
+    ['12:00', 'toast.tooLarge 10:00'],
+    ['99999999999', 'toast.tooLarge 10:00'],
   ])('typed «%s» is %s', (text, taken) => {
     expect(read(REST_RULES, text)).toBe(taken);
   });

@@ -19,10 +19,10 @@ describe('user settings', () => {
     expect(userSettingsSchema.safeParse(row).success).toBe(true);
   });
 
-  it('take a default rest of no rest or at least five whole seconds', () => {
+  it('take a default rest of no rest or of five seconds to ten minutes, whole', () => {
     const accepts = (defaultRestSec: number): boolean =>
       userSettingsSchema.shape.defaultRestSec.safeParse(defaultRestSec).success;
     expect([0, 5, 90, 600].map(accepts)).toEqual([true, true, true, true]);
-    expect([4, 1, -5, 4.5, 90.5].map(accepts)).toEqual([false, false, false, false, false]);
+    expect([4, 1, -5, 4.5, 90.5, 601].some(accepts)).toBe(false);
   });
 });

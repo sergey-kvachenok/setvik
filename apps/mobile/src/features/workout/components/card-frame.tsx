@@ -2,24 +2,26 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useIsSorting, useLiftedLook } from '@/components/ui';
+import type { Theme } from '@/lib/theme/tokens';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { useTimerEdge } from '../hooks/use-timer-edge';
+import { useLimeEdge } from '../hooks/use-lime-edge';
 
 type Props = {
-  /** Its rest or its set runs. */
-  readonly isTimed: boolean;
+  /** The lime edge it has: of a timer that runs, or as a superset, whose border is thicker too; null: none. */
+  readonly edge: keyof Theme['layout']['workout']['edge'] | null;
   readonly isLifted: boolean;
   readonly testID: string;
   readonly children: ReactNode;
 };
 
-/** The border of the open exercise, dashed while another one is dragged. */
-export const OpenCardFrame = ({ isTimed, isLifted, testID, children }: Props) => {
+/** The border of the open exercise and of a superset, dashed while another element is dragged. */
+export const CardFrame = ({ edge, isLifted, testID, children }: Props) => {
   const { colors, layout, radii } = useTheme().theme;
   const isSorting = useIsSorting();
   const lifted = useLiftedLook();
-  const edge = useTimerEdge();
+  const lime = useLimeEdge(edge ?? 'timer');
+  const isSuperset = edge === 'superset';
   return (
     <View
       testID={testID}
@@ -29,13 +31,13 @@ export const OpenCardFrame = ({ isTimed, isLifted, testID, children }: Props) =>
       importantForAccessibility="no"
       style={{
         marginVertical: layout.workout.open.outside,
-        borderWidth: layout.border,
+        borderWidth: isSuperset ? layout.strongBorder : layout.border,
         borderStyle: isSorting && !isLifted ? 'dashed' : 'solid',
-        borderColor: colors.line,
+        borderColor: isSuperset ? colors.text : colors.line,
         borderRadius: radii.tile,
         backgroundColor: colors.background,
         ...(isLifted && lifted),
-        ...(isTimed && edge),
+        ...(edge !== null && lime),
       }}
     >
       {children}

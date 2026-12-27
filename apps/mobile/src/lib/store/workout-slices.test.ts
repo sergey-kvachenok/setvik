@@ -7,7 +7,7 @@ import {
   type SetTimerMode,
   TABLE_NAME,
 } from '@tally/shared/model';
-import { isDone } from '@tally/shared/workout';
+import { blocksOf, isDone } from '@tally/shared/workout';
 import {
   DEADLIFT,
   PLANK,
@@ -41,6 +41,10 @@ describe('the workout in the store', () => {
     stayedReplaced: 0,
     taken: 0,
     ordered: 0,
+    joined: 0,
+    left: 0,
+    movedWhole: 0,
+    torn: 0,
   };
   /** A workout from its start: random gestures, and after each the store is what the database gives. */
   const playWorkout = (seed: number): void => {
@@ -59,11 +63,22 @@ describe('the workout in the store', () => {
         (id) => h.store.getState().workoutExercises[id]?.position,
       );
     const standing = () => h.store.getState().workoutExerciseIds[TEST_ID.Workout] ?? [];
+    /** The exercises in their order, those of a superset together. */
+    const blocks = () =>
+      blocksOf(standing().flatMap((id) => h.store.getState().workoutExercises[id] ?? []));
+    /** The sets that are done, as a gesture that does not delete them leaves them. */
+    const done = () =>
+      stored()
+        .filter(isDone)
+        .map(({ id }) => id);
     let undo: ReturnType<typeof h.run>['inverse'] = null;
     for (let step = 0; step < 60; step += 1) {
       const n = 10_000 + step * 10;
       const now = testIsoAt(step * 10);
       const inFeed = stored().filter(({ workoutExerciseId: card }) => standing().includes(card));
+      const doneBefore = done();
+      /** The gesture takes a done set away: the user asked for it. */
+      let mayLoseDone = false;
       const set = any(inFeed);
       const toDo = any(inFeed.filter((one) => !isDone(one)));
       const beside = any(
@@ -77,7 +92,7 @@ describe('the workout in the store', () => {
       const locked = h.locked();
       // A rest that goes on by itself is rare: without a push it would seldom lead to a set.
       const isInChain = isRestTimer(timer) && timer.goesOn;
-      const gesture = isInChain && pick(2) === 0 ? 17 : pick(22);
+      const gesture = isInChain && pick(2) === 0 ? 17 : pick(25);
       if (undo !== null && gesture < 3) {
         const isOfCard = undo.kind === COMMAND_KIND.RestoreWorkoutExercise;
         const result = h.dispatch(undo, { undoable: false });
@@ -90,6 +105,7 @@ describe('the workout in the store', () => {
         if (timer === null && h.store.getState().currentTimer !== null) seen.timerBack += 1;
       } else if (gesture === 0 && exercises.length > 0) {
         undo = h.run(COMMAND_KIND.DeleteExercise, { id: exercises[0] ?? '' }).inverse;
+        mayLoseDone = true;
       } else if (gesture < 3 || set === undefined) {
         h.add(n, offered[pick(offered.length)] ?? '', 1 + pick(3));
       } else if (gesture === 20) {
@@ -108,10 +124,10 @@ describe('the workout in the store', () => {
           if (h.locked() === before) seen.taken += 1;
         }
       } else if (gesture === 21) {
-        // The finger takes one of them to another place, or puts it back where it was.
-        const before = [...standing()];
-        const [card] = before.splice(pick(before.length), 1);
-        const order = before.toSpliced(pick(before.length + 1), 0, card ?? '');
+        // The finger takes one of them, or a superset, to another place, or puts it back where it was.
+        const before = blocks().map((block) => block.map(({ id }) => id));
+        const [held = []] = before.splice(pick(before.length), 1);
+        const order = before.toSpliced(pick(before.length + 1), 0, held).flat();
         const { workoutExercises, workoutExerciseIds } = h.store.getState();
         const isSame = order.every((id, at) => id === standing()[at]);
         h.run(COMMAND_KIND.OrderWorkoutExercises, { workoutId: TEST_ID.Workout, order });
@@ -120,6 +136,40 @@ describe('the workout in the store', () => {
           expect(h.store.getState().workoutExercises).toBe(workoutExercises);
           expect(h.store.getState().workoutExerciseIds).toBe(workoutExerciseIds);
         } else seen.ordered += 1;
+        if (!isSame && held.length > 1) seen.movedWhole += 1;
+      } else if (gesture === 22 || gesture === 23) {
+        const id = set.workoutExerciseId;
+        const withId = any(standing()) ?? '';
+        const isTogether = blocks().some(
+          (block) =>
+            block.some((card) => card.id === id) && block.some((card) => card.id === withId),
+        );
+        if (!isTogether) {
+          const { workoutExercises: before } = h.store.getState();
+          const joined = () => h.run(COMMAND_KIND.JoinSuperset, { id, withId }).inverse;
+          const back = joined();
+          // At once its «Отменить» gives what was there.
+          if (back !== null) h.dispatch(back, { undoable: false });
+          expect(h.store.getState().workoutExercises).toEqual(before);
+          undo = joined();
+          seen.joined += 1;
+        }
+      } else if (gesture === 24) {
+        const superset = any(blocks().filter((block) => block.length > 1)) ?? [];
+        const card = any(superset);
+        if (card !== undefined && pick(2) === 0) {
+          h.run(COMMAND_KIND.LeaveSuperset, { id: card.id });
+          seen.left += 1;
+        } else if (card !== undefined) {
+          const order = [...standing().filter((id) => id !== card.id), card.id];
+          const isLast = card.id === standing().at(-1);
+          const result = h.dispatch({
+            kind: COMMAND_KIND.OrderWorkoutExercises,
+            payload: { workoutId: TEST_ID.Workout, order },
+          });
+          expect(result.ok).toBe(isLast);
+          if (!isLast) seen.torn += 1;
+        }
       } else if (gesture < 5 && toDo !== undefined) {
         const { id } = toDo;
         if (toDo.timeSec === null)
@@ -136,6 +186,7 @@ describe('the workout in the store', () => {
         const mayGo = h.store.getState().workoutSetIds[cardOfTimer ?? '']?.length !== 1;
         const id = isOfTimer && mayGo ? timer.setId : beside.id;
         undo = h.runInCard(COMMAND_KIND.DeleteWorkoutSet, { id });
+        mayLoseDone = true;
       } else if (gesture === 9) {
         const id = set.workoutExerciseId;
         const change = pick(2) === 0 ? chosenStep(1) : chosenOwnStep(1 + pick(9));
@@ -174,6 +225,9 @@ describe('the workout in the store', () => {
       seen.locked += h.locked() - locked;
       expectProjected(h);
       for (const card of [...places(), cardPlaces()]) expect(card).toEqual([...card.keys()]);
+      const [first] = standing().flatMap((id) => h.store.getState().workoutExercises[id] ?? []);
+      expect(first?.isWithPrevious ?? false).toBe(false);
+      if (!mayLoseDone) expect(done()).toEqual(expect.arrayContaining(doneBefore));
     }
   };
 
@@ -181,7 +235,7 @@ describe('the workout in the store', () => {
   it.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])(
     'point updates give what the full projection does (seed %i)',
     (seed) => {
-      for (const run of [1, 2, 3, 4]) playWorkout(seed * 1_000 + run);
+      for (const run of [1, 2, 3, 4, 5, 6]) playWorkout(seed * 1_000 + run);
     },
   );
 

@@ -17,9 +17,13 @@ export const SetColumns = ({ first, cells, minHeight, end }: Props) => {
   const { setList } = useTheme().theme.layout;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight }}>
-      <View style={{ width: setList.first }}>{first}</View>
+      {/* With a large font the number of a set may need more, and is not broken for it. */}
+      <View style={{ minWidth: setList.first }}>{first}</View>
       {cells.map((cell, index) => (
-        <View key={index} style={{ flex: 1, alignItems: 'center' }}>
+        <View
+          key={index}
+          style={{ flex: 1, alignItems: 'center', paddingHorizontal: setList.apart }}
+        >
           {cell}
         </View>
       ))}

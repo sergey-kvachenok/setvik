@@ -1,5 +1,14 @@
-import { memo, type ReactNode, useEffect, useMemo, useReducer, useState } from 'react';
-import { Animated, type ViewStyle } from 'react-native';
+import {
+  type ComponentRef,
+  memo,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
+import { Animated, type View, type ViewStyle } from 'react-native';
 import type { PanGestureConfig, PanGestureEvent } from 'react-native-gesture-handler';
 
 import { MOVE_MS } from '@/lib/theme/tokens';
@@ -11,6 +20,8 @@ import { GripContext } from './sortable-grip';
 export type LiftedTile = {
   /** Draws it this far from where the layout has it. */
   readonly show: (at: Point) => void;
+  /** Tells where its top is in the window, as the place of the finger is told. */
+  readonly measure: (tell: (top: number) => void) => void;
   /** The drag is over: it goes to the place it is rendered at. */
   readonly land: () => void;
 };
@@ -77,6 +88,7 @@ export const SortableCell = memo(function SortableCell({
   touch,
   renderItem,
 }: Props) {
+  const cell = useRef<ComponentRef<typeof View>>(null);
   const [place] = useState(() => new Animated.ValueXY({ x, y }));
   // Another sum for another shift: the native side goes on with the old number of one that stays.
   const down = useMemo(() => Animated.add(place.y, shift), [place, shift]);
@@ -98,7 +110,12 @@ export const SortableCell = memo(function SortableCell({
         const show = (at: Point) => {
           place.setValue(at);
         };
-        touch.lift(id, fingerOf(event), { show, land });
+        const measure: LiftedTile['measure'] = (tell) => {
+          cell.current?.measureInWindow((_x, top) => {
+            tell(top);
+          });
+        };
+        touch.lift(id, fingerOf(event), { show, measure, land });
       },
       onUpdate: (event) => {
         touch.follow(fingerOf(event));
@@ -117,6 +134,7 @@ export const SortableCell = memo(function SortableCell({
   }, [id, touch, place]);
   return (
     <Animated.View
+      ref={cell}
       pointerEvents="box-none"
       style={[
         style,

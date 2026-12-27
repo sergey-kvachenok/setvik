@@ -44,7 +44,7 @@ type StringDef = { readonly format?: string; readonly version?: string };
 
 /** What a value of each registered domain is stored as. */
 const DOMAIN_STORAGE: Readonly<Record<ScalarDomain['kind'], StorageKind>> = {
-  [DOMAIN_KIND.NoneOrAtLeast]: STORAGE_KIND.Integer,
+  [DOMAIN_KIND.NoneOrBetween]: STORAGE_KIND.Integer,
   [DOMAIN_KIND.WholeBetween]: STORAGE_KIND.Integer,
   [DOMAIN_KIND.DecimalBetween]: STORAGE_KIND.Decimal,
   [DOMAIN_KIND.FilledText]: STORAGE_KIND.Text,

@@ -5,7 +5,13 @@ import type { Catalog } from '../db/catalog-view';
 import type { AppState } from './app-state';
 import { appStore } from './app-store';
 import { shownCatalogStore } from './shown-catalog-store';
-import { selectToast, selectToastTop, type ToastRequest, toastStore } from './toast-store';
+import {
+  selectToast,
+  selectToastFloor,
+  selectToastTop,
+  type ToastRequest,
+  toastStore,
+} from './toast-store';
 
 // The only ways components read the app's stores (lint forbids importing zustand elsewhere).
 // A selector returns a stored value or a primitive; a component never subscribes to the whole
@@ -30,6 +36,9 @@ export const useToast = (): ToastRequest | null => useStore(toastStore, selectTo
 
 /** Where the toast on screen begins in the window; null without one, and until it has its place. */
 export const useToastTop = (): number | null => useStore(toastStore, selectToastTop);
+
+/** How high the bar is that a toast stands above; null: it stands above the tab bar. */
+export const useToastFloor = (): number | null => useStore(toastStore, selectToastFloor);
 
 /** Something of the exercise catalog, by a selector as `useAppStore` takes; the catalog is null until it is read. */
 export const useShownCatalog = <T>(selector: (catalog: Catalog | null) => T): T =>

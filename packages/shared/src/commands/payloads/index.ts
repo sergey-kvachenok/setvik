@@ -24,6 +24,11 @@ import {
   stopTimerChainPayloadSchema,
 } from './rest';
 import {
+  joinSupersetPayloadSchema,
+  leaveSupersetPayloadSchema,
+  undoJoinSupersetPayloadSchema,
+} from './supersets';
+import {
   changeWorkoutTimerModePayloadSchema,
   dropTimedSetPayloadSchema,
   endTimedSetPayloadSchema,
@@ -79,6 +84,9 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.ReplaceWorkoutExercise]: replaceWorkoutExercisePayloadSchema,
   [COMMAND_KIND.RestoreWorkoutExercise]: restoreWorkoutExercisePayloadSchema,
   [COMMAND_KIND.OrderWorkoutExercises]: orderWorkoutExercisesPayloadSchema,
+  [COMMAND_KIND.JoinSuperset]: joinSupersetPayloadSchema,
+  [COMMAND_KIND.UndoJoinSuperset]: undoJoinSupersetPayloadSchema,
+  [COMMAND_KIND.LeaveSuperset]: leaveSupersetPayloadSchema,
   [COMMAND_KIND.TakeWorkoutNumbers]: takeWorkoutNumbersPayloadSchema,
   [COMMAND_KIND.ChangeWorkoutWeightStep]: changeWorkoutWeightStepPayloadSchema,
   [COMMAND_KIND.ChangeWorkoutTimerMode]: changeWorkoutTimerModePayloadSchema,

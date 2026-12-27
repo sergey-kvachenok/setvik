@@ -1,5 +1,5 @@
 import type { Group } from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { MESSAGE_KEY, type MessageRef } from '@tally/shared/i18n';
 import { APP_ROUTES, WORKOUT_TEST_ID } from '@tally/shared/model';
 import { router } from 'expo-router';
 import { useCallback, useContext, useMemo, useState } from 'react';
@@ -30,6 +30,7 @@ import { useMessages } from '@/lib/i18n/use-messages';
 import { useCardName } from '../hooks/use-card';
 import { useEnterWorkout } from '../hooks/use-enter-workout';
 import { useFolds } from '../hooks/use-folds';
+import type { EntryPlace } from '../lib/entry-place';
 import { offeredLists } from '../lib/offered';
 import { OfferedGroup } from './offered-group';
 import { OfferedRow } from './offered-row';
@@ -41,32 +42,35 @@ type Section = {
   readonly data: readonly FoundExercise[];
 };
 
+/** What the sheet is called; `name` is of the exercise that is replaced, or gets a partner. */
+const titleOf = ({ replacedId, partnerId }: EntryPlace, name: string): MessageRef => {
+  if (replacedId !== null) return { key: MESSAGE_KEY.WorkoutReplaceTitle, params: { name } };
+  if (partnerId !== null) return { key: MESSAGE_KEY.SupersetWithTitle, params: { name } };
+  return { key: MESSAGE_KEY.WorkoutAddTitle };
+};
+
 const NOTHING: readonly FoundExercise[] = [];
 const idOf = ({ id }: FoundExercise): string => id;
 
 type Props = {
   readonly workoutId: string;
-  /** «Заменить упражнение»: the exercise the chosen one comes instead of; null: it is added. */
-  readonly replacedId: string | null;
+  /** Where the chosen one comes: «+ Упражнение», «Заменить упражнение», or «Суперсет с…». */
+  readonly entry: EntryPlace;
   readonly onClose: () => void;
 };
 
 /**
- * «Добавить упражнение», and the same for «Заменить упражнение» (requirements 5.5): the groups of the library,
+ * «Добавить упражнение», and the same for «Заменить упражнение» and «Суперсет с…» (requirements 5.5, 5.6): the groups of the library,
  * folded, or what a search finds in them. A tap puts the exercise into the workout and closes the sheet;
  * «Создать «…»» leaves it for the form of a new one.
  */
-const Offered = ({
-  library,
-  workoutId,
-  replacedId,
-  onClose,
-}: Props & { readonly library: Library }) => {
+const Offered = ({ library, workoutId, entry, onClose }: Props & { readonly library: Library }) => {
   const t = useMessages();
   const format = useFormatMessage();
   const nameOf = useGroupName();
-  const { add } = useEnterWorkout(workoutId, replacedId);
-  const replacedName = useCardName(replacedId ?? '');
+  const { add } = useEnterWorkout(workoutId, entry);
+  const { replacedId, partnerId } = entry;
+  const name = useCardName(replacedId ?? partnerId ?? '');
   // The sheet goes away under the finger: a second fast tap is not for the workout.
   const oneAtATime = useContext(OneAtATimeContext);
   const [query, setQuery] = useState('');
@@ -98,11 +102,16 @@ const Offered = ({
     },
     [add, onClose, oneAtATime],
   );
-  const create = (name: string) => {
+  const create = (typed: string) => {
     oneAtATime(() => {
       onClose();
       router.push(
-        APP_ROUTES.newWorkoutExercise({ workoutId, name, replacedId: replacedId ?? undefined }),
+        APP_ROUTES.newWorkoutExercise({
+          workoutId,
+          name: typed,
+          replacedId: replacedId ?? undefined,
+          partnerId: partnerId ?? undefined,
+        }),
       );
     });
   };
@@ -118,9 +127,7 @@ const Offered = ({
       header={
         <>
           <UiText size="sheetTitle" weight="heading" heading>
-            {replacedId === null
-              ? t(MESSAGE_KEY.WorkoutAddTitle)
-              : format({ key: MESSAGE_KEY.WorkoutReplaceTitle, params: { name: replacedName } })}
+            {format(titleOf(entry, name))}
           </UiText>
           <SearchField
             testID={WORKOUT_TEST_ID.AddSearch}

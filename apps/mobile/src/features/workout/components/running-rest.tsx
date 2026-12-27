@@ -1,4 +1,4 @@
-import { MESSAGE_KEY, restMessage } from '@tally/shared/i18n';
+import { MESSAGE_KEY, runningRestMessage } from '@tally/shared/i18n';
 import { type RestTimer, WORKOUT_TEST_ID } from '@tally/shared/model';
 import type { ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
@@ -20,13 +20,23 @@ type Props = {
   readonly leadsOn: boolean;
   /** Of the exercise that rests. */
   readonly name: string;
+  /** It is the one of a superset, after a round. */
+  readonly isAfterRound: boolean;
   readonly onOpen: () => void;
   /** Its buttons, which no tick renders. */
   readonly children: ReactNode;
 };
 
 /** What a second changes in the bar of the rest: the time, the progress, and that it is over. */
-export const RunningRest = ({ rest, beganAt, leadsOn, name, onOpen, children }: Props) => {
+export const RunningRest = ({
+  rest,
+  beganAt,
+  leadsOn,
+  name,
+  isAfterRound,
+  onOpen,
+  children,
+}: Props) => {
   useRenderProbe('RunningRest');
   const t = useMessages();
   const format = useFormatMessage();
@@ -42,7 +52,7 @@ export const RunningRest = ({ rest, beganAt, leadsOn, name, onOpen, children }: 
   const bar = layout.workout.rest;
   const own = isOver ? MESSAGE_KEY.WorkoutRestOver : MESSAGE_KEY.WorkoutNextSetIn;
   const isNamed = !isOver && !leadsOn;
-  const label = isNamed ? format(restMessage(name)) : t(own);
+  const label = isNamed ? format(runningRestMessage(name, isAfterRound)) : t(own);
   const open = t(MESSAGE_KEY.Open);
   return (
     <View
@@ -67,7 +77,9 @@ export const RunningRest = ({ rest, beganAt, leadsOn, name, onOpen, children }: 
       >
         <TapArea
           testID={WORKOUT_TEST_ID.RestOpen}
-          accessibilityLabel={isNamed ? `${label}. ${open}` : `${label}. ${open}: ${name}`}
+          accessibilityLabel={
+            isNamed && !isAfterRound ? `${label}. ${open}` : `${label}. ${open}: ${name}`
+          }
           onPress={onOpen}
           drawnHeight={type.caption.size * type.caption.line}
           style={{ flex: 1, minWidth: 0 }}

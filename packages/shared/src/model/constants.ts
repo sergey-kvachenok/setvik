@@ -27,10 +27,12 @@ export const TIMER_SIGNAL = { Vibration: 'vibration', Sound: 'sound' } as const;
 
 /**
  * A rest in seconds (requirements 2.3 «Отдых», 4.6 «Ввод с клавиатуры»): «0:00» is no rest, any
- * other rest is at least REST_MIN_SEC; the default rest is DEFAULT_REST_SEC.
+ * other planned rest is from REST_MIN_SEC to REST_MAX_SEC; the default rest is DEFAULT_REST_SEC. A rest that
+ * runs is moved past them, and one that was taken is as long as it was.
  */
 export const REST_NONE_SEC = 0;
 export const REST_MIN_SEC = 5;
+export const REST_MAX_SEC = 600;
 export const DEFAULT_REST_SEC = 90;
 /** One tap of − or + on a rest: on a planned one and on the one that runs (requirements 2.3, 5.3). */
 export const REST_STEP_SEC = 15;

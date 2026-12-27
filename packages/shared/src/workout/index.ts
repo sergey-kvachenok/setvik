@@ -8,6 +8,7 @@ export * from './taken-numbers';
 export * from './turns';
 export * from './current-timer';
 export * from './rest';
+export * from './superset';
 export * from './timed-set';
 export * from './timer-chain';
 export * from './timer-signals';

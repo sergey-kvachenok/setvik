@@ -1,6 +1,7 @@
 import { mainMeasureNameOf } from '../exercise/main-measure';
 import { describe, expect, it } from 'vitest';
 
+import { MESSAGES } from './catalog';
 import { formatParam } from './format';
 import {
   begunMessage,
@@ -15,10 +16,13 @@ import {
   numbersFromMessage,
   numbersOfDayMessage,
   removedMessage,
+  roundsLeftMessage,
   runningSetMessage,
   setLockedMessage,
   setsDoneMessage,
   setTooShortMessage,
+  supersetHintMessage,
+  supersetLetter,
 } from './workout-messages';
 
 describe('how many sets are done', () => {
@@ -191,4 +195,37 @@ it.each([
   expect(formatParam('ru', bestTimeMessage(mainMeasureNameOf(type)))).toBe(
     `Лучший раз — тренировка с лучшим подходом (${measure})`,
   );
+});
+
+describe('a superset', () => {
+  it.each([
+    ['ru', 1, 'остался 1 круг'],
+    ['ru', 3, 'осталось 3 круга'],
+    ['ru', 5, 'осталось 5 кругов'],
+    ['en', 1, '1 round left'],
+    ['en', 3, '3 rounds left'],
+    ['pl', 1, 'została 1 runda'],
+    ['pl', 3, 'zostały 3 rundy'],
+    ['pl', 5, 'zostało 5 rund'],
+  ] as const)('%s: how many rounds are left of it, %i', (locale, rounds, said) => {
+    const message = roundsLeftMessage(rounds);
+    expect(message && formatParam(locale, message)).toBe(said);
+  });
+
+  it('says none once every set is done', () => {
+    expect(roundsLeftMessage(0)).toBeNull();
+  });
+
+  it('marks its exercises with the letters of the language, and past the last one with numbers', () => {
+    const marks = [0, 1, 2, 5].map((at) => supersetLetter(MESSAGES.ru['superset.letters'], at));
+    expect(marks).toEqual(['А', 'Б', 'В', 'Е']);
+    expect(supersetLetter(MESSAGES.en['superset.letters'], 1)).toBe('B');
+    expect(supersetLetter('АБ', 2)).toBe('3');
+  });
+
+  it('is explained by the turns of its first two', () => {
+    expect(formatParam('ru', supersetHintMessage(MESSAGES.ru['superset.letters']))).toBe(
+      'Подходы пойдут по очереди: А1, Б1, А2, Б2…; отдых — после круга. Можно и перетащить упражнение на другое.',
+    );
+  });
 });

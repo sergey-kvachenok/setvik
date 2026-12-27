@@ -101,11 +101,11 @@ const planOfSet = (timer: CurrentTimer, of: TimedCard, next: ChainStep | null): 
 const planFrom = (
   { timer, sets }: ChainStep,
   from: number,
-  { card, rules }: { card: TimedCard['card']; rules: RestRules },
+  { card, block, rules }: Omit<TimedCard, 'sets'> & { readonly rules: RestRules },
 ): TimerPlan => {
   const none: TimerPlan = { signals: [], phases: [{ from, kind: null }] };
   if (timer === null) return none;
-  const of = { card, sets };
+  const of = { card, sets, block };
   const next = stepOfChain(timer, of, rules);
   const own = isRestTimer(timer)
     ? planOfRest(timer, {
@@ -116,7 +116,7 @@ const planFrom = (
     : planOfSet(timer, of, next);
   if (own === null) return none;
   if (next === null) return own;
-  const then = planFrom(next, own.zeroAt, { card, rules });
+  const then = planFrom(next, own.zeroAt, { card, block, rules });
   return {
     signals: [...own.signals, ...then.signals],
     phases: [...own.phases, ...then.phases],
@@ -127,6 +127,7 @@ const planFrom = (
 export const timerPlan = (timer: CurrentTimer, of: TimedCard, rules: RestRules): TimerPlan => {
   const { signals, phases } = planFrom({ timer, sets: of.sets }, 0, {
     card: of.card,
+    block: of.block,
     rules,
   });
   if (timer.setStartsAt === null) return { signals, phases };

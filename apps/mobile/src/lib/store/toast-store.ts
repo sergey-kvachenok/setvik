@@ -31,16 +31,19 @@ type ToastState = {
   readonly current: ToastRequest | null;
   /** Where the shown one begins in the window; null until it has its place. */
   readonly top: number | null;
+  /** How high the bar is that stands at the bottom of the screen in front; null: none but the tab bar. */
+  readonly floor: number | null;
 };
 export type ToastStore = StoreApi<ToastState>;
 
 export const createToastStore = (): ToastStore =>
-  createStore<ToastState>()(() => ({ current: null, top: null }));
+  createStore<ToastState>()(() => ({ current: null, top: null, floor: null }));
 
 export const toastStore: ToastStore = createToastStore();
 
 export const selectToast = (state: ToastState): ToastRequest | null => state.current;
 export const selectToastTop = (state: ToastState): number | null => state.top;
+export const selectToastFloor = (state: ToastState): number | null => state.floor;
 
 export type UndoableToast = Extract<ToastRequest, { kind: typeof TOAST_KIND.Undo }>;
 
@@ -80,6 +83,11 @@ export const showUndo = (store: ToastStore, { inverse, message, onUndone }: Undo
 /** The toast on screen has its place. */
 export const placeToast = (store: ToastStore, top: number): void => {
   if (store.getState().current !== null) store.setState({ top });
+};
+
+/** A bar came to the bottom of the screen in front, changed its height, or went. */
+export const setToastFloor = (store: ToastStore, floor: number | null): void => {
+  store.setState({ floor });
 };
 
 /** Dismisses this toast; a newer one stays. */

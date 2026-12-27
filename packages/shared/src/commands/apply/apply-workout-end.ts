@@ -5,7 +5,7 @@ import { endedByTimer } from '../../workout/timed-set';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import { type Applier, APPLY_PROBLEM } from './apply-result';
-import { cardsRemoved, cardsRestored } from './card-changes';
+import { cardsRemoved, newCard } from './card-changes';
 import type { ReadModel } from './read-model';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 import { runningSetOf } from './running-set-of';
@@ -100,7 +100,8 @@ export const applyRestoreWorkout: Applier<typeof COMMAND_KIND.RestoreWorkout> = 
   }
   return applied([
     insertRow(TABLE_NAME.Workouts, workout),
-    ...cardsRestored(model, workout.id, cards),
+    // All of them, as they stood: nothing else is in it yet.
+    ...cards.flatMap(({ sets, ...card }) => newCard(card, sets)),
     ...timersRestored(
       model,
       { timer, endedRest },

@@ -10,24 +10,33 @@ import {
 } from '@tally/shared/model';
 import {
   begunCard,
+  type Block,
+  blocksOf,
+  blockWith,
   cardOfTimer,
   doneCount,
   hasDoneSet,
   hasOtherToDo,
+  isCardLocked,
   isDone,
   nextZeroAt,
   openingCard,
   openingSet,
   type RestRules,
   restBeganAt,
+  roundsLeft,
   runningSetIdOf,
   setLedTo,
+  supersetWith,
   type TimedCard,
   type TimedRun,
   timedRunOf,
   type TimerPlan,
   timerPlan,
+  type Turn,
   type TurnCard,
+  turnCardsOf,
+  turnInBlock,
 } from '@tally/shared/workout';
 
 import type { AppState } from '@/lib/store/app-state';
@@ -43,6 +52,26 @@ export const selectCardIds = (state: AppState, workoutId: string): readonly stri
 
 export const selectCard = (state: AppState, id: string): WorkoutExercise | undefined =>
   state.workoutExercises[id];
+
+/** The cards themselves; a new list each time. */
+const readCards = (state: AppState, workoutId: string): readonly WorkoutExercise[] =>
+  selectCardIds(state, workoutId).flatMap((id) => selectCard(state, id) ?? []);
+
+/** The exercises a card is done in turns with, itself too (requirements 5.6); a new list each time. */
+const readBlock = (
+  state: AppState,
+  { id, workoutId }: Pick<WorkoutExercise, 'id' | 'workoutId'>,
+): Block<WorkoutExercise> => blockWith(readBlocks(state, workoutId), id);
+
+/** The cards of a workout as they are done in turns; new lists each time. */
+export const readBlocks = (state: AppState, workoutId: string): readonly Block<WorkoutExercise>[] =>
+  blocksOf(readCards(state, workoutId));
+
+/** The exercises of the superset a card is in, itself too, in their order; none of one that stands alone. */
+export const readSuperset = (state: AppState, cardId: string): readonly WorkoutExercise[] => {
+  const card = selectCard(state, cardId);
+  return card === undefined ? [] : supersetWith(readBlocks(state, card.workoutId), cardId);
+};
 
 /** The sets of a card in their order; a new list each time. */
 export const readSets = (state: AppState, cardId: string): readonly WorkoutSet[] =>
@@ -63,15 +92,36 @@ export const selectCanFinish = (state: AppState): boolean => hasDoneSet(allSets(
 
 /** The cards of a workout as their turns are counted; a new list each time. */
 export const readTurnCards = (state: AppState, workoutId: string): readonly TurnCard[] =>
-  selectCardIds(state, workoutId).map((id) => ({ id, sets: readSets(state, id) }));
+  turnCardsOf(
+    readCards(state, workoutId).map((card) => ({ ...card, sets: readSets(state, card.id) })),
+    {
+      restSetIds: [selectRunningRest(state), state.endedRest].flatMap((rest) => rest?.setId ?? []),
+      sets: allSets(state),
+    },
+  );
 
 /** The card whose timer runs, of its rest or of its set. */
 export const selectTimedId = ({ currentTimer, workoutSets }: AppState): string | null =>
   cardOfTimer(currentTimer, (id) => workoutSets[id]);
 
+/** Whether a card is only to be looked at while the timer runs. */
+export const selectIsLocked = (state: AppState, cardId: string): boolean => {
+  const card = selectCard(state, cardId);
+  if (card === undefined) return false;
+  return isCardLocked(readCards(state, card.workoutId), cardId, selectTimedId(state));
+};
+
+/** How many rounds are left of the superset that begins with a card. */
+export const selectRoundsLeft = (state: AppState, cardId: string): number =>
+  roundsLeft(readSuperset(state, cardId).map(({ id }) => ({ sets: readSets(state, id) })));
+
 /** The set that runs. */
 export const selectRunningSetId = ({ currentTimer }: AppState): string | null =>
   runningSetIdOf(currentTimer);
+
+/** The row of it. */
+export const selectRunningSet = (state: AppState): WorkoutSet | undefined =>
+  state.workoutSets[selectRunningSetId(state) ?? ''];
 
 /** The timer of that set; null: the set does not run. */
 export const selectTimerOfSet = ({ currentTimer }: AppState, setId: string): SetTimer | null =>
@@ -85,7 +135,7 @@ export type RunningSet = {
 
 /** The set that runs with its card, for a gesture; null: none does. */
 export const readRunningSet = (state: AppState): RunningSet | null => {
-  const set = state.workoutSets[selectRunningSetId(state) ?? ''];
+  const set = selectRunningSet(state);
   const card = state.workoutExercises[set?.workoutExerciseId ?? ''];
   if (set === undefined || card === undefined) return null;
   const run = timedRunOf(state.currentTimer, set, card);
@@ -106,6 +156,7 @@ export const readRunningTimer = (state: AppState): RunningTimer | null => {
     timer,
     card,
     sets: readSets(state, card.id),
+    block: readBlock(state, card).map((one) => ({ ...one, sets: readSets(state, one.id) })),
     rules: {
       isRestOn: settings?.restTimerEnabled === true,
       hasOtherToDo: () => hasOtherToDo(allSets(state), card.id),
@@ -147,6 +198,20 @@ export const selectOpenCardId = (
 ): string | null => {
   if (openedId !== null && selectCardIds(state, workoutId).includes(openedId)) return openedId;
   return readRunningSet(state)?.card.id ?? openingCard(readTurnCards(state, workoutId));
+};
+
+/**
+ * Where the superset of a card opens (requirements 5.6): at its set that runs, and without one at the set whose
+ * turn it is. Null: it stands alone, or every set of the superset is done.
+ */
+export const readTurnToOpen = (state: AppState, cardId: string): Turn | null => {
+  const superset = readSuperset(state, cardId);
+  const [first] = superset;
+  if (first === undefined) return null;
+  const running = readRunningSet(state);
+  if (running !== null && superset.some(({ id }) => id === running.card.id))
+    return { cardId: running.card.id, setId: running.set.id };
+  return turnInBlock(readTurnCards(state, first.workoutId), cardId);
 };
 
 /** The set a card was opened or left at, while the card has it. */
@@ -199,6 +264,10 @@ export const selectRestBeganAt = (state: AppState): string | null =>
 /** The card whose rest runs. */
 export const selectRestingId = (state: AppState): string | null =>
   cardOfTimer(selectRunningRest(state), (id) => state.workoutSets[id]);
+
+/** Whether the timer that runs is of a superset: its rest is the one after a round then. */
+export const selectIsTimedInSuperset = (state: AppState): boolean =>
+  readSuperset(state, selectTimedId(state) ?? '').length > 0;
 
 /** Another exercise that is begun and not finished. */
 export const selectBegunId = (state: AppState, workoutId: string, openId: string): string | null =>

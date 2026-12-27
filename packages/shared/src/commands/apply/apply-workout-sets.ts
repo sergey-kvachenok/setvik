@@ -6,7 +6,7 @@ import { canBeDone, editedNumbers, isDone, mayHold, setNumbersOf } from '../../w
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier, Found } from './apply-result';
-import { changeableSetOf, standingCardOf } from './changeable-of';
+import { changeableSetOf, doableSetOf, standingCardOf } from './changeable-of';
 import { movedSets } from './card-changes';
 import { placeAtEnd, withRowsBack } from './place-changes';
 import type { ReadModel } from './read-model';
@@ -52,7 +52,7 @@ export const applyCompleteWorkoutSet: Applier<typeof COMMAND_KIND.CompleteWorkou
   command,
 ) => {
   const { id, doneAt } = command.payload;
-  const found = changeableSetOf(model, id);
+  const found = doableSetOf(model, id);
   if (!found.ok) return found;
   const { card, set } = found;
   if (isDone(set)) return refuse(REFUSAL_REASON.WorkoutSetDone);
@@ -78,7 +78,7 @@ export const applyAddWorkoutSet: Applier<typeof COMMAND_KIND.AddWorkoutSet> = (m
   const { id, workoutExerciseId } = command.payload;
   const found = setsToJoin(model, id, workoutExerciseId);
   if (!found.ok) return found;
-  const locked = refusedByOtherCard(model, workoutExerciseId);
+  const locked = refusedByOtherCard(model, found.card);
   if (locked !== null) return locked;
   const last = setToRepeat(found.sets);
   if (last === undefined) return refuse(REFUSAL_REASON.WorkoutSetNotFound);

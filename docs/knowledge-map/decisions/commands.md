@@ -31,6 +31,12 @@ adds its rules here.
   card once. The sets of a card keep their places the same way
   (`packages/shared/src/commands/apply/place-changes.ts`). A card taken out of the running workout with
   done sets has no place (`data-model.md`, "A card without a place"): the others close up as if it were gone.
+- **The exercises of a workout move as blocks** (requirements 5.6): a superset is one block, and an exercise
+  that stands alone is a block of its own. Every command that puts a card in, takes one out or moves one makes
+  new blocks, and one function writes the place and the mark of each card from them (`movedBlocks`,
+  `packages/shared/src/commands/apply/block-changes.ts`). So a superset stays whole and one of a single
+  exercise is none, whatever the gesture was. A card that comes back by an «Отменить» returns between those of
+  its superset that are still in one, wherever they stand by then; the inverse says which they were.
 - **Restore = the same create command.** A create carries the whole entity (a card with its
   sets as rows), so the inverse of its delete restores it exactly, with its own ids and place.
   A create that is not destructive (a new own exercise) has no inverse. The delete of an own
@@ -140,6 +146,13 @@ adds its rules here.
   (`setsTaking`, `packages/shared/src/workout/taken-numbers.ts`). It refuses while the timer of another
   exercise runs and while a set of this one does, as the screen shows it (`useNumbersLock`,
   `apps/mobile/src/features/workout/hooks/use-numbers-lock.ts`). It has no inverse: another choice undoes it.
+- **A superset is made by one gesture and taken apart by another** (requirements 5.6). `JoinSuperset` is
+  «Суперсет с…» and the drag onto an exercise; which of the two moves is its rule (`joinedBlocks`). Its inverse
+  puts back only the exercise that moved, so what was done since stays. An exercise from the library is added
+  and joined in one group, so there is one message and one «Отменить». `LeaveSuperset` has no inverse: the requirements give it
+  none. Neither touches a timer nor is refused by one: a rest belongs to the set it follows, and
+  «По таймеру» leads on in no superset, where every set waits for its «Старт»
+  (`packages/shared/src/workout/timer-chain.ts`).
 - **An exercise created from a workout is created and added by one group** (`useEnterWorkout`,
   `apps/mobile/src/features/workout/hooks/use-enter-workout.ts`): `CreateExercise`, then the same
   `AddWorkoutExercise` as of one that was in the library, made from the sets just written. The requirements
@@ -193,7 +206,7 @@ adds its rules here.
   archive once, in the new order, and brings the ids for the places that have no row yet;
   `OrderWorkoutExercises` names every exercise that stands in the running workout once. The applier refuses
   what there is not or what has no place (a group in the archive, an exercise that was taken out with done
-  sets), one named twice and one left out: the list on the screen was another one then
+  sets), one named twice, one left out and an order that tears a superset: the list on the screen was another one then
   (`packages/shared/src/commands/apply/partial-order.ts`). It writes only the places that change
   (`data-model.md`, "The place of a group is a row of its own"), so the order they already have writes
   nothing. Neither has an inverse: the requirements give the order no «Отменить» («4.1а», 5.2). An exercise

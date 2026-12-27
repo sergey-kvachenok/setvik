@@ -7,8 +7,14 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 import { progressOf } from '../lib/read-workout';
 
+type Props = {
+  readonly sets: readonly WorkoutSet[];
+  /** They have the whole width of the name over them, and not only a part of the line beside it. */
+  readonly isUnderName?: boolean;
+};
+
 /** A dot per set of an exercise, as many filled from the left as there are done sets (requirements 5.2). */
-export const SetDots = ({ sets }: { readonly sets: readonly WorkoutSet[] }) => {
+export const SetDots = ({ sets, isUnderName = false }: Props) => {
   const format = useFormatMessage();
   const { theme } = useTheme();
   const { size, gap, maxWidth } = theme.layout.workout.dots;
@@ -18,7 +24,7 @@ export const SetDots = ({ sets }: { readonly sets: readonly WorkoutSet[] }) => {
     <View
       accessible
       accessibilityLabel={format(setsDoneMessage(progress))}
-      style={{ flexDirection: 'row', flexWrap: 'wrap', gap, maxWidth }}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap, ...(!isUnderName && { maxWidth }) }}
     >
       {sets.map((set, index) => (
         <View

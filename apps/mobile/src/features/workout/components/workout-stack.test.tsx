@@ -10,10 +10,11 @@ import { RevealContext } from '@/components/ui/use-reveal';
 import { countingDb } from '@/lib/db/testing/counting-db';
 import { appStore } from '@/lib/store/app-store';
 import { openSettingsDb } from '@/lib/store/testing/harness';
+import { TOUCH } from '@/lib/theme/tokens';
 import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { mount, type Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
-import { seedCard, setId } from '@/testing/workout-cards';
+import { seedCard, seedSuperset, setId } from '@/testing/workout-cards';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
 import { WorkoutFeed } from './workout-feed';
@@ -38,7 +39,13 @@ vi.mock('react-native', async (original) => {
 });
 const slopOf = (id: string) => slops.get(id) as Slop;
 type Measure =
-  'paddingBottom' | 'paddingTop' | 'marginTop' | 'borderTopWidth' | 'minHeight' | 'lineHeight';
+  | 'paddingBottom'
+  | 'paddingTop'
+  | 'marginTop'
+  | 'marginBottom'
+  | 'borderTopWidth'
+  | 'minHeight'
+  | 'lineHeight';
 /** A size as it is styled: jsdom lays nothing out. */
 const styled = (element: Element, measure: Measure) =>
   parseFloat(getComputedStyle(element)[measure]);
@@ -168,6 +175,22 @@ it.each([1, 1.3, 2])(
     expect(slopOf(DELETE).top).toBeLessThanOrEqual(between + ROUNDING);
   },
 );
+
+it('in a superset the line of the sets has the least touch zone too, and ends before the next exercise', () => {
+  const twoSets = EIGHTS.slice(0, 2);
+  seedSuperset(app, [
+    seedCard(app, 0, SQUAT.slug, twoSets, [0]),
+    seedCard(app, 1, DEADLIFT.slug, twoSets, [0]),
+  ]);
+  open();
+  const line = byTestId(LINE);
+  const { top, bottom } = slopOf(LINE);
+  // Of the last set nothing is under the open one but the line.
+  expect(styled(line, 'minHeight') + top + bottom).toBeGreaterThanOrEqual(TOUCH.minDp);
+  expect(bottom).toBeLessThanOrEqual(
+    styled(line, 'marginBottom') + styled(around(LINE), 'paddingBottom'),
+  );
+});
 
 it('a tap on a set makes it the top page, a done one too', () => {
   seedCard(app, 0, SQUAT.slug, EIGHTS, [0]);

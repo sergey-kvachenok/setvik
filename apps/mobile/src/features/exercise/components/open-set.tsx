@@ -16,6 +16,8 @@ import { OpenFrame } from './open-frame';
 type Props = {
   readonly set: SetNumbers;
   readonly index: number;
+  /** What it is called when «Подход N» does not say enough. */
+  readonly title?: string | undefined;
   readonly looks: readonly SetFieldLook[];
   /** False: the change was not made (NumberStepper). */
   readonly onChange: (look: SetFieldLook, value: number | null) => boolean;
@@ -36,6 +38,7 @@ type Props = {
 export const OpenSet = ({
   set,
   index,
+  title: ownTitle,
   looks,
   onChange,
   onTyping,
@@ -52,7 +55,7 @@ export const OpenSet = ({
   const { hairline, setList } = theme.layout;
   const { open } = setList;
   const c = theme.colors;
-  const title = titleOf(index, false);
+  const title = ownTitle ?? titleOf(index, false);
   return (
     <OpenFrame
       testID={testID}

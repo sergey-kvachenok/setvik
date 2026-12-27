@@ -85,3 +85,15 @@ export const seedTimedCard = (
   });
   return id;
 };
+
+/** Makes one superset of neighbours, given in their order. */
+export const seedSuperset = (app: AppHarness, ids: readonly string[]): void => {
+  const cards = app.rows(TABLE_NAME.WorkoutExercises);
+  app.seed({
+    [TABLE_NAME.WorkoutExercises]: ids.slice(1).map((id) => {
+      const card = cards.find((row) => row.id === id);
+      if (card === undefined) throw new Error(`no card ${id}`);
+      return { ...card, isWithPrevious: true };
+    }),
+  });
+};

@@ -33,6 +33,8 @@ export const ICON = {
   Play: 'play',
   Stop: 'stop',
   Merge: 'merge',
+  Link: 'link',
+  Unlink: 'unlink',
 } as const;
 export type IconName = (typeof ICON)[keyof typeof ICON];
 
@@ -142,6 +144,19 @@ export const ICON_SHAPE: Readonly<Record<IconName, IconShape>> = {
   [ICON.Play]: { paths: ['M8 5l11 7-11 7z'] },
   [ICON.Stop]: { lid: { x: 6, y: 6, width: 12, height: 12, rx: 2 }, paths: [] },
   [ICON.Merge]: { paths: ['M7 3v5c0 3.5 5 4.5 5 8.5V21M17 3v5c0 3.5-5 4.5-5 8.5'] },
+  [ICON.Link]: {
+    paths: [
+      'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1',
+      'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+    ],
+  },
+  [ICON.Unlink]: {
+    paths: [
+      'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7',
+      'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7',
+      'M4 4l16 16',
+    ],
+  },
   [ICON.Bolt]: { paths: ['M13 3L5 13h6l-1 8 8-10h-6z'] },
   [ICON.Heartbeat]: {
     paths: [
