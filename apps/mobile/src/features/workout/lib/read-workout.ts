@@ -1,6 +1,5 @@
 import type { SetsProgress } from '@tally/shared/i18n';
 import {
-  type CurrentTimer,
   isRestTimer,
   isSetTimer,
   type RestTimer,
@@ -23,13 +22,12 @@ import {
   recordedIfLeft,
   openingCard,
   openingSet,
-  type RestRules,
   restBeganAt,
   roundsLeft,
   runningSetIdOf,
+  type RunningTimer,
   setLedTo,
   supersetWith,
-  type TimedCard,
   type TimedRun,
   timedRunOf,
   type TimerPlan,
@@ -143,11 +141,6 @@ export const readRunningSet = (state: AppState): RunningSet | null => {
   if (set === undefined || card === undefined) return null;
   const run = timedRunOf(state.currentTimer, set, card);
   return run && { card, set, run };
-};
-
-type RunningTimer = TimedCard & {
-  readonly timer: CurrentTimer;
-  readonly rules: RestRules;
 };
 
 /** The timer that runs, of a rest or of a set, with what decides how it goes on; null: none does. */

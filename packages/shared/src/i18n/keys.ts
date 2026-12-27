@@ -161,6 +161,13 @@ export const MESSAGE_KEY = {
   WorkoutPausedSince: 'workout.pausedSince',
   WorkoutPausedSinceYesterday: 'workout.pausedSince.yesterday',
   WorkoutPausedSinceDay: 'workout.pausedSince.day',
+  // The question of a forgotten workout, and the pause in its stead, as a notification (requirements 5.8).
+  WorkoutStillOn: 'workout.stillOn',
+  WorkoutLastSetAt: 'workout.stillOn.lastSet',
+  WorkoutSetRunsSince: 'workout.stillOn.setRuns',
+  WorkoutNoSetsYet: 'workout.stillOn.noSets',
+  WorkoutIsPaused: 'workout.isPaused',
+  ForgottenChannel: 'workout.forgotten.channel',
   WorkoutEmpty: 'workout.empty',
   WorkoutUntitled: 'workout.untitled',
   Continue: 'action.continue',

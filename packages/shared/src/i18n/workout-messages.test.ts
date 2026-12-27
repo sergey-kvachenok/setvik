@@ -9,6 +9,7 @@ import {
   exerciseHistoryMessage,
   finishDoneMessage,
   finishLeftMessage,
+  isPausedMessage,
   lastTimeMessage,
   leavesWorkoutMessage,
   lockedBySetMessage,
@@ -22,6 +23,7 @@ import {
   setLockedMessage,
   setsDoneMessage,
   setTooShortMessage,
+  stillOnMessage,
   supersetHintMessage,
   supersetLetter,
 } from './workout-messages';
@@ -253,5 +255,43 @@ describe('since when a workout is paused', () => {
   it('is yesterday on the first of January too', () => {
     const since = pausedSinceMessage({ time: '23:50', day: '2026-12-31', today: '2027-01-01' });
     expect(formatParam('ru', since)).toBe('со вчера, 23:50');
+  });
+});
+
+describe('the question of a forgotten workout', () => {
+  const said = (locale: 'ru' | 'en' | 'pl', kind: 'done' | 'runs') =>
+    formatParam(
+      locale,
+      stillOnMessage({ kind, at: '2026-01-05T19:42:00.000Z' }, (at) => at.slice(11, 16)),
+    );
+
+  it.each([
+    ['ru', 'Тренировка ещё идёт? Последний подход — 19:42'],
+    ['en', 'Is the workout still on? Last set at 19:42'],
+    ['pl', 'Trening jeszcze trwa? Ostatnia seria — 19:42'],
+  ] as const)('%s, after a done set', (locale, text) => {
+    expect(said(locale, 'done')).toBe(text);
+  });
+
+  it.each([
+    ['ru', 'Тренировка ещё идёт? Подход идёт с 19:42'],
+    ['en', 'Is the workout still on? A set has been running since 19:42'],
+    ['pl', 'Trening jeszcze trwa? Seria trwa od 19:42'],
+  ] as const)('%s, while a set runs', (locale, text) => {
+    expect(said(locale, 'runs')).toBe(text);
+  });
+
+  it.each([
+    ['ru', 'Тренировка ещё идёт? Подходов пока нет', 'Тренировка на паузе с 19:42'],
+    ['en', 'Is the workout still on? No sets yet', 'The workout is paused since 19:42'],
+    ['pl', 'Trening jeszcze trwa? Nie ma jeszcze żadnej serii', 'Trening jest wstrzymany od 19:42'],
+  ] as const)('%s, without a set, and the pause in its stead', (locale, asked, paused) => {
+    expect(
+      formatParam(
+        locale,
+        stillOnMessage({ kind: 'none' }, () => ''),
+      ),
+    ).toBe(asked);
+    expect(formatParam(locale, isPausedMessage('19:42'))).toBe(paused);
   });
 });
