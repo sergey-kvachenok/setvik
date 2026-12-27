@@ -1,9 +1,14 @@
 // The only module that knows screen paths and the order of the tabs. UI links consume these
 // builders, never literals. No imports but of types: scripts/screenshots.mjs reads this file directly.
 
-import type { EXERCISE_TYPE, ExerciseType, MuscleGroup, SetTimerMode } from './exercise-constants';
+import type {
+  EXERCISE_TYPE,
+  ExerciseType,
+  MuscleGroup,
+  NumbersFrom,
+  SetTimerMode,
+} from './exercise-constants';
 import type { GroupKey } from './group';
-import type { NumbersFrom } from './workout';
 
 export const TAB = {
   Today: 'today',

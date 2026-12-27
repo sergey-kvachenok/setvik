@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { cardioFlagsShape } from './cardio-fields';
 import { DISTANCE_UNIT, WEIGHT_UNIT } from './constants';
 import { OWN_STEP_RULE, setNumbersShape, setPlaceSchema, weightStepSchema } from './exercise';
-import { EXERCISE_TYPE, SET_TIMER_MODE } from './exercise-constants';
+import { EXERCISE_TYPE, NUMBERS_FROM, SET_TIMER_MODE } from './exercise-constants';
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from './named-exercise';
 import {
   localDaySchema,
@@ -80,10 +80,6 @@ const cardSettingsShape = {
   timerMode: z.enum(SET_TIMER_MODE),
 };
 export type CardSettings = z.infer<z.ZodObject<typeof cardSettingsShape>>;
-
-/** A time in the history the numbers of a card may be taken from (requirements 3.2 «Откуда брать значения»). */
-export const NUMBERS_FROM = { Best: 'best', Last: 'last' } as const;
-export type NumbersFrom = (typeof NUMBERS_FROM)[keyof typeof NUMBERS_FROM];
 
 export const workoutExerciseSchema = z.object({
   id: uuidSchema,

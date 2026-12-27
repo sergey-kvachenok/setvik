@@ -2,8 +2,9 @@ import { type Recording, SET_FIELDS, setFieldsOf } from '../exercise/exercise-ty
 import { strongestOf } from '../exercise/main-measure';
 import { inPlaceOrder } from '../exercise/place-order';
 import type { SetValues } from '../model/exercise';
+import type { NumbersFrom } from '../model/exercise-constants';
 import { TABLE_NAME } from '../model/row-change-tables';
-import type { NumbersFrom, Workout, WorkoutExercise, WorkoutSet } from '../model/workout';
+import type { Workout, WorkoutExercise, WorkoutSet } from '../model/workout';
 import { isDone, withUnits } from './card-sets';
 
 // «Прошлый раз» and «Лучший раз» (requirements 3.2, 7.3): which times an exercise was done count, and

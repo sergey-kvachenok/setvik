@@ -41,6 +41,7 @@ import {
   CARDIO_FIELD,
   EXERCISE_TYPE,
   MUSCLE_GROUP,
+  NUMBERS_FROM,
   SET_TIMER_MODE,
 } from '../packages/shared/src/model/exercise-constants.ts';
 // eslint-disable-next-line no-restricted-imports -- see above
@@ -599,6 +600,10 @@ const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun, TimerMode } = WORK
 const { StartTimer, StopTimer, RunningTime } = WORKOUT_TEST_ID;
 /** Of the bar of the rest, and of what waits for a timer. */
 const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToTimer } = WORKOUT_TEST_ID;
+/** «⋯» of the open exercise. */
+const { MenuSheet, MenuNote, MenuLocked, Replace, EditInLibrary, Remove, numbers } =
+  WORKOUT_TEST_ID;
+const openMenu = tap(WORKOUT_TEST_ID.Menu);
 const INACTIVE = '[aria-disabled="true"]';
 
 /** «Сегодня» while no workout runs. */
@@ -936,6 +941,98 @@ const workoutStates = (words) => [
     text: /^95×5\s*·\s*100×5$/,
     inside: [WORKOUT_TEST_ID.card(1), WORKOUT_TEST_ID.Set],
     hides: [WORKOUT_TEST_ID.LastTime, WORKOUT_TEST_ID.AddSheet],
+  },
+  {
+    // Both times with their sets: the last one is not the strongest.
+    state: 'workout-menu',
+    workout: PREVIEW_WORKOUT.Past,
+    act: openMenu,
+    shows: [numbers(NUMBERS_FROM.Last)],
+    text: /102.5×5 · 102.5×5 · 100×5$/,
+    exists: [numbers(NUMBERS_FROM.Best), Replace, EditInLibrary, Remove],
+    active: numbers(NUMBERS_FROM.Best),
+    hides: [MenuLocked, MenuNote],
+  },
+  {
+    // The one chosen is marked when the sheet opens again.
+    state: 'workout-menu-chosen',
+    workout: PREVIEW_WORKOUT.Past,
+    act: inOrder(openMenu, apart, tap(numbers(NUMBERS_FROM.Last)), apart, openMenu),
+    chosen: numbers(NUMBERS_FROM.Last),
+    shows: [MenuSheet],
+    hides: [MenuLocked],
+  },
+  {
+    // An exercise that was never done, with a note.
+    state: 'workout-menu-never',
+    workout: PREVIEW_WORKOUT.Several,
+    act: inOrder(tap(WORKOUT_TEST_ID.card(2)), apart, openMenu),
+    shows: [MenuNote],
+    inactive: numbers(NUMBERS_FROM.Best),
+    hides: [MenuLocked],
+  },
+  {
+    // The rest of another exercise runs.
+    state: 'workout-menu-locked',
+    workout: PREVIEW_WORKOUT.Resting,
+    act: inOrder(tap(WORKOUT_TEST_ID.card(1)), apart, openMenu),
+    shows: [MenuLocked],
+    text: words.squat,
+    inactive: numbers(NUMBERS_FROM.Last),
+    hides: [MenuNote],
+  },
+  {
+    // A set of the exercise itself runs.
+    state: 'workout-menu-running',
+    workout: PREVIEW_WORKOUT.TimedRunning,
+    act: openMenu,
+    shows: [MenuLocked],
+    inactive: numbers(NUMBERS_FROM.Last),
+    hides: [MenuNote],
+  },
+  {
+    state: 'workout-replace',
+    workout: PREVIEW_WORKOUT.Several,
+    act: inOrder(openMenu, apart, tap(Replace)),
+    shows: [WORKOUT_TEST_ID.AddSheet],
+    text: words.untouched,
+    exists: [WORKOUT_TEST_ID.FoldAll],
+    hides: [MenuSheet],
+  },
+  {
+    // The one with a done set stays, and the new one is after it.
+    state: 'workout-replaced',
+    workout: PREVIEW_WORKOUT.Several,
+    act: inOrder(
+      openMenu,
+      apart,
+      tap(Replace),
+      apart,
+      tap(WORKOUT_TEST_ID.FoldAll),
+      tap(WORKOUT_TEST_ID.offered(PREVIEW_CATALOG.Squat)),
+    ),
+    shows: [WORKOUT_TEST_ID.card(2), PART_TEST_ID.action(TOAST_TEST_ID)],
+    inside: [WORKOUT_TEST_ID.card(2), WORKOUT_TEST_ID.Set],
+    exists: [WORKOUT_TEST_ID.card(3)],
+    hides: [WORKOUT_TEST_ID.AddSheet],
+  },
+  {
+    state: 'workout-removed',
+    workout: PREVIEW_WORKOUT.Several,
+    act: inOrder(openMenu, apart, tap(Remove)),
+    shows: [TOAST_TEST_ID, PART_TEST_ID.action(TOAST_TEST_ID)],
+    exists: [WORKOUT_TEST_ID.card(1)],
+    hides: [MenuSheet, WORKOUT_TEST_ID.card(2)],
+  },
+  {
+    // The form without the button that takes the exercise to the archive.
+    state: 'workout-edit-in-library',
+    workout: PREVIEW_WORKOUT.Several,
+    act: inOrder(openMenu, apart, tap(EditInLibrary)),
+    shows: [EXERCISE_TEST_ID.Save],
+    exists: [EXERCISE_TEST_ID.History],
+    hides: [EXERCISE_TEST_ID.Archive, MenuSheet],
+    scrollTo: EXERCISE_TEST_ID.History,
   },
   {
     state: 'workout-finish',

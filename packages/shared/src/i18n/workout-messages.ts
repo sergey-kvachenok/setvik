@@ -1,5 +1,10 @@
-import { EXERCISE_TYPE, type ExerciseType, SET_TIME_MIN_SEC } from '../model/exercise-constants';
-import { NUMBERS_FROM, type NumbersFrom } from '../model/workout';
+import {
+  EXERCISE_TYPE,
+  type ExerciseType,
+  NUMBERS_FROM,
+  type NumbersFrom,
+  SET_TIME_MIN_SEC,
+} from '../model/exercise-constants';
 import { dayMessage } from './day-messages';
 import type { MessageRef } from './format';
 import { MESSAGE_KEY, type MessageKey } from './keys';

@@ -3,13 +3,9 @@ import { type SettingDefaults, resolveSettings, resolveSteps } from '../exercise
 import { type Recording, recordingOf, setFieldsOf } from '../exercise/exercise-type';
 import { EMPTY_SET_VALUES } from '../exercise/set-editor';
 import { type ExerciseSettings, type SetValues, setValuesSchema } from '../model/exercise';
+import { NUMBERS_FROM, type NumbersFrom } from '../model/exercise-constants';
 import type { NamedExercise } from '../model/named-exercise';
-import {
-  type CardSettings,
-  NUMBERS_FROM,
-  type NumbersFrom,
-  type WorkoutSet,
-} from '../model/workout';
+import { type CardSettings, type WorkoutSet } from '../model/workout';
 import { isDone } from './card-sets';
 import type { PastTimes } from './past-times';
 
