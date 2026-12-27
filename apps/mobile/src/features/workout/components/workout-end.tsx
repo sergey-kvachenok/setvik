@@ -1,4 +1,4 @@
-import { MESSAGE_KEY, type SetsProgress } from '@tally/shared/i18n';
+import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID } from '@tally/shared/model';
 import { useContext, useState } from 'react';
 import { View } from 'react-native';
@@ -10,11 +10,11 @@ import {
   takeFocusedField,
 } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
-import { readAppState, useAppStore } from '@/lib/store/use-app-store';
+import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useWorkoutEnd } from '../hooks/use-workout-end';
-import { readWorkoutProgress, selectCanFinish } from '../lib/read-workout';
+import { selectCanFinish } from '../lib/read-workout';
 import { FinishSheet } from './finish-sheet';
 
 type Props = { readonly workoutId: string };
@@ -26,8 +26,7 @@ export const WorkoutEnd = ({ workoutId }: Props) => {
   const { finish, cancel } = useWorkoutEnd(workoutId);
   const canFinish = useAppStore(selectCanFinish);
   const oneAtATime = useContext(OneAtATimeContext);
-  /** What the open sheet says: how much was done at the tap. */
-  const [asked, setAsked] = useState<SetsProgress | null>(null);
+  const [isAsking, setAsking] = useState(false);
   return (
     <View style={{ paddingTop: end.top }}>
       {canFinish ? (
@@ -37,7 +36,7 @@ export const WorkoutEnd = ({ workoutId }: Props) => {
           onPress={() => {
             oneAtATime(() => {
               // The number being typed may be of a done set, and what is refused is there to correct.
-              if (takeFocusedField()) setAsked(readAppState(readWorkoutProgress));
+              if (takeFocusedField()) setAsking(true);
             });
           }}
         />
@@ -52,23 +51,22 @@ export const WorkoutEnd = ({ workoutId }: Props) => {
           }}
         />
       )}
-      {asked === null ? null : (
+      {isAsking ? (
         // Its «Завершить» comes under the finger that opened it: a second fast tap answers nothing.
         <FinishSheet
-          progress={asked}
           onCancel={() => {
             oneAtATime(() => {
-              setAsked(null);
+              setAsking(false);
             });
           }}
           onFinish={() => {
             oneAtATime(() => {
-              setAsked(null);
+              setAsking(false);
               finish();
             });
           }}
         />
-      )}
+      ) : null}
     </View>
   );
 };

@@ -24,8 +24,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
 - **A workout that ends takes its screen along** (`WorkoutOver`,
   `apps/mobile/src/features/workout/components/workout-over.tsx`): the screen leaves to «Сегодня» once no
   workout runs, and no gesture leads there by itself. «Завершить тренировку» and «Отменить тренировку»
-  take the number that is being typed first, as every control does. The sheet of the first counts the sets
-  at that tap; nothing changes them under it. The «Отменить» of a cancelled one opens the workout again.
+  take the number that is being typed first, as every control does. The sheet of the first counts the sets as
+  they are, for one may end by its timer under it (requirements 5.5). The «Отменить» of a cancelled one opens the workout again.
 - **A done set that is open is only corrected.** Each change of it is written at once, as of any other;
   «Сохранить» takes the number still being typed and says so. The set to go on with (`readSetToDo`,
   `apps/mobile/src/features/workout/lib/read-workout.ts`) stays the one whose turn it is: «Свернуть» and

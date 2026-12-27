@@ -60,6 +60,8 @@ const {
   ToTimer,
   Line,
   Rows,
+  Finish,
+  FinishSheet,
   card,
 } = WORKOUT_TEST_ID;
 const DELETE = PART_TEST_ID.delete(SET);
@@ -402,6 +404,19 @@ describe('the end at 0', () => {
     goTo('background');
     goTo('active');
     expect(planks()[0]).toEqual([20, 20]);
+  });
+
+  it('counts the sets of the open «Завершить тренировку?» again', () => {
+    seedPlank(Planned, [{ ...TWENTY, isDone: true }, TWENTY, TWENTY]);
+    seedRun(0, 1);
+    open();
+    tapSlowly(Finish);
+    const text = () => byTestId(FinishSheet).textContent;
+    expect(text()).toContain('Сделано 1 из 3 подходов');
+    expect(text()).toContain('2 не сделаны');
+    pass(20);
+    expect(text()).toContain('Сделано 2 из 3 подходов');
+    expect(text()).toContain('1 не сделан');
   });
 });
 
