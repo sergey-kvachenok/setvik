@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 import { systemClock } from '@/lib/runtime/system-clock';
 import { watchActivity } from '@/lib/runtime/watch-activity';
-import { useAppStore } from '@/lib/store/use-app-store';
+import { readAppState, useAppStore } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
 
 import { selectZeroAt } from '../lib/read-workout';
@@ -21,6 +21,8 @@ export const useTimedSetZero = (): void => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const wait = () => {
       clearTimeout(timer);
+      // The set was stopped, or its mode switched, and this effect is not cleaned up yet: no longer its 0.
+      if (readAppState(selectZeroAt) !== zeroAt) return;
       const left = Date.parse(zeroAt) - systemClock().getTime();
       // The clock may have been moved meanwhile: 0 is where it says.
       if (left > 0) timer = setTimeout(wait, left);

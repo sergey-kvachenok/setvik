@@ -1,3 +1,4 @@
+import { COMMAND_KIND } from '@tally/shared/commands';
 import {
   EXERCISE_TYPE,
   SET_TIMER_MODE,
@@ -379,6 +380,35 @@ describe('the end at 0', () => {
     pass(20);
     expect(planks()[0]).toEqual([20, 20]);
     expect(byTestId(card(0)).contains(byTestId(SET))).toBe(true);
+  });
+
+  it('does not come when the mode was switched just before, and the screen has not followed yet', () => {
+    seedPlank();
+    seedRun();
+    beAt(19.5);
+    open();
+    act(() => {
+      tap(mode(UntilStopped));
+      vi.advanceTimersByTime(1000);
+    });
+    expect([planks()[0], timer().length]).toEqual([[20, null], 1]);
+    pass(4);
+    expect(shown()[1]).toBe('+0:04');
+  });
+
+  it('of a set that was stopped just before does not stop the next one', () => {
+    seedPlank();
+    seedRun();
+    beAt(19.5);
+    open();
+    const next = { setId: setId(0, 1), setStartsAt: testIsoAt(24.5) };
+    act(() => {
+      tap(StopTimer);
+      const payload = { id: next.setId, startedAt: testIsoAt(19.5) };
+      app.dispatch({ kind: COMMAND_KIND.StartTimedSet, payload });
+      vi.advanceTimersByTime(1000);
+    });
+    expect(timer()).toMatchObject([next]);
   });
 
   it('waits for the clock when that was set back, and comes as the app returns when it passed meanwhile', () => {
