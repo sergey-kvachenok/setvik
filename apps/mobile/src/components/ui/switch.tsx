@@ -66,7 +66,9 @@ export const Switch = <T extends string>({
             drawnHeight={option.height}
             onLayout={({ nativeEvent }) => {
               const { y } = nativeEvent.layout;
-              setTops((known) => known.map((top, place) => (place === index ? y : top)));
+              setTops((known) =>
+                known[index] === y ? known : known.map((top, place) => (place === index ? y : top)),
+              );
             }}
             room={roomInLines(tops, index, room)}
             style={{
