@@ -73,6 +73,11 @@ export type OpenedForm = {
   /** The stored sets in their order; none of a new exercise and of a catalog one whose sets are not edited. */
   readonly stored: readonly PlannedSet[];
   readonly defaults: SettingDefaults;
+  /**
+   * The screen it was opened from on the way: a save opens that one again, and what takes the exercise out of
+   * the library is not offered there (requirements 5.5). Null: the library.
+   */
+  readonly returnTo: string | null;
 };
 
 type NewId = () => string;
@@ -97,6 +102,7 @@ export const openNew = ({ name, group, defaults, newId, place = null }: Fresh): 
   },
   stored: [],
   defaults,
+  returnTo: place?.path ?? null,
 });
 
 /** The groups an exercise may be put into. */
@@ -117,10 +123,12 @@ export const openStored = (
   setRows: readonly ExerciseSet[],
   defaults: SettingDefaults,
   workouts: number | null,
+  returnTo: string | null = null,
 ): OpenedForm => {
   const exercise = exerciseSchema.parse(row);
   const stored = setRows.map(plannedSetOf);
   return {
+    returnTo,
     origin: { kind: 'own', workouts },
     draft: { ...exercise, sets: [...openedSets(exercise, stored, defaults)] },
     stored,
@@ -134,6 +142,7 @@ type FromCatalog = Done & {
   /** The user's row of the exercise and the sets they gave it. */
   readonly row: ExerciseEdits | undefined;
   readonly setRows: readonly ExerciseEditSet[];
+  readonly returnTo?: string | null;
   readonly defaults: SettingDefaults;
   readonly newId: NewId;
 };
@@ -147,12 +156,14 @@ export const openCatalog = ({
   workouts,
   defaults,
   newId,
+  returnTo = null,
 }: FromCatalog): OpenedForm => {
   const exercise = openedAsEdited(catalog, row);
   const stored = setRows.map(plannedSetOf);
   const sets =
     stored.length === 0 ? newExerciseSets(newId) : openedSets(exercise, stored, defaults);
   return {
+    returnTo,
     origin: { kind: 'catalog', slug, catalog, edits: row, workouts },
     draft: { ...exercise, id: row?.id ?? newId(), sets: [...sets] },
     stored,

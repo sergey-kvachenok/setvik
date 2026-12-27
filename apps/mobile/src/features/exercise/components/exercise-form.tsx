@@ -45,7 +45,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 import type { FormRow } from '../constants';
 import { useExerciseForm } from '../hooks/use-exercise-form';
-import { type OpenedForm, placeOf } from '../lib/exercise-draft';
+import type { OpenedForm } from '../lib/exercise-draft';
 import { ArchivedHint } from './archived-hint';
 import { DeleteButton } from './delete-button';
 import { DefaultsSection } from './defaults-section';
@@ -82,7 +82,7 @@ export const ExerciseForm = ({ opened, inArchive }: Props) => {
   const { edit, isNew } = form;
   const isReadOnly = inArchive !== null;
   const goBack = () => {
-    close(placeOf(opened)?.path ?? APP_ROUTES.tab(TAB.Library));
+    close(opened.returnTo ?? APP_ROUTES.tab(TAB.Library));
   };
   const { top, side, bottom, gap } = theme.layout.content;
   // A typed own value folds its row by itself: a tap on the title must not open it again.

@@ -26,7 +26,7 @@ const Menu = ({
   const { menu } = useTheme().theme.layout.workout;
   const name = useCardName(card.id);
   const note = useCardNote(card.id);
-  const { take, remove } = useMenuGestures(card, onClose);
+  const { take, editInLibrary, remove } = useMenuGestures(card, onClose);
   return (
     <Sheet testID={WORKOUT_TEST_ID.MenuSheet} closeLabel={t(MESSAGE_KEY.Close)} onClose={onClose}>
       <UiText size="sheetTitle" weight="heading" heading>
@@ -47,6 +47,19 @@ const Menu = ({
             onReplace(card.id);
           }}
         />
+        <OutlinedButton
+          testID={WORKOUT_TEST_ID.EditInLibrary}
+          label={t(MESSAGE_KEY.WorkoutEditInLibrary)}
+          icon={ICON.Pen}
+          onPress={editInLibrary}
+        />
+        <UiText
+          size="caption"
+          tone="textSecondary"
+          style={{ marginBottom: menu.actions.hintBottom }}
+        >
+          {t(MESSAGE_KEY.WorkoutEditInLibraryHint)}
+        </UiText>
         <OutlinedButton
           testID={WORKOUT_TEST_ID.Remove}
           label={t(MESSAGE_KEY.WorkoutRemove)}

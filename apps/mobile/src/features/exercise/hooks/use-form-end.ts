@@ -55,7 +55,7 @@ export const useFormEnd = (
 ) => {
   const gesture = useGesture();
   const groups = useGroups();
-  const { origin } = opened;
+  const { origin, returnTo } = opened;
   const id = listedId(opened);
   // One end for one form: a second fast tap comes before the form is gone.
   const isDone = useRef(false);
@@ -83,7 +83,8 @@ export const useFormEnd = (
     // Each save is one kind's own shape; the union of them joins Dispatch's generic.
     const input = { ...saveOf(opened, saved) } as DispatchInput;
     if (!gesture(input, { undoable: false })) return;
-    leave(true);
+    if (returnTo === null) leave(true);
+    else endAt(returnTo);
     showDone({
       key:
         origin.kind === 'new' ? MESSAGE_KEY.ToastExerciseCreated : MESSAGE_KEY.ToastExerciseSaved,
@@ -144,6 +145,8 @@ export const useFormEnd = (
   // Null: the form has no such button.
   const none = { save, pickFound, bringBack, reset: null, archive: null, remove: null };
   if (inArchive !== null || origin.kind === 'new') return none;
+  // In a workout only what leaves the exercise in the library (requirements 5.5).
+  if (origin.kind === 'own' && returnTo !== null) return none;
   // One that could not be counted is as one of the history: the archive loses nothing (requirements 4.7).
   if (origin.kind === 'own')
     return { ...none, ...(origin.workouts === 0 ? { remove } : { archive }) };
@@ -162,5 +165,9 @@ export const useFormEnd = (
       },
     );
   };
-  return { ...none, reset: isEditedCatalog(opened, groups) ? reset : null, archive };
+  return {
+    ...none,
+    reset: isEditedCatalog(opened, groups) ? reset : null,
+    archive: returnTo === null ? archive : null,
+  };
 };

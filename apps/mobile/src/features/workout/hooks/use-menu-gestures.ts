@@ -1,7 +1,13 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
 import { numbersFromMessage } from '@tally/shared/i18n';
-import type { NumbersFrom, WorkoutExercise } from '@tally/shared/model';
+import {
+  APP_ROUTES,
+  exerciseKeyOf,
+  type NumbersFrom,
+  type WorkoutExercise,
+} from '@tally/shared/model';
 import { givenSets, type PastTime } from '@tally/shared/workout';
+import { router } from 'expo-router';
 import { useContext } from 'react';
 
 import { OneAtATimeContext } from '@/components/ui';
@@ -13,10 +19,8 @@ import { useCardGesture } from './use-card-gesture';
 import { openSet } from './workout-ui-store';
 
 /** What the user does to an exercise in its «⋯». The sheet goes away with each, and stays when one was refused. */
-export const useMenuGestures = (
-  { id, workoutId }: Pick<WorkoutExercise, 'id' | 'workoutId'>,
-  onClose: () => void,
-) => {
+export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
+  const { id, workoutId } = card;
   const gesture = useGesture();
   const cardGesture = useCardGesture(id);
   // The sheet goes away under the finger: a second fast tap is not for the workout.
@@ -37,6 +41,15 @@ export const useMenuGestures = (
         openSet({ cardId: id, setId: null });
         onClose();
         showDone(numbersFromMessage(from));
+      });
+    },
+    /** «Изменить в библиотеке»: its form over the workout. */
+    editInLibrary: () => {
+      const key = exerciseKeyOf(card);
+      if (key === null) return;
+      oneAtATime(() => {
+        onClose();
+        router.push(APP_ROUTES.workoutExercise(key));
       });
     },
     /** «Убрать из тренировки»; the card opened next is the one whose turn it is. */

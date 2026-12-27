@@ -65,6 +65,8 @@ export const APP_ROUTES = {
   exercise: (id: string): string => `/exercise/${id}`,
   /** The running workout, over the tabs. */
   workout: (): string => '/workout',
+  /** The form of an exercise of the library, by its id there, opened from the workout over it. */
+  workoutExercise: (id: string): string => `/workout/exercise/${id}`,
   newWorkoutExercise: (params: NewWorkoutExerciseParams): string =>
     `/workout/new-exercise${queryOf(params)}`,
 } as const;
