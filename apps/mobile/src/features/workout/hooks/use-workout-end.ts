@@ -2,14 +2,23 @@ import { COMMAND_KIND } from '@tally/shared/commands';
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 
 import { showDone } from '@/lib/store/show-message';
+import { readAppState } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
 
 import { goToWorkout } from './go-to-workout';
 import { forgetWorkoutUi } from './workout-ui-store';
 
-/** The two ways a workout ends (requirements 5.2, 5.5). Its screen leaves by itself once it runs no more. */
+/** The two ways a workout ends (requirements 5.2, 5.5), and what comes before the first. Its screen leaves by itself once it runs no more. */
 export const useWorkoutEnd = (workoutId: string) => {
   const gesture = useGesture();
+  /** «Завершить тренировку?» opens: nothing begins by itself any more until the next «Старт». */
+  const stopChain = (): boolean => {
+    const timer = readAppState(({ currentTimer }) => currentTimer);
+    return (
+      timer?.goesOn !== true ||
+      gesture({ kind: COMMAND_KIND.StopTimerChain, payload: { setId: timer.setId } })
+    );
+  };
   const finish = () => {
     const isFinished = gesture({
       kind: COMMAND_KIND.FinishWorkout,
@@ -26,5 +35,5 @@ export const useWorkoutEnd = (workoutId: string) => {
     );
     if (isCancelled) forgetWorkoutUi();
   };
-  return { finish, cancel };
+  return { stopChain, finish, cancel };
 };

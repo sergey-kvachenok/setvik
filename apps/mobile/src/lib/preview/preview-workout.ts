@@ -67,6 +67,7 @@ const WITH_REST: readonly Card[] = [
 const RESTS_FOR_SEC: Partial<Record<PreviewWorkout, number>> = {
   [PREVIEW_WORKOUT.Resting]: 30,
   [PREVIEW_WORKOUT.RestOver]: 102,
+  [PREVIEW_WORKOUT.TimedResting]: 30,
 };
 
 /** The set of a preview that runs, the second of the first exercise: how long ago its time began, in seconds. */
@@ -113,6 +114,7 @@ const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
   [PREVIEW_WORKOUT.Timed]: [PLANK],
   [PREVIEW_WORKOUT.TimedRunning]: [PLANK, WAITING],
   [PREVIEW_WORKOUT.TimedOver]: [PLANK_UNTIL_STOPPED, WAITING],
+  [PREVIEW_WORKOUT.TimedResting]: [PLANK, WAITING],
   [PREVIEW_WORKOUT.TimedCardio]: [
     {
       exercise: PREVIEW_CATALOG.TimedCardio,
@@ -208,10 +210,12 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
   const restsFor = RESTS_FOR_SEC[workout];
   const doneAt = new Date(now.getTime() - (restsFor ?? 0) * MS_PER_SECOND).toISOString();
   const rest = restsFor === undefined ? null : restAfter(setIdOf(0, 0), doneAt, SETTINGS.restSec);
+  // After a set that its timer ended the next one begins by itself.
+  const goesOn = workout === PREVIEW_WORKOUT.TimedResting;
   const runsFor = RUNS_SET_FOR_SEC[workout];
   const timer =
     runsFor === undefined
-      ? rest
+      ? rest && { ...rest, goesOn }
       : makeSetTimer({
           setId: setIdOf(0, 1),
           setStartsAt: new Date(now.getTime() - runsFor * MS_PER_SECOND).toISOString(),

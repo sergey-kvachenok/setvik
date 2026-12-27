@@ -16,6 +16,8 @@ import { restView } from '../lib/rest-view';
 type Props = {
   readonly rest: RestTimer;
   readonly beganAt: string;
+  /** The next set begins by itself at its end. */
+  readonly leadsOn: boolean;
   /** Of the exercise that rests. */
   readonly name: string;
   readonly onOpen: () => void;
@@ -24,17 +26,23 @@ type Props = {
 };
 
 /** What a second changes in the bar of the rest: the time, the progress, and that it is over. */
-export const RunningRest = ({ rest, beganAt, name, onOpen, children }: Props) => {
+export const RunningRest = ({ rest, beganAt, leadsOn, name, onOpen, children }: Props) => {
   useRenderProbe('RunningRest');
   const t = useMessages();
   const format = useFormatMessage();
   const { theme } = useTheme();
   const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { isOver, time, passed } = restView(rest, beganAt, useNow(rest.restEndsAt));
+  const { isOver, time, passed } = restView(
+    { restEndsAt: rest.restEndsAt, leadsOn },
+    beganAt,
+    useNow(rest.restEndsAt),
+  );
   const { colors, layout, type } = theme;
   const bar = layout.workout.rest;
-  const label = isOver ? t(MESSAGE_KEY.WorkoutRestOver) : format(restMessage(name));
+  const own = isOver ? MESSAGE_KEY.WorkoutRestOver : MESSAGE_KEY.WorkoutNextSetIn;
+  const isNamed = !isOver && !leadsOn;
+  const label = isNamed ? format(restMessage(name)) : t(own);
   const open = t(MESSAGE_KEY.Open);
   return (
     <View
@@ -59,7 +67,7 @@ export const RunningRest = ({ rest, beganAt, name, onOpen, children }: Props) =>
       >
         <TapArea
           testID={WORKOUT_TEST_ID.RestOpen}
-          accessibilityLabel={isOver ? `${label}. ${open}: ${name}` : `${label}. ${open}`}
+          accessibilityLabel={isNamed ? `${label}. ${open}` : `${label}. ${open}: ${name}`}
           onPress={onOpen}
           drawnHeight={type.caption.size * type.caption.line}
           style={{ flex: 1, minWidth: 0 }}

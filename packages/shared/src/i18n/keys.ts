@@ -187,6 +187,7 @@ export const MESSAGE_KEY = {
   // The rest between two sets (requirements 5.3), and what TalkBack says of its time and at its exercise.
   WorkoutRestOf: 'workout.restOf',
   WorkoutRestOver: 'workout.restOver',
+  WorkoutNextSetIn: 'workout.nextSetIn',
   WorkoutRestLeft: 'workout.restLeft',
   WorkoutRestPast: 'workout.restPast',
   WorkoutRestLess: 'workout.restLess',
@@ -199,6 +200,7 @@ export const MESSAGE_KEY = {
   TimerStart: 'timer.start',
   TimerStop: 'timer.stop',
   TimerGetReady: 'timer.getReady',
+  TimerChannel: 'timer.channel',
   SetNumberOf: 'set.numberOf',
   WorkoutSetRuns: 'workout.setRuns',
   WorkoutLockedBySet: 'workout.lockedBySet',

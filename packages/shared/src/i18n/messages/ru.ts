@@ -185,6 +185,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.WorkoutLastTime]: 'Прошлый раз, {day}: {sets}',
   [MESSAGE_KEY.WorkoutRestOf]: '{rest} · {name}',
   [MESSAGE_KEY.WorkoutRestOver]: 'Отдых окончен',
+  [MESSAGE_KEY.WorkoutNextSetIn]: 'Следующий подход через',
   [MESSAGE_KEY.WorkoutRestLeft]: 'Осталось {time}',
   [MESSAGE_KEY.WorkoutRestPast]: 'Сверх плана {time}',
   [MESSAGE_KEY.WorkoutRestLess]: '−{sec} с',
@@ -196,6 +197,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.TimerStart]: 'Старт',
   [MESSAGE_KEY.TimerStop]: 'Стоп',
   [MESSAGE_KEY.TimerGetReady]: 'Приготовьтесь',
+  [MESSAGE_KEY.TimerChannel]: 'Таймер',
   [MESSAGE_KEY.SetNumberOf]: 'Подход {number} из {count}',
   [MESSAGE_KEY.WorkoutSetRuns]: 'идёт подход',
   [MESSAGE_KEY.WorkoutLockedBySet]:

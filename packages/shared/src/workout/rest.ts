@@ -12,7 +12,13 @@ import { movedBy, secondsBetween } from './stored-times';
 export const restAfter = (setId: string, doneAt: string, restSec: number): RestTimer | null =>
   restSec === REST_NONE_SEC
     ? null
-    : { id: ONLY_ROW.Phone, setId, restEndsAt: movedBy(doneAt, restSec), setStartsAt: null };
+    : {
+        id: ONLY_ROW.Phone,
+        setId,
+        restEndsAt: movedBy(doneAt, restSec),
+        setStartsAt: null,
+        goesOn: false,
+      };
 
 /** «−15 с» or «+15 с»: only the end of this rest moves, also past now and back. */
 export const withRestMoved = (rest: RestTimer, bySec: number): RestTimer => ({

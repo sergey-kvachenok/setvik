@@ -3,7 +3,12 @@ import { useAppStore } from '@/lib/store/use-app-store';
 
 import { useCardName } from '../hooks/use-card';
 import { useOpenCard } from '../hooks/use-open-card';
-import { selectRestBeganAt, selectRestingId, selectRunningRest } from '../lib/read-workout';
+import {
+  selectLeadsOn,
+  selectRestBeganAt,
+  selectRestingId,
+  selectRunningRest,
+} from '../lib/read-workout';
 import { RestButtons } from './rest-buttons';
 import { RunningRest } from './running-rest';
 
@@ -14,6 +19,7 @@ export const RestBar = ({ workoutId }: Props) => {
   useRenderProbe('RestBar');
   const rest = useAppStore(selectRunningRest);
   const beganAt = useAppStore(selectRestBeganAt);
+  const leadsOn = useAppStore(selectLeadsOn);
   const cardId = useAppStore(selectRestingId);
   const name = useCardName(cardId ?? '');
   const open = useOpenCard(workoutId);
@@ -24,6 +30,7 @@ export const RestBar = ({ workoutId }: Props) => {
       key={rest.setId}
       rest={rest}
       beganAt={beganAt}
+      leadsOn={leadsOn}
       name={name}
       onOpen={() => {
         open(cardId);

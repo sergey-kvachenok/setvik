@@ -1,30 +1,18 @@
-import { isRestTimer, type RestTimer } from '../../model/current-timer';
+import { isRestTimer } from '../../model/current-timer';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { NO_REST_BEFORE, type WorkoutSet } from '../../model/workout';
-import { hasSetToDo, setsOnDone } from '../../workout/card-sets';
-import { restAfter, restBefore, restBeganAt } from '../../workout/rest';
+import { setsOnDone, withChangedSets } from '../../workout/card-sets';
+import { restBefore, restBeganAt } from '../../workout/rest';
+import { hasOtherToDo, timerAfterSet } from '../../workout/timer-chain';
 import { REFUSAL_REASON } from '../refusal';
 import type { ApplyResult } from './apply-result';
 import type { SetOfCard } from './changeable-of';
 import type { ReadModel } from './read-model';
 import { applied, refuse, upsertRow } from './row-change-builders';
+import { setsOfWorkout } from './sets-of-workout';
 import { allTimers, timersRemoved } from './timer-changes';
 
 // What is written when a set is done, by «Готово» or by its timer (requirements 5.2, 5.3, 5.4).
-
-/**
- * The rest that begins when a set of the card is done: while «Таймер отдыха» is on, one is planned, and a set
- * of the workout is still to be done. `left` are the other sets of the card.
- */
-const restStarted = (
-  model: ReadModel,
-  { card, set, left, doneAt }: SetOfCard & { left: readonly WorkoutSet[]; doneAt: string },
-): RestTimer | null => {
-  const rest = restAfter(set.id, doneAt, card.restSec);
-  if (rest === null || hasSetToDo(left)) return rest;
-  const others = model.getWorkoutExercises(card.workoutId).filter(({ id }) => id !== card.id);
-  return hasSetToDo(model.getWorkoutSets(others.map(({ id }) => id))) ? rest : null;
-};
 
 /** What the set keeps of the rest before it: the one that runs, or the one that waits to be recorded. */
 const restTaken = (model: ReadModel, doneAt: string): ReturnType<typeof restBefore> => {
@@ -50,20 +38,31 @@ export const rowsDone = (
 ): readonly WorkoutSet[] =>
   setsOnDone(card, sets, set, { ...done, ...restTaken(model, done.doneAt) });
 
-/** Those rows, and the rest after the set, which begins. */
-export const setDone = (model: ReadModel, { card, set }: SetOfCard, done: Done): ApplyResult => {
-  const { doneAt } = done;
+/**
+ * Those rows, and what begins after the set: its rest, or, without one in «По таймеру», the next set. `goesOn`:
+ * the set was ended by its timer, and that goes on by itself.
+ */
+export const setDone = (
+  model: ReadModel,
+  { card, set }: SetOfCard,
+  { goesOn, ...done }: Done & { readonly goesOn: boolean },
+): ApplyResult => {
   const settings = model.getSettings();
   if (settings === null) return refuse(REFUSAL_REASON.SettingsNotFound);
   const sets = model.getWorkoutSets([card.id]);
-  const left = sets.filter(({ id }) => id !== set.id);
-  const next = settings.restTimerEnabled ? restStarted(model, { card, set, left, doneAt }) : null;
+  const rows = rowsDone(model, { card, set, sets }, done);
+  const next = timerAfterSet(
+    { setId: set.id, doneAt: done.doneAt, goesOn },
+    { card, sets: withChangedSets(sets, rows) },
+    {
+      isRestOn: settings.restTimerEnabled,
+      hasOtherToDo: () => hasOtherToDo(setsOfWorkout(model, card.workoutId), card.id),
+    },
+  );
   const { timer, endedRest } = allTimers(model);
   return applied([
-    ...rowsDone(model, { card, set, sets }, done).map((row) =>
-      upsertRow(TABLE_NAME.WorkoutSets, row),
-    ),
-    // The rest that begins takes the row of the timer that ended.
+    ...rows.map((row) => upsertRow(TABLE_NAME.WorkoutSets, row)),
+    // What begins takes the row of the timer that ended.
     ...timersRemoved({ timer: next === null ? timer : null, endedRest }),
     ...(next === null ? [] : [upsertRow(TABLE_NAME.CurrentTimer, next)]),
   ]);

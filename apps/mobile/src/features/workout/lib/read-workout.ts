@@ -1,5 +1,6 @@
 import type { SetsProgress } from '@tally/shared/i18n';
 import {
+  type CurrentTimer,
   isRestTimer,
   isSetTimer,
   type RestTimer,
@@ -11,15 +12,21 @@ import {
   begunCard,
   cardOfTimer,
   doneCount,
-  endsByTimerAt,
   hasDoneSet,
+  hasOtherToDo,
   isDone,
+  nextZeroAt,
   openingCard,
   openingSet,
+  type RestRules,
   restBeganAt,
   runningSetIdOf,
+  setLedTo,
+  type TimedCard,
   type TimedRun,
   timedRunOf,
+  type TimerPlan,
+  timerPlan,
   type TurnCard,
 } from '@tally/shared/workout';
 
@@ -85,10 +92,48 @@ export const readRunningSet = (state: AppState): RunningSet | null => {
   return run && { card, set, run };
 };
 
-/** When the timer ends the set that runs by itself; null: none runs, or it runs until «Стоп». */
+type RunningTimer = TimedCard & {
+  readonly timer: CurrentTimer;
+  readonly rules: RestRules;
+};
+
+/** The timer that runs, of a rest or of a set, with what decides how it goes on; null: none does. */
+export const readRunningTimer = (state: AppState): RunningTimer | null => {
+  const { currentTimer: timer, settings } = state;
+  const card = state.workoutExercises[selectTimedId(state) ?? ''];
+  if (timer === null || card === undefined) return null;
+  return {
+    timer,
+    card,
+    sets: readSets(state, card.id),
+    rules: {
+      isRestOn: settings?.restTimerEnabled === true,
+      hasOtherToDo: () => hasOtherToDo(allSets(state), card.id),
+    },
+  };
+};
+
+/** When something is to be written of the timer by itself; null: only a gesture ends it. */
 export const selectZeroAt = (state: AppState): string | null => {
-  const running = readRunningSet(state);
-  return running && endsByTimerAt(running.run);
+  const running = readRunningTimer(state);
+  return running && nextZeroAt(running.timer, running);
+};
+
+/** Whether the next set begins by itself at the end of the rest that runs. */
+export const selectLeadsOn = (state: AppState): boolean => {
+  const running = readRunningTimer(state);
+  if (running === null || !isRestTimer(running.timer)) return false;
+  return setLedTo(running.timer, running) !== null;
+};
+
+/** How many sets the exercise has whose timer runs. */
+export const selectCountOfTimed = (state: AppState): number =>
+  readSets(state, selectTimedId(state) ?? '').length;
+
+/** What the phone signals of the timer, and what its line says; a new object each time. */
+export const readTimerPlan = (state: AppState): TimerPlan | null => {
+  const running = readRunningTimer(state);
+  return running && timerPlan(running.timer, running, running.rules);
 };
 
 /**

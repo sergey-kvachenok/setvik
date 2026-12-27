@@ -59,7 +59,7 @@ export const applyCompleteWorkoutSet: Applier<typeof COMMAND_KIND.CompleteWorkou
   if (isDone(set)) return refuse(REFUSAL_REASON.WorkoutSetDone);
   if (hasTime(card)) return refuse(REFUSAL_REASON.WorkoutSetTimed);
   if (!canBeDone(card, set)) return refuse(REFUSAL_REASON.WorkoutSetIncomplete);
-  return setDone(model, found, { doneAt });
+  return setDone(model, found, { doneAt, goesOn: false });
 };
 
 type CardSets = { readonly card: WorkoutExercise; readonly sets: readonly WorkoutSet[] };

@@ -1,5 +1,10 @@
-import { MS_PER_SECOND } from '@tally/shared/model';
-import { endedByTimer, hasBegun, isPlanOver, type TimedRun } from '@tally/shared/workout';
+import {
+  endedByTimer,
+  hasBegun,
+  isPlanOver,
+  plannedEndOf,
+  type TimedRun,
+} from '@tally/shared/workout';
 
 import { formatMinutesSeconds } from '@/lib/number-entry/minutes-seconds';
 
@@ -25,6 +30,6 @@ export const runView = (run: TimedRun, now: number): RunView => {
   return {
     isPreparing: false,
     isOver: isPlanOver(run, at) && !isAtZero,
-    time: isAtZero ? formatMinutesSeconds(0) : timeLeft(toStart + run.plannedSec * MS_PER_SECOND),
+    time: isAtZero ? formatMinutesSeconds(0) : timeLeft(Date.parse(plannedEndOf(run)) - now),
   };
 };

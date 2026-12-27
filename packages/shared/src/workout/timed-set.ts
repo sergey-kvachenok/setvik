@@ -25,13 +25,21 @@ export type TimedRun = {
 /** Whether a set can be started: only one with a planned time. */
 export const canBeStarted = ({ timeSec }: Pick<WorkoutSet, 'timeSec'>): boolean => timeSec !== null;
 
-/** The timer of a set whose «Старт» was tapped at `startedAt`. */
-export const setStarted = (setId: string, startedAt: string): SetTimer => ({
+/** The timer of a set whose time begins at `startsAt`. */
+export const setBegun = (setId: string, startsAt: string, goesOn: boolean): SetTimer => ({
   id: ONLY_ROW.Phone,
   setId,
   restEndsAt: null,
-  setStartsAt: movedBy(startedAt, SET_PREPARATION_SEC),
+  setStartsAt: startsAt,
+  goesOn,
 });
+
+/**
+ * The timer of a set whose «Старт» was tapped at `startedAt`. It begins a chain, which goes on through rests
+ * only: with «Таймер отдыха» off there is none.
+ */
+export const setStarted = (setId: string, startedAt: string, isRestOn: boolean): SetTimer =>
+  setBegun(setId, movedBy(startedAt, SET_PREPARATION_SEC), isRestOn);
 
 /** How the set of the card is timed; null: the timer is not of that set. */
 export const timedRunOf = (
@@ -80,13 +88,19 @@ const measured = (run: TimedRun, at: string): TimedEnd => {
     : { isRecorded: true, timeSec, doneAt: at };
 };
 
+type Planned = Pick<TimedRun, 'startsAt' | 'plannedSec'>;
+
+/** When its planned time is over: the 0 of its timer, in either mode. */
+export const plannedEndOf = ({ startsAt, plannedSec }: Planned): string =>
+  movedBy(startsAt, plannedSec);
+
 /** Whether its planned time is over at `at`. */
-export const isPlanOver = (run: TimedRun, at: string): boolean =>
-  secondsBetween(run.startsAt, at) >= run.plannedSec;
+export const isPlanOver = (run: Planned, at: string): boolean =>
+  secondsBetween(plannedEndOf(run), at) >= 0;
 
 /** When the timer ends the set by itself; null: it runs until «Стоп». */
-export const endsByTimerAt = ({ startsAt, plannedSec, timerMode }: TimedRun): string | null =>
-  timerMode === SET_TIMER_MODE.Planned ? movedBy(startsAt, plannedSec) : null;
+export const endsByTimerAt = (run: TimedRun): string | null =>
+  run.timerMode === SET_TIMER_MODE.Planned ? plannedEndOf(run) : null;
 
 /**
  * What the timer recorded by itself, seen at `at`: in «По таймеру» the planned time, done at 0 however late

@@ -20,9 +20,10 @@ import {
   applyUnarchiveGroup,
 } from './apply-groups';
 import type { Applier } from './apply-result';
-import { applyEndRest, applyMoveRestEnd } from './apply-rest';
+import { applyEndRest, applyMoveRestEnd, applyStopTimerChain } from './apply-rest';
 import {
   applyChangeWorkoutTimerMode,
+  applyDropTimedSet,
   applyEndTimedSet,
   applyStartTimedSet,
 } from './apply-timed-set';
@@ -73,6 +74,8 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.RestoreWorkoutSet]: applyRestoreWorkoutSet,
   [COMMAND_KIND.StartTimedSet]: applyStartTimedSet,
   [COMMAND_KIND.EndTimedSet]: applyEndTimedSet,
+  [COMMAND_KIND.DropTimedSet]: applyDropTimedSet,
   [COMMAND_KIND.MoveRestEnd]: applyMoveRestEnd,
   [COMMAND_KIND.EndRest]: applyEndRest,
+  [COMMAND_KIND.StopTimerChain]: applyStopTimerChain,
 };

@@ -72,6 +72,7 @@ export const PREVIEW_WORKOUT = {
   TimedCardio: 'timed-cardio',
   TimedRunning: 'timed-running',
   TimedOver: 'timed-over',
+  TimedResting: 'timed-resting',
 } as const;
 export type PreviewWorkout = (typeof PREVIEW_WORKOUT)[keyof typeof PREVIEW_WORKOUT];
 

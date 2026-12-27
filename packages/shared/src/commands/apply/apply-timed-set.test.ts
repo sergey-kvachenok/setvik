@@ -131,7 +131,13 @@ describe('«Старт»', () => {
     expect(model.domainState()).toEqual({
       ...before,
       current_timer: [
-        { id: 'phone', setId: FIRST, restEndsAt: null, setStartsAt: '2026-01-05T10:00:05.000Z' },
+        {
+          id: 'phone',
+          setId: FIRST,
+          restEndsAt: null,
+          setStartsAt: '2026-01-05T10:00:05.000Z',
+          goesOn: true,
+        },
       ],
     });
   });
@@ -440,7 +446,10 @@ describe('«Отменить» brings a timer back as if it had never stopped', 
     run(model, start());
     const undo = undoOf(run(model, drop(0)));
     expect(parseCommand(undo).ok).toBe(true);
-    const timer = { id: 'phone', setId: FIRST, restEndsAt: null, setStartsAt: testIsoAt(5) };
+    const timer = {
+      ...{ id: 'phone', setId: FIRST, restEndsAt: null, setStartsAt: testIsoAt(5) },
+      goesOn: true,
+    };
     for (const wrong of [
       { ...timer, setId: LIFT },
       { ...timer, restEndsAt: testIsoAt(9) },

@@ -1,15 +1,17 @@
 import { isRestTimer, type RestTimer } from '../../model/current-timer';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { withRestMoved } from '../../workout/rest';
+import type { WorkoutSet } from '../../model/workout';
+import { isRestOver, withRestMoved } from '../../workout/rest';
+import { setInChain, setLedTo } from '../../workout/timer-chain';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
-import type { Applier, Found } from './apply-result';
+import type { Applier, ApplySuccess, Found } from './apply-result';
 import type { ReadModel } from './read-model';
 import { applied, refuse, upsertRow } from './row-change-builders';
 import { restEndedAt } from './timer-changes';
 
-// The buttons of the rest (requirements 5.3). It begins with the set done before it and is recorded with the
-// one after it: set-done.ts.
+// The buttons of the rest (requirements 5.3), and its end in «По таймеру» (5.4). It begins with the set done
+// before it and is recorded with the one after it: set-done.ts.
 
 const runningRestOf = (model: ReadModel, setId: string): Found<{ readonly rest: RestTimer }> => {
   const timer = model.getCurrentTimer();
@@ -18,18 +20,58 @@ const runningRestOf = (model: ReadModel, setId: string): Found<{ readonly rest: 
     : refuse(REFUSAL_REASON.RestNotFound);
 };
 
-/** «−15 с», «+15 с»: of this rest only, never of the planned one. */
-export const applyMoveRestEnd: Applier<typeof COMMAND_KIND.MoveRestEnd> = (model, command) => {
-  const { setId, bySec } = command.payload;
-  const found = runningRestOf(model, setId);
-  if (!found.ok) return found;
-  return applied([upsertRow(TABLE_NAME.CurrentTimer, withRestMoved(found.rest, bySec))]);
+/** The set that begins by itself after the rest; null: none does. */
+const ledToBy = (model: ReadModel, rest: RestTimer): WorkoutSet | null => {
+  const after = rest.goesOn ? model.getWorkoutSet(rest.setId) : null;
+  const card = after && model.getWorkoutExercise(after.workoutExerciseId);
+  return card && setLedTo(rest, { card, sets: model.getWorkoutSets([card.id]) });
 };
 
-/** «Начать подход»: the rest is over, and waits for the set to be recorded with it. */
+/**
+ * A rest in a chain was ended at `endedAt`, unless it was over by then: it is exact, and the set it led to
+ * begins at the same moment, without a preparation.
+ */
+const goneOn = (rest: RestTimer, next: WorkoutSet, endedAt: string): ApplySuccess => {
+  const at = isRestOver(rest, Date.parse(endedAt)) ? rest.restEndsAt : endedAt;
+  return applied([
+    ...restEndedAt(rest, at),
+    upsertRow(TABLE_NAME.CurrentTimer, setInChain(next.id, at)),
+  ]);
+};
+
+/** «−15 с», «+15 с»: of this rest only, never of the planned one. «−15 с» past the end ends it. */
+export const applyMoveRestEnd: Applier<typeof COMMAND_KIND.MoveRestEnd> = (model, command) => {
+  const { setId, bySec, movedAt } = command.payload;
+  const found = runningRestOf(model, setId);
+  if (!found.ok) return found;
+  const moved = withRestMoved(found.rest, bySec);
+  const next = isRestOver(moved, Date.parse(movedAt)) ? ledToBy(model, moved) : null;
+  return next === null
+    ? applied([upsertRow(TABLE_NAME.CurrentTimer, moved)])
+    : goneOn(found.rest, next, movedAt);
+};
+
+/**
+ * «Начать подход», and the end of a rest in a chain however late that is seen: `endedAt` is when. Without a
+ * chain the rest waits to be recorded with the next set.
+ */
 export const applyEndRest: Applier<typeof COMMAND_KIND.EndRest> = (model, command) => {
   const { setId, endedAt } = command.payload;
   const found = runningRestOf(model, setId);
   if (!found.ok) return found;
-  return applied(restEndedAt(found.rest, endedAt));
+  const next = ledToBy(model, found.rest);
+  return next === null
+    ? applied(restEndedAt(found.rest, endedAt))
+    : goneOn(found.rest, next, endedAt);
+};
+
+/** The timer runs on, and nothing follows it by itself until the next «Старт». */
+export const applyStopTimerChain: Applier<typeof COMMAND_KIND.StopTimerChain> = (
+  model,
+  command,
+) => {
+  const timer = model.getCurrentTimer();
+  return timer?.setId === command.payload.setId
+    ? applied([upsertRow(TABLE_NAME.CurrentTimer, { ...timer, goesOn: false })])
+    : refuse(REFUSAL_REASON.TimerNotFound);
 };

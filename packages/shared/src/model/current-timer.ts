@@ -16,6 +16,13 @@ export const currentTimerSchema = z.object({
   restEndsAt: timestampSchema.nullable(),
   /** Of a set: when its time begins, which is when the preparation is over. */
   setStartsAt: timestampSchema.nullable(),
+  /**
+   * Whether the timer goes on by itself (requirements 5.4 «По таймеру»): a rest leads to the next set of its
+   * exercise, and a set that its timer ends to a rest that does. The rows cannot say it otherwise: a rest after
+   * «Стоп» is stored as one after 0. The mode of the exercise has its say too, when the time comes
+   * (workout/timer-chain.ts).
+   */
+  goesOn: z.boolean(),
 });
 export type CurrentTimer = z.infer<typeof currentTimerSchema>;
 

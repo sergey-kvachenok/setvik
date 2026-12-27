@@ -23,7 +23,7 @@ type Props = { readonly workoutId: string };
 export const WorkoutEnd = ({ workoutId }: Props) => {
   const t = useMessages();
   const { end } = useTheme().theme.layout.workout;
-  const { finish, cancel } = useWorkoutEnd(workoutId);
+  const { stopChain, finish, cancel } = useWorkoutEnd(workoutId);
   const canFinish = useAppStore(selectCanFinish);
   const oneAtATime = useContext(OneAtATimeContext);
   const [isAsking, setAsking] = useState(false);
@@ -36,7 +36,7 @@ export const WorkoutEnd = ({ workoutId }: Props) => {
           onPress={() => {
             oneAtATime(() => {
               // The number being typed may be of a done set, and what is refused is there to correct.
-              if (takeFocusedField()) setAsking(true);
+              if (takeFocusedField() && stopChain()) setAsking(true);
             });
           }}
         />

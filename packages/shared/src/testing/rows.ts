@@ -144,6 +144,7 @@ export const makeRestTimer = (overrides: Partial<RestTimer> = {}): RestTimer => 
   setId: TEST_ID.WorkoutSet,
   restEndsAt: testIsoAt(60),
   setStartsAt: null,
+  goesOn: false,
   ...overrides,
 });
 
@@ -153,6 +154,7 @@ export const makeSetTimer = (overrides: Partial<SetTimer> = {}): SetTimer => ({
   setId: TEST_ID.WorkoutSet,
   restEndsAt: null,
   setStartsAt: testIsoAt(0),
+  goesOn: true,
   ...overrides,
 });
 
