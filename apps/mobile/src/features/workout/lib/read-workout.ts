@@ -13,7 +13,7 @@ import {
   cardOfTimer,
   doneCount,
   hasDoneSet,
-  hasSetToDo,
+  hasOtherToDo,
   isDone,
   nextZeroAt,
   openingCard,
@@ -108,8 +108,7 @@ export const readRunningTimer = (state: AppState): RunningTimer | null => {
     sets: readSets(state, card.id),
     rules: {
       isRestOn: settings?.restTimerEnabled === true,
-      hasOtherToDo: () =>
-        hasSetToDo(allSets(state).filter(({ workoutExerciseId }) => workoutExerciseId !== card.id)),
+      hasOtherToDo: () => hasOtherToDo(allSets(state), card.id),
     },
   };
 };

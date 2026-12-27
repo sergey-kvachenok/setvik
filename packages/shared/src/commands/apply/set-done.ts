@@ -1,9 +1,9 @@
 import { isRestTimer } from '../../model/current-timer';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { NO_REST_BEFORE, type WorkoutExercise, type WorkoutSet } from '../../model/workout';
-import { hasSetToDo, setsOnDone, withChangedSets } from '../../workout/card-sets';
+import { NO_REST_BEFORE, type WorkoutSet } from '../../model/workout';
+import { setsOnDone, withChangedSets } from '../../workout/card-sets';
 import { restBefore, restBeganAt } from '../../workout/rest';
-import { timerAfterSet } from '../../workout/timer-chain';
+import { hasOtherToDo, timerAfterSet } from '../../workout/timer-chain';
 import { REFUSAL_REASON } from '../refusal';
 import type { ApplyResult } from './apply-result';
 import type { SetOfCard } from './changeable-of';
@@ -13,11 +13,8 @@ import { allTimers, timersRemoved } from './timer-changes';
 
 // What is written when a set is done, by «Готово» or by its timer (requirements 5.2, 5.3, 5.4).
 
-/** Whether another exercise of the workout has a set to do. */
-const hasOtherToDo = (model: ReadModel, card: WorkoutExercise): boolean => {
-  const others = model.getWorkoutExercises(card.workoutId).filter(({ id }) => id !== card.id);
-  return hasSetToDo(model.getWorkoutSets(others.map(({ id }) => id)));
-};
+const setsOfWorkout = (model: ReadModel, workoutId: string): readonly WorkoutSet[] =>
+  model.getWorkoutSets(model.getWorkoutExercises(workoutId).map(({ id }) => id));
 
 /** What the set keeps of the rest before it: the one that runs, or the one that waits to be recorded. */
 const restTaken = (model: ReadModel, doneAt: string): ReturnType<typeof restBefore> => {
@@ -59,7 +56,10 @@ export const setDone = (
   const next = timerAfterSet(
     { setId: set.id, doneAt: done.doneAt, goesOn },
     { card, sets: withChangedSets(sets, rows) },
-    { isRestOn: settings.restTimerEnabled, hasOtherToDo: () => hasOtherToDo(model, card) },
+    {
+      isRestOn: settings.restTimerEnabled,
+      hasOtherToDo: () => hasOtherToDo(setsOfWorkout(model, card.workoutId), card.id),
+    },
   );
   const { timer, endedRest } = allTimers(model);
   return applied([

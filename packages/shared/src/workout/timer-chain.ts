@@ -45,6 +45,10 @@ export type RestRules = {
   readonly hasOtherToDo: () => boolean;
 };
 
+/** Whether another exercise than the card has a set to do; `sets`: those of the whole workout. */
+export const hasOtherToDo = (sets: readonly WorkoutSet[], cardId: string): boolean =>
+  hasSetToDo(sets.filter(({ workoutExerciseId }) => workoutExerciseId !== cardId));
+
 type SetOver = { readonly setId: string; readonly doneAt: string; readonly goesOn: boolean };
 
 /**
@@ -54,16 +58,16 @@ type SetOver = { readonly setId: string; readonly doneAt: string; readonly goesO
 export const timerAfterSet = (
   { setId, doneAt, goesOn }: SetOver,
   of: TimedCard,
-  { isRestOn, hasOtherToDo }: RestRules,
+  rules: RestRules,
 ): CurrentTimer | null => {
-  if (!isRestOn) return null;
+  if (!rules.isRestOn) return null;
   const rest = restAfter(setId, doneAt, of.card.restSec);
   if (rest === null) {
     const next = setLedTo({ goesOn }, of);
     return next && setInChain(next.id, doneAt);
   }
   if (hasSetToDo(of.sets)) return { ...rest, goesOn };
-  return hasOtherToDo() ? rest : null;
+  return rules.hasOtherToDo() ? rest : null;
 };
 
 /** When something happens by itself; null: only a gesture ends the timer. */

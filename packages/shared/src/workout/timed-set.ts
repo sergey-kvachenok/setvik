@@ -88,13 +88,19 @@ const measured = (run: TimedRun, at: string): TimedEnd => {
     : { isRecorded: true, timeSec, doneAt: at };
 };
 
+type Planned = Pick<TimedRun, 'startsAt' | 'plannedSec'>;
+
+/** When its planned time is over: the 0 of its timer, in either mode. */
+export const plannedEndOf = ({ startsAt, plannedSec }: Planned): string =>
+  movedBy(startsAt, plannedSec);
+
 /** Whether its planned time is over at `at`. */
-export const isPlanOver = (run: TimedRun, at: string): boolean =>
-  secondsBetween(run.startsAt, at) >= run.plannedSec;
+export const isPlanOver = (run: Planned, at: string): boolean =>
+  secondsBetween(plannedEndOf(run), at) >= 0;
 
 /** When the timer ends the set by itself; null: it runs until «Стоп». */
-export const endsByTimerAt = ({ startsAt, plannedSec, timerMode }: TimedRun): string | null =>
-  timerMode === SET_TIMER_MODE.Planned ? movedBy(startsAt, plannedSec) : null;
+export const endsByTimerAt = (run: TimedRun): string | null =>
+  run.timerMode === SET_TIMER_MODE.Planned ? plannedEndOf(run) : null;
 
 /**
  * What the timer recorded by itself, seen at `at`: in «По таймеру» the planned time, done at 0 however late
