@@ -595,7 +595,9 @@ const WEIGHT_FIELD = `${WORKOUT_TEST_ID.Set}-weight`;
 const TIME_FIELD = `${WORKOUT_TEST_ID.Set}-timeSec`;
 /** What only an open set of several, the first, a middle or the last, has around it. */
 const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun, TimerMode } = WORKOUT_TEST_ID;
-/** Of the bar of the rest, and of an exercise that waits for it. */
+/** Of a set that is timed. */
+const { StartTimer, StopTimer, RunningTime } = WORKOUT_TEST_ID;
+/** Of the bar of the rest, and of what waits for a timer. */
 const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToTimer } = WORKOUT_TEST_ID;
 const INACTIVE = '[aria-disabled="true"]';
 
@@ -798,13 +800,60 @@ const workoutStates = (words) => [
     hides: [Locked],
   },
   {
-    // The second of three sets, with its time and what its timer does; it is not started by a preview.
+    // The second of three sets, with its time, «Старт» and what its timer does.
     state: 'workout-timed',
     workout: PREVIEW_WORKOUT.Timed,
-    shows: [WORKOUT_TEST_ID.Set, TimerMode, Line],
+    shows: [StartTimer, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set), TimerMode, Line],
     chosen: `${TimerMode}-${SET_TIMER_MODE.Planned}`,
     exists: [PagesBefore, PagesAfter],
-    hides: [Complete, `${TIME_FIELD}-field`, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)],
+    hides: [Complete, `${TIME_FIELD}-field`, StopTimer],
+  },
+  {
+    // It runs: the time runs down, and «Стоп» is in place of «−», «Старт» and «+».
+    state: 'workout-timed-running',
+    workout: PREVIEW_WORKOUT.TimedRunning,
+    shows: [RunningTime],
+    text: /^(0:20|0:1\d)$/,
+    exists: [StopTimer, TimerMode, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)],
+    hides: [StartTimer, PART_TEST_ID.less(TIME_FIELD), Complete, Locked],
+  },
+  {
+    // Past its plan in «До остановки»: red, and up.
+    state: 'workout-timed-over',
+    workout: PREVIEW_WORKOUT.TimedOver,
+    shows: [RunningTime],
+    text: /^\+0:[01]\d$/,
+    exists: [StopTimer],
+    chosen: `${TimerMode}-${SET_TIMER_MODE.UntilStopped}`,
+    hides: [StartTimer],
+  },
+  {
+    // Another exercise waits for that set.
+    state: 'workout-timed-locked',
+    workout: PREVIEW_WORKOUT.TimedOver,
+    act: tap(WORKOUT_TEST_ID.card(1)),
+    shows: [Locked, ToTimer],
+    inside: [WORKOUT_TEST_ID.card(1), Locked],
+    hides: [Complete, StopTimer],
+  },
+  {
+    // So does another set of its exercise.
+    state: 'workout-timed-locked-set',
+    workout: PREVIEW_WORKOUT.TimedOver,
+    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(PART_TEST_ID.row(Rows, 2))),
+    shows: [Locked, ToTimer],
+    inside: [WORKOUT_TEST_ID.card(0), Locked],
+    hides: [StartTimer, StopTimer, TimerMode, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)],
+  },
+  {
+    // «Старт» of cardio: 5…1, with the distance still to be entered.
+    state: 'workout-timed-cardio-prepares',
+    workout: PREVIEW_WORKOUT.TimedCardio,
+    act: tap(StartTimer),
+    shows: [RunningTime],
+    text: /^[1-5]$/,
+    exists: [StopTimer, `${WORKOUT_TEST_ID.Set}-distance`],
+    hides: [StartTimer],
   },
   {
     state: 'workout-timed-cardio',

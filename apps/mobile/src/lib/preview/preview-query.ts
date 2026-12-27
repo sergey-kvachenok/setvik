@@ -52,8 +52,9 @@ export const PREVIEW_NAME = {
  * The running workout of a preview: none; one without exercises; one exercise at its first, a middle and
  * its last set, and one with nothing in its sets; the own exercise of a group (PREVIEW_EXERCISE), begun;
  * several exercises, the first finished, the second begun, the third not; one exercise after finished
- * workouts, the only ones a preview has; two exercises, the first with a rest that runs, or is over; and an
- * exercise with a time, or cardio with one, begun.
+ * workouts, the only ones a preview has; two exercises, the first with a rest that runs, or is over; an
+ * exercise with a time, or cardio with one, begun; and one with a time whose set runs, or runs past its plan,
+ * before another exercise.
  */
 export const PREVIEW_WORKOUT = {
   None: 'none',
@@ -69,6 +70,8 @@ export const PREVIEW_WORKOUT = {
   RestOver: 'rest-over',
   Timed: 'timed',
   TimedCardio: 'timed-cardio',
+  TimedRunning: 'timed-running',
+  TimedOver: 'timed-over',
 } as const;
 export type PreviewWorkout = (typeof PREVIEW_WORKOUT)[keyof typeof PREVIEW_WORKOUT];
 
