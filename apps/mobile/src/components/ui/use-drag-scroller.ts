@@ -20,6 +20,10 @@ type Scrolling = {
   readonly onLetGo?: () => void;
 };
 
+/** How far it scrolls at most; 0 when all of it is seen. */
+const endOf = (seen: { readonly height: number; readonly contentHeight: number }): number =>
+  Math.max(0, seen.contentHeight - seen.height);
+
 /**
  * What a list that scrolls is to a drag in it: `scroller` for the drag, and `events` for the ScrollView, by
  * which it knows how far it is scrolled.
@@ -47,10 +51,9 @@ export const useDragScroller = ({ frame, scroll, onLetGo }: Scrolling) => {
       if (held.current === null) return false;
       const { top } = held.current;
       if (top === null) return true;
-      const { offset, height, contentHeight } = seen.current;
+      const { offset, height } = seen.current;
       const edges = { top, bottom: top + height };
-      const end = Math.max(0, contentHeight - height);
-      const next = offsetUnder(finger, edges, { offset, end }, elapsedMs);
+      const next = offsetUnder(finger, edges, { offset, end: endOf(seen.current) }, elapsedMs);
       if (next === offset) return false;
       seen.current.offset = next;
       scroll.current?.scrollTo({ y: next, animated: false });
@@ -58,6 +61,11 @@ export const useDragScroller = ({ frame, scroll, onLetGo }: Scrolling) => {
     },
   }));
   const events = useMemo(() => {
+    /** The ScrollView or its content has another height: one that ends higher now is moved back to its end. */
+    const measure = (heights: { readonly height?: number; readonly contentHeight?: number }) => {
+      const now = { ...seen.current, ...heights };
+      seen.current = { ...now, offset: Math.min(now.offset, endOf(now)) };
+    };
     // During a drag these say where the list was some frames ago: the drag knows where it is.
     const follow = ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
       if (held.current === null) seen.current.offset = nativeEvent.contentOffset.y;
@@ -68,13 +76,10 @@ export const useDragScroller = ({ frame, scroll, onLetGo }: Scrolling) => {
       onScrollEndDrag: follow,
       onMomentumScrollEnd: follow,
       onLayout: ({ nativeEvent }: LayoutChangeEvent) => {
-        seen.current.height = nativeEvent.layout.height;
+        measure({ height: nativeEvent.layout.height });
       },
       onContentSizeChange: (_width: number, contentHeight: number) => {
-        const { offset, height } = seen.current;
-        // A list that got lower is moved back to its new end.
-        const end = Math.max(0, contentHeight - height);
-        seen.current = { height, contentHeight, offset: Math.min(offset, end) };
+        measure({ contentHeight });
       },
     };
   }, []);
