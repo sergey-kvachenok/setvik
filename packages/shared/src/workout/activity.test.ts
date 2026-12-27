@@ -8,8 +8,9 @@ import {
   makeWorkoutSet,
   testUuid,
 } from '../testing';
-import { activityOf, afterChain } from './activity';
+import { activityOf, afterChain, type WhatRuns } from './activity';
 import { runningSecondsOf } from './running-time';
+import type { TimedRun } from './timed-set';
 import type { TimedCard } from './timer-chain';
 
 // The example of requirements 5.8, on the clock of the wall: the last set at 19:42.
@@ -17,8 +18,14 @@ import type { TimedCard } from './timer-chain';
 const at = (time: string, day = '05'): string => `2026-01-${day}T${time}.000Z`;
 const LAST = at('19:42:00');
 const rest = (restEndsAt: string, goesOn = false) => makeRestTimer({ restEndsAt, goesOn });
-const seen = (timer: CurrentTimer | null, now: string) =>
-  activityOf({ lastActionAt: LAST }, timer, now);
+const seen = (runs: WhatRuns, now: string, lastActionAt = LAST) =>
+  activityOf({ lastActionAt }, runs, now);
+/** A set of 20:00 whose time began at 19:42. */
+const run = (timerMode: TimedRun['timerMode']): TimedRun => ({
+  startsAt: LAST,
+  plannedSec: 1_200,
+  timerMode,
+});
 
 describe('a workout nobody touches', () => {
   it.each([
@@ -33,11 +40,11 @@ describe('a workout nobody touches', () => {
     ],
     ['without a rest', null, at('20:12:00'), at('20:17:00')],
   ])('%s is asked about and paused at', (_name, timer, asksAt, pausesAt) => {
-    expect(seen(timer, LAST)).toEqual({ state: 'active', lastActionAt: LAST, asksAt, pausesAt });
+    expect(seen(timer, LAST)).toEqual({ state: 'active', standsAt: LAST, asksAt, pausesAt });
     // The same answer whenever it is asked: nobody has to wait for the moments.
     expect(seen(timer, at('23:00:00'))).toEqual({
       state: 'paused',
-      lastActionAt: LAST,
+      standsAt: LAST,
       asksAt,
       pausesAt,
     });
@@ -51,10 +58,31 @@ describe('a workout nobody touches', () => {
     expect(states).toEqual(['active', 'asked', 'asked', 'paused']);
   });
 
-  it('is active while a set runs, and while the timer goes on by itself', () => {
-    const none = { state: 'active', lastActionAt: LAST, asksAt: null, pausesAt: null };
-    expect(seen(makeSetTimer({ setStartsAt: LAST }), at('23:00:00'))).toEqual(none);
+  it('is active while something is to end by itself', () => {
+    const none = { state: 'active', standsAt: LAST, asksAt: null, pausesAt: null };
+    expect(seen(run('planned'), at('23:00:00'))).toEqual(none);
     expect(seen(rest(at('19:45:00'), true), at('23:00:00'))).toEqual(none);
+  });
+
+  it('counts a set in «До остановки» to the end of its planned time, where the time stands', () => {
+    const left = run('until_stopped');
+    const seenAt = ['20:31:59', '20:32:00', '20:36:59', '20:37:00'].map((time) =>
+      seen(left, at(time)),
+    );
+    expect(seenAt.map(({ state }) => state)).toEqual(['active', 'asked', 'asked', 'paused']);
+    expect(seenAt[3]).toEqual({
+      state: 'paused',
+      standsAt: at('20:02:00'),
+      asksAt: at('20:32:00'),
+      pausesAt: at('20:37:00'),
+    });
+    // Or from what was done after that.
+    expect(seen(left, at('20:42:00'), at('20:10:00'))).toEqual({
+      state: 'asked',
+      standsAt: at('20:10:00'),
+      asksAt: at('20:40:00'),
+      pausesAt: at('20:45:00'),
+    });
   });
 
   it('is paused over midnight, and never by a clock set back', () => {
@@ -80,14 +108,14 @@ describe('«По таймеру» left alone', () => {
   const started = makeSetTimer({ setId: FIRST, setStartsAt: LAST, goesOn: true });
   const momentsAfter = (timer: CurrentTimer | null, isRestOn: boolean, hasOther: boolean) => {
     const over = afterChain(LAST, timer, of, { isRestOn, hasOtherToDo: () => hasOther });
-    return activityOf(over, over.timer, LAST);
+    return activityOf(over, over.runs, LAST);
   };
 
   it('counts from the last set, whose end is known ahead', () => {
     // The sets are over at 19:42:20, 19:43:40 and 19:45:00.
     expect(momentsAfter(started, true, false)).toEqual({
       state: 'active',
-      lastActionAt: at('19:45:00'),
+      standsAt: at('19:45:00'),
       asksAt: at('20:15:00'),
       pausesAt: at('20:20:00'),
     });
@@ -95,14 +123,14 @@ describe('«По таймеру» left alone', () => {
 
   it('and from the rest after it, when another exercise is to be done', () => {
     expect(momentsAfter(started, true, true)).toMatchObject({
-      lastActionAt: at('19:45:00'),
+      standsAt: at('19:45:00'),
       asksAt: at('20:16:00'),
     });
   });
 
   it('without «Таймер отдыха» from the end of the set that runs', () => {
     expect(momentsAfter({ ...started, goesOn: false }, false, true)).toMatchObject({
-      lastActionAt: at('19:42:20'),
+      standsAt: at('19:42:20'),
       asksAt: at('20:12:20'),
     });
   });

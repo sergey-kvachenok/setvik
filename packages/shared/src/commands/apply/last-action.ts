@@ -1,6 +1,6 @@
 import { isPartOf, TABLE_NAME } from '../../model/row-change-tables';
 import type { RunningWorkout } from '../../model/workout';
-import { ACTIVITY, activityOf } from '../../workout/activity';
+import { ACTIVITY, activityOf, type WhatRuns } from '../../workout/activity';
 import { laterOf } from '../../workout/stored-times';
 import type { ImplementedKind } from '../payloads';
 import { REFUSAL_REASON } from '../refusal';
@@ -9,6 +9,7 @@ import type { ApplyResult } from './apply-result';
 import type { ReadModel } from './read-model';
 import { ROW_CHANGE_OP, type RowChange } from './row-change';
 import { refuse, updateRow } from './row-change-builders';
+import { whatRunsIn } from './running-set-of';
 
 // The last action of the running workout (requirements 5.8), written with every command that changes a row of it.
 // What the command changed says so, and not its kind, so a new one is an action without a word
@@ -30,10 +31,9 @@ const saysLastAction = (change: RowChange): boolean => {
 };
 
 const isPaused = (model: ReadModel, workout: RunningWorkout, at: string): boolean => {
-  const isAt = (timer: ReturnType<ReadModel['getCurrentTimer']>) =>
-    activityOf(workout, timer, at).state === ACTIVITY.Paused;
-  // A timer only puts the pause off, so it is read only when there may be one.
-  return isAt(null) && isAt(model.getCurrentTimer());
+  const isWith = (runs: WhatRuns) => activityOf(workout, runs, at).state === ACTIVITY.Paused;
+  // What runs only puts the pause off, so it is read only when there may be one.
+  return isWith(null) && isWith(whatRunsIn(model));
 };
 
 /**

@@ -9,24 +9,24 @@ import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTimeOfDay } from '@/lib/i18n/use-time-of-day';
 import { formatRunningTime } from '@/lib/number-entry/minutes-seconds';
-import { selectRunningWorkout } from '@/lib/store/selectors';
-import { useAppStore } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
 
 import { goToWorkout } from '../hooks/go-to-workout';
 import type { ShownWorkout } from '../hooks/use-running-workout';
 import { WorkoutEnd } from './workout-end';
 
-type Props = { readonly workout: ShownWorkout };
+type Props = {
+  readonly workout: ShownWorkout;
+  /** Since when it is paused, and where its time stands. */
+  readonly since: string;
+};
 
-/** «На паузе» on «Сегодня» (requirements 5.8), in place of the running card: its time stands at the last action. */
-export const PausedCard = ({ workout }: Props) => {
+/** «На паузе» on «Сегодня» (requirements 5.8), in place of the running card: its time stands. */
+export const PausedCard = ({ workout, since }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const gesture = useGesture();
   const oneAtATime = useContext(OneAtATimeContext);
-  const since =
-    useAppStore((state) => selectRunningWorkout(state)?.lastActionAt) ?? workout.startedAt;
   const paused = t(MESSAGE_KEY.WorkoutPaused);
   const name = t(MESSAGE_KEY.WorkoutUntitled);
   const time = formatRunningTime(runningSecondsOf(workout, Date.parse(since)));
@@ -51,7 +51,7 @@ export const PausedCard = ({ workout }: Props) => {
               oneAtATime(resume);
             }}
           />
-          <WorkoutEnd workoutId={workout.id} isBeside />
+          <WorkoutEnd workoutId={workout.id} isPaused />
         </>
       }
     >

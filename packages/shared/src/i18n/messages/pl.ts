@@ -180,6 +180,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.WorkoutFinish]: 'Zakończ trening',
   [MESSAGE_KEY.WorkoutFinishTitle]: 'Zakończyć trening?',
   [MESSAGE_KEY.WorkoutFinishDone]: 'Zrobiono {done} z {count} {sets}',
+  [MESSAGE_KEY.WorkoutFinishRunning]: 'Trwająca jeszcze seria zostanie zapisana jako {time}',
   [MESSAGE_KEY.WorkoutFinishLeft]: '{count} {notDone}',
   [MESSAGE_KEY.NotDoneOne]: 'niezrobiona',
   [MESSAGE_KEY.NotDoneFew]: 'niezrobione',

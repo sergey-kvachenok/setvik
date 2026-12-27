@@ -1,11 +1,19 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
-import { LOCALE, type Locale, TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import {
+  LOCALE,
+  type Locale,
+  SET_TIMER_MODE,
+  TABLE_NAME,
+  WORKOUT_TEST_ID,
+} from '@tally/shared/model';
 import {
   makeCatalog,
   makeRestTimer,
   makeSettings,
+  makeSetTimer,
   makeWorkout,
   SQUAT,
+  PLANK,
 } from '@tally/shared/testing';
 import { getCalendars } from 'expo-localization';
 import { router } from 'expo-router';
@@ -20,7 +28,7 @@ import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
-import { seedCard, setId } from '@/testing/workout-cards';
+import { seedCard, seedTimedCard, setId } from '@/testing/workout-cards';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
 import { TodayScreen } from './today-screen';
@@ -98,7 +106,7 @@ beforeEach(() => {
     return { remove: () => listeners.delete(tell) };
   });
   forgetWorkoutUi();
-  app = startAppHarness(makeCatalog(1, SQUAT), undefined, systemClock);
+  app = startAppHarness(makeCatalog(1, SQUAT, PLANK), undefined, systemClock);
   app.seed({ [UserSettings]: [makeSettings()] });
 });
 afterEach(() => {
@@ -236,6 +244,71 @@ describe('the end of a paused workout', () => {
     expect(find(Paused)).not.toBeNull();
     expect(router.push).not.toHaveBeenCalled();
     expect(vi.mocked(router.dismissTo).mock.calls).toEqual([['/(tabs)/today']]);
+  });
+});
+
+describe('a set in «До остановки» left to run', () => {
+  /** Of 20:00, begun at 19:42, the only one that is not still to be done. */
+  const leave = () => {
+    app.seed({
+      [Workouts]: [makeWorkout({ startedAt: at('19:00:00'), lastActionAt: at('19:41:55') })],
+    });
+    seedTimedCard(app, 0, [{ timeSec: 1_200 }, { timeSec: 1_200 }], {
+      timerMode: SET_TIMER_MODE.UntilStopped,
+    });
+    app.seed({
+      [CurrentTimer]: [makeSetTimer({ setId: setId(0, 0), setStartsAt: at('19:42:00') })],
+    });
+  };
+
+  it('pauses the workout at the end of its plan, which can be finished with it alone', () => {
+    leave();
+    openToday('20:36:59');
+    expect(find(Running)).not.toBeNull();
+    pass(1);
+    expect(byTestId(Paused).textContent).toBe(
+      'На паузеТренировка1:02:00с 20:02ПродолжитьЗавершить',
+    );
+    tap(Finish);
+    const sheet = byTestId(FinishSheet).textContent;
+    expect(sheet).toContain('Сделано 1 из 2 подходов');
+    expect(sheet).toContain('1 не сделан');
+    expect(sheet).toContain('Подход, который ещё идёт, запишется как 20:00');
+    later();
+    const before = [app.rows(WorkoutSets), app.rows(CurrentTimer)];
+    tap(PART_TEST_ID.cancel(FinishSheet));
+    expect([app.rows(WorkoutSets), app.rows(CurrentTimer)]).toEqual(before);
+    later();
+    tap(Finish);
+    later();
+    tap(PART_TEST_ID.action(FinishSheet));
+    expect(app.rows(Workouts)).toMatchObject([
+      { state: 'finished', finishedAt: at('20:02:00'), pausedSec: 0 },
+    ]);
+    expect(app.rows(WorkoutSets).filter(({ doneAt }) => doneAt !== null)).toMatchObject([
+      { id: setId(0, 0), timeSec: 1_200, doneAt: at('20:02:00') },
+    ]);
+  });
+
+  it('goes on after «Продолжить» with all of its time, and so does the workout', () => {
+    leave();
+    openToday('20:42:00');
+    tap(Resume);
+    expect(app.rows(Workouts)).toMatchObject([{ lastActionAt: at('20:42:00'), pausedSec: 0 }]);
+    expect(app.rows(CurrentTimer)).toHaveLength(1);
+    expect(byTestId(Clock).textContent).toBe('1:42:00');
+    m.unmount();
+    openWorkout('20:42:00');
+    // 60 minutes, 40 of them past the plan.
+    expect(byTestId(WORKOUT_TEST_ID.RunningTime).textContent).toBe('+40:00');
+    tap(WORKOUT_TEST_ID.StopTimer);
+    expect(app.rows(WorkoutSets)).toContainEqual(
+      expect.objectContaining({ id: setId(0, 0), timeSec: 3_600, doneAt: at('20:42:00') }),
+    );
+    // On the screen of a workout that is not paused the sheet has no such line.
+    later();
+    tap(Finish);
+    expect(byTestId(FinishSheet).textContent).not.toContain('ещё идёт');
   });
 });
 

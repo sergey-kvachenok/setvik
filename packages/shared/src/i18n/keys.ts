@@ -181,6 +181,7 @@ export const MESSAGE_KEY = {
   WorkoutFinish: 'workout.finish',
   WorkoutFinishTitle: 'workout.finishTitle',
   WorkoutFinishDone: 'workout.finishDone',
+  WorkoutFinishRunning: 'workout.finish.running',
   WorkoutFinishLeft: 'workout.finishLeft',
   NotDoneOne: 'plural.notDone.one',
   NotDoneFew: 'plural.notDone.few',

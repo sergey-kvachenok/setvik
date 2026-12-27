@@ -1,18 +1,28 @@
-import { ACTIVITY, type Activity, activityOf } from '@tally/shared/workout';
+import { ACTIVITY, type Activity, activityOf, whatRunsOf } from '@tally/shared/workout';
 import { useSyncExternalStore } from 'react';
 
 import { systemClock } from '@/lib/runtime/system-clock';
 import { isAppActive, watchActivity } from '@/lib/runtime/watch-activity';
 import { readAppState, watchAppState } from '@/lib/store/use-app-store';
 
+import { readRunningTimer } from '../lib/read-workout';
+
 /** What the running workout is at `at`; null: none runs. */
 const readActivity = (at: Date): Activity | null =>
-  readAppState(({ runningWorkout, currentTimer }) =>
-    runningWorkout === null ? null : activityOf(runningWorkout, currentTimer, at.toISOString()),
-  );
+  readAppState((state) => {
+    const { runningWorkout, currentTimer } = state;
+    const runs = whatRunsOf(currentTimer, readRunningTimer(state) ?? undefined);
+    return runningWorkout && activityOf(runningWorkout, runs, at.toISOString());
+  });
 
-/** Whether the running workout is paused now (requirements 5.8). Nothing says so but the time. */
-export const readIsPaused = (): boolean => readActivity(systemClock())?.state === ACTIVITY.Paused;
+/**
+ * Since when the running workout is paused, which is where its time stands (requirements 5.8); null: it is not.
+ * Nothing says so but the time.
+ */
+export const readPausedSince = (): string | null => {
+  const activity = readActivity(systemClock());
+  return activity?.state === ACTIVITY.Paused ? activity.standsAt : null;
+};
 
 /**
  * Tells when that may have changed: with the store, with the return of the app, and at the moment of the pause,
@@ -45,4 +55,5 @@ const watchPause = (tell: () => void): (() => void) => {
 };
 
 /** The same, followed; a component renders only when it changes. */
-export const useIsPaused = (): boolean => useSyncExternalStore(watchPause, readIsPaused);
+export const usePausedSince = (): string | null =>
+  useSyncExternalStore(watchPause, readPausedSince);

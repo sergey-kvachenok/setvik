@@ -636,6 +636,15 @@ const pausedStates = [
     hides: [WORKOUT_TEST_ID.Running],
   },
   {
+    // The set nobody stopped counts among the done ones, with a line of its own.
+    state: 'paused-finish-sheet-running',
+    workout: PREVIEW_WORKOUT.PausedRunning,
+    act: tap(WORKOUT_TEST_ID.Finish),
+    shows: [WORKOUT_TEST_ID.FinishSheet],
+    text: /0:25/,
+    hides: [WORKOUT_TEST_ID.Running],
+  },
+  {
     // «Отменить» of a cancelled one: paused as it was, and on «Сегодня».
     state: 'paused-back',
     workout: PREVIEW_WORKOUT.PausedUndone,

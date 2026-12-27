@@ -123,6 +123,10 @@ export const selectRunningSetId = ({ currentTimer }: AppState): string | null =>
 export const selectRunningSet = (state: AppState): WorkoutSet | undefined =>
   state.workoutSets[selectRunningSetId(state) ?? ''];
 
+/** Its planned time, in seconds; null: no set runs. */
+export const selectPlanOfRunning = (state: AppState): number | null =>
+  selectRunningSet(state)?.timeSec ?? null;
+
 /** The timer of that set; null: the set does not run. */
 export const selectTimerOfSet = ({ currentTimer }: AppState, setId: string): SetTimer | null =>
   isSetTimer(currentTimer) && currentTimer.setId === setId ? currentTimer : null;

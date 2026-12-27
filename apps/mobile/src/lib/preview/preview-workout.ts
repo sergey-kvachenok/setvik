@@ -36,10 +36,11 @@ import {
 const RUNS_FOR_MS = (12 * 60 + 34) * MS_PER_SECOND;
 
 /** How long ago the last action of a paused one was. */
-const IDLE_FOR_MS = 60 * 60 * MS_PER_SECOND;
+const IDLE_FOR_SEC = 60 * 60;
 const IS_PAUSED: ReadonlySet<PreviewWorkout> = new Set([
   PREVIEW_WORKOUT.Paused,
   PREVIEW_WORKOUT.PausedUndone,
+  PREVIEW_WORKOUT.PausedRunning,
 ]);
 
 type Card = {
@@ -89,6 +90,7 @@ const RESTS_FOR_SEC: Partial<Record<PreviewWorkout, number>> = {
 const RUNS_SET_FOR_SEC: Partial<Record<PreviewWorkout, number>> = {
   [PREVIEW_WORKOUT.TimedRunning]: 5,
   [PREVIEW_WORKOUT.TimedOver]: 31,
+  [PREVIEW_WORKOUT.PausedRunning]: IDLE_FOR_SEC,
 };
 
 const NOTHING = [null, null] as const;
@@ -192,6 +194,7 @@ const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
   ],
   [PREVIEW_WORKOUT.Paused]: [{ ...WAITING, done: 1 }],
   [PREVIEW_WORKOUT.PausedUndone]: [WAITING],
+  [PREVIEW_WORKOUT.PausedRunning]: [PLANK_UNTIL_STOPPED],
   [PREVIEW_WORKOUT.Several]: [
     { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT], done: 3 },
     {
@@ -270,7 +273,9 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
     position,
     id: testUuid(FIRST_CARD_ID + position),
   }));
-  const lastActionAt = new Date(now.getTime() - (IS_PAUSED.has(workout) ? IDLE_FOR_MS : 0));
+  const lastActionAt = new Date(
+    now.getTime() - (IS_PAUSED.has(workout) ? IDLE_FOR_SEC * MS_PER_SECOND : 0),
+  );
   const startedAt = new Date(lastActionAt.getTime() - RUNS_FOR_MS);
   const restsFor = RESTS_FOR_SEC[workout];
   const doneAt = new Date(now.getTime() - (restsFor ?? 0) * MS_PER_SECOND).toISOString();

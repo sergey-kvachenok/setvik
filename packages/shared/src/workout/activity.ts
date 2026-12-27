@@ -1,6 +1,7 @@
-import { type CurrentTimer, isRestTimer } from '../model/current-timer';
-import type { RunningWorkout } from '../model/workout';
+import { type CurrentTimer, isRestTimer, type RestTimer } from '../model/current-timer';
+import type { RunningWorkout, WorkoutExercise, WorkoutSet } from '../model/workout';
 import { laterOf, movedBy } from './stored-times';
+import { endsByTimerAt, plannedEndOf, type TimedRun, timedRunOf } from './timed-set';
 import { nextZeroAt, type RestRules, stepOfChain, type TimedCard } from './timer-chain';
 
 // A forgotten workout (requirements 5.8): after how long without an action it is asked about and when it is
@@ -16,47 +17,82 @@ export const ACTIVITY = {
   Active: 'active',
   /** It still runs, and the question stands. */
   Asked: 'asked',
-  /** Its time stands at the last action until «Продолжить». */
+  /** Its time stands until «Продолжить». */
   Paused: 'paused',
 } as const;
 
 export type Activity = {
   readonly state: (typeof ACTIVITY)[keyof typeof ACTIVITY];
-  /** Since when a paused workout is paused, and where its time stands. */
-  readonly lastActionAt: string;
-  /** When the question comes and when the pause does, passed or not; null: something runs that has no end yet. */
+  /** Where the time of a paused workout stands: since then it is paused, and there it ends. */
+  readonly standsAt: string;
+  /** When the question comes and when the pause does, passed or not; null: what runs ends by itself first. */
   readonly asksAt: string | null;
   readonly pausesAt: string | null;
 };
 
+/** What runs in a workout: its rest, or a set as it is timed. */
+export type WhatRuns = RestTimer | TimedRun | null;
+
+const isRest = (runs: RestTimer | TimedRun): runs is RestTimer => 'restEndsAt' in runs;
+
+/** What the timer is of; `of`: the card of its set, with that set at least. */
+export const whatRunsOf = (
+  timer: CurrentTimer | null,
+  of:
+    | {
+        readonly card: Pick<WorkoutExercise, 'timerMode'>;
+        readonly sets: readonly Pick<WorkoutSet, 'id' | 'timeSec'>[];
+      }
+    | undefined,
+): WhatRuns => {
+  if (timer === null || isRestTimer(timer)) return timer;
+  const set = of?.sets.find(({ id }) => id === timer.setId);
+  return of === undefined || set === undefined ? null : timedRunOf(timer, set, of.card);
+};
+
+/** The set that runs until «Стоп», whatever its plan; null: none does. */
+export const untilStoppedOf = (runs: WhatRuns): TimedRun | null =>
+  runs === null || isRest(runs) || endsByTimerAt(runs) !== null ? null : runs;
+
 type LastAction = Pick<RunningWorkout, 'lastActionAt'>;
 
 /**
- * Since when nothing is done; null: a set runs, in «До остановки» past its plan too, or something is still to
- * come by itself. Of the latter a 0 that has passed is about to be written (the app was closed), and until then
- * the rows do not say how long ago the last action was. An ordinary rest counts to its end by the plan.
+ * Where the time would stand, and since when nothing is done. A rest is no more than a wait, to its end by the
+ * plan; a set in «До остановки» is part of the workout, to the end of its planned time. Null: something is still
+ * to come by itself, or its 0 has passed and is about to be written (the app was closed), and until then the rows
+ * do not say how long ago the last action was.
  */
-const idleSince = (lastActionAt: string, timer: CurrentTimer | null): string | null => {
-  if (timer === null) return lastActionAt;
-  return isRestTimer(timer) && !timer.goesOn ? laterOf(lastActionAt, timer.restEndsAt) : null;
-};
-
-/** What the running workout with its timer is at `at`. Without its timer it is never paused later than with it. */
-export const activityOf = (
-  { lastActionAt }: LastAction,
-  timer: CurrentTimer | null,
-  at: string,
-): Activity => {
-  const since = idleSince(lastActionAt, timer);
-  if (since === null) return { state: ACTIVITY.Active, lastActionAt, asksAt: null, pausesAt: null };
-  const asksAt = movedBy(since, ASKED_AFTER_SEC);
-  const pausesAt = movedBy(asksAt, PAUSED_AFTER_QUESTION_SEC);
-  const state = at >= pausesAt ? ACTIVITY.Paused : at >= asksAt ? ACTIVITY.Asked : ACTIVITY.Active;
-  return { state, lastActionAt, asksAt, pausesAt };
+const idleOf = (
+  lastActionAt: string,
+  runs: WhatRuns,
+): { readonly standsAt: string; readonly since: string } | null => {
+  if (runs === null) return { standsAt: lastActionAt, since: lastActionAt };
+  if (isRest(runs)) {
+    const since = laterOf(lastActionAt, runs.restEndsAt);
+    return runs.goesOn ? null : { standsAt: lastActionAt, since };
+  }
+  if (untilStoppedOf(runs) === null) return null;
+  const since = laterOf(lastActionAt, plannedEndOf(runs));
+  return { standsAt: since, since };
 };
 
 /**
- * What the last action and the timer will be once all that goes on by itself is over, when nobody does anything:
+ * What the running workout is at `at`, with what runs in it. Asked with nothing running it is never paused later
+ * than with it.
+ */
+export const activityOf = ({ lastActionAt }: LastAction, runs: WhatRuns, at: string): Activity => {
+  const idle = idleOf(lastActionAt, runs);
+  if (idle === null) {
+    return { state: ACTIVITY.Active, standsAt: lastActionAt, asksAt: null, pausesAt: null };
+  }
+  const asksAt = movedBy(idle.since, ASKED_AFTER_SEC);
+  const pausesAt = movedBy(asksAt, PAUSED_AFTER_QUESTION_SEC);
+  const state = at >= pausesAt ? ACTIVITY.Paused : at >= asksAt ? ACTIVITY.Asked : ACTIVITY.Active;
+  return { state, standsAt: idle.standsAt, asksAt, pausesAt };
+};
+
+/**
+ * What the last action and what runs will be once all that goes on by itself is over, when nobody does anything:
  * with these activityOf says the moments of a workout whose timer goes on by itself.
  */
 export const afterChain = (
@@ -64,12 +100,12 @@ export const afterChain = (
   timer: CurrentTimer | null,
   of: TimedCard,
   rules: RestRules,
-): LastAction & { readonly timer: CurrentTimer | null } => {
+): LastAction & { readonly runs: WhatRuns } => {
   const next = timer && stepOfChain(timer, of, rules);
-  if (timer === null) return { lastActionAt, timer };
-  // A rest that leads to nothing is an ordinary one.
   if (next === null) {
-    return { lastActionAt, timer: isRestTimer(timer) ? { ...timer, goesOn: false } : timer };
+    // A rest that leads to nothing is an ordinary one.
+    const last = isRestTimer(timer) ? { ...timer, goesOn: false } : timer;
+    return { lastActionAt, runs: whatRunsOf(last, of) };
   }
   const zeroAt = nextZeroAt(timer, of) ?? lastActionAt;
   return afterChain(laterOf(lastActionAt, zeroAt), next.timer, { ...of, sets: next.sets }, rules);

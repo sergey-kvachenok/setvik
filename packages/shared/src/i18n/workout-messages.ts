@@ -58,6 +58,12 @@ export const finishLeftMessage = ({ done, count }: SetsProgress): MessageRef | n
   };
 };
 
+/** «Подход, который ещё идёт, запишется как 20:00»; `time` is written already. */
+export const finishRunningMessage = (time: string): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutFinishRunning,
+  params: { time },
+});
+
 /** A line of the sheet: «Уйдёт из идущей тренировки вместе с 2 сделанными подходами»; without any, no word of them. */
 export const leavesWorkoutMessage = (done: number): MessageRef =>
   done === 0

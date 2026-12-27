@@ -108,6 +108,12 @@ export const endedByTimer = (run: TimedRun, at: string): TimeRecorded | null => 
   return doneAt !== null && isPlanOver(run, at) ? { timeSec: run.plannedSec, doneAt } : null;
 };
 
+/** What is recorded of a set nobody stopped, whose workout was left (requirements 5.8): its planned time. */
+export const endedByLeaving = (run: Planned): TimeRecorded => ({
+  timeSec: run.plannedSec,
+  doneAt: plannedEndOf(run),
+});
+
 /** «Стоп» at `at`: the real time, unless the timer had ended the set before the tap. */
 export const endedByStop = (run: TimedRun, at: string): TimedEnd => {
   const byTimer = endedByTimer(run, at);

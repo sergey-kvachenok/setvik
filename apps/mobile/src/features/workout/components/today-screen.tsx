@@ -10,7 +10,7 @@ import { useGesture } from '@/lib/store/use-gesture';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { goToWorkout } from '../hooks/go-to-workout';
-import { useIsPaused } from '../hooks/use-is-paused';
+import { usePausedSince } from '../hooks/use-paused-since';
 import { useRunningWorkout } from '../hooks/use-running-workout';
 import { PausedCard } from './paused-card';
 import { RunningCard } from './running-card';
@@ -20,7 +20,7 @@ export const TodayScreen = () => {
   const t = useMessages();
   const { content, today } = useTheme().theme.layout;
   const workout = useRunningWorkout();
-  const isPaused = useIsPaused();
+  const pausedSince = usePausedSince();
   const gesture = useGesture();
   // A second fast tap would begin another workout, or open the same screen twice.
   const oneAtATime = useOneAtATime();
@@ -47,8 +47,8 @@ export const TodayScreen = () => {
                   oneAtATime(start);
                 }}
               />
-            ) : isPaused ? (
-              <PausedCard workout={workout} />
+            ) : pausedSince !== null ? (
+              <PausedCard workout={workout} since={pausedSince} />
             ) : (
               <RunningCard
                 workout={workout}

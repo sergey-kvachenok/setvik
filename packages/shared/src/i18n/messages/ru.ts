@@ -179,6 +179,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.WorkoutFinish]: 'Завершить тренировку',
   [MESSAGE_KEY.WorkoutFinishTitle]: 'Завершить тренировку?',
   [MESSAGE_KEY.WorkoutFinishDone]: 'Сделано {done} из {count} {sets}',
+  [MESSAGE_KEY.WorkoutFinishRunning]: 'Подход, который ещё идёт, запишется как {time}',
   [MESSAGE_KEY.WorkoutFinishLeft]: '{count} {notDone}',
   [MESSAGE_KEY.NotDoneOne]: 'не сделан',
   [MESSAGE_KEY.NotDoneFew]: 'не сделаны',

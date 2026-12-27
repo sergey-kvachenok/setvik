@@ -16,7 +16,7 @@ import { selectIsRead } from '@/lib/store/selectors';
 import { readAppState, useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { useIsPaused } from '../hooks/use-is-paused';
+import { usePausedSince } from '../hooks/use-paused-since';
 import { readPartners } from '../hooks/use-partners';
 import { useRunningWorkout } from '../hooks/use-running-workout';
 import { AT_THE_END, type EntryPlace, inSupersetWith, insteadOf } from '../lib/entry-place';
@@ -44,7 +44,7 @@ export const WorkoutScreen = () => {
   const goBack = useBackTo(TODAY);
   const workout = useRunningWorkout();
   const isRead = useAppStore(selectIsRead);
-  const isPaused = useIsPaused();
+  const isPaused = usePausedSince() !== null;
   const oneAtATime = useOneAtATime();
   useGuardOnReturn(oneAtATime);
   const [sheet, setSheet] = useState<OpenSheet>(null);
