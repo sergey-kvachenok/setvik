@@ -90,8 +90,10 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   way to change the order, as for the groups.
 - **The rules of a superset are those of an exercise** (requirements 5.6). The turn, the round, the rest, the
   lock and the reminder of an exercise that is begun are asked of a block (`commands.md`, "The exercises of a
-  workout move as blocks"), and one that stands alone is a block of one. So each has one rule, and no screen or
-  command asks whether there is a superset to go another way.
+  workout move as blocks"), and one that stands alone is a block of one. So the turn, the round, the lock and
+  the reminder have one rule each, which does not ask whether there is a superset. What a superset has of its
+  own does ask: that nothing goes on by itself in one (`waitsForStart`), where a closed one opens
+  (`readTurnToOpen`), and how its card looks.
   - After «Готово» the turn goes to the next exercise of the block that has a set to do, and round again
     (`nextTurn`). The rest begins when none after it in the round has one (`isRoundOver`).
   - The bar of the rest, «К отдыху», «К подходу» and «Открыть» lead to the exercise of the superset whose turn it
