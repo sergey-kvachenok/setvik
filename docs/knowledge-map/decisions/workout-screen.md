@@ -42,7 +42,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   its page away (`apps/mobile/src/components/toast-host.tsx`). A refused text returns to the number before
   it and its reason is shown; the «Отменить» is done all the same.
 - **The running time is counted, never stored.** It is the phone's clock minus the start of the
-  workout and, from step 8, minus the pause. One hook moves it and the rest (`useNow`,
+  workout and minus its pauses (`data-model.md`, "Entities"). One hook moves it and the rest (`useNow`,
   `apps/mobile/src/features/workout/hooks/use-now.ts`), each at its own whole second, only while its screen
   is in front and the app is in the foreground; coming back shows the time that passed.
 - **«Готово» takes the number that is still being typed**, and is inactive until the set can be
@@ -168,7 +168,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   `SignalPlayer.kt` there, after the prototype). They are never left to a notification channel, which the
   system mutes ("What the device showed", below). They ask for no audio focus, so the user's music goes on.
   iOS has none of it yet: there no signal comes, the example of the settings included, and nothing else
-  changes. How the forgotten-workout question of 5.8 is delivered is settled in step 8.
+  changes. How the forgotten-workout question of 5.8 is delivered is settled in step 8b.
 - **The lock-screen card** (requirements 5.7) is the Android persistent notification first; the iOS
   Live Activity comes with iOS, after it is checked on a device. Its buttons and the notification's
   buttons call the same commands as the screen (CLAUDE.md, "Invariants"). The notification libraries
@@ -178,6 +178,22 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   neither another workout nor restored data (step 18).
 - **A forgotten workout is never finished by itself**: it pauses and waits for the user
   (requirements 5.8); nothing finishes a workout automatically.
+  - **Nothing runs to pause it and nothing is written.** One function answers from the last action, what runs and
+    the clock (`activityOf`, `packages/shared/src/workout/activity.ts`): whether the workout goes on, is asked
+    about or is paused, when each comes, and where the time stands. The screens, the commands and, from step 8b,
+    the notification ask it, so a killed app and one in front agree.
+  - A rest counts as activity to its end by the plan, and a set in «До остановки» to the end of its planned time;
+    the time stands at the last action in the first case and at that end in the second. What ends by itself is
+    never paused: once its 0 is written, that 0 is the last action. `afterChain` (the same file) says ahead where
+    «По таймеру» will come to when nobody does anything.
+  - «Продолжить» with such a set running adds no pause, and «Завершить» records the set as planned (`endOf`,
+    `packages/shared/src/commands/apply/apply-workout-end.ts`). The sheet says so, and its count has that set.
+  - A screen waits for the pause with one timer, only while the app is in front (`usePausedSince`,
+    `apps/mobile/src/features/workout/hooks/use-paused-since.ts`). «Сегодня» shows the card in place of the
+    running one. The screen of the workout leaves to it, as from a workout that ended, also when it is opened by
+    its address or by «Отменить» of the cancel.
+  - The time on the card is in the zone and by the clock of the phone (12 or 24 hours) and follows both
+    (`useTimeOfDay`, `apps/mobile/src/lib/i18n/use-time-of-day.ts`).
 - **Steppers are action-sized** (`TOUCH.actionDp`) like every button of the set editor
   (decision of the author): the touch zone is that size; the button is drawn as in the prototype.
 

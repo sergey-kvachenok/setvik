@@ -3,7 +3,7 @@ import type { Workout } from '../model/workout';
 
 /**
  * How long a workout has run at `until`, in ms of the clock: whole seconds from its start without its pauses. Of
- * one that is paused `until` is its last action, and of a finished one its end, which gives its duration
+ * one that is paused `until` is where its time stands, and of a finished one its end, which gives its duration
  * (requirements 3.2). A clock set back gives none, never less.
  */
 export const runningSecondsOf = (

@@ -117,7 +117,13 @@ database is opened, checked and migrated: `local-data.md`.
   - **The duration of a workout recorded live is counted** from its start, its end and its pause and
     never stored (owner, 26 Dec 2026). Only one recorded later stores a duration, the minutes the user
     typed, if they did (step 12g); it has no start and no end, so no workout has both. The pause is one
-    number of seconds, not a list of pauses (step 8).
+    number of whole seconds, not a list of pauses (`pausedSec`; owner, 27 Dec 2026), and one function counts
+    with it for the running time and for the duration (`runningSecondsOf`,
+    `packages/shared/src/workout/running-time.ts`).
+  - **The running workout keeps when something was last done in it** (`lastActionAt`; requirements 5.8; owner,
+    27 Dec 2026), and a finished one has none. That it is paused, and since when, is not stored: the last
+    action, what runs and the clock say it (`workout-screen.md`, "A forgotten workout"). Who writes it:
+    `commands.md`, "The last action is written in one place".
   - One workout runs at a time: a partial unique index refuses a second. The time of a running one is not
     stored, it is read from its start.
   - **What it was started from** (owner, 26 Dec 2026; step 10): the permanent id of the program workout,

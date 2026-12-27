@@ -87,6 +87,24 @@ adds its rules here.
   exercise of its cards was deleted. An end before the start is not written (`data-model.md`, "What a workout
   is stands apart from its times"): the applier says so with its changes (`APPLY_PROBLEM`), and the dispatch
   reports it.
+  A paused workout ends where its time stands, and the set nobody stopped in it is recorded with its planned
+  time by those same rows; cancelled in a pause it comes back paused (requirements 5.8).
+- **The last action is written in one place** (`withLastAction`,
+  `packages/shared/src/commands/apply/last-action.ts`; requirements 5.8), after the applier of every command:
+  one that changed a row of the running workout is an action, whatever its kind. So a new command is one
+  without a word, and no applier and no caller has to remember it. `applyCommand` takes the time of the
+  command for it, which the dispatch reads once.
+  - What the app writes by itself is no action of the user. A 0 that is written late counts from the 0
+    (`actionAt` of the result), since that is when the set or the rest was over, and a chain that is only
+    stopped does not count.
+  - The settings change no workout, though they may end its rest. A command of the library that does change its
+    cards is an action.
+  - In the same place a paused workout refuses every command but `ResumeWorkout`, `FinishWorkout` and
+    `CancelWorkout` (`REFUSAL_REASON.WorkoutPaused`).
+  - `ResumeWorkout` adds the pause and has no inverse: the requirements give it no «Отменить». Of a workout that
+    is only asked about it adds nothing, nor of one whose set in «До остановки» runs.
+  - An «Отменить» is an action too, so it brings back every row but this one time.
+  - An edit of a finished workout (step 12) is none of the running one, and has to be told apart here.
 - **The rest is begun and recorded by the set that is done** (requirements 5.3;
   `packages/shared/src/workout/rest.ts`), by «Готово» or by its timer, in the one transaction of
   `CompleteWorkoutSet`, `EndTimedSet` or `ChangeWorkoutTimerMode` (`setDone`,
