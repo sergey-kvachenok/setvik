@@ -541,9 +541,10 @@ describe('the ticking', () => {
     seedPlank(UntilStopped);
     seedRun();
     open();
-    // The clock of the workout, and the time of the set; no 0 is waited for.
-    expect(vi.getTimerCount()).toBe(2);
+    // The clock of the workout, the time of the set, and the pause of a workout left so; no 0 is waited for.
+    expect(vi.getTimerCount()).toBe(3);
     tapSlowly(mode(Planned));
+    // The 0 instead of the pause.
     expect(vi.getTimerCount()).toBe(3);
     pass(20);
     pass(1);

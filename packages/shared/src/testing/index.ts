@@ -1,6 +1,7 @@
 export * from './catalog';
 export * from './ids';
 export * from './clock';
+export * from './last-action';
 export * from './rows';
 export * from './history';
 export * from './orders';

@@ -20,14 +20,20 @@ export type ApplySuccess = {
   /** What undoes it. */
   readonly inverse?: Command;
   readonly problem?: ApplyProblem;
+  /**
+   * Of a command that changes the running workout: when it was done, if a timer did it and it is written late. Null:
+   * it is no action of the workout, though it writes a row of it. Without it the action is the command's own.
+   */
+  readonly actionAt?: string | null;
 };
 export type ApplyRefusal = { readonly ok: false; readonly refusal: RefusalReason };
 export type ApplyResult = ApplySuccess | ApplyRefusal;
 /** What a command is about, or why it is refused. */
 export type Found<T> = ({ readonly ok: true } & T) | ApplyRefusal;
 
-/** A pure applier of one kind: same model + command → same result. */
+/** A pure applier of one kind: same model + command + the time it was made at → same result. */
 export type Applier<K extends ImplementedKind> = (
   model: ReadModel,
   command: CommandOf<K>,
+  at: string,
 ) => ApplyResult;

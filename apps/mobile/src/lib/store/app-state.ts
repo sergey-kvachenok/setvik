@@ -9,8 +9,8 @@ import type {
   ExerciseSet,
   GroupPlace,
   OwnGroup,
+  RunningWorkout,
   UserSettings,
-  Workout,
   WorkoutExercise,
   WorkoutSet,
 } from '@tally/shared/model';
@@ -46,7 +46,7 @@ export type AppState = {
    * The workout that runs, its cards by id and those that stand in it (isStanding) in their order, and the
    * sets of each card in theirs. Of the history nothing is here: the store does not grow with it.
    */
-  readonly runningWorkout: Workout | null;
+  readonly runningWorkout: RunningWorkout | null;
   readonly workoutExercises: RowsById<WorkoutExercise>;
   readonly workoutExerciseIds: IdLists;
   readonly workoutSets: RowsById<WorkoutSet>;

@@ -32,6 +32,7 @@ import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn } from '@/testing/screen-gestures';
+import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
 import { TodayScreen } from './today-screen';
@@ -84,7 +85,7 @@ const past = (localDay: string, sets: PastCard['sets'], settings: PastCard['sett
 });
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  stopPhoneTime();
   reportError.mockReset();
   restartIds();
   forgetWorkoutUi();

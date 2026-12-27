@@ -10,6 +10,7 @@ import type { Mounted } from '@/testing/render-harness';
 import { leaveAndReturn } from '@/testing/screen-focus';
 import { gesturesOn } from '@/testing/screen-gestures';
 import { seedCard, setId } from '@/testing/workout-cards';
+import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
 import { WorkoutScreen } from './workout-screen';
@@ -37,7 +38,7 @@ const later = () => {
 };
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  stopPhoneTime();
   forgetWorkoutUi();
   app = startAppHarness(makeCatalog(1, SQUAT));
   app.seed({

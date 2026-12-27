@@ -611,6 +611,72 @@ const INACTIVE = '[aria-disabled="true"]';
 /** «Сегодня» while no workout runs. */
 const idleToday = { shows: [WORKOUT_TEST_ID.Start], hides: [WORKOUT_TEST_ID.Running] };
 
+/** The card of a paused workout, and its two ways to an end. */
+const pausedStates = [
+  {
+    state: 'paused',
+    workout: PREVIEW_WORKOUT.Paused,
+    shows: [WORKOUT_TEST_ID.Clock],
+    text: /^12:34$/,
+    exists: [WORKOUT_TEST_ID.Resume, WORKOUT_TEST_ID.Finish],
+    hides: [WORKOUT_TEST_ID.Running, WORKOUT_TEST_ID.Start],
+  },
+  {
+    state: 'paused-undone',
+    workout: PREVIEW_WORKOUT.PausedUndone,
+    shows: [WORKOUT_TEST_ID.Paused],
+    exists: [WORKOUT_TEST_ID.Resume, WORKOUT_TEST_ID.Cancel],
+    hides: [WORKOUT_TEST_ID.Running, WORKOUT_TEST_ID.Finish],
+  },
+  {
+    state: 'paused-finish-sheet',
+    workout: PREVIEW_WORKOUT.Paused,
+    act: tap(WORKOUT_TEST_ID.Finish),
+    shows: [WORKOUT_TEST_ID.FinishSheet],
+    hides: [WORKOUT_TEST_ID.Running],
+  },
+  {
+    // The day is named when it is not today's.
+    state: 'paused-days',
+    workout: PREVIEW_WORKOUT.PausedDays,
+    shows: [WORKOUT_TEST_ID.Paused],
+    text: /с \d+ [а-я]+.*, \d+:\d\d/,
+    hides: [WORKOUT_TEST_ID.Running],
+  },
+  {
+    // The set nobody stopped counts among the done ones, with a line of its own.
+    state: 'paused-finish-sheet-running',
+    workout: PREVIEW_WORKOUT.PausedRunning,
+    act: tap(WORKOUT_TEST_ID.Finish),
+    shows: [WORKOUT_TEST_ID.FinishSheet],
+    text: /0:25/,
+    hides: [WORKOUT_TEST_ID.Running],
+  },
+  {
+    // «Отменить» of a cancelled one: paused as it was, and on «Сегодня».
+    state: 'paused-back',
+    workout: PREVIEW_WORKOUT.PausedUndone,
+    act: inOrder(tap(WORKOUT_TEST_ID.Cancel), tap(PART_TEST_ID.action(TOAST_TEST_ID))),
+    shows: [WORKOUT_TEST_ID.Paused],
+    hides: [WORKOUT_TEST_ID.Start, WORKOUT_TEST_ID.Screen],
+  },
+  {
+    // Opened by the address of its screen it leads here too.
+    state: 'paused-by-address',
+    workout: PREVIEW_WORKOUT.Paused,
+    path: APP_ROUTES.workout(),
+    shows: [WORKOUT_TEST_ID.Paused],
+    hides: [WORKOUT_TEST_ID.Screen],
+  },
+  {
+    state: 'paused-resumed',
+    workout: PREVIEW_WORKOUT.Paused,
+    act: tap(WORKOUT_TEST_ID.Resume),
+    shows: [WORKOUT_TEST_ID.Set],
+    hides: [WORKOUT_TEST_ID.Paused],
+  },
+];
+
 const finishWorkout = inOrder(
   tap(WORKOUT_TEST_ID.Finish),
   apart,
@@ -1318,8 +1384,19 @@ const scenesIn = (language) => [
     tab: TAB.Today,
     state: 'running',
     workout: PREVIEW_WORKOUT.Several,
-    expected: { shows: [WORKOUT_TEST_ID.Running], hides: [WORKOUT_TEST_ID.Start] },
+    expected: {
+      shows: [WORKOUT_TEST_ID.Running],
+      hides: [WORKOUT_TEST_ID.Start, WORKOUT_TEST_ID.Paused],
+    },
   },
+  ...pausedStates.map((expected) => ({
+    tab: TAB.Today,
+    path: expected.path,
+    state: expected.state,
+    workout: expected.workout,
+    act: expected.act,
+    expected,
+  })),
   // The screen that stands in for an app whose database is refused.
   ...Object.values(DATABASE_REFUSAL).map((database) => ({
     tab: TAB.Today,

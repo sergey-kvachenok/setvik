@@ -162,6 +162,9 @@ export const WORKOUT_TEST_ID = {
   Start: 'workout-start',
   /** The card of the running workout on «Сегодня». */
   Running: 'workout-running',
+  /** The same of a paused one, and its «Продолжить». */
+  Paused: 'workout-paused',
+  Resume: 'workout-resume',
   Screen: 'screen-workout',
   Clock: 'workout-clock',
   /** «Добавьте первое упражнение.» */

@@ -55,7 +55,8 @@ const CARD_PLACE = 'UPDATE workout_exercises SET position = ?';
 const REST = 'UPDATE user_settings SET default_rest_sec = ?';
 const START = 'UPDATE workouts SET started_at = ?';
 /** The workout there is runs, so an end comes with the state. */
-const END = "UPDATE workouts SET state = 'finished', finished_at = ?";
+const END = "UPDATE workouts SET state = 'finished', last_action_at = NULL, finished_at = ?";
+const PAUSED = 'UPDATE workouts SET paused_sec = ?';
 const DAY = 'UPDATE workouts SET local_day = ?';
 /** Of a row no other one names. */
 const ID = 'UPDATE archived_groups SET id = ?';
@@ -104,6 +105,10 @@ describe('a value outside its domain is refused', () => {
     ['an id of another variant', ID, '00000000-0000-4000-c000-000000000001'],
     ['an id with a tail after a NUL', ID, `${NEW}\u0000x`],
     ['a time that is a word', START, 'bad'],
+    ['a last action in another form', 'UPDATE workouts SET last_action_at = ?', '10:00'],
+    ['pauses below none', PAUSED, -1],
+    ['pauses with a part of a second', PAUSED, 0.5],
+    ['no word of the pauses', PAUSED, null],
     ['a time that is now', START, 'now'],
     ['a time in another form', START, '2026-01-05 10:00:00'],
     ['a time without milliseconds', START, '2026-01-05T10:00:00Z'],
@@ -164,6 +169,8 @@ describe('a value outside its domain is refused', () => {
 describe('columns that contradict each other are refused', () => {
   eachOf([
     ['an end before the start', END, testIsoAt(-1)],
+    ['a running workout without a last action', 'UPDATE workouts SET last_action_at = NULL'],
+    ['a last action of a finished workout', "UPDATE workouts SET state = 'finished'"],
     ['an end of a running workout', 'UPDATE workouts SET finished_at = ?', testIsoAt(60)],
     ['an own step chosen and not there', `${EXERCISE} uses_own_weight_step = 1`],
     ['a step without its unit', `${EXERCISE} weight_step = 2.5`],
@@ -295,7 +302,11 @@ const again = (table: string, columns: string): string =>
 
 describe('a second one of what there is one of is refused', () => {
   eachOf([
-    ['running workout', again('workouts', 'state, started_at, finished_at, local_day'), NEW],
+    [
+      'running workout',
+      again('workouts', 'state, started_at, local_day, paused_sec, last_action_at'),
+      NEW,
+    ],
     ['place of a group', again('group_places', 'muscle_group, own_group_id, position'), NEW],
     ['row of a group in the archive', again('archived_groups', 'muscle_group, own_group_id'), NEW],
     ['row of an exercise in the archive', again('archived_exercises', 'exercise_slug'), NEW],
@@ -358,7 +369,7 @@ describe('a second one of what there is one of is refused', () => {
   it('but a finished workout stands beside the running one, and places without that kind of group', () => {
     const db = phone();
     const start = '2026-01-01T10:00:00.000Z';
-    const insert = "INSERT INTO workouts VALUES (?, 'finished', ?, ?, '2026-01-01')";
+    const insert = "INSERT INTO workouts VALUES (?, 'finished', ?, ?, '2026-01-01', 0, NULL)";
     db.run(insert, [NEW, start, '2026-01-01T11:00:00.000Z']);
     // Nor does an end that is unknown make a workout run.
     db.run(insert, [NONE, start, null]);

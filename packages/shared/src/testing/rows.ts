@@ -110,12 +110,19 @@ export const makeWorkout = (overrides: Partial<Workout> = {}): Workout => ({
   startedAt: TEST_NOW,
   finishedAt: null,
   localDay: TEST_DAY,
+  pausedSec: 0,
+  lastActionAt: TEST_NOW,
   ...overrides,
 });
 
 /** A workout of the history: it took a minute. */
 export const makeFinishedWorkout = (overrides: Partial<Workout> = {}): Workout =>
-  makeWorkout({ state: WORKOUT_STATE.Finished, finishedAt: testIsoAt(60), ...overrides });
+  makeWorkout({
+    state: WORKOUT_STATE.Finished,
+    finishedAt: testIsoAt(60),
+    lastActionAt: null,
+    ...overrides,
+  });
 
 /** The own exercise nobody set (makeExercise) as the first card of that workout. */
 export const makeWorkoutExercise = (overrides: Partial<WorkoutExercise> = {}): WorkoutExercise => ({

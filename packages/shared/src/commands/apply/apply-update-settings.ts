@@ -21,7 +21,8 @@ const withoutRests = (timer: CurrentTimer): RowChange =>
 
 /**
  * Settings: only the given fields change; undo restores their previous values. «Таймер отдыха» switched off
- * ends the rest that runs, and nothing brings that one back (requirements 5.3).
+ * ends the rest that runs, and nothing brings that one back (requirements 5.3). It is a setting of the app and no
+ * action of the workout, so it is taken while that is paused too.
  */
 export const applyUpdateSettings: Applier<typeof COMMAND_KIND.UpdateSettings> = (
   model,
@@ -32,8 +33,10 @@ export const applyUpdateSettings: Applier<typeof COMMAND_KIND.UpdateSettings> = 
   const patch = command.payload;
   const timer = patch.restTimerEnabled === false ? model.getCurrentTimer() : null;
   const ended = timer === null ? [] : [withoutRests(timer)];
-  return applied([updateRow(TABLE_NAME.UserSettings, settings.id, patch), ...ended], {
+  const inverse = {
     kind: COMMAND_KIND.UpdateSettings,
     payload: previousValues(settings, patch),
-  });
+  };
+  const changes = [updateRow(TABLE_NAME.UserSettings, settings.id, patch), ...ended];
+  return { ...applied(changes, inverse), actionAt: null };
 };

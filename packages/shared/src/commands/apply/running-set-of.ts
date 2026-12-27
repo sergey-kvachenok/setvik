@@ -1,4 +1,6 @@
+import { isRestTimer } from '../../model/current-timer';
 import { runningSetIdOf } from '../../workout/current-timer';
+import type { WhatRuns } from '../../workout/activity';
 import { type TimedRun, timedRunOf } from '../../workout/timed-set';
 import type { SetOfCard } from './changeable-of';
 import type { ReadModel } from './read-model';
@@ -11,4 +13,10 @@ export const runningSetOf = (model: ReadModel): (SetOfCard & { readonly run: Tim
   const card = set === null ? null : model.getWorkoutExercise(set.workoutExerciseId);
   const run = set === null || card === null ? null : timedRunOf(timer, set, card);
   return set === null || card === null || run === null ? null : { set, card, run };
+};
+
+/** What the timer of the workout is of. */
+export const whatRunsIn = (model: ReadModel): WhatRuns => {
+  const timer = model.getCurrentTimer();
+  return isRestTimer(timer) ? timer : (runningSetOf(model)?.run ?? null);
 };

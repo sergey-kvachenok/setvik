@@ -12,11 +12,13 @@ import {
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useBackTo } from '@/lib/navigation/use-back-to';
 import { useGuardOnReturn } from '@/lib/navigation/use-guard-on-return';
-import { selectIsRead, selectRunningWorkout } from '@/lib/store/selectors';
+import { selectIsRead } from '@/lib/store/selectors';
 import { readAppState, useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { usePausedSince } from '../hooks/use-paused-since';
 import { readPartners } from '../hooks/use-partners';
+import { useRunningWorkout } from '../hooks/use-running-workout';
 import { AT_THE_END, type EntryPlace, inSupersetWith, insteadOf } from '../lib/entry-place';
 import { AddExerciseSheet } from './add-exercise-sheet';
 import { ExerciseMenu } from './exercise-menu';
@@ -35,13 +37,14 @@ type OpenSheet =
 
 const TODAY = APP_ROUTES.tab(TAB.Today);
 
-/** The running workout over the whole screen (requirements 5.2); «Сегодня» once there is none. */
+/** The running workout over the whole screen (requirements 5.2); «Сегодня» once there is none or it is paused. */
 export const WorkoutScreen = () => {
   const t = useMessages();
   const { content } = useTheme().theme.layout;
   const goBack = useBackTo(TODAY);
-  const workout = useAppStore(selectRunningWorkout);
+  const workout = useRunningWorkout();
   const isRead = useAppStore(selectIsRead);
+  const isPaused = usePausedSince() !== null;
   const oneAtATime = useOneAtATime();
   useGuardOnReturn(oneAtATime);
   const [sheet, setSheet] = useState<OpenSheet>(null);
@@ -80,13 +83,21 @@ export const WorkoutScreen = () => {
   }, []);
   // The line of a rest opens this screen before anything else is, the rows not read yet included.
   if (workout === null) return isRead ? <WorkoutOver onLeave={goBack} /> : null;
+  // Its card on «Сегодня» is all there is of a paused one, whether the pause came here or a link leads here.
+  if (isPaused) return <WorkoutOver onLeave={goBack} />;
   return (
     <OneAtATimeContext value={oneAtATime}>
       <Screen
         testID={WORKOUT_TEST_ID.Screen}
         title={t(MESSAGE_KEY.WorkoutUntitled)}
         back={{ label: t(MESSAGE_KEY.Back), onPress: goBack }}
-        aside={<WorkoutClock startedAt={workout.startedAt} place="header" />}
+        aside={
+          <WorkoutClock
+            startedAt={workout.startedAt}
+            pausedSec={workout.pausedSec}
+            place="header"
+          />
+        }
       >
         <FormScroll
           contentContainerStyle={{

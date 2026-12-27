@@ -25,6 +25,7 @@ import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn } from '@/testing/screen-gestures';
 import { seedCard, seedTimedCard, setId, type TimedRow } from '@/testing/workout-cards';
+import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
 import { WorkoutScreen } from './workout-screen';
@@ -68,7 +69,7 @@ const isChosen = (value: string) => byTestId(mode(value)).getAttribute('aria-sel
 const isInactive = (id: string) => byTestId(id).getAttribute('aria-disabled') === 'true';
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  stopPhoneTime();
   restartIds();
   forgetWorkoutUi();
   app = startAppHarness(makeCatalog(1, SQUAT, PLANK, JUMP_ROPE));

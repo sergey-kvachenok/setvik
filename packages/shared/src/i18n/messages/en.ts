@@ -160,6 +160,10 @@ export const en: Messages = {
   [MESSAGE_KEY.GroupArchivedHint]:
     'The group is in the archive: it is not seen in the library and the search. Its exercises open for viewing only.',
   [MESSAGE_KEY.WorkoutRunning]: 'Workout in progress',
+  [MESSAGE_KEY.WorkoutPaused]: 'Paused',
+  [MESSAGE_KEY.WorkoutPausedSince]: 'since {time}',
+  [MESSAGE_KEY.WorkoutPausedSinceYesterday]: 'since yesterday, {time}',
+  [MESSAGE_KEY.WorkoutPausedSinceDay]: 'since {day}, {time}',
   [MESSAGE_KEY.WorkoutEmpty]: 'Empty workout',
   [MESSAGE_KEY.WorkoutUntitled]: 'Workout',
   [MESSAGE_KEY.Continue]: 'Continue',
@@ -182,6 +186,7 @@ export const en: Messages = {
   [MESSAGE_KEY.WorkoutFinish]: 'Finish workout',
   [MESSAGE_KEY.WorkoutFinishTitle]: 'Finish the workout?',
   [MESSAGE_KEY.WorkoutFinishDone]: '{done} of {count} {sets} done',
+  [MESSAGE_KEY.WorkoutFinishRunning]: 'The set that is still running will be recorded as {time}',
   [MESSAGE_KEY.WorkoutFinishLeft]: '{count} {notDone}',
   [MESSAGE_KEY.NotDoneOne]: 'not done',
   [MESSAGE_KEY.NotDoneFew]: 'not done',
@@ -306,6 +311,7 @@ export const en: Messages = {
   [MESSAGE_KEY.ToastUpdateSettings]: 'Settings saved',
   [MESSAGE_KEY.ToastGestureFailed]: 'That did not work; nothing changed',
   [MESSAGE_KEY.ToastWorkoutGone]: 'The workout is no longer running; nothing changed',
+  [MESSAGE_KEY.ToastWorkoutPaused]: 'The workout is paused. Continue it on “Today”',
   [MESSAGE_KEY.ToastUndoFailed]: 'Could not undo',
   [MESSAGE_KEY.ToastThemeLater]:
     'The “{theme}” theme comes later: its colours are not approved yet',

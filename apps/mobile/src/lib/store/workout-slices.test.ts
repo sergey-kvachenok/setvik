@@ -9,6 +9,7 @@ import {
 } from '@tally/shared/model';
 import { blocksOf, isDone } from '@tally/shared/workout';
 import {
+  besideLastAction,
   DEADLIFT,
   PLANK,
   SQUAT,
@@ -255,7 +256,9 @@ describe('the workout in the store', () => {
     for (const n of [302, 311, 312]) {
       expect(after.workoutSets[testUuid(n)]).toBe(before.workoutSets[testUuid(n)]);
     }
-    expect(after.runningWorkout).toBe(before.runningWorkout);
+    // Of the workout only the last action, which each of the two is.
+    expect(besideLastAction(after.runningWorkout)).toEqual(besideLastAction(before.runningWorkout));
+    expect(after.runningWorkout).not.toEqual(before.runningWorkout);
     expect(after.workoutExercises).toBe(before.workoutExercises);
     for (const card of [300, 310]) {
       expect(after.workoutSetIds[testUuid(card)]).toBe(before.workoutSetIds[testUuid(card)]);
@@ -453,7 +456,7 @@ describe('the workout in the store', () => {
     });
     db.reset();
     expect(h.create(5_000, sets)).toBe(true);
-    expect(db.statements()).toBeLessThanOrEqual(30);
+    expect(db.statements()).toBeLessThanOrEqual(32);
     expect(notified).toBe(1);
     expect(h.store.getState().workoutSetIds[testUuid(5_000)]).toHaveLength(sets);
     expectProjected(h);
@@ -473,13 +476,13 @@ describe('the workout in the store', () => {
 
       db.reset();
       const { inverse } = h.run(COMMAND_KIND.DeleteWorkoutSet, { id: testUuid(5_001) });
-      expect(db.statements()).toBeLessThanOrEqual(12);
+      expect(db.statements()).toBeLessThanOrEqual(14);
       expectProjected(h);
 
       if (inverse === null) throw new Error('the delete has no «Отменить»');
       db.reset();
       expect(h.dispatch(inverse, { undoable: false }).ok).toBe(true);
-      expect(db.statements()).toBeLessThanOrEqual(10);
+      expect(db.statements()).toBeLessThanOrEqual(11);
       expectProjected(h);
       expect(h.store.getState().workoutSetIds[testUuid(5_000)]).toEqual(before);
     },
@@ -512,20 +515,21 @@ describe('the workout in the store', () => {
         return statements;
       };
       const id = testUuid(5_000);
-      const before = h.store.getState();
+      const shown = () => besideLastAction(h.store.getState());
+      const before = shown();
       const remove = counted(() => h.run(COMMAND_KIND.RemoveWorkoutExercise, { id }).inverse);
       expect(h.store.getState().workoutExerciseIds[TEST_ID.Workout]).toHaveLength(cards);
       const removeBack = undo(remove);
-      expect(h.store.getState()).toEqual(before);
+      expect(shown()).toEqual(before);
       const replace = counted(() => h.replace(7_000, id, DEADLIFT.slug, sets));
       const replaceBack = undo(replace);
-      expect(h.store.getState()).toEqual(before);
+      expect(shown()).toEqual(before);
       const take = counted(() => h.takeNumbers(8_000, id, sets));
       expect(remove.statements).toBeLessThanOrEqual(26);
       expect(removeBack).toBeLessThanOrEqual(27);
       expect(replace.statements).toBeLessThanOrEqual(27);
       expect(replaceBack).toBeLessThanOrEqual(31);
-      expect(take.statements).toBeLessThanOrEqual(14);
+      expect(take.statements).toBeLessThanOrEqual(15);
     },
   );
 

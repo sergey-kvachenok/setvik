@@ -18,6 +18,7 @@ import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn } from '@/testing/screen-gestures';
+import { stopPhoneTime } from '@/testing/phone-time';
 
 import { TodayScreen } from './today-screen';
 import { WorkoutScreen } from './workout-screen';
@@ -34,7 +35,7 @@ const show = (screen: ReactNode) => {
   m = mountWithToasts(screen);
 };
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  stopPhoneTime();
 });
 afterEach(() => {
   m?.unmount();
@@ -75,7 +76,7 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
   tapSlowly(WORKOUT_TEST_ID.Complete);
   add(DEADLIFT.slug);
 
-  // The clock says a second more at each reading: a command that asks for the time or an id reads it.
+  // The clock says a second more at each reading, and each command reads it once.
   const [WORKOUT, OWN_CARD, OWN_SET, CARD, SET] = [1001, 1002, 1003, 1004, 1005].map(testUuid);
   const card = {
     workoutId: WORKOUT,
@@ -109,6 +110,8 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
       startedAt: testIsoAt(1),
       finishedAt: null,
       localDay: '2026-01-05',
+      pausedSec: 0,
+      lastActionAt: testIsoAt(5),
     },
   ]);
   expect(rows.workout_exercises).toEqual([
@@ -136,7 +139,7 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
       workoutExerciseId: OWN_CARD,
       weight: 62.5,
       reps: 8,
-      doneAt: testIsoAt(3),
+      doneAt: testIsoAt(4),
     },
     {
       ...set,

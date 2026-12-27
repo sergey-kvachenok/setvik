@@ -286,8 +286,8 @@ describe('the ticking', () => {
   it('stops with the screen away or the app in the background, and leaves no timer behind', () => {
     seedRest();
     open();
-    // The clock of the workout has the other one.
-    expect(vi.getTimerCount()).toBe(2);
+    // The clock of the workout has another one, and the pause of a forgotten one is waited for.
+    expect(vi.getTimerCount()).toBe(3);
     act(() => {
       for (const tell of listeners) tell('background');
     });
@@ -304,10 +304,10 @@ describe('the ticking', () => {
     expect(shown()[1]).toBe('0:20');
     // Nor of the guard against a tap that was meant for the other screen.
     pass(DOUBLE_TAP_MS);
-    expect(vi.getTimerCount()).toBe(2);
+    expect(vi.getTimerCount()).toBe(3);
     tap(RestEnd);
     pass(DOUBLE_TAP_MS);
-    expect(vi.getTimerCount()).toBe(1);
+    expect(vi.getTimerCount()).toBe(2);
     m.unmount();
     expect([vi.getTimerCount(), listeners.size]).toEqual([0, 0]);
   });

@@ -1,6 +1,7 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
 import { TABLE_NAME } from '@tally/shared/model';
 import {
+  besideLastAction,
   makeExercise,
   makeHistory,
   SQUAT,
@@ -260,7 +261,7 @@ describe('the end of a workout in the store', () => {
     for (let card = 0; card < cards; card += 1) {
       h.add(FIRST_CARD + card * 10, EXERCISES[card % 2] ?? '', 3);
     }
-    const before = projectionOf(h.store.getState());
+    const before = besideLastAction(projectionOf(h.store.getState()));
     db.reset();
     const { inverse } = h.run(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout });
     expect(db.statements()).toBeLessThanOrEqual(16);
@@ -269,6 +270,6 @@ describe('the end of a workout in the store', () => {
     db.reset();
     expect(h.dispatch(inverse, { undoable: false }).ok).toBe(true);
     expect(db.statements()).toBeLessThanOrEqual(16);
-    expect(projectionOf(h.store.getState())).toEqual(before);
+    expect(besideLastAction(projectionOf(h.store.getState()))).toEqual(before);
   });
 });

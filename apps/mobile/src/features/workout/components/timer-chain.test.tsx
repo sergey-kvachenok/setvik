@@ -38,6 +38,7 @@ const phone = vi.hoisted(() => ({
   askForNotificationsOnce: vi.fn(() => Promise.resolve(false)),
   addListener: vi.fn(() => ({ remove: () => undefined })),
 }));
+const screens = vi.hoisted(() => ({ dismissTo: vi.fn() }));
 const sink = vi.hoisted(() => ({ reportError: vi.fn() }));
 vi.mock('@/lib/timer-signal/timer-signal-module', () => ({ timerSignal: phone }));
 vi.mock('@/lib/errors/error-sink', () => sink);
@@ -45,7 +46,7 @@ vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 vi.mock('expo-linking', () => ({ createURL: (path: string) => path }));
 vi.mock('expo-router', async () => {
   const { useFocusEffect } = await import('@/testing/screen-focus');
-  return { useFocusEffect, router: { dismissTo: () => undefined }, Redirect: () => null };
+  return { useFocusEffect, router: { dismissTo: screens.dismissTo }, Redirect: () => null };
 });
 
 const { Planned, UntilStopped } = SET_TIMER_MODE;
@@ -241,17 +242,31 @@ describe('in front', () => {
 
 describe('the app opened after its phone went on alone', () => {
   it('writes every set whose signals came, as an app in front would have', () => {
-    openedAt(3600);
+    openedAt(2_000);
     expect(planks()).toEqual([
       [20, null],
       [55, 15],
       [90, 15],
     ]);
     expect(byTestId(RestOpen).textContent).toBe('Отдых окончен');
-    expect(byTestId(RestTime).textContent).toBe('+58:15');
+    expect(byTestId(RestTime).textContent).toBe('+31:35');
     expect(phone.hasSounded.mock.calls.map(([at]) => (at - Date.parse(TEST_NOW)) / 1000)).toEqual([
       20, 35, 55, 70, 90,
     ]);
+  });
+
+  it('writes them at their own times after the pause has come too, which counts from the last of them', () => {
+    // The last set was over at 90 and its rest at 105: paused 35 minutes after that, at 2205.
+    openedAt(2_204);
+    expect(screens.dismissTo).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(1_000);
+    });
+    expect(planks().map(([doneAt]) => doneAt)).toEqual([20, 55, 90]);
+    expect(app.rows(TABLE_NAME.Workouts)).toMatchObject([
+      { lastActionAt: testIsoAt(90), pausedSec: 0 },
+    ]);
+    expect(screens.dismissTo).toHaveBeenCalledExactlyOnceWith('/(tabs)/today');
   });
 
   it('in the middle goes on from there', () => {

@@ -21,7 +21,13 @@ import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-b
 export const applyStartWorkout: Applier<typeof COMMAND_KIND.StartWorkout> = (model, command) => {
   if (model.getWorkout(command.payload.id) !== null) return refuse(REFUSAL_REASON.WorkoutExists);
   if (model.getRunningWorkout() !== null) return refuse(REFUSAL_REASON.ActiveWorkoutExists);
-  const workout = { ...command.payload, state: WORKOUT_STATE.Running, finishedAt: null };
+  const workout = {
+    ...command.payload,
+    state: WORKOUT_STATE.Running,
+    finishedAt: null,
+    pausedSec: 0,
+    lastActionAt: command.payload.startedAt,
+  };
   return applied([insertRow(TABLE_NAME.Workouts, workout)]);
 };
 

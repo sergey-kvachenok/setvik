@@ -7,6 +7,7 @@ import { EXERCISE_TYPE, NUMBERS_FROM, SET_TIMER_MODE } from './exercise-constant
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from './named-exercise';
 import {
   localDaySchema,
+  pausedSecondsSchema,
   placeSchemaOf,
   restSecondsSchema,
   takenRestSchema,
@@ -32,6 +33,10 @@ export const workoutSchema = z.object({
   finishedAt: timestampSchema.nullable(),
   /** The day it was where the phone was when the workout began; nothing moves it later. */
   localDay: localDaySchema,
+  /** The sum of its pauses, which are not in its time (requirements 5.8). */
+  pausedSec: pausedSecondsSchema,
+  /** When something was last done in it; it is asked only of the one that runs (workout/activity.ts). */
+  lastActionAt: timestampSchema.nullable(),
 });
 export type Workout = z.infer<typeof workoutSchema>;
 
@@ -41,13 +46,10 @@ export const RUNNING = {
   is: WORKOUT_STATE.Running,
 } as const satisfies { readonly field: keyof Workout; readonly is: Workout['state'] };
 
-/** A running workout has no end. One before the start is a wrong row, whoever wrote it. */
-export const WORKOUT_RULES: readonly RowRule<keyof Workout>[] = [
-  { when: RUNNING.field, is: RUNNING.is, field: 'finishedAt', must: 'empty' },
-  { field: 'finishedAt', notBefore: 'startedAt' },
-];
+/** The workout that runs: WORKOUT_RULES say that it has its last action. */
+export type RunningWorkout = Workout & { readonly lastActionAt: string };
 
-export const isRunning = (workout: Pick<Workout, typeof RUNNING.field>): boolean =>
+export const isRunning = (workout: Workout): workout is RunningWorkout =>
   workout[RUNNING.field] === RUNNING.is;
 
 /** What says that a workout is of the history. */
@@ -58,6 +60,17 @@ export const FINISHED = {
 
 export const isFinished = (workout: Pick<Workout, typeof FINISHED.field>): boolean =>
   workout[FINISHED.field] === FINISHED.is;
+
+/**
+ * A running workout has no end, and it alone says when something was last done in it. An end before the start is
+ * a wrong row, whoever wrote it.
+ */
+export const WORKOUT_RULES: readonly RowRule<keyof Workout>[] = [
+  { when: RUNNING.field, is: RUNNING.is, field: 'finishedAt', must: 'empty' },
+  { when: RUNNING.field, is: RUNNING.is, field: 'lastActionAt', must: 'set' },
+  { when: FINISHED.field, is: FINISHED.is, field: 'lastActionAt', must: 'empty' },
+  { field: 'finishedAt', notBefore: 'startedAt' },
+];
 
 /**
  * How the sets of a card are read and stepped, and the rest after each of them. It is what the library said

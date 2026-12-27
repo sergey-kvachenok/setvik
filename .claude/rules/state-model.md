@@ -41,8 +41,9 @@ paths:
   touched are read back, one statement per table. The full projection (`projectInto`) runs on start,
   after a point update that failed and after a write that comes from no command (a restore,
   «Вернуть как было», an erase: `decisions/backup-file.md`); the store does not hold the catalog, so
-  its writes project nothing. No command re-reads more than it changed, but for one that writes a workout
-  itself (its start, its end, their «Отменить»): it reads the running workout whole.
+  its writes project nothing. No command re-reads more than it changed, but for one with which a
+  workout begins, ends, comes back or goes: it reads the running workout whole. A gesture in a workout writes
+  its last action, so the row of the running workout is read again, that one row only.
 - **The store holds the running workout, never the history.** It would grow with every finished one
   (`workout-slices.ts`). A screen of the history reads its own rows when it opens.
 - **No N+1.** Several rows of one table for one operation are read and written by one
@@ -52,9 +53,10 @@ paths:
   its best time in one statement (a start: of all its exercises together); every later gesture of
   the running workout reads no history. After a start of the app the history is read once for each
   exercise, as its card first opens. What was read is kept per workout and exercise
-  (`readPastTimes`, `src/lib/store/history-reader.ts`) and read again when a history row changes: a write of
-  a workout row and one that comes from no command forget it (`store-writes.ts`), so does a gesture that
-  rolls back (`gesture.ts`), and so must a command that edits a finished workout (step 12). An exercise that is only being created is not asked about. Caches
+  (`readPastTimes`, `src/lib/store/history-reader.ts`) and read again when a history row changes: a
+  workout that began, ended, came back or went and a write that comes from no command forget it
+  (`store-writes.ts`), so does a gesture that rolls back (`gesture.ts`), and so must a command that edits a finished workout (step 12). The last action
+  that a gesture writes into the running workout forgets nothing. An exercise that is only being created is not asked about. Caches
   and queues are bounded.
 - **One gesture = one transaction**, one store notification, one toast (`GestureRunner`). All or
   nothing, and the outcomes stay apart. A throw rolls SQLite back and brings the store and the toast

@@ -1,4 +1,5 @@
 import type { Locale } from '../model/constants';
+import { onTheWall, type ZoneOffset } from '../workout/local-day';
 import { MESSAGES } from './catalog';
 import type { MessageKey } from './keys';
 import { type CountedWord, countedWordKey } from './plural';
@@ -38,6 +39,30 @@ const numberFormatOf = (locale: Locale): Intl.NumberFormat => {
 /** A number as the language writes it: «102,5» or «102.5». */
 export const formatNumber = (locale: Locale, value: number): string =>
   numberFormatOf(locale).format(value);
+
+const timeFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** One per locale and kind of clock. In UTC: what it is given is moved by the zone already. */
+const timeFormatOf = (locale: Locale, is24Hour: boolean): Intl.DateTimeFormat => {
+  const slot = `${locale}:${String(is24Hour)}`;
+  const cached = timeFormats.get(slot);
+  if (cached !== undefined) return cached;
+  const format = new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    hourCycle: is24Hour ? 'h23' : 'h12',
+    timeZone: 'UTC',
+  });
+  timeFormats.set(slot, format);
+  return format;
+};
+
+/** What the clock on the wall showed at a stored time, where it is `zone` ahead: «19:42» or «7:42 PM». */
+export const formatTimeOfDay = (
+  locale: Locale,
+  at: string,
+  { zone, is24Hour }: { readonly zone: ZoneOffset; readonly is24Hour: boolean },
+): string => timeFormatOf(locale, is24Hour).format(onTheWall(new Date(at), zone));
 
 /** What a parameter is in a locale. */
 export const formatParam = (locale: Locale, param: MessageParam): string => {

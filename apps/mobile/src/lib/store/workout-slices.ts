@@ -7,7 +7,7 @@ import { reuseRow, type RowsById } from './stable-rows';
 import { type TouchedRow, touchesWorkout } from './touched-rows';
 
 // The slices of the running workout, of its cards, of their sets and of its timers. They are read whole when a workout
-// begins, ends or comes back; its other gestures read back what they wrote.
+// begins, ends or comes back; its other gestures read back what they wrote, of the workout itself its one row.
 
 export type WorkoutSlices = Pick<
   AppState,
@@ -49,6 +49,9 @@ const slicesOf = (
   };
 };
 
+const workoutRow = (model: ReadModel, previous: WorkoutSlices): WorkoutSlices['runningWorkout'] =>
+  reuseRow(previous.runningWorkout, model.getRunningWorkout());
+
 const timerRow = (model: ReadModel, previous: WorkoutSlices): WorkoutSlices['currentTimer'] =>
   reuseRow(previous.currentTimer, model.getCurrentTimer());
 
@@ -56,7 +59,7 @@ const endedRestRow = (model: ReadModel, previous: WorkoutSlices): WorkoutSlices[
   reuseRow(previous.endedRest, model.getEndedRest());
 
 const runningRows = (model: ReadModel, previous: WorkoutSlices): Rows => {
-  const runningWorkout = reuseRow(previous.runningWorkout, model.getRunningWorkout());
+  const runningWorkout = workoutRow(model, previous);
   const cards = runningWorkout === null ? [] : model.getWorkoutExercises(runningWorkout.id);
   const sets = cards.length === 0 ? [] : model.getWorkoutSets(cards.map(({ id }) => id));
   return {
@@ -79,7 +82,9 @@ export const workoutSlices = (
     touched === undefined || touchesWorkout(touched)
       ? runningRows(model, previous)
       : {
-          runningWorkout: previous.runningWorkout,
+          runningWorkout: touched.some(({ table }) => table === TABLE_NAME.Workouts)
+            ? workoutRow(model, previous)
+            : previous.runningWorkout,
           cards: readAgain(model, TABLE_NAME.WorkoutExercises, previous.workoutExercises, touched),
           sets: readAgain(model, TABLE_NAME.WorkoutSets, previous.workoutSets, touched),
           currentTimer: touched.some(({ table }) => table === TABLE_NAME.CurrentTimer)

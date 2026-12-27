@@ -8,7 +8,7 @@ import { isAppActive, watchActivity } from '@/lib/runtime/watch-activity';
 const now = (): number => systemClock().getTime();
 
 /** The whole seconds from an instant to `at`, which is in ms; below zero before it. */
-export const secondsFrom = (instant: string, at: number): number =>
+const secondsFrom = (instant: string, at: number): number =>
   Math.floor((at - Date.parse(instant)) / MS_PER_SECOND);
 
 /**

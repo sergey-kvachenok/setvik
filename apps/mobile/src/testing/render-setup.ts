@@ -45,7 +45,10 @@ vi.mock('expo-router', async () => {
     Redirect: () => null,
   };
 });
-vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'ru' }] }));
+vi.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'ru' }],
+  getCalendars: vi.fn(() => [{ uses24hourClock: true }]),
+}));
 vi.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaProvider: ({ children }: { children: unknown }) => children,

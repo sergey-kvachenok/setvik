@@ -1,6 +1,7 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
 import { LOCALE, type Locale, TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
 import {
+  besideLastAction,
   DEADLIFT,
   makeCatalog,
   makeSettings,
@@ -23,6 +24,7 @@ import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
 import { seedCard, setId } from '@/testing/workout-cards';
+import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi, readWorkoutUi } from '../hooks/workout-ui-store';
 import { WorkoutScreen } from './workout-screen';
@@ -52,13 +54,14 @@ const later = () => {
   });
 };
 const said = () => find(TOAST_TEST_ID)?.textContent ?? '';
-const stored = () => [Workouts, WorkoutExercises, WorkoutSets].map((table) => app.rows(table));
+const stored = () =>
+  [Workouts, WorkoutExercises, WorkoutSets].map((table) => besideLastAction(app.rows(table)));
 const speak = (locale: Locale) => {
   app.seed({ [TABLE_NAME.UserSettings]: [makeSettings({ locale })] });
 };
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  stopPhoneTime();
   forgetWorkoutUi();
   db = failingDb(openSettingsDb());
   app = startAppHarness(makeCatalog(1, SQUAT, DEADLIFT), db);

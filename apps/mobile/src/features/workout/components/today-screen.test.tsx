@@ -7,6 +7,7 @@ import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
+import { stopPhoneTime } from '@/testing/phone-time';
 import { gesturesOn } from '@/testing/screen-gestures';
 
 import { TodayScreen } from './today-screen';
@@ -20,6 +21,7 @@ let m: Mounted;
 const { find, byTestId, tapTwice } = gesturesOn(() => document.body);
 
 beforeEach(() => {
+  stopPhoneTime();
   restartIds();
   app = startAppHarness();
   app.seed({ [TABLE_NAME.UserSettings]: [makeSettings()] });
@@ -27,6 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   m.unmount();
   app.stop();
+  vi.useRealTimers();
   vi.mocked(router.push).mockReset();
 });
 

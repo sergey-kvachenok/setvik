@@ -1,10 +1,12 @@
 import type { Command, CommandOf, PayloadOf } from '../commands/command';
 import type { ApplyResult } from '../commands/apply/apply-result';
+import { ROW_CHANGE_OP, type RowChange } from '../commands/apply/row-change';
 import type { ImplementedKind } from '../commands/payloads';
 import type { COMMAND_KIND } from '../commands/vocabulary';
 import { newSet } from '../exercise/set-editor';
 import { EMPTY_EXERCISE_SETTINGS } from '../model/exercise';
 import { groupPartOf } from '../model/group';
+import { TABLE_NAME } from '../model/row-change-tables';
 import { TEST_ID } from './ids';
 import { makeExercise } from './rows';
 
@@ -30,6 +32,14 @@ export const makeExerciseForm = (overrides: Partial<ExerciseForm> = {}): Exercis
     ...overrides,
   };
 };
+
+/** What an applied command wrote beside the last action of the workout, which every one that changes it writes. */
+export const ownChangesOf = (result: ApplyResult): readonly RowChange[] =>
+  result.ok
+    ? result.changes.filter(
+        (change) => change.table !== TABLE_NAME.Workouts || change.op !== ROW_CHANGE_OP.Update,
+      )
+    : [];
 
 /** The inverse of an applied result, or null when there is none. */
 export const inverseOf = (result: ApplyResult): Command | null =>

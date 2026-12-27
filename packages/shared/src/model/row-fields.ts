@@ -32,6 +32,14 @@ export const takenRestSchema = wholeBetweenSchema(
   NOT_A_TAKEN_REST_MESSAGE,
 );
 
+const NOT_A_PAUSE_MESSAGE = 'not_a_pause';
+
+/** The whole seconds a workout was paused, all its pauses together. */
+export const pausedSecondsSchema = wholeBetweenSchema(
+  { min: 0, max: INT32_MAX },
+  NOT_A_PAUSE_MESSAGE,
+);
+
 /** The place in a list the requirements do not bound, counted from 0. */
 export const placeSchemaOf = (error: string): z.ZodNumberFormat =>
   wholeBetweenSchema({ min: 0, max: INT32_MAX }, error);

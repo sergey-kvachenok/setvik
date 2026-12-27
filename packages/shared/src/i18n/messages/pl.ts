@@ -156,6 +156,10 @@ export const pl: Messages = {
   [MESSAGE_KEY.GroupArchivedHint]:
     'Grupa jest w archiwum: nie widać jej w bibliotece i wyszukiwaniu. Ćwiczenia otwierają się tylko do podglądu.',
   [MESSAGE_KEY.WorkoutRunning]: 'Trening trwa',
+  [MESSAGE_KEY.WorkoutPaused]: 'Wstrzymany',
+  [MESSAGE_KEY.WorkoutPausedSince]: 'od {time}',
+  [MESSAGE_KEY.WorkoutPausedSinceYesterday]: 'od wczoraj, {time}',
+  [MESSAGE_KEY.WorkoutPausedSinceDay]: 'od {day}, {time}',
   [MESSAGE_KEY.WorkoutEmpty]: 'Pusty trening',
   [MESSAGE_KEY.WorkoutUntitled]: 'Trening',
   [MESSAGE_KEY.Continue]: 'Kontynuuj',
@@ -178,6 +182,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.WorkoutFinish]: 'Zakończ trening',
   [MESSAGE_KEY.WorkoutFinishTitle]: 'Zakończyć trening?',
   [MESSAGE_KEY.WorkoutFinishDone]: 'Zrobiono {done} z {count} {sets}',
+  [MESSAGE_KEY.WorkoutFinishRunning]: 'Trwająca jeszcze seria zostanie zapisana jako {time}',
   [MESSAGE_KEY.WorkoutFinishLeft]: '{count} {notDone}',
   [MESSAGE_KEY.NotDoneOne]: 'niezrobiona',
   [MESSAGE_KEY.NotDoneFew]: 'niezrobione',
@@ -303,6 +308,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.ToastUpdateSettings]: 'Ustawienia zapisane',
   [MESSAGE_KEY.ToastGestureFailed]: 'Nie udało się, nic nie zmieniono',
   [MESSAGE_KEY.ToastWorkoutGone]: 'Trening już nie trwa, nic nie zmieniono',
+  [MESSAGE_KEY.ToastWorkoutPaused]: 'Trening jest wstrzymany. Kontynuuj go w zakładce „Dzisiaj”',
   [MESSAGE_KEY.ToastUndoFailed]: 'Nie udało się cofnąć',
   [MESSAGE_KEY.ToastThemeLater]:
     'Motyw „{theme}” pojawi się później — jego kolory nie są jeszcze zatwierdzone',

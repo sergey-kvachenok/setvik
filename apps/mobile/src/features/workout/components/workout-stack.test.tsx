@@ -15,6 +15,7 @@ import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { mount, type Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
 import { seedCard, seedSuperset, setId } from '@/testing/workout-cards';
+import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
 import { WorkoutFeed } from './workout-feed';
@@ -93,7 +94,7 @@ const dots = () =>
   byTestId(card(0)).querySelector('[aria-label*="подход"]')?.getAttribute('aria-label');
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  stopPhoneTime();
   forgetWorkoutUi();
   db = countingDb(openSettingsDb());
   app = startAppHarness(makeCatalog(1, SQUAT, DEADLIFT), db);

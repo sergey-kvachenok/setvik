@@ -42,6 +42,7 @@ export { SignBox } from './sign-box';
 export { SteadyText } from './steady-text';
 export { SmallAction } from './small-action';
 export { TapCard } from './tap-card';
+export { TileCard } from './tile-card';
 export { NoteBox } from './note-box';
 export { OneAtATimeContext, useOneAtATime } from './use-one-at-a-time';
 export { useReveal } from './use-reveal';

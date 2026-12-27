@@ -342,8 +342,8 @@ export const LAYOUT = {
   linkButton: { height: 32, side: 4, gap: 4, top: 6, bottom: 4 },
   /** The parts of «Сегодня», one under another. */
   today: { gap: 14 },
-  /** A card that is one button. */
-  tapCard: { padding: 16, gap: 12 },
+  /** A card that is one button, or has its own: `actionGap` is between them. */
+  tapCard: { padding: 16, gap: 12, actionGap: 10 },
   /** The exercises of a workout, one under another. */
   workout: {
     empty: { top: 35, side: 4, bottom: 19 },
@@ -353,8 +353,8 @@ export const LAYOUT = {
     closed: { minHeight: 60, vertical: 8, side: 14, gap: 10 },
     /**
      * The name and the dots of an exercise that is one row. `name`: the least room it has beside them, and that
-     * of a letter of its longest word, about: `podchwytem`, the widest long word of the catalog for its letters,
-     * has 10.2 for each; `dotsTop`: over the dots that stand under it.
+     * of a letter of the longest words, about: the widest words of the catalog that `least` does not cover have
+     * 10.0–10.2 for each letter, by the theme; `dotsTop`: over the dots that stand under it.
      */
     row: { gap: 10, dotsTop: 5, name: { least: 96, letter: 10 } },
     open: {

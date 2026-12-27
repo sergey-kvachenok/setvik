@@ -1,6 +1,7 @@
 import { pascalOf } from './table-shape/column-case';
 import { ROW_SCHEMAS } from './table-shape/row-schemas';
 import {
+  ON_DELETE,
   type OneWhile,
   type Reference,
   TABLE_FACTS,
@@ -54,6 +55,17 @@ export const TABLE_REFERENCES = perTable((table): readonly Reference[] => {
   const facts = TABLE_FACTS[table];
   return 'references' in facts ? facts.references : [];
 });
+
+/** The same of any table; the ones no command writes name none. */
+const referencesOf = (table: string): readonly Reference[] =>
+  (TABLE_REFERENCES as Partial<Record<string, readonly Reference[]>>)[table] ?? [];
+
+/** Whether the rows of `table` go with a row of `whole`, through however many others; so it is with itself. */
+export const isPartOf = (table: string, whole: TableName): boolean =>
+  table === whole ||
+  referencesOf(table).some(
+    ({ to, onDelete }) => onDelete === ON_DELETE.Cascade && isPartOf(to, whole),
+  );
 
 /** The fields the table has an index of, each its own, for the queries that find its rows by one. */
 export const TABLE_FOUND_BY = perTable((table): readonly string[] => {

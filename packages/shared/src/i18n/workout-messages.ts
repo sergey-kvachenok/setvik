@@ -5,6 +5,7 @@ import {
   type NumbersFrom,
   SET_TIME_MIN_SEC,
 } from '../model/exercise-constants';
+import { daysBetween } from '../workout/local-day';
 import { dayMessage } from './day-messages';
 import type { MessageRef } from './format';
 import { MESSAGE_KEY, type MessageKey } from './keys';
@@ -57,6 +58,12 @@ export const finishLeftMessage = ({ done, count }: SetsProgress): MessageRef | n
     params: { count: left, notDone: { count: left, word: NOT_DONE } },
   };
 };
+
+/** «Подход, который ещё идёт, запишется как 20:00»; `time` is written already. */
+export const finishRunningMessage = (time: string): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutFinishRunning,
+  params: { time },
+});
 
 /** A line of the sheet: «Уйдёт из идущей тренировки вместе с 2 сделанными подходами»; without any, no word of them. */
 export const leavesWorkoutMessage = (done: number): MessageRef =>
@@ -206,4 +213,19 @@ export const exerciseHistoryMessage = (workouts: number | null): MessageRef => {
     key: MESSAGE_KEY.ExerciseHistoryCount,
     params: { history, count: workouts, workouts: { count: workouts, word: WORKOUTS } },
   };
+};
+
+/** A stored time where the phone is: `time` written already (formatTimeOfDay), its day, and the day it is now. */
+export type WallTime = { readonly time: string; readonly day: string; readonly today: string };
+
+/** Since when a workout is paused: «с 19:42», «со вчера, 19:42», «с 23 дек, 19:42» (requirements 5.8). */
+export const pausedSinceMessage = ({ time, day, today }: WallTime): MessageRef => {
+  const days = daysBetween(day, today);
+  if (days === 0) return { key: MESSAGE_KEY.WorkoutPausedSince, params: { time } };
+  return days === 1
+    ? { key: MESSAGE_KEY.WorkoutPausedSinceYesterday, params: { time } }
+    : {
+        key: MESSAGE_KEY.WorkoutPausedSinceDay,
+        params: { day: dayMessage(day, today), time },
+      };
 };

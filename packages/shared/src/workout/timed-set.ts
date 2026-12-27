@@ -48,6 +48,23 @@ export const timedRunOf = (
     ? { startsAt: timer.setStartsAt, plannedSec: timeSec, timerMode }
     : null;
 
+type OfTimer = Pick<WorkoutSet, 'id' | 'timeSec'>;
+/** What of a card says how the timer times a set of it. */
+export type CardOfTimer<S extends OfTimer = OfTimer> = {
+  readonly card: Pick<WorkoutExercise, 'timerMode'>;
+  readonly sets: readonly S[];
+};
+
+/** The set of a card that the timer is of, and how it is timed; null: the timer is of a rest, or of no set of it. */
+export const timedSetOf = <S extends OfTimer>(
+  timer: CurrentTimer | null,
+  { card, sets }: CardOfTimer<S>,
+): { readonly set: S; readonly run: TimedRun } | null => {
+  const set = sets.find(({ id }) => id === timer?.setId);
+  const run = set && timedRunOf(timer, set, card);
+  return set && run ? { set, run } : null;
+};
+
 export type TimeRecorded = {
   readonly timeSec: number;
   readonly doneAt: string;
@@ -100,13 +117,20 @@ export const endsByTimerAt = (run: TimedRun): string | null =>
   run.timerMode === SET_TIMER_MODE.Planned ? plannedEndOf(run) : null;
 
 /**
+ * A set recorded as planned, done when its plan was over: by the timer in «По таймеру», and in a workout that was
+ * left while the set ran (requirements 5.8).
+ */
+export const doneAsPlanned = (run: Planned): TimeRecorded => ({
+  timeSec: run.plannedSec,
+  doneAt: plannedEndOf(run),
+});
+
+/**
  * What the timer recorded by itself, seen at `at`: in «По таймеру» the planned time, done at 0 however late
  * that is seen. Null: the set runs on.
  */
-export const endedByTimer = (run: TimedRun, at: string): TimeRecorded | null => {
-  const doneAt = endsByTimerAt(run);
-  return doneAt !== null && isPlanOver(run, at) ? { timeSec: run.plannedSec, doneAt } : null;
-};
+export const endedByTimer = (run: TimedRun, at: string): TimeRecorded | null =>
+  endsByTimerAt(run) !== null && isPlanOver(run, at) ? doneAsPlanned(run) : null;
 
 /** «Стоп» at `at`: the real time, unless the timer had ended the set before the tap. */
 export const endedByStop = (run: TimedRun, at: string): TimedEnd => {

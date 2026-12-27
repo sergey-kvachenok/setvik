@@ -1,23 +1,31 @@
-import { finishDoneMessage, finishLeftMessage, MESSAGE_KEY } from '@tally/shared/i18n';
+import {
+  finishDoneMessage,
+  finishLeftMessage,
+  finishRunningMessage,
+  MESSAGE_KEY,
+} from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID } from '@tally/shared/model';
 
 import { ConfirmSheet, ICON } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
+import { formatMinutesSeconds } from '@/lib/number-entry/minutes-seconds';
 import { useAppStore } from '@/lib/store/use-app-store';
 
 import { readWorkoutProgress } from '../lib/read-workout';
 
 type Props = {
+  /** The time a set that still runs is recorded with, in seconds; null: none is. */
+  readonly leftSec: number | null;
   readonly onCancel: () => void;
   readonly onFinish: () => void;
 };
 
 /** What will happen to the workout, as it is now: a set may end by its timer under the sheet (requirements 5.5). */
-export const FinishSheet = ({ onCancel, onFinish }: Props) => {
+export const FinishSheet = ({ leftSec, onCancel, onFinish }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
-  const done = useAppStore((state) => readWorkoutProgress(state).done);
+  const done = useAppStore((state) => readWorkoutProgress(state).done) + (leftSec === null ? 0 : 1);
   const count = useAppStore((state) => readWorkoutProgress(state).count);
   const left = finishLeftMessage({ done, count });
   return (
@@ -27,6 +35,14 @@ export const FinishSheet = ({ onCancel, onFinish }: Props) => {
       lines={[
         { icon: ICON.Check, text: format(finishDoneMessage({ done, count })) },
         ...(left === null ? [] : [{ icon: ICON.Close, text: format(left) }]),
+        ...(leftSec === null
+          ? []
+          : [
+              {
+                icon: ICON.Stopwatch,
+                text: format(finishRunningMessage(formatMinutesSeconds(leftSec))),
+              },
+            ]),
         { icon: ICON.History, text: t(MESSAGE_KEY.WorkoutFinishHistory) },
       ]}
       cancelLabel={t(MESSAGE_KEY.Cancel)}

@@ -157,6 +157,10 @@ export const MESSAGE_KEY = {
   GroupArchivedHint: 'group.archivedHint',
   // «Сегодня» and the running workout (requirements 5.1, 5.2), and the sheet that adds an exercise (5.5).
   WorkoutRunning: 'workout.running',
+  WorkoutPaused: 'workout.paused',
+  WorkoutPausedSince: 'workout.pausedSince',
+  WorkoutPausedSinceYesterday: 'workout.pausedSince.yesterday',
+  WorkoutPausedSinceDay: 'workout.pausedSince.day',
   WorkoutEmpty: 'workout.empty',
   WorkoutUntitled: 'workout.untitled',
   Continue: 'action.continue',
@@ -179,6 +183,7 @@ export const MESSAGE_KEY = {
   WorkoutFinish: 'workout.finish',
   WorkoutFinishTitle: 'workout.finishTitle',
   WorkoutFinishDone: 'workout.finishDone',
+  WorkoutFinishRunning: 'workout.finish.running',
   WorkoutFinishLeft: 'workout.finishLeft',
   NotDoneOne: 'plural.notDone.one',
   NotDoneFew: 'plural.notDone.few',
@@ -306,6 +311,7 @@ export const MESSAGE_KEY = {
   ToastUpdateSettings: 'toast.updateSettings',
   ToastGestureFailed: 'toast.gestureFailed',
   ToastWorkoutGone: 'toast.workoutGone',
+  ToastWorkoutPaused: 'toast.workoutPaused',
   ToastUndoFailed: 'toast.undoFailed',
   // A choice or a typed number that was refused: nothing changed.
   ToastThemeLater: 'toast.themeLater',

@@ -16,6 +16,7 @@ import {
   makeWorkoutExercise,
   makeWorkoutSet,
   type MemoryModel,
+  ownChangesOf,
   roundTrip,
   SQUAT,
   TEST_ID,
@@ -368,7 +369,7 @@ describe('the exercises in another order', () => {
     makeCommand(COMMAND_KIND.OrderWorkoutExercises, { workoutId, order: [...cards] });
   /** The cards that a command wrote, each with its new place, and any other row by its table. */
   const written = (model: MemoryModel, cards: readonly string[]) =>
-    run(model, order(cards)).changes.map((change) =>
+    ownChangesOf(run(model, order(cards))).map((change) =>
       change.table === WorkoutExercises && change.op === 'upsert'
         ? [change.id, change.row.position]
         : change.table,

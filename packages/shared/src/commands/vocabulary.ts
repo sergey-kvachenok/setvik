@@ -20,6 +20,7 @@ export const COMMAND_KIND = {
   UnarchiveGroup: 'UnarchiveGroup',
   OrderGroups: 'OrderGroups',
   StartWorkout: 'StartWorkout',
+  ResumeWorkout: 'ResumeWorkout',
   FinishWorkout: 'FinishWorkout',
   CancelWorkout: 'CancelWorkout',
   RestoreWorkout: 'RestoreWorkout',

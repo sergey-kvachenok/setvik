@@ -9,7 +9,7 @@ import { NO_REST_BEFORE, type WorkoutExercise, type WorkoutSet } from '../model/
 import { hasSetToDo, setsOnDone, withChangedSets } from './card-sets';
 import { restAfter } from './rest';
 import { type Block, isRoundOver, isSuperset } from './superset';
-import { canBeStarted, endsByTimerAt, setBegun, timedRunOf } from './timed-set';
+import { canBeStarted, doneAsPlanned, endsByTimerAt, setBegun, timedSetOf } from './timed-set';
 import { openingSet } from './turns';
 
 // How «По таймеру» goes on by itself (requirements 5.4): what follows the end of a set and of a rest. The
@@ -94,9 +94,8 @@ export const timerAfterSet = (
 export const nextZeroAt = (timer: CurrentTimer | null, of: TimedCard): string | null => {
   // At the end of an ordinary rest too the chain is over: nothing brings it back but «Старт».
   if (isRestTimer(timer)) return timer.goesOn ? timer.restEndsAt : null;
-  const set = of.sets.find(({ id }) => id === timer?.setId);
-  const run = set && timedRunOf(timer, set, of.card);
-  return run ? endsByTimerAt(run) : null;
+  const timed = timedSetOf(timer, of);
+  return timed && endsByTimerAt(timed.run);
 };
 
 /** What a chain has come to: the sets as they are then, and the timer that runs then. */
@@ -105,22 +104,23 @@ export type ChainStep = {
   readonly sets: readonly WorkoutSet[];
 };
 
-/** What follows by itself at the 0 of the timer; null: nothing does. */
+/** What follows by itself at the 0 of the timer, and when that is; null: nothing does. */
 export const stepOfChain = (
   timer: CurrentTimer,
   of: TimedCard,
   rules: RestRules,
-): ChainStep | null => {
+): (ChainStep & { readonly at: string }) | null => {
   if (isRestTimer(timer)) {
     const next = setLedTo(timer, of);
-    return next && { timer: setInChain(next.id, timer.restEndsAt), sets: of.sets };
+    const at = timer.restEndsAt;
+    return next && { timer: setInChain(next.id, at), sets: of.sets, at };
   }
-  const set = of.sets.find(({ id }) => id === timer.setId);
-  const run = set && timedRunOf(timer, set, of.card);
-  const doneAt = run && endsByTimerAt(run);
-  if (!set || !run || !doneAt) return null;
-  const done = { ...NO_REST_BEFORE, doneAt, timeSec: run.plannedSec };
+  const timed = timedSetOf(timer, of);
+  const doneAt = timed && endsByTimerAt(timed.run);
+  if (timed === null || doneAt === null) return null;
+  const { set, run } = timed;
+  const done = { ...NO_REST_BEFORE, ...doneAsPlanned(run) };
   const sets = withChangedSets(of.sets, setsOnDone(of.card, of.sets, set, done));
   const over = { setId: set.id, doneAt, goesOn: timer.goesOn };
-  return { timer: timerAfterSet(over, { ...of, sets }, rules), sets };
+  return { timer: timerAfterSet(over, { ...of, sets }, rules), sets, at: doneAt };
 };

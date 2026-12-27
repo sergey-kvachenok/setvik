@@ -10,6 +10,7 @@ import {
   ONLY_ROW,
   snakeOf,
   TABLE_NAME,
+  type RunningWorkout,
   type TableName,
 } from '@tally/shared/model';
 import { PAST_SET, type PastSet } from '@tally/shared/workout';
@@ -83,11 +84,11 @@ const aboutExercise = <T extends ExerciseTable>(
 };
 
 /** The running workout: the table's partial unique index refuses another. */
-const runningWorkout = (db: LocalDb): TableRow[typeof TABLE_NAME.Workouts] | null => {
+const runningWorkout = (db: LocalDb): RunningWorkout | null => {
   const [row] = db.all(`SELECT * FROM ${TABLE_NAME.Workouts} ${WHERE_RUNNING}`);
   return row === undefined
     ? null
-    : (fromSqlRow(TABLE_NAME.Workouts, row) as unknown as TableRow[typeof TABLE_NAME.Workouts]);
+    : (fromSqlRow(TABLE_NAME.Workouts, row) as unknown as RunningWorkout);
 };
 
 /** Asks of the exercise's own cards, each by the key of its workout; no row of the history is read out. */

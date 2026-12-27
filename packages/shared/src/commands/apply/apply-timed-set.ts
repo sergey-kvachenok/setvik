@@ -64,24 +64,32 @@ const settled = (
   return setDone(model, found, { doneAt: end.doneAt, timeSec: end.timeSec, goesOn });
 };
 
-/** «Стоп», and «По таймеру» at 0 however late that is seen: `endedAt` is when, not what is recorded. */
+/**
+ * «Стоп», and «По таймеру» at 0 however late that is seen: `endedAt` is when, not what is recorded. What the
+ * timer ended is an action at its 0.
+ */
 export const applyEndTimedSet: Applier<typeof COMMAND_KIND.EndTimedSet> = (model, command) => {
   const { id, endedAt } = command.payload;
   const found = changeableSetOf(model, id);
   if (!found.ok) return found;
   const run = timedRunOf(model.getCurrentTimer(), found.set, found.card);
   if (run === null) return refuse(REFUSAL_REASON.TimedSetNotFound);
-  return settled(model, found, {
+  const byTimer = endedByTimer(run, endedAt);
+  const result = settled(model, found, {
     end: endedByStop(run, endedAt),
-    byItself: endedByTimer(run, endedAt) !== null,
+    byItself: byTimer !== null,
   });
+  return result.ok && byTimer !== null ? { ...result, actionAt: byTimer.doneAt } : result;
 };
 
-/** The timer of a set goes, and nothing is recorded: its signals broke off while the app was closed. */
+/**
+ * The timer of a set goes, and nothing is recorded: its signals broke off while the app was closed. The app says
+ * so by itself, so it is no action of the user.
+ */
 export const applyDropTimedSet: Applier<typeof COMMAND_KIND.DropTimedSet> = (model, command) => {
   const timer = model.getCurrentTimer();
   return isSetTimer(timer) && timer.setId === command.payload.id
-    ? applied(currentTimerRemoved(model))
+    ? { ...applied(currentTimerRemoved(model)), actionAt: null }
     : refuse(REFUSAL_REASON.TimedSetNotFound);
 };
 

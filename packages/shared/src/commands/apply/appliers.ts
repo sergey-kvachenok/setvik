@@ -28,6 +28,7 @@ import {
   applyEndTimedSet,
   applyStartTimedSet,
 } from './apply-timed-set';
+import { applyResumeWorkout } from './apply-resume-workout';
 import { applyUpdateSettings } from './apply-update-settings';
 import {
   applyAddWorkoutExercise,
@@ -69,6 +70,7 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.UnarchiveGroup]: applyUnarchiveGroup,
   [COMMAND_KIND.OrderGroups]: applyOrderGroups,
   [COMMAND_KIND.StartWorkout]: applyStartWorkout,
+  [COMMAND_KIND.ResumeWorkout]: applyResumeWorkout,
   [COMMAND_KIND.FinishWorkout]: applyFinishWorkout,
   [COMMAND_KIND.CancelWorkout]: applyCancelWorkout,
   [COMMAND_KIND.RestoreWorkout]: applyRestoreWorkout,

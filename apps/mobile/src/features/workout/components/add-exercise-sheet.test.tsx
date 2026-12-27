@@ -32,6 +32,7 @@ import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
+import { stopPhoneTime } from '@/testing/phone-time';
 import { gesturesOn } from '@/testing/screen-gestures';
 
 import { WorkoutScreen } from './workout-screen';
@@ -64,6 +65,7 @@ const GROUPS = group('');
 const shownIds = () => all(OFFERED).map(({ dataset }) => dataset.testid?.slice(OFFERED.length));
 
 beforeEach(() => {
+  stopPhoneTime();
   restartIds();
   disk = failingDb(openSettingsDb());
   app = startAppHarness(makeCatalog(1, SQUAT, DEADLIFT, PLANK, ARCHIVED), disk);
@@ -205,7 +207,6 @@ it('an exercise with a time starts with the times it has in the library', () => 
 });
 
 it('the card keeps its unit and its step when the exercise changes in the library', () => {
-  vi.useFakeTimers();
   tap(FoldAll);
   tap(offered(PAUSED.id));
   act(() => {

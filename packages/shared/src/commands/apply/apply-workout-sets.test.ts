@@ -12,6 +12,7 @@ import {
   makeWorkoutExercise,
   makeWorkoutSet,
   type MemoryModel,
+  ownChangesOf,
   roundTrip,
   TEST_ID,
   TEST_NOW,
@@ -52,7 +53,7 @@ describe('EditWorkoutSet', () => {
   it('changes the numbers of that set only', () => {
     const model = withSets({}, {}, {});
     const result = model.execute(edit(0, { weight: 112.5 }));
-    expect(result.ok && result.changes).toHaveLength(1);
+    expect(ownChangesOf(result)).toHaveLength(1);
     expect(numbersOf(model)).toEqual([
       [112.5, 5],
       [102.5, 5],
@@ -93,7 +94,7 @@ describe('EditWorkoutSet', () => {
   it('corrects a done set: it stays done since the same time, and no other set changes', () => {
     const model = withSets({ doneAt: TEST_NOW }, { reps: null }, {});
     const result = model.execute(edit(0, { reps: 4 }));
-    expect(result.ok && result.changes).toHaveLength(1);
+    expect(ownChangesOf(result)).toHaveLength(1);
     expect(model.getWorkoutSets([TEST_ID.WorkoutExercise])).toMatchObject([
       { weight: 102.5, reps: 4, doneAt: TEST_NOW },
       { reps: null, doneAt: null },
@@ -118,7 +119,7 @@ describe('CompleteWorkoutSet', () => {
   it('records the time and leaves the numbers and the other sets', () => {
     const model = withSets({ weight: 112.5 }, {});
     const result = model.execute(complete(0));
-    expect(result.ok && result.changes).toHaveLength(1);
+    expect(ownChangesOf(result)).toHaveLength(1);
     expect(model.getWorkoutSets([TEST_ID.WorkoutExercise])).toMatchObject([
       { weight: 112.5, reps: 5, doneAt: '2026-01-05T10:01:00.000Z' },
       { weight: 102.5, reps: 5, doneAt: null },
@@ -135,7 +136,7 @@ describe('CompleteWorkoutSet', () => {
       { weight: null, reps: null },
     );
     const result = model.execute(complete(1));
-    expect(result.ok && result.changes).toHaveLength(4);
+    expect(ownChangesOf(result)).toHaveLength(4);
     expect(numbersOf(model)).toEqual([
       [null, null],
       [60, 3],
@@ -200,7 +201,7 @@ describe('AddWorkoutSet', () => {
   it('puts a set to be done at the end, with the numbers of the last', () => {
     const model = withSets({}, { weight: 90, reps: null, doneAt: TEST_NOW });
     const result = model.execute(addOne());
-    expect(result.ok && result.changes).toHaveLength(1);
+    expect(ownChangesOf(result)).toHaveLength(1);
     expect(placesOf(model)).toEqual(inPlaces(0, 1, 9));
     expect(model.getWorkoutSet(testUuid(309))).toMatchObject({
       weight: 90,
@@ -233,7 +234,7 @@ describe('DeleteWorkoutSet', () => {
   it('takes the set out, a done one too, and the later ones close up', () => {
     const model = withSets({}, { doneAt: TEST_NOW }, {}, {});
     const result = model.execute(remove(1));
-    expect(result.ok && result.changes).toHaveLength(3);
+    expect(ownChangesOf(result)).toHaveLength(3);
     expect(placesOf(model)).toEqual(inPlaces(0, 2, 3));
   });
 

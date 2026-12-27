@@ -20,6 +20,8 @@ export const REFUSAL_REASON = {
   WorkoutNotFound: 'workout_not_found',
   WorkoutFinished: 'workout_finished',
   WorkoutExists: 'workout_exists',
+  /** It waits for «Продолжить», «Завершить» or «Отменить тренировку». */
+  WorkoutPaused: 'workout_paused',
   /** Without a done set a workout does not go to the history. */
   WorkoutNothingDone: 'workout_nothing_done',
   WorkoutCardExists: 'workout_card_exists',

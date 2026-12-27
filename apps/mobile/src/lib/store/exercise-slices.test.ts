@@ -233,8 +233,8 @@ describe('the exercises in the store', () => {
     expect(statementsOf(40)).toEqual(few);
     expect(few).toMatchObject({
       deleting: {
-        // Describe and apply share one read; then the writer's, the point update's.
-        [`select ${TABLE_NAME.Exercises}`]: 3,
+        // Describe and apply share one read; then the writer's, of several rows only, and the point update's.
+        [`select ${TABLE_NAME.Exercises}`]: 2,
         [`select ${TABLE_NAME.ExerciseSets}`]: 3,
         [`delete ${TABLE_NAME.Exercises}`]: 1,
         [`delete ${TABLE_NAME.ExerciseSets}`]: 1,
@@ -309,8 +309,8 @@ describe('the exercises in the store', () => {
     const few = statementsOf(2);
     expect(statementsOf(40)).toEqual(few);
     expect(few).toMatchObject({
-      // The applier's read, the writer's, the point update's.
-      [`select ${TABLE_NAME.Exercises}`]: 3,
+      // The applier's read, the writer's, of several rows only, the point update's.
+      [`select ${TABLE_NAME.Exercises}`]: 2,
       [`select ${TABLE_NAME.ExerciseSets}`]: 3,
       [`insert ${TABLE_NAME.Exercises}`]: 1,
       [`insert ${TABLE_NAME.ExerciseSets}`]: 1,
