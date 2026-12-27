@@ -65,10 +65,18 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
 - **«Стоп», 0 and the switch past the plan end a set by the same rules** (`packages/shared/src/workout/timed-set.ts`),
   and the screen goes on as after «Готово» (`followEnd`, `apps/mobile/src/features/workout/hooks/follow-end.ts`).
   A set that is not recorded stays open. «Стоп» ends the set even when a number that is typed in it is refused.
-- **One place waits for 0** (`useTimedSetZero`, `apps/mobile/src/features/workout/hooks/use-timed-set-zero.ts`),
-  whichever screen is open. It asks the clock again as the app comes back to the foreground and as it is opened,
-  and the set is written as done at 0 however late that is. A write that failed is said, and is tried again when
-  the app is next in front. The turn passes to the next set though another exercise is open, as in the prototype.
+- **«По таймеру» goes on by itself one step at a time** (requirements 5.4; what follows what:
+  `packages/shared/src/workout/timer-chain.ts`). One place waits for the 0 of the timer that runs and writes
+  what follows it (`useTimerZero`, `apps/mobile/src/features/workout/hooks/use-timer-zero.ts`), whichever screen
+  is open. Each write brings the next 0, so an app opened after an hour goes through the same steps as one that
+  was in front, and records the same times. A write that failed is said, and is tried again when the app is next
+  in front. The set that begins opens though another exercise is open.
+- **Only a 0 that nobody saw is asked about.** One that passed while the app was not in front counts
+  when its signal came, which the phone's own code says (below). It came: the set is recorded as of 0.
+  It did not: the set that ran is still to be done (`DropTimedSet`), and a rest whose next set did not
+  start is an ordinary one that is over. While it may still come, the timer stays at 0:00 and nothing
+  is written. The answer is never copied into a row, and without one no set is made up. A set in
+  «До остановки» asks nothing: only «Стоп» ends it.
 - **The screen scrolls only when the open set changes, or moves as the sets are spread out or stacked,
   and is not wholly visible then**, and at once when the phone asks for less motion; a changed number, or
   the screen being opened, moves nothing.
@@ -101,14 +109,14 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   stays at the set that runs; the command refuses it, and the reason is what is said (`REFUSED_TEXT`,
   `apps/mobile/src/lib/store/toast-message.ts`).
 - **The bar of the rest stands under the scrolled exercises, not over them** (`RestBar`,
-  `apps/mobile/src/features/workout/components/rest-bar.tsx`), so it covers no control of theirs. A second
-  renders only what it changes (`RunningRest`, beside it). TalkBack reads the time when it is asked and is
-  not told of each second.
+  `apps/mobile/src/features/workout/components/rest-bar.tsx`), so it covers no control of theirs. A
+  second renders only what it changes (`RunningRest`, beside it). It says «Следующий подход через»
+  exactly when the next set would begin by itself, and never that such a rest is over: until its end is
+  written it stays at 0:00. TalkBack reads the time when it is asked and is not told of each second.
 - **On Android the app's own native code plays the signals** of requirements 5.4, vibration and
   sound, with alarm usage (`apps/mobile/modules/timer-signal`; how each signal feels and sounds:
   `SignalPlayer.kt` there, after the prototype). They are never left to a notification channel, which the
   system mutes ("What the device showed", below). They ask for no audio focus, so the user's music goes on.
-  The three short and the long one of a timed set are one pattern started before the set, not four alarms.
   iOS has none of it yet: there no signal comes, the example of the settings included, and nothing else
   changes. How the forgotten-workout question of 5.8 is delivered is settled in step 8.
 - **The lock-screen card** (requirements 5.7) is the Android persistent notification first; the iOS
@@ -123,35 +131,54 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
 - **Steppers are action-sized** (`TOUCH.actionDp`) like every button of the set editor
   (decision of the author): the touch zone is that size; the button is drawn as in the prototype.
 
-## How the end of a rest is signalled
+## How the signals of a timer are played
 
-- **The foreground service starts the signal, and no alarm does** (`RestSignalService.kt`). It keeps the
-  processor awake and counts the rest down itself. Android gives exact alarms only with a permission that is
+- **The phone is told at once of all that will come by itself**: every signal with its moment, and what
+  the line says from when, to the end of the exercise (`timerPlan`,
+  `packages/shared/src/workout/timer-signals.ts`). It walks the steps that the commands write, so there
+  is one description of the chain. The native code knows no set, no rest and no mode: only moments and
+  three names. The longest exercise is a list of a few hundred.
+- **The foreground service starts the signals, and no alarm does** (`TimerSignalService.kt`). It keeps the
+  processor awake and counts the time down itself. Android gives exact alarms only with a permission that is
   off by default, and the app never asks for it; the exact alarm that needs none lives in the process as the
-  service does and waits in deep idle, so it would add nothing. Once the signal has played the service
+  service does and waits in deep idle, so it would add nothing. Once the last signal has played the service
   is gone and nothing keeps the processor awake.
 - **Its type is `specialUse`.** The other types do not fit: `shortService` ends after about three minutes and
   may not sound in the background from Android 17; `health` asks for a permission to a sensor or to
   activity, `mediaPlayback` is for media the user plays, `systemExempted` needs the exact alarms.
   Google Play reviews this type: the reason is in the manifest of the module, and the Play Console asks for a
   description and a video before the first release there.
-- **Android starts the service again after it killed the process**, with the rest it was told, and the signal
-  comes on time if the service is back by then; Android decides when (measured below). What the user stops in
-  the system's list of active apps is stopped with its signal until the app is opened.
-- **Late is silent.** A signal that could come only more than `LATE_MS` after the end does not come. Neither
-  does one for a rest that was over when the phone was first told of it: a start of the app, or an
-  «Отменить» that brings it back. «−15 с» that ends a rest signals at once, as in the prototype.
-- **One place tells the native code of the rest** (`useRestSignal`,
-  `apps/mobile/src/features/workout/hooks/use-rest-signal.ts`), whichever screen is open. It follows the
-  store, which has only what was written, so a gesture that rolled back changes no signal, and until the rows
-  are read it says nothing. A failure of the native code fails no gesture; it is reported.
-  What was told last wins at once: an end that comes due while a stop or another rest is on its way does not
-  sound and leaves no line (`RestSignalService.kt`).
-- **Until step 18 a quiet line stands among the notifications** (owner, 26 Dec 2026): the exercise with the time
-  running down, and «Отдых окончен» after the end. It has no buttons and no sound, a tap opens the workout, and
-  it goes with the rest. It is a makeshift that Android's service needs: neither the requirements nor the
-  prototype have it, and the card of step 18 takes its place.
-- **The notifications are asked for once, as the first rest begins.** Refused, only the line is missing.
+- **The service keeps the list in a file of its own** (`TimerStore.kt`) and is `START_STICKY`: Android
+  starts it again about a second after it killed the process, and it goes on from the file. Android
+  also offers to hand back what a service was started with, and then waits twice as long as the oldest
+  of those starts is old (`ActiveServices.scheduleServiceRestartLocked` in its source; measured below):
+  the app killed at 1:40 of a rest of 3:00 would be back at 5:00. A file that is cut or of another
+  build is reported and thrown away, and no signal comes of it. The file and the next one are not the
+  user's data and not in a backup. What the user stops in the system's list of active apps stays
+  stopped, with its signals, until the app is opened.
+- **It remembers the last moment it signalled**, but for the short ones: the time that signal was told for, not
+  the one it came at, so the app compares it with the times of its rows exactly. A signal that did not begin to
+  play is not remembered. A clock set back forgets it.
+- **Late is silent.** A signal that could come only more than `LATE_MS` after its moment does not come,
+  and neither does any after it: the chain broke off there. A short one has half a second. Of several that are due at once the newest
+  is played. The app never has a signal played that passed before the phone was told of the timer:
+  after a start of the app, or an «Отменить» that brings it back. «−15 с» that ends a rest signals at
+  once, as in the prototype.
+- **One place tells the native code of the timer** (`useTimerSignals`,
+  `apps/mobile/src/features/workout/hooks/use-timer-signals.ts`), whichever screen is open. It follows the
+  store, which has only what was written, so a gesture that rolled back changes no signal. Until the rows
+  are read, and while a 0 waits to be written, it says nothing, so a start of the app puts no old list over
+  the one that plays. A failure of the native code fails no gesture; it is reported.
+- **The app and the service meet at each 0.** The app may write it and tell the next list before the
+  service has played its signal. So the new list still has the signal that has just come
+  (`signalsToTell`, `apps/mobile/src/features/workout/lib/signals-to-tell.ts`), the service leaves out
+  what came already, and a new list never cuts what sounds. What was told last wins at once: after
+  «Стоп» or «Начать подход» of an ordinary rest nothing comes and no line is left.
+- **Until step 18 a quiet line stands among the notifications** (owner, 26 Dec 2026): what the screen
+  says, with the time, and «Отдых окончен» after the end of a rest. It has no buttons and no sound, a
+  tap opens the workout, and it goes with the timer. It is a makeshift that Android's service needs:
+  neither the requirements nor the prototype have it, and the card of step 18 takes its place.
+- **The notifications are asked for once, as the first timer begins.** Refused, only the line is missing.
 
 ## What the device showed
 
@@ -188,3 +215,27 @@ vibration or the sound began within 20 ms after that.
 | «Начать подход» within 250 ms around the end, 24 times | No line, no service and no wake lock left. With the main thread held up on purpose, 4 of 4 were left clean; before the fix 4 of 4 left the line |
 | Stopped as in the system's list of active apps         | No signal and no line until the app was opened again; then the rest went on and signalled                                                       |
 | Tap on the line, the app killed                        | The app opened at the workout, with no signal for the rest that was over                                                                        |
+
+The rest of 3:00 of 6a, killed at a real length, was not measured then. With the service handed back by Android
+it would have signalled minutes late ("How the signals of a timer are played").
+
+Step 6b, 27 Dec 2026: release builds on the same emulator; in the first row the vibrator's own log also had
+each signal once. The chain is 3 × 0:20 with a rest of 0:15, 15 signals, at 2, 3, 4, 5, 25, 37, 38, 39, 40, 60, 72,
+73, 74, 75 and 95 s after «Старт»; every moment was exactly that.
+
+| Question                                                                | What was seen                                                                                                                    |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| The chain with the app in front                                         | 0–4 ms late; the line and the bar changed with each step                                                                         |
+| App swiped away, screen off, process killed at 0:26                     | Back after about 1 s; all 15 signals once, 0–16 ms late; opened afterwards, the three sets were done and nothing signalled again |
+| Notifications refused, sound chosen, swiped away, screen off            | 0–14 ms late, no line                                                                                                            |
+| Phone restarted in the first rest, opened after its end                 | No signal; set 1 done, the rest over, set 2 waited for «Старт»                                                                   |
+| Phone restarted in a set of 2:00, opened before its end                 | The set went on, its end signalled 64 ms late, and the chain ran to its last set                                                 |
+| Rest of 3:00, process killed at about 1:35, swiped away, screen off     | Back after 2.6 s; the end 17 ms late                                                                                             |
+| Stopped as in the system's list in a set, opened 4 s after its 0        | 0:00 until 10 s had passed, then the set was to be done; no signal                                                               |
+| «Начать подход» within about 0.2 s around the 0 of a rest, 26 times     | One start each time and no signal twice; none left out                                                                           |
+| 50 sets of 0:05 with a rest of 0:05                                     | 250 signals told in 27 ms; each 0 written in 9–54 ms, the ones passed while the app was away one after another                   |
+| 12 such sets in forced deep idle, app away, screen off                  | 60 signals at most 8 ms late; no service, line or wake lock left, and all sets done when it was opened                           |
+| «До остановки» tapped in a rest that leads on; a set in it              | The bar became «Отдых · …» at once, one ordinary end and no next set; the set signalled its plan once and counted on             |
+| The sheet of the finish opened over a set                               | The set was recorded under it, an ordinary rest followed and signalled its end, and no set began                                 |
+| Font at 200%, Russian                                                   | The bar and the switch wrap; taps 9 px from the border between the two options choose each its own                               |
+| A file of the service cut in half (a build made for it), process killed | No crash and no signal; reported                                                                                                 |

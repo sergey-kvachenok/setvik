@@ -828,6 +828,15 @@ const workoutStates = (words) => [
     hides: [StartTimer],
   },
   {
+    // The rest in «По таймеру»: the bar says that the next set begins by itself.
+    state: 'workout-timed-rest',
+    workout: PREVIEW_WORKOUT.TimedResting,
+    shows: [RestTime],
+    text: /^(1:00|0:5\d)$/,
+    exists: [RestOpen, RestEnd, StartTimer, TimerMode],
+    hides: [Locked],
+  },
+  {
     // Another exercise waits for that set.
     state: 'workout-timed-locked',
     workout: PREVIEW_WORKOUT.TimedOver,
