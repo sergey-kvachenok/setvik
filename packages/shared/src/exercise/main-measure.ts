@@ -1,6 +1,11 @@
 import { DISTANCE_UNIT, WEIGHT_UNIT } from '../model/constants';
 import type { SetValues } from '../model/exercise';
-import { EXERCISE_TYPE, type ExerciseType } from '../model/exercise-constants';
+import {
+  EXERCISE_TYPE,
+  type ExerciseType,
+  MEASURE,
+  type MeasureName,
+} from '../model/exercise-constants';
 import { exactDistance, exactWeight } from './convert-measure';
 import { type Recording, type SetField, setFieldsOf } from './exercise-type';
 
@@ -36,12 +41,22 @@ type Measure = {
   readonly of: (set: Measured) => number | null;
 };
 
-const MAIN_MEASURE: Readonly<Record<ExerciseType, Measure>> = {
-  [EXERCISE_TYPE.WeightReps]: { needs: ['weight', 'reps'], of: oneRepMax },
-  [EXERCISE_TYPE.Bodyweight]: { needs: ['reps'], of: ({ reps }) => reps },
-  [EXERCISE_TYPE.Time]: { needs: ['timeSec'], of: ({ timeSec }) => timeSec },
-  [EXERCISE_TYPE.Cardio]: { needs: ['distance'], of: kilometres },
+const MEASURES: Readonly<Record<MeasureName, Measure>> = {
+  [MEASURE.EstimatedMaximum]: { needs: ['weight', 'reps'], of: oneRepMax },
+  [MEASURE.SetReps]: { needs: ['reps'], of: ({ reps }) => reps },
+  [MEASURE.LongestSet]: { needs: ['timeSec'], of: ({ timeSec }) => timeSec },
+  [MEASURE.Distance]: { needs: ['distance'], of: kilometres },
 };
+
+const MAIN_MEASURE: Readonly<Record<ExerciseType, MeasureName>> = {
+  [EXERCISE_TYPE.WeightReps]: MEASURE.EstimatedMaximum,
+  [EXERCISE_TYPE.Bodyweight]: MEASURE.SetReps,
+  [EXERCISE_TYPE.Time]: MEASURE.LongestSet,
+  [EXERCISE_TYPE.Cardio]: MEASURE.Distance,
+};
+
+/** Which measure is the main one of a type; its name in words: bestTimeMessage. */
+export const mainMeasureNameOf = (type: ExerciseType): MeasureName => MAIN_MEASURE[type];
 
 /**
  * How strong a set is by the main measure of the exercise, exact and in one unit for every set, so any two
@@ -49,7 +64,7 @@ const MAIN_MEASURE: Readonly<Record<ExerciseType, Measure>> = {
  * distance); such a set does not count (requirements 7.3 «Пустые значения не считаются»).
  */
 export const mainMeasureOf = (exercise: Recording, set: Measured): number | null => {
-  const { needs, of } = MAIN_MEASURE[exercise.type];
+  const { needs, of } = MEASURES[mainMeasureNameOf(exercise.type)];
   const recorded = setFieldsOf(exercise);
   return needs.every((field) => recorded.includes(field)) ? of(set) : null;
 };

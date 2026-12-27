@@ -1,4 +1,4 @@
-import { stepInUse } from '@tally/shared/exercise';
+import { mainMeasureNameOf, stepInUse } from '@tally/shared/exercise';
 import {
   bestTimeMessage,
   MESSAGE_KEY,
@@ -98,7 +98,7 @@ export const NumberChoice = ({ card, onTake }: Props) => {
         </UiText>
       )}
       <UiText size="caption" tone="textSecondary" style={{ marginBottom: numbers.hintBottom }}>
-        {format(bestTimeMessage(card.type))}
+        {format(bestTimeMessage(mainMeasureNameOf(card.type)))}
       </UiText>
     </View>
   );

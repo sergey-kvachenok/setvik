@@ -1,3 +1,4 @@
+import { mainMeasureNameOf } from '../exercise/main-measure';
 import { describe, expect, it } from 'vitest';
 
 import { formatParam } from './format';
@@ -187,7 +188,7 @@ it.each([
   ['time', 'самый долгий подход'],
   ['cardio', 'дистанция'],
 ] as const)('the best time of %s is by its main measure', (type, measure) => {
-  expect(formatParam('ru', bestTimeMessage(type))).toBe(
+  expect(formatParam('ru', bestTimeMessage(mainMeasureNameOf(type)))).toBe(
     `Лучший раз — тренировка с лучшим подходом (${measure})`,
   );
 });

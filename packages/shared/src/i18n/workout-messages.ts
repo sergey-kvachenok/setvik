@@ -1,6 +1,6 @@
 import {
-  EXERCISE_TYPE,
-  type ExerciseType,
+  MEASURE,
+  type MeasureName,
   NUMBERS_FROM,
   type NumbersFrom,
   SET_TIME_MIN_SEC,
@@ -16,12 +16,12 @@ const NUMBERS_FROM_TEXT: Readonly<Record<NumbersFrom, MessageKey>> = {
   [NUMBERS_FROM.Best]: MESSAGE_KEY.WorkoutNumbersBest,
 };
 
-/** What the main measure of an exercise (mainMeasureOf) is called, by its type. */
-const BEST_BY: Readonly<Record<ExerciseType, MessageKey>> = {
-  [EXERCISE_TYPE.WeightReps]: MESSAGE_KEY.BestByMaximum,
-  [EXERCISE_TYPE.Bodyweight]: MESSAGE_KEY.BestByReps,
-  [EXERCISE_TYPE.Time]: MESSAGE_KEY.BestByTime,
-  [EXERCISE_TYPE.Cardio]: MESSAGE_KEY.BestByDistance,
+/** What a measure is called. */
+const BEST_BY: Readonly<Record<MeasureName, MessageKey>> = {
+  [MEASURE.EstimatedMaximum]: MESSAGE_KEY.BestByMaximum,
+  [MEASURE.SetReps]: MESSAGE_KEY.BestByReps,
+  [MEASURE.LongestSet]: MESSAGE_KEY.BestByTime,
+  [MEASURE.Distance]: MESSAGE_KEY.BestByDistance,
 };
 
 /** How many of its sets an exercise of a workout has done. */
@@ -101,10 +101,10 @@ export const numbersOfDayMessage = (
   params: { source: numbersFromMessage(from), day: dayMessage(localDay, today) },
 });
 
-/** «Лучший раз — тренировка с лучшим подходом (расчётный максимум)», by the type of the exercise. */
-export const bestTimeMessage = (type: ExerciseType): MessageRef => ({
+/** «Лучший раз — тренировка с лучшим подходом (расчётный максимум)», by the main measure of the exercise. */
+export const bestTimeMessage = (measure: MeasureName): MessageRef => ({
   key: MESSAGE_KEY.WorkoutNumbersBestHint,
-  params: { measure: { key: BEST_BY[type] } },
+  params: { measure: { key: BEST_BY[measure] } },
 });
 
 /** The rest that runs, by the exercise of the set before it: «Отдых · Приседания со штангой». */

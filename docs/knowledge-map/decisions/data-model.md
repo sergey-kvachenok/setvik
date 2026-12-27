@@ -251,7 +251,8 @@ database is opened, checked and migrated: `local-data.md`.
 - **One owner per formula** (the measure of each type, the estimated maximum, the week, the
   average), whichever screen, period or plan asks for it (requirements 7.3, 8.2). The calculation of
   «Лучший раз» is built in step 5b, for the start values, and reused in 13v. The measure of a set is
-  `mainMeasureOf` (`packages/shared/src/exercise/main-measure.ts`); which times count, which is the best
+  `mainMeasureOf` and which measure a type has `mainMeasureNameOf`, for the texts too
+  (`packages/shared/src/exercise/main-measure.ts`); which times count, which is the best
   and which the last is `pastTimesOf` (`packages/shared/src/workout/past-times.ts`). The database only finds
   the sets of an exercise (`getPastSets` of the read model): no formula, no type and no order is written in SQL.
 - **Numbers are exact until they are shown.** What is converted, compared and rounded, and when:
