@@ -30,6 +30,8 @@ export const ICON = {
   More: 'more',
   Drag: 'drag',
   Lock: 'lock',
+  Play: 'play',
+  Stop: 'stop',
 } as const;
 export type IconName = (typeof ICON)[keyof typeof ICON];
 
@@ -42,7 +44,7 @@ type IconShape = {
     readonly size: number;
     readonly radius: number;
   };
-  /** One wide rectangle with round corners. */
+  /** One rectangle with round corners. */
   readonly lid?: {
     readonly x: number;
     readonly y: number;
@@ -136,6 +138,8 @@ export const ICON_SHAPE: Readonly<Record<IconName, IconShape>> = {
     lid: { x: 5, y: 11, width: 14, height: 9, rx: 2 },
     paths: ['M8 11V8a4 4 0 0 1 8 0v3'],
   },
+  [ICON.Play]: { paths: ['M8 5l11 7-11 7z'] },
+  [ICON.Stop]: { lid: { x: 6, y: 6, width: 12, height: 12, rx: 2 }, paths: [] },
   [ICON.Bolt]: { paths: ['M13 3L5 13h6l-1 8 8-10h-6z'] },
   [ICON.Heartbeat]: {
     paths: [

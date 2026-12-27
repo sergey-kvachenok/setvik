@@ -1,7 +1,7 @@
 import { MS_PER_SECOND, type RestTimer } from '@tally/shared/model';
 import { isRestOver } from '@tally/shared/workout';
 
-import { formatMinutesSeconds } from '@/lib/number-entry/minutes-seconds';
+import { timeLeft } from './time-left';
 
 type RestView = {
   /** Past its plan; it still runs (requirements 5.3). */
@@ -25,9 +25,7 @@ export const restView = (
   const planned = Math.max(end - Date.parse(beganAt), MS_PER_SECOND);
   return {
     isOver,
-    time: formatMinutesSeconds(
-      isOver ? Math.floor(-left / MS_PER_SECOND) : Math.ceil(left / MS_PER_SECOND),
-    ),
+    time: timeLeft(left),
     passed: Math.min(Math.max(1 - left / planned, 0), 1),
   };
 };

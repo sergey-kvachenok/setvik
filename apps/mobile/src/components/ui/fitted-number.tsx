@@ -8,7 +8,7 @@ import { useFittedSize } from './use-fitted-size';
 
 type Props = {
   readonly text: string;
-  readonly tone: 'text' | 'textSecondary';
+  readonly tone: 'text' | 'textSecondary' | 'warning';
   /** The size it has when it fits. */
   readonly size?: 'setNumber' | 'timer';
   readonly weight?: 'heading' | 'numbers';

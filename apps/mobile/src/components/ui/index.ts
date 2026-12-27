@@ -22,6 +22,7 @@ export { TabButton } from './tab-button';
 export { ChoiceChips, type Choice } from './choice-chips';
 export { Hint } from './hint';
 export { FoldRow } from './fold-row';
+export { ActionPill } from './action-pill';
 export { FittedNumber } from './fitted-number';
 export { FormScroll } from './form-scroll';
 export { InactiveAction } from './inactive-action';

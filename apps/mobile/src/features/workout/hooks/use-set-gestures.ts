@@ -2,16 +2,17 @@ import { COMMAND_KIND } from '@tally/shared/commands';
 import { placeAfterRemoved, type SetField } from '@tally/shared/exercise';
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import type { WorkoutExercise } from '@tally/shared/model';
-import { isCardDone, nextTurn } from '@tally/shared/workout';
+import { isCardDone } from '@tally/shared/workout';
 import { useCallback, useContext } from 'react';
 
 import { OneAtATimeContext, takeFocusedField } from '@/components/ui';
 import { showDone } from '@/lib/store/show-message';
 import { readAppState } from '@/lib/store/use-app-store';
 
-import { readSets, readTurnCards } from '../lib/read-workout';
+import { readSets } from '../lib/read-workout';
+import { passTurnAfter } from './pass-turn-after';
 import { useCardGesture } from './use-card-gesture';
-import { openSet, passTurn } from './workout-ui-store';
+import { openSet } from './workout-ui-store';
 
 /** What the user does to the open set of a workout. */
 export const useSetGestures = (
@@ -36,11 +37,7 @@ export const useSetGestures = (
         kind: COMMAND_KIND.CompleteWorkoutSet,
         payload: ({ now }) => ({ id: setId, doneAt: now }),
       });
-      if (!isCompleted) return;
-      passTurn(
-        cardId,
-        readAppState((state) => nextTurn(readTurnCards(state, workoutId), cardId)),
-      );
+      if (isCompleted) passTurnAfter({ id: cardId, workoutId });
     });
   }, [cardId, gesture, oneAtATime, setId, workoutId]);
   const save = useCallback((number: number) => {

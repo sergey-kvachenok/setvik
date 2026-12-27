@@ -12,7 +12,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   that is, and so at which one its card opens, one function says for all of them (`openingSet`, the
   same file): the exercise of the set done last goes on after that set, then with one passed by; any
   other begins at its first set not done. With every set done the exercise done last stays open,
-  after a start too (`openingCard`, the same file).
+  after a start too (`openingCard`, the same file). While a set runs, the app opens at that set, wherever the
+  turn is (`selectOpenCardId`, `selectOpenSetId`, `apps/mobile/src/features/workout/lib/read-workout.ts`).
 - **What each exercise shows is remembered with it**, in the same memory
   (`apps/mobile/src/features/workout/hooks/workout-ui-store.ts`): the set it stands at, whether its stack
   is spread out, and whether «Шаг веса» shows its choices. An exercise that is left keeps its set, though
@@ -54,10 +55,20 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   tab that is under it once the workout is gone (the same hook, in the tab bar). Nor is one on «Готово» for
   «−15 с» or «+15 с» of the bar it brings, nor one on «Начать подход» for a − or + that is there once the bar
   is gone. Those are tapped fast on purpose: they wait for another gesture, and never for one another
-  (`isRepeated`, `apps/mobile/src/components/ui/use-one-at-a-time.ts`).
+  (`isRepeated`, `apps/mobile/src/components/ui/use-one-at-a-time.ts`). Nor is one on «Старт» for the «Стоп»
+  that comes in its place, nor the other way round.
 - **A set of an exercise with a time has a card of its own until it is done** (requirements 5.4; `TimedSet`,
   `apps/mobile/src/features/workout/components/timed-set.tsx`): its time is stepped and never typed, and it is
-  not done by «Готово». Once done, and while another exercise rests, it is a set as any other (`CurrentSet`).
+  not done by «Готово». Once done, and while the timer of another exercise or set runs, it is a set as any other
+  (`CurrentSet`). A second renders only its name and its time (`RunningTime`, beside it), which TalkBack reads
+  when it is asked.
+- **«Стоп», 0 and the switch past the plan end a set by the same rules** (`packages/shared/src/workout/timed-set.ts`),
+  and the screen goes on as after «Готово» (`followEnd`, `apps/mobile/src/features/workout/hooks/follow-end.ts`).
+  A set that is not recorded stays open. «Стоп» ends the set even when a number that is typed in it is refused.
+- **One place waits for 0** (`useTimedSetZero`, `apps/mobile/src/features/workout/hooks/use-timed-set-zero.ts`),
+  whichever screen is open. It asks the clock again as the app comes back to the foreground and as it is opened,
+  and the set is written as done at 0 however late that is. A write that failed is said, and is tried again when
+  the app is next in front. The turn passes to the next set though another exercise is open, as in the prototype.
 - **The screen scrolls only when the open set changes, or moves as the sets are spread out or stacked,
   and is not wholly visible then**, and at once when the phone asks for less motion; a changed number, or
   the screen being opened, moves nothing.
@@ -82,9 +93,12 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
     «Отменить» of the delete brings both back as if the rest had never stopped (owner, 26 Dec 2026), unless
     a set was done by then: a newer rest stays, and without one none runs. How each command treats it: `commands.md`, "The rest is
     begun and recorded by «Готово»".
-- **While the rest of one exercise runs, another is only looked at** (requirements 5.2
-  «Пока идёт отдых»). One predicate says so to the screen and to the commands (`isCardLocked`,
-  `packages/shared/src/workout/current-timer.ts`).
+- **While the timer of one exercise runs, another is only looked at; while a set runs, so are the others of its
+  exercise** (requirements 5.2 «Пока идёт отдых», «Пока идёт таймер подхода»). One predicate for each says so to
+  the screen and to the commands (`isCardLocked`, `isSetLocked`, `packages/shared/src/workout/current-timer.ts`).
+  «К подходу» at another exercise opens the exercise at the set it was left at, as in the prototype. «Удалить»
+  stays at the set that runs; the command refuses it, and the reason is what is said (`REFUSED_TEXT`,
+  `apps/mobile/src/lib/store/toast-message.ts`).
 - **The bar of the rest stands under the scrolled exercises, not over them** (`RestBar`,
   `apps/mobile/src/features/workout/components/rest-bar.tsx`), so it covers no control of theirs. A second
   renders only what it changes (`RunningRest`, beside it). TalkBack reads the time when it is asked and is

@@ -8,8 +8,12 @@ import {
   finishLeftMessage,
   lastTimeMessage,
   leavesWorkoutMessage,
+  lockedBySetMessage,
   lockedMessage,
+  runningSetMessage,
+  setLockedMessage,
   setsDoneMessage,
+  setTooShortMessage,
 } from './workout-messages';
 
 describe('how many sets are done', () => {
@@ -45,6 +49,38 @@ it.each([
   ['pl', 'Przysiad', 'Przerwa · Przysiad. Aby robić to ćwiczenie, dotknij „Zacznij serię”.'],
 ] as const)('%s: why an exercise waits for the rest of another one', (locale, name, said) => {
   expect(formatParam(locale, lockedMessage(name))).toBe(said);
+});
+
+it.each([
+  [
+    'ru',
+    'Идёт подход · Планка. Чтобы делать это упражнение, остановите подход.',
+    'Идёт подход 1. Чтобы делать другой, остановите его.',
+    'Подход 2 из 3',
+    'Меньше 5 секунд — подход не записан',
+  ],
+  [
+    'en',
+    'Set running · Планка. To do this exercise, stop that set.',
+    'Set 1 is running. To do another one, stop it.',
+    'Set 2 of 3',
+    'Less than 5 seconds — the set was not recorded',
+  ],
+  [
+    'pl',
+    'Trwa seria · Планка. Aby robić to ćwiczenie, zatrzymaj serię.',
+    'Trwa seria 1. Aby robić inną, zatrzymaj ją.',
+    'Seria 2 z 3',
+    'Mniej niż 5 sekund — seria nie została zapisana',
+  ],
+] as const)('%s: what is said of a set that runs', (locale, other, another, running, short) => {
+  const said = [
+    lockedBySetMessage('Планка'),
+    setLockedMessage(1),
+    runningSetMessage(2, 3),
+    setTooShortMessage(),
+  ].map((message) => formatParam(locale, message));
+  expect(said).toEqual([other, another, running, short]);
 });
 
 describe('the history of an exercise', () => {

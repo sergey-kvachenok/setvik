@@ -1,4 +1,5 @@
 export { AddSetButton } from './components/add-set-button';
+export { DeleteSet } from './components/delete-set';
 export { NewExercise } from './components/new-exercise';
 export { OpenFrame } from './components/open-frame';
 export { OpenSet } from './components/open-set';

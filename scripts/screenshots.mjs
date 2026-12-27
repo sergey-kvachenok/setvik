@@ -596,7 +596,7 @@ const TIME_FIELD = `${WORKOUT_TEST_ID.Set}-timeSec`;
 /** What only an open set of several, the first, a middle or the last, has around it. */
 const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun, TimerMode } = WORKOUT_TEST_ID;
 /** Of the bar of the rest, and of an exercise that waits for it. */
-const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToRest } = WORKOUT_TEST_ID;
+const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToTimer } = WORKOUT_TEST_ID;
 const INACTIVE = '[aria-disabled="true"]';
 
 /** «Сегодня» while no workout runs. */
@@ -776,7 +776,7 @@ const workoutStates = (words) => [
     state: 'workout-rest-locked',
     workout: PREVIEW_WORKOUT.Resting,
     act: tap(WORKOUT_TEST_ID.card(1)),
-    shows: [Locked, ToRest, RestEnd],
+    shows: [Locked, ToTimer, RestEnd],
     inside: [WORKOUT_TEST_ID.card(1), Locked],
     hides: [Complete, WORKOUT_TEST_ID.WeightStep],
   },

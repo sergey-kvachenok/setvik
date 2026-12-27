@@ -7,7 +7,7 @@ import { RuntimeGate } from '@/components/runtime-gate';
 import { ThemeStatusBar } from '@/components/theme-status-bar';
 import { ToastHost } from '@/components/toast-host';
 import { getSentryDsn } from '@/config/env';
-import { RestSignal } from '@/features/workout';
+import { RestSignal, TimedSetEnd } from '@/features/workout';
 import { startErrorReporting } from '@/lib/errors/error-reporting';
 import { ThemeProvider } from '@/lib/theme/theme-provider';
 
@@ -29,6 +29,7 @@ export default function RootLayout() {
             </Stack>
             <ToastHost />
             <RestSignal />
+            <TimedSetEnd />
           </GestureHandlerRootView>
         </RuntimeGate>
       </ThemeProvider>

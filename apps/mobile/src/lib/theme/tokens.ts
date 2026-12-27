@@ -276,6 +276,8 @@ export const LAYOUT = {
   listRow: { minHeight: 58, padding: 7, gap: 12, box: 38, asideGap: 8 },
   /** The one action of a row, and a filled one at the end of a header. */
   pill: { height: 40, side: 12, gap: 6, filledSide: 18 },
+  /** «Старт» and «Стоп» of a set that is timed. */
+  actionPill: { height: TOUCH.actionDp, minWidth: 150, side: 20, gap: 8 },
   /** The line under a header that says what to do on the screen. */
   screenHint: { side: 20, bottom: 10 },
   /** Why a screen is not as usual; `bottom` is under one between the parts
@@ -363,8 +365,16 @@ export const LAYOUT = {
     arrow: 24,
     /** «Свернуть» under the spread sets. */
     fold: { bottom: 8, height: 32, left: 12, right: 6, gap: 4 },
-    /** The open set that is timed, before it is done. */
-    timed: { vertical: 14, side: 12, gap: 10 },
+    /**
+     * The open set that is timed, before it is done. «Удалить» lies in its corner, beside its name, up to the
+     * font scale at which they would meet; with a larger one it has a line of its own.
+     */
+    timed: {
+      vertical: 14,
+      side: 12,
+      gap: 10,
+      remove: { top: 8, right: 12, besideUpTo: 1.15 },
+    },
     complete: { top: 8, bottom: 10, height: 56, radius: 14, gap: 8 },
     /**
      * What an exercise says of another one, before «Готово» or instead of it; `labelLeast`: with less room
@@ -379,8 +389,8 @@ export const LAYOUT = {
       before: { bottom: 2, iconTop: 0, labelLeast: 164 },
       instead: { bottom: 10, iconTop: 1, labelLeast: 130 },
     },
-    /** The edge of the exercise that rests. */
-    restEdge: 3,
+    /** The edge of the exercise whose timer runs. */
+    timerEdge: 3,
     /** The bar of the rest under what scrolls; `shares` are of the widths of its three buttons. */
     rest: {
       top: 10,

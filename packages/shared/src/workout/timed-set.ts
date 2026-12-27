@@ -77,14 +77,18 @@ const measured = (run: TimedRun, at: string): TimedEnd => {
 const isPlanOver = (run: TimedRun, at: string): boolean =>
   secondsBetween(run.startsAt, at) >= run.plannedSec;
 
+/** When the timer ends the set by itself; null: it runs until «Стоп». */
+export const endsByTimerAt = ({ startsAt, plannedSec, timerMode }: TimedRun): string | null =>
+  timerMode === SET_TIMER_MODE.Planned ? movedBy(startsAt, plannedSec) : null;
+
 /**
  * What the timer recorded by itself, seen at `at`: in «По таймеру» the planned time, done at 0 however late
  * that is seen. Null: the set runs on.
  */
-export const endedByTimer = (run: TimedRun, at: string): TimeRecorded | null =>
-  run.timerMode === SET_TIMER_MODE.Planned && isPlanOver(run, at)
-    ? { timeSec: run.plannedSec, doneAt: movedBy(run.startsAt, run.plannedSec) }
-    : null;
+export const endedByTimer = (run: TimedRun, at: string): TimeRecorded | null => {
+  const doneAt = endsByTimerAt(run);
+  return doneAt !== null && isPlanOver(run, at) ? { timeSec: run.plannedSec, doneAt } : null;
+};
 
 /** «Стоп» at `at`: the real time, unless the timer had ended the set before the tap. */
 export const endedByStop = (run: TimedRun, at: string): TimedEnd => {

@@ -1,5 +1,16 @@
-import { TABLE_NAME } from '@tally/shared/model';
-import { makeWorkoutExercise, makeWorkoutSet, TEST_NOW, testUuid } from '@tally/shared/testing';
+import {
+  EXERCISE_TYPE,
+  type SetNumbers,
+  TABLE_NAME,
+  type WorkoutExercise,
+} from '@tally/shared/model';
+import {
+  makeWorkoutExercise,
+  makeWorkoutSet,
+  PLANK,
+  TEST_NOW,
+  testUuid,
+} from '@tally/shared/testing';
 
 import type { AppHarness } from './app-harness';
 
@@ -32,6 +43,43 @@ export const seedCard = (
         weight,
         reps,
         doneAt: done.includes(position) ? TEST_NOW : null,
+      }),
+    ),
+  });
+  return id;
+};
+
+/** The numbers of a set of an exercise with a time; `isDone` at TEST_NOW. */
+export type TimedRow = Partial<SetNumbers> & { readonly isDone?: boolean };
+
+/** A card of an exercise with a time, the plank unless `card` says another. */
+export const seedTimedCard = (
+  app: AppHarness,
+  place: number,
+  sets: readonly TimedRow[],
+  card: Partial<WorkoutExercise> = {},
+): string => {
+  const id = cardId(place);
+  app.seed({
+    [TABLE_NAME.WorkoutExercises]: [
+      makeWorkoutExercise({
+        id,
+        position: place,
+        exerciseId: null,
+        exerciseSlug: PLANK.slug,
+        type: EXERCISE_TYPE.Time,
+        ...card,
+      }),
+    ],
+    [TABLE_NAME.WorkoutSets]: sets.map(({ isDone = false, ...numbers }, position) =>
+      makeWorkoutSet({
+        weight: null,
+        reps: null,
+        ...numbers,
+        id: setId(place, position),
+        workoutExerciseId: id,
+        position,
+        doneAt: isDone ? TEST_NOW : null,
       }),
     ),
   });

@@ -47,7 +47,7 @@ const {
   RestMore,
   RestEnd,
   Locked,
-  ToRest,
+  ToTimer,
   Rows,
   Begun,
   WeightStep,
@@ -381,7 +381,7 @@ describe('another exercise while a rest runs', () => {
   });
 
   it('«К отдыху» opens the one that rests, and «Начать подход» frees it', () => {
-    tapSlowly(ToRest);
+    tapSlowly(ToTimer);
     expect(byTestId(card(0)).contains(byTestId(SET))).toBe(true);
     act(() => {
       openCard(deadlift);

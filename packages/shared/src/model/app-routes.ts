@@ -169,6 +169,10 @@ export const WORKOUT_TEST_ID = {
   WeightStep: 'workout-weight-step',
   /** «По таймеру | До остановки» of a set with a time. */
   TimerMode: 'workout-timer-mode',
+  /** Its «Старт» and «Стоп», and the time that runs. */
+  StartTimer: 'workout-timer-start',
+  StopTimer: 'workout-timer-stop',
+  RunningTime: 'workout-running-time',
   Begun: 'workout-begun',
   OpenBegun: 'workout-begun-open',
   /** The bar of the rest: the name, the time, «−15 с», «+15 с» and «Начать подход». */
@@ -178,9 +182,9 @@ export const WORKOUT_TEST_ID = {
   RestLess: 'workout-rest-less',
   RestMore: 'workout-rest-more',
   RestEnd: 'workout-rest-end',
-  /** Why the open exercise waits, and «К отдыху». */
+  /** Why the open set waits, and «К отдыху» or «К подходу». */
   Locked: 'workout-locked',
-  ToRest: 'workout-to-rest',
+  ToTimer: 'workout-to-timer',
   /** The line of all sets under the open one, and the edges of the sets before it and after it. */
   Line: 'workout-sets',
   PagesBefore: 'workout-pages-before',

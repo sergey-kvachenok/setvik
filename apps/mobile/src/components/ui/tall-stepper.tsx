@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '@/lib/theme/use-theme';
@@ -13,11 +14,21 @@ type Props = StepperRules & {
   readonly moreLabel: string;
   /** Stands for a number that is not there. */
   readonly empty: string;
+  /** Between the − and the +. */
+  readonly children?: ReactNode;
   readonly testID: string;
 };
 
 /** A big number over its − and +: it is stepped or held, never typed. */
-export const TallStepper = ({ label, lessLabel, moreLabel, empty, testID, ...rules }: Props) => {
+export const TallStepper = ({
+  label,
+  lessLabel,
+  moreLabel,
+  empty,
+  children,
+  testID,
+  ...rules
+}: Props) => {
   const { tallGap } = useTheme().theme.layout.stepper;
   const number = useStepperValue(rules);
   const text = number.text === '' ? empty : number.text;
@@ -38,7 +49,9 @@ export const TallStepper = ({ label, lessLabel, moreLabel, empty, testID, ...rul
         moreLabel={moreLabel}
         number={number}
         gap={tallGap}
-      />
+      >
+        {children}
+      </StepButtons>
     </>
   );
 };

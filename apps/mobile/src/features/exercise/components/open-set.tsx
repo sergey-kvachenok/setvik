@@ -1,25 +1,16 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
 import type { SetField } from '@tally/shared/exercise';
 import type { SetNumbers } from '@tally/shared/model';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { NumberStepper } from '@/components/number-stepper';
-import {
-  Icon,
-  ICON,
-  PART_TEST_ID,
-  ReadOnly,
-  TapArea,
-  UiText,
-  useIsReadOnly,
-} from '@/components/ui';
-import { useMessages } from '@/lib/i18n/use-messages';
+import { ReadOnly, UiText, useIsReadOnly } from '@/components/ui';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useNameInUnit } from '../hooks/use-name-in-unit';
 import { useSetTitle } from '../hooks/use-set-title';
 import type { SetFieldLook } from '../lib/set-fields';
+import { DeleteSet } from './delete-set';
 import { OpenFrame } from './open-frame';
 
 type Props = {
@@ -54,13 +45,12 @@ export const OpenSet = ({
   children,
   testID,
 }: Props) => {
-  const t = useMessages();
   const titleOf = useSetTitle();
   const nameIn = useNameInUnit();
   const isReadOnly = useIsReadOnly();
   const { theme } = useTheme();
   const { hairline, setList } = theme.layout;
-  const { open, remove } = setList;
+  const { open } = setList;
   const c = theme.colors;
   const title = titleOf(index, false);
   return (
@@ -84,26 +74,7 @@ export const OpenSet = ({
           {title}
         </UiText>
         {onRemove === undefined ? null : (
-          <TapArea
-            testID={PART_TEST_ID.delete(testID)}
-            accessibilityLabel={`${t(MESSAGE_KEY.Delete)}: ${title}`}
-            onPress={onRemove}
-            drawnHeight={theme.type.caption.size * theme.type.caption.line + 2 * remove.padding}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: remove.gap,
-              paddingVertical: remove.padding,
-              paddingHorizontal: remove.side,
-              marginRight: -remove.side,
-              borderRadius: remove.radius,
-            }}
-          >
-            <Icon name={ICON.Close} color={c.textSecondary} size="value" />
-            <UiText size="caption" weight="semiBold" tone="textSecondary">
-              {t(MESSAGE_KEY.Delete)}
-            </UiText>
-          </TapArea>
+          <DeleteSet testID={testID} title={title} onPress={onRemove} />
         )}
       </View>
       <ReadOnly isReadOnly={isReadOnly || isLocked} keepsButtons={isLocked}>

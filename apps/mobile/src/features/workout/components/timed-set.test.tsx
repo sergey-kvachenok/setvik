@@ -1,7 +1,6 @@
 import {
   EXERCISE_TYPE,
   SET_TIMER_MODE,
-  type SetNumbers,
   TABLE_NAME,
   WORKOUT_TEST_ID,
   type WorkoutExercise,
@@ -12,12 +11,8 @@ import {
   makeRestTimer,
   makeSettings,
   makeWorkout,
-  makeWorkoutExercise,
-  makeWorkoutSet,
   PLANK,
   SQUAT,
-  TEST_NOW,
-  testUuid,
 } from '@tally/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -29,7 +24,7 @@ import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn } from '@/testing/screen-gestures';
-import { seedCard, setId } from '@/testing/workout-cards';
+import { seedCard, seedTimedCard, setId, type TimedRow } from '@/testing/workout-cards';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
 import { WorkoutScreen } from './workout-screen';
@@ -46,38 +41,12 @@ const DISTANCE = `${SET}-distance`;
 const REPS = `${SET}-reps`;
 const mode = (value: string) => `${TimerMode}-${value}`;
 
-type Timed = Partial<SetNumbers> & { readonly isDone?: boolean };
-
 let app: AppHarness;
 let m: Mounted;
 const { find, byTestId, tap, enter } = gesturesOn(() => document.body);
-const seedTimed = (card: Partial<WorkoutExercise>, sets: readonly Timed[], place = 0) => {
-  const id = testUuid(600 + place);
-  app.seed({
-    [TABLE_NAME.WorkoutExercises]: [
-      makeWorkoutExercise({
-        id,
-        position: place,
-        exerciseId: null,
-        exerciseSlug: PLANK.slug,
-        type: EXERCISE_TYPE.Time,
-        ...card,
-      }),
-    ],
-    [TABLE_NAME.WorkoutSets]: sets.map(({ isDone = false, ...numbers }, position) =>
-      makeWorkoutSet({
-        weight: null,
-        reps: null,
-        ...numbers,
-        id: testUuid(610 + position),
-        workoutExerciseId: id,
-        position,
-        doneAt: isDone ? TEST_NOW : null,
-      }),
-    ),
-  });
-};
-const seedCardio = (...sets: readonly Timed[]) => {
+const seedTimed = (card: Partial<WorkoutExercise>, sets: readonly TimedRow[], place = 0) =>
+  seedTimedCard(app, place, sets, card);
+const seedCardio = (...sets: readonly TimedRow[]) => {
   seedTimed(
     {
       exerciseSlug: JUMP_ROPE.slug,
@@ -120,7 +89,7 @@ describe('a set to be timed', () => {
     open();
     expect(byTestId(SET).textContent).toContain('Подход 1');
     expect(byTestId(TIME).getAttribute('aria-label')).toBe('Время: 0:20');
-    for (const id of [`${TIME}-field`, Complete, DELETE]) expect(find(id)).toBeNull();
+    for (const id of [`${TIME}-field`, Complete]) expect(find(id)).toBeNull();
     tap(PART_TEST_ID.more(TIME));
     expect(byTestId(TIME).textContent).toBe('0:25');
     for (let taps = 0; taps < 6; taps += 1) tap(PART_TEST_ID.less(TIME));

@@ -15,8 +15,8 @@ export const TimerModeSwitch = ({ card }: Props) => {
   const choose = useTimerMode(card);
   const { layout, touch } = useTheme().theme;
   const { small } = layout.switch;
-  // The zones of the − and + over it come into the gap.
-  const top = layout.workout.timed.gap - (touch.actionDp - layout.stepper.button) / 2;
+  // Over it is «Старт» or «Стоп», as high as its zone.
+  const top = layout.workout.timed.gap;
   return (
     <Switch
       testID={WORKOUT_TEST_ID.TimerMode}

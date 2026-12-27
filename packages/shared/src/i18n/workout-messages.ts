@@ -1,3 +1,4 @@
+import { SET_TIME_MIN_SEC } from '../model/exercise-constants';
 import { dayMessage } from './day-messages';
 import type { MessageRef } from './format';
 import { MESSAGE_KEY } from './keys';
@@ -59,6 +60,30 @@ export const restMessage = (name: string): MessageRef => ({
 export const lockedMessage = (restingName: string): MessageRef => ({
   key: MESSAGE_KEY.WorkoutLocked,
   params: { rest: restMessage(restingName), start: { key: MESSAGE_KEY.WorkoutStartSet } },
+});
+
+/** The same while a set of another exercise runs: «Идёт подход · Планка. Чтобы делать это упражнение, …» */
+export const lockedBySetMessage = (runningName: string): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutLockedBySet,
+  params: { name: runningName },
+});
+
+/** Why another set of the same exercise cannot be done now, by the number of the one that runs. */
+export const setLockedMessage = (runningNumber: number): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutSetLocked,
+  params: { number: runningNumber },
+});
+
+/** «Подход 2 из 3», of the set that runs. */
+export const runningSetMessage = (number: number, count: number): MessageRef => ({
+  key: MESSAGE_KEY.SetNumberOf,
+  params: { number, count },
+});
+
+/** «Меньше 5 секунд — подход не записан». */
+export const setTooShortMessage = (): MessageRef => ({
+  key: MESSAGE_KEY.ToastSetTooShort,
+  params: { sec: SET_TIME_MIN_SEC },
 });
 
 /** «История и прогресс · 3 тренировки» (requirements 4.7); without a number when there is none, or it is not known. */
