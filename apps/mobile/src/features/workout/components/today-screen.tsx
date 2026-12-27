@@ -50,12 +50,7 @@ export const TodayScreen = () => {
             ) : pausedSince !== null ? (
               <PausedCard workout={workout} since={pausedSince} />
             ) : (
-              <RunningCard
-                workout={workout}
-                onPress={() => {
-                  oneAtATime(goToWorkout);
-                }}
-              />
+              <RunningCard workout={workout} />
             )}
           </View>
         </ScrollView>

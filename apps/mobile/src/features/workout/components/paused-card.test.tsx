@@ -208,6 +208,28 @@ describe('«Продолжить»', () => {
     expect(find(Paused)).toBeNull();
   });
 
+  it('on the running card answers the question that stands, and is no pause two minutes later', () => {
+    forget(false);
+    // 33 minutes after the last action.
+    openToday('20:15:00');
+    tapTwice(Running);
+    expect(vi.mocked(router.push).mock.calls).toEqual([['/workout']]);
+    expect(app.rows(Workouts)).toMatchObject([{ lastActionAt: at('20:15:00'), pausedSec: 0 }]);
+    m.unmount();
+    openToday('20:18:00');
+    expect(find(Running)).not.toBeNull();
+    expect(byTestId(Clock).textContent).toBe('1:18:00');
+  });
+
+  it('on the running card before the question only opens the workout', () => {
+    forget();
+    openToday('20:14:59');
+    const before = [app.rows(Workouts), app.rows(CurrentTimer)];
+    tap(Running);
+    expect(vi.mocked(router.push).mock.calls).toEqual([['/workout']]);
+    expect([app.rows(Workouts), app.rows(CurrentTimer)]).toEqual(before);
+  });
+
   it('ends the rest the user left in: no bar of it, and the next set records none', () => {
     forget();
     openToday('20:40:00');

@@ -1,4 +1,3 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
 import { MESSAGE_KEY, pausedSinceMessage } from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID } from '@tally/shared/model';
 import { runningSecondsOf } from '@tally/shared/workout';
@@ -9,9 +8,8 @@ import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTimeOfDay } from '@/lib/i18n/use-time-of-day';
 import { formatRunningTime } from '@/lib/number-entry/minutes-seconds';
-import { useGesture } from '@/lib/store/use-gesture';
 
-import { goToWorkout } from '../hooks/go-to-workout';
+import { useContinueWorkout } from '../hooks/use-continue-workout';
 import type { ShownWorkout } from '../hooks/use-running-workout';
 import { WorkoutEnd } from './workout-end';
 
@@ -25,19 +23,12 @@ type Props = {
 export const PausedCard = ({ workout, since }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
-  const gesture = useGesture();
   const oneAtATime = useContext(OneAtATimeContext);
   const paused = t(MESSAGE_KEY.WorkoutPaused);
   const name = t(MESSAGE_KEY.WorkoutUntitled);
   const time = formatRunningTime(runningSecondsOf(workout, Date.parse(since)));
   const sinceText = format(pausedSinceMessage(useTimeOfDay(since)));
-  const resume = () => {
-    const isResumed = gesture({
-      kind: COMMAND_KIND.ResumeWorkout,
-      payload: ({ now }) => ({ id: workout.id, resumedAt: now }),
-    });
-    if (isResumed) goToWorkout();
-  };
+  const goOn = useContinueWorkout(workout.id);
   return (
     <TileCard
       testID={WORKOUT_TEST_ID.Paused}
@@ -48,7 +39,7 @@ export const PausedCard = ({ workout, since }: Props) => {
             testID={WORKOUT_TEST_ID.Resume}
             label={t(MESSAGE_KEY.Continue)}
             onPress={() => {
-              oneAtATime(resume);
+              oneAtATime(goOn);
             }}
           />
           <WorkoutEnd workoutId={workout.id} isPaused />
