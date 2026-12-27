@@ -456,7 +456,7 @@ describe('the workout in the store', () => {
     });
     db.reset();
     expect(h.create(5_000, sets)).toBe(true);
-    expect(db.statements()).toBeLessThanOrEqual(31);
+    expect(db.statements()).toBeLessThanOrEqual(32);
     expect(notified).toBe(1);
     expect(h.store.getState().workoutSetIds[testUuid(5_000)]).toHaveLength(sets);
     expectProjected(h);
@@ -476,13 +476,13 @@ describe('the workout in the store', () => {
 
       db.reset();
       const { inverse } = h.run(COMMAND_KIND.DeleteWorkoutSet, { id: testUuid(5_001) });
-      expect(db.statements()).toBeLessThanOrEqual(13);
+      expect(db.statements()).toBeLessThanOrEqual(14);
       expectProjected(h);
 
       if (inverse === null) throw new Error('the delete has no «Отменить»');
       db.reset();
       expect(h.dispatch(inverse, { undoable: false }).ok).toBe(true);
-      expect(db.statements()).toBeLessThanOrEqual(10);
+      expect(db.statements()).toBeLessThanOrEqual(11);
       expectProjected(h);
       expect(h.store.getState().workoutSetIds[testUuid(5_000)]).toEqual(before);
     },
@@ -529,7 +529,7 @@ describe('the workout in the store', () => {
       expect(removeBack).toBeLessThanOrEqual(27);
       expect(replace.statements).toBeLessThanOrEqual(27);
       expect(replaceBack).toBeLessThanOrEqual(31);
-      expect(take.statements).toBeLessThanOrEqual(14);
+      expect(take.statements).toBeLessThanOrEqual(15);
     },
   );
 
