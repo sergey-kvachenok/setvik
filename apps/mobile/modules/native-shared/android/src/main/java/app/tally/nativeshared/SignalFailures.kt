@@ -1,11 +1,15 @@
-package app.tally.timersignal
+package app.tally.nativeshared
 
 import android.util.Log
 
-internal const val LOG_TAG = "TallySignal"
+/** Of every line this app's own code writes to the phone's log. */
+const val LOG_TAG = "TallySignal"
 
-/** What failed where no caller waits for an answer: the log has it, and the app too while it runs. */
-internal object SignalFailures {
+/**
+ * What failed where no caller waits for an answer: the log has it, and the app too while it runs
+ * (`onFailure` of timer-signal, which tells of all the native modules).
+ */
+object SignalFailures {
   @Volatile
   var listener: ((operation: String, cause: String) -> Unit)? = null
 
