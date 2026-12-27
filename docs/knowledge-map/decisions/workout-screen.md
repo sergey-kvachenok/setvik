@@ -126,6 +126,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   `apps/mobile/src/features/workout/hooks/use-rest-signal.ts`), whichever screen is open. It follows the
   store, which has only what was written, so a gesture that rolled back changes no signal, and until the rows
   are read it says nothing. A failure of the native code fails no gesture; it is reported.
+  What was told last wins at once: an end that comes due while a stop or another rest is on its way does not
+  sound and leaves no line (`RestSignalService.kt`).
 - **Until step 18 a quiet line stands among the notifications** (owner, 26 Dec 2026): the exercise with the time
   running down, and «Отдых окончен» after the end. It has no buttons and no sound, a tap opens the workout, and
   it goes with the rest. It is a makeshift that Android's service needs: neither the requirements nor the
@@ -155,14 +157,15 @@ Step 6a, 27 Dec 2026: release builds of the app on the same emulator, without a 
 alarms and with no alarm of the app in `dumpsys alarm`. "Late" is from the end of the rest to the service noticing it; the
 vibration or the sound began within 20 ms after that.
 
-| Question                                         | What was seen                                                                                                         |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Screen off, notifications refused                | 27 ms late                                                                                                            |
-| Screen off, app swiped away                      | 8 ms late                                                                                                             |
-| Process killed (`am crash`), screen off          | Android started the service again after 9.5 s; 22 ms late                                                             |
-| Forced deep idle, screen off                     | 19 ms late; the wake lock of the service was not disabled                                                             |
-| Sound while a test tone played as music          | The tone lost no frame, and the app took no audio focus. A real music app was not tried                               |
-| Sound, ringer silent, process killed, screen off | Started 23 ms late                                                                                                    |
-| «−15 с», «+15 с», «Начать подход»                | The end moved each time; «−15 с» past the end signalled once; after «Начать подход» no service, no line and no signal |
-| Stopped as in the system's list of active apps   | No signal and no line until the app was opened again; then the rest went on and signalled                             |
-| Tap on the line, the app killed                  | The app opened at the workout, with no signal for the rest that was over                                              |
+| Question                                               | What was seen                                                                                                                                   |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen off, notifications refused                      | 27 ms late                                                                                                                                      |
+| Screen off, app swiped away                            | 8 ms late                                                                                                                                       |
+| Process killed (`am crash`), screen off                | Android started the service again after 9.5 s; 22 ms late                                                                                       |
+| Forced deep idle, screen off                           | 19 ms late; the wake lock of the service was not disabled                                                                                       |
+| Sound while a test tone played as music                | The tone lost no frame, and the app took no audio focus. A real music app was not tried                                                         |
+| Sound, ringer silent, process killed, screen off       | Started 23 ms late                                                                                                                              |
+| «−15 с», «+15 с», «Начать подход»                      | The end moved each time; «−15 с» past the end signalled once; after «Начать подход» no service, no line and no signal                           |
+| «Начать подход» within 250 ms around the end, 24 times | No line, no service and no wake lock left. With the main thread held up on purpose, 4 of 4 were left clean; before the fix 4 of 4 left the line |
+| Stopped as in the system's list of active apps         | No signal and no line until the app was opened again; then the rest went on and signalled                                                       |
+| Tap on the line, the app killed                        | The app opened at the workout, with no signal for the rest that was over                                                                        |
