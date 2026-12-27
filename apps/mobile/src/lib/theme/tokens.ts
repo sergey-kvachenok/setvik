@@ -353,8 +353,8 @@ export const LAYOUT = {
     closed: { minHeight: 60, vertical: 8, side: 14, gap: 10 },
     /**
      * The name and the dots of an exercise that is one row. `name`: the least room it has beside them, and that
-     * of a letter of its longest word, about: `podchwytem`, the widest long word of the catalog for its letters,
-     * has 10.2 for each; `dotsTop`: over the dots that stand under it.
+     * of a letter of the longest words, about: the widest words of the catalog that `least` does not cover have
+     * 10.0–10.2 for each letter, by the theme; `dotsTop`: over the dots that stand under it.
      */
     row: { gap: 10, dotsTop: 5, name: { least: 96, letter: 10 } },
     open: {
