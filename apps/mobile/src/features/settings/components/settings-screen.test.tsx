@@ -169,9 +169,10 @@ describe('SettingsScreen', () => {
     expect(commands()).toBe(1);
   });
 
-  // Requirements 4.6: a rest is 0:00 or at least 0:05; an emptied default rest stays as it was.
+  // Requirements 4.6: a rest is 0:00 or from 0:05 to 10:00; an emptied default rest stays as it was.
   it.each([
     ['0:03', 'toast.tooSmall'],
+    ['12:00', 'toast.tooLarge'],
     ['', 'toast.wrongTime'],
     ['x', 'toast.wrongTime'],
   ])('refuses «%s» as the default rest, says why and keeps the previous one', (text, why) => {

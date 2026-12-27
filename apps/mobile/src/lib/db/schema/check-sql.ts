@@ -81,8 +81,8 @@ const domainSql = (column: string, check: ColumnCheck): string => {
         `${column} >= ${sqlText(TIMESTAMP_MIN)}`,
         `${column} IS strftime('%Y-%m-%dT%H:%M:%fZ', ${column}, '+0 seconds')`,
       );
-    case COLUMN_CHECK.NoneOrAtLeast:
-      return `(${column} = ${String(check.none)} OR ${column} >= ${String(check.min)})`;
+    case COLUMN_CHECK.NoneOrBetween:
+      return `(${column} = ${String(check.none)} OR ${column} BETWEEN ${String(check.min)} AND ${String(check.max)})`;
     case COLUMN_CHECK.WholeBetween:
       return `${column} BETWEEN ${String(check.min)} AND ${String(check.max)}`;
     case COLUMN_CHECK.DecimalBetween:

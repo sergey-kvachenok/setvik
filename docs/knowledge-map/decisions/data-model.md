@@ -167,6 +167,8 @@ database is opened, checked and migrated: `local-data.md`.
   set has one. None is one fact for every reason (the first set, the timer off, a clock set back). The
   planned rest stands on the card, which keeps what it entered with as it keeps its units. The rest that
   runs is a row of its own that is not of the user's history (`workout-screen.md`, "One current timer").
+  Only a planned rest has a most (`restSecondsSchema`; owner, 27 Dec 2026): «+15 с» moves the one that runs past
+  it, and the one that was taken is stored as long as it was.
 - **The exercise note is a library field** (requirements 2.3); there is no workout note or note
   per workout card in the first version (requirements 9).
 - **The number of workouts of an exercise is a statistic** (owner, 23 Dec 2026; requirements 3.2):

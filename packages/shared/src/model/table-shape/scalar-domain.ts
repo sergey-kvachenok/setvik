@@ -12,17 +12,17 @@ export const INT32_MIN = -2_147_483_648;
 export const INT32_MAX = 2_147_483_647;
 
 export const DOMAIN_KIND = {
-  NoneOrAtLeast: 'none_or_at_least',
+  NoneOrBetween: 'none_or_between',
   WholeBetween: 'whole_between',
   DecimalBetween: 'decimal_between',
   FilledText: 'filled_text',
   CalendarDay: 'calendar_day',
 } as const;
 
-/** A whole number that is either `none` or at least `min`. */
-export type NoneOrAtLeast = { readonly none: number; readonly min: number };
 /** A whole number from `min` to `max`, both included. */
 export type WholeBetween = { readonly min: number; readonly max: number };
+/** A whole number that is either `none` or one from `min` to `max`. */
+export type NoneOrBetween = WholeBetween & { readonly none: number };
 /** A number from `min` to `max` of at most `scale` decimals: more are refused, never rounded. */
 export type DecimalBetween = WholeBetween & { readonly scale: number };
 /** Text that is not blank, of at most `maxLength` characters (lengthOf). */
@@ -31,7 +31,7 @@ export type FilledText = { readonly maxLength: number };
 export type CalendarDay = { readonly min: string };
 
 export type ScalarDomain =
-  | ({ readonly kind: typeof DOMAIN_KIND.NoneOrAtLeast } & NoneOrAtLeast)
+  | ({ readonly kind: typeof DOMAIN_KIND.NoneOrBetween } & NoneOrBetween)
   | ({ readonly kind: typeof DOMAIN_KIND.WholeBetween } & WholeBetween)
   | ({ readonly kind: typeof DOMAIN_KIND.DecimalBetween } & DecimalBetween)
   | ({ readonly kind: typeof DOMAIN_KIND.FilledText } & FilledText)
@@ -50,17 +50,14 @@ const built = <S extends z.ZodType>(schema: S, domain: ScalarDomain): S => {
   return schema;
 };
 
-/**
- * A 32-bit integer that is `none` or at least `min`; anything
- * else is refused with `error`.
- */
-export const noneOrAtLeastSchema = (
-  { none, min }: NoneOrAtLeast,
+/** A 32-bit integer that is `none` or from `min` to `max`; anything else is refused with `error`. */
+export const noneOrBetweenSchema = (
+  { none, min, max }: NoneOrBetween,
   error: string,
 ): z.ZodNumberFormat =>
   built(
-    z.int32().refine((value) => value === none || value >= min, { error }),
-    Object.freeze({ kind: DOMAIN_KIND.NoneOrAtLeast, none, min }),
+    z.int32().refine((value) => value === none || (value >= min && value <= max), { error }),
+    Object.freeze({ kind: DOMAIN_KIND.NoneOrBetween, none, min, max }),
   );
 
 /** A 32-bit integer from `min` to `max`. */

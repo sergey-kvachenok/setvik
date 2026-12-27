@@ -6,8 +6,8 @@ import {
   calendarDaySchema,
   decimalBetweenSchema,
   filledTextSchema,
-  type NoneOrAtLeast,
-  noneOrAtLeastSchema,
+  type NoneOrBetween,
+  noneOrBetweenSchema,
   wholeBetweenSchema,
 } from './scalar-domain';
 import { storageOf } from './storage-of';
@@ -16,7 +16,7 @@ const text = filledTextSchema({ maxLength: 3 }, 'wrong_text');
 const decimal = decimalBetweenSchema({ min: -9.99, max: 9.99, scale: 2 }, 'wrong_number');
 const whole = wholeBetweenSchema({ min: 1, max: 9 }, 'wrong_number');
 const day = calendarDaySchema({ min: '2000-01-01' }, 'not_a_day');
-const domain = noneOrAtLeastSchema({ none: 0, min: 3 }, 'too_short');
+const domain = noneOrBetweenSchema({ none: 0, min: 3, max: 9 }, 'not_inside');
 
 describe('the storage of a row field', () => {
   it.each([
@@ -42,12 +42,20 @@ describe('the storage of a row field', () => {
     [
       'a registered domain',
       domain,
-      { kind: 'integer', nullable: false, check: { kind: 'none_or_at_least', none: 0, min: 3 } },
+      {
+        kind: 'integer',
+        nullable: false,
+        check: { kind: 'none_or_between', none: 0, min: 3, max: 9 },
+      },
     ],
     [
       'a nullable registered domain',
       domain.nullable(),
-      { kind: 'integer', nullable: true, check: { kind: 'none_or_at_least', none: 0, min: 3 } },
+      {
+        kind: 'integer',
+        nullable: true,
+        check: { kind: 'none_or_between', none: 0, min: 3, max: 9 },
+      },
     ],
     [
       'a bounded text',
@@ -124,7 +132,7 @@ describe('the storage of a row field', () => {
       z
         .int32()
         .refine((n) => n < 0)
-        .register(z.registry<NoneOrAtLeast>(), { none: 0, min: 5 }),
+        .register(z.registry<NoneOrBetween>(), { none: 0, min: 5, max: 9 }),
     ],
     ['a domain with a refine on its nullable', domain.nullable().refine((n) => n !== 1)],
     ['an integer whose check changes it', z.int32().overwrite((n) => n * 2)],
@@ -137,11 +145,11 @@ describe('the storage of a row field', () => {
 
 describe('a registered domain', () => {
   it('keeps the descriptor it was built with', () => {
-    const input = { none: 0, min: 3 };
-    const built = noneOrAtLeastSchema(input, 'too_short');
+    const input = { none: 0, min: 3, max: 9 };
+    const built = noneOrBetweenSchema(input, 'not_inside');
     input.min = 10;
     expect(built.safeParse(5).success).toBe(true);
-    expect(storageOf(built).check).toEqual({ kind: 'none_or_at_least', none: 0, min: 3 });
+    expect(storageOf(built).check).toEqual({ kind: 'none_or_between', none: 0, min: 3, max: 9 });
   });
 });
 
@@ -149,6 +157,7 @@ describe('the values of a registered domain', () => {
   it.each([
     [decimal, [0, 9.99, -9.99, 1.1, 0.01], [9.999, 10, -10, 0.005, Number.NaN, '1']],
     [whole, [1, 9], [0, 10, 1.5]],
+    [domain, [0, 3, 9], [1, 2, 10, -1, 3.5]],
     [
       day,
       ['2000-01-01', '2028-02-29'],

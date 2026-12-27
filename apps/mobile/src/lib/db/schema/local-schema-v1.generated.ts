@@ -35,7 +35,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   weight_unit TEXT NOT NULL CHECK (typeof(weight_unit) = 'text' AND weight_unit IN ('kg', 'lb')),
   distance_unit TEXT NOT NULL CHECK (typeof(distance_unit) = 'text' AND distance_unit IN ('km', 'mi')),
   rest_timer_enabled INTEGER NOT NULL CHECK (rest_timer_enabled IN (0, 1)),
-  default_rest_sec INTEGER NOT NULL CHECK (typeof(default_rest_sec) = 'integer' AND default_rest_sec BETWEEN -2147483648 AND 2147483647 AND (default_rest_sec = 0 OR default_rest_sec >= 5))
+  default_rest_sec INTEGER NOT NULL CHECK (typeof(default_rest_sec) = 'integer' AND default_rest_sec BETWEEN -2147483648 AND 2147483647 AND (default_rest_sec = 0 OR default_rest_sec BETWEEN 5 AND 600))
 );`,
   `CREATE TABLE IF NOT EXISTS own_groups (
   id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(CAST(id AS BLOB)) = length(id) AND (id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR id GLOB '00000000-0000-0000-0000-000000000000' OR id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
@@ -75,7 +75,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   weight_step_unit TEXT CHECK (weight_step_unit IS NULL OR (typeof(weight_step_unit) = 'text' AND weight_step_unit IN ('kg', 'lb'))),
   distance_unit TEXT CHECK (distance_unit IS NULL OR (typeof(distance_unit) = 'text' AND distance_unit IN ('km', 'mi'))),
   timer_mode TEXT CHECK (timer_mode IS NULL OR (typeof(timer_mode) = 'text' AND timer_mode IN ('planned', 'until_stopped'))),
-  rest_sec INTEGER CHECK (rest_sec IS NULL OR (typeof(rest_sec) = 'integer' AND rest_sec BETWEEN -2147483648 AND 2147483647 AND (rest_sec = 0 OR rest_sec >= 5))),
+  rest_sec INTEGER CHECK (rest_sec IS NULL OR (typeof(rest_sec) = 'integer' AND rest_sec BETWEEN -2147483648 AND 2147483647 AND (rest_sec = 0 OR rest_sec BETWEEN 5 AND 600))),
   note TEXT CHECK (note IS NULL OR (typeof(note) = 'text' AND instr(note, char(0)) = 0 AND trim(note, char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)) <> '' AND length(note) <= 2000)),
   CHECK (NOT (muscle_group IS NOT NULL) OR NOT (own_group_id IS NOT NULL)),
   CHECK (NOT (uses_own_equipment IS 1) OR (own_equipment IS NOT NULL)),
@@ -124,7 +124,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   weight_step_unit TEXT CHECK (weight_step_unit IS NULL OR (typeof(weight_step_unit) = 'text' AND weight_step_unit IN ('kg', 'lb'))),
   distance_unit TEXT CHECK (distance_unit IS NULL OR (typeof(distance_unit) = 'text' AND distance_unit IN ('km', 'mi'))),
   timer_mode TEXT CHECK (timer_mode IS NULL OR (typeof(timer_mode) = 'text' AND timer_mode IN ('planned', 'until_stopped'))),
-  rest_sec INTEGER CHECK (rest_sec IS NULL OR (typeof(rest_sec) = 'integer' AND rest_sec BETWEEN -2147483648 AND 2147483647 AND (rest_sec = 0 OR rest_sec >= 5))),
+  rest_sec INTEGER CHECK (rest_sec IS NULL OR (typeof(rest_sec) = 'integer' AND rest_sec BETWEEN -2147483648 AND 2147483647 AND (rest_sec = 0 OR rest_sec BETWEEN 5 AND 600))),
   note TEXT CHECK (note IS NULL OR (typeof(note) = 'text' AND instr(note, char(0)) = 0 AND trim(note, char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)) <> '' AND length(note) <= 2000)),
   changes_equipment INTEGER NOT NULL CHECK (changes_equipment IN (0, 1)),
   changes_cardio_fields INTEGER NOT NULL CHECK (changes_cardio_fields IN (0, 1)),
@@ -195,7 +195,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   weight_step REAL NOT NULL CHECK (typeof(weight_step) = 'real' AND weight_step BETWEEN 0.01 AND 110 AND round(weight_step, 2) = weight_step),
   own_weight_step REAL CHECK (own_weight_step IS NULL OR (typeof(own_weight_step) = 'real' AND own_weight_step BETWEEN 0.01 AND 110 AND round(own_weight_step, 2) = own_weight_step)),
   uses_own_weight_step INTEGER NOT NULL CHECK (uses_own_weight_step IN (0, 1)),
-  rest_sec INTEGER NOT NULL CHECK (typeof(rest_sec) = 'integer' AND rest_sec BETWEEN -2147483648 AND 2147483647 AND (rest_sec = 0 OR rest_sec >= 5)),
+  rest_sec INTEGER NOT NULL CHECK (typeof(rest_sec) = 'integer' AND rest_sec BETWEEN -2147483648 AND 2147483647 AND (rest_sec = 0 OR rest_sec BETWEEN 5 AND 600)),
   timer_mode TEXT NOT NULL CHECK (typeof(timer_mode) = 'text' AND timer_mode IN ('planned', 'until_stopped')),
   numbers_from TEXT CHECK (numbers_from IS NULL OR (typeof(numbers_from) = 'text' AND numbers_from IN ('best', 'last'))),
   CHECK ((exercise_slug IS NOT NULL) + (exercise_id IS NOT NULL) = 1),

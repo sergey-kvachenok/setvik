@@ -207,6 +207,16 @@ describe('«−15 с» and «+15 с»', () => {
     expect(model.getCurrentTimer()?.restEndsAt).toBe(testIsoAt(190));
   });
 
+  it('add to the longest planned rest too, and the rest it took is recorded', () => {
+    const model = workoutOf({ restSec: [600, 60] });
+    run(model, complete(set(0, 0), 0));
+    run(model, move(set(0, 0), 15));
+    expect(model.getCurrentTimer()?.restEndsAt).toBe(testIsoAt(615));
+    run(model, begin(set(0, 0), 612));
+    run(model, complete(set(0, 1), 700));
+    expect(restOf(model, set(0, 1))).toEqual([612, false]);
+  });
+
   it('past now leave an ordinary rest over, until «Начать подход»', () => {
     const model = workoutOf();
     run(model, complete(set(0, 0), -80));

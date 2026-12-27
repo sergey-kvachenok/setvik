@@ -592,6 +592,7 @@ describe('a number that is not taken', () => {
     ['a time of cardio below the least', 'cardio', TIME, '4', 'toast.tooSmall 0:05'],
     ['a rest', 'time', REST, 'x', 'toast.wrongTime'],
     ['a rest below the least', 'time', REST, '3', 'toast.tooSmall 0:05'],
+    ['a rest over the most', 'time', REST, '12:00', 'toast.tooLarge 10:00'],
   ])('%s: the number there was stays', (_name, type, field, typed, message) => {
     openNew({ name: 'Жим' });
     chooseType(type);
