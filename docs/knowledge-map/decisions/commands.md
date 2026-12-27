@@ -121,8 +121,10 @@ adds its rules here.
   on is `goesOn` in its row; whether the next set begins by itself is asked of the card when the rest ends.
   - «Старт» begins a chain while «Таймер отдыха» is on, and nothing else does. «Стоп», the setting switched off
     and `StopTimerChain` end it for good; the timer that runs goes on. The app sends the last one as the sheet
-    of the finish opens, at the end of a rest that did not lead on, and when signals broke off.
-  - `MoveRestEnd` and `EndRest` during such a rest begin the next set at the tap.
+    of the finish opens, at the end of a rest that did not lead on, and in a rest whose signals broke off. In a
+    set whose signals broke off it sends `DropTimedSet`: the set is still to be done.
+  - `EndRest` during such a rest begins the next set at the tap, and so does `MoveRestEnd` when «−15 с» goes
+    past the end; any other «−15 с» or «+15 с» only moves the start of that set.
 - **The weight step of a workout is of its card.** `ChangeWorkoutWeightStep` carries one choice of the row
   «Шаг веса» (`StepChange`, `packages/shared/src/exercise/step-change.ts`), which the form of an exercise
   applies to its settings (`withStepChange`) and a workout to the card; the library never follows. A card
