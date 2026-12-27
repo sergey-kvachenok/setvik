@@ -18,7 +18,10 @@ import { openOtherCard } from './open-other-card';
 import { useCardGesture } from './use-card-gesture';
 import { openSet } from './workout-ui-store';
 
-/** What the user does to an exercise in its «⋯». The sheet goes away with each, and stays when one was refused. */
+/**
+ * What the user does to an exercise in its «⋯». The sheet goes away before each: what is said of one that is
+ * refused would stand under it.
+ */
 export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
   const { id, workoutId } = card;
   const gesture = useGesture();
@@ -29,6 +32,7 @@ export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
     /** «Как в прошлый раз», «Как в лучший раз»: at once and without «Отменить», for another choice undoes it. */
     take: (from: NumbersFrom, time: PastTime) => {
       oneAtATime(() => {
+        onClose();
         const isTaken = cardGesture(
           {
             kind: COMMAND_KIND.TakeWorkoutNumbers,
@@ -39,7 +43,6 @@ export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
         if (!isTaken) return;
         // At the set to go on with: the one it was open at may be gone.
         openSet({ cardId: id, setId: null });
-        onClose();
         showDone(numbersFromMessage(from));
       });
     },
@@ -55,7 +58,8 @@ export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
     /** «Убрать из тренировки»; the card opened next is the one whose turn it is. */
     remove: () => {
       oneAtATime(() => {
-        const isRemoved = gesture(
+        onClose();
+        gesture(
           { kind: COMMAND_KIND.RemoveWorkoutExercise, payload: { id } },
           {
             onUndone: () => {
@@ -63,7 +67,6 @@ export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
             },
           },
         );
-        if (isRemoved) onClose();
       });
     },
   };

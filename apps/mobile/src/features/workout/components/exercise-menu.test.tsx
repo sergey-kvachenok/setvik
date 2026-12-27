@@ -1,3 +1,4 @@
+import { COMMAND_KIND } from '@tally/shared/commands';
 import { EXERCISE_TYPE, TABLE_NAME, WEIGHT_UNIT, WORKOUT_TEST_ID } from '@tally/shared/model';
 import {
   DEADLIFT,
@@ -262,6 +263,43 @@ describe('the choice of the numbers', () => {
     expect(byTestId(Line).textContent).toBe('80×8 · 90×5 · 90×4');
     expect(app.rows(TABLE_NAME.CurrentTimer)).toHaveLength(1);
   });
+});
+
+describe('a gesture that is refused', () => {
+  it.each([
+    ['the choice', LAST],
+    ['the removal', Remove],
+  ])('of %s is said over the workout and not under the sheet, and changes nothing', (_name, id) => {
+    seedPast();
+    seedCard(app, 0, SQUAT.slug, [[80, 8]]);
+    openMenu();
+    const rows = () => [TABLE_NAME.WorkoutExercises, TABLE_NAME.WorkoutSets].map(app.rows);
+    const before = rows();
+    disk.failOnce(TABLE_NAME.WorkoutSets);
+    tapSlowly(id);
+    expect(find(MenuSheet)).toBeNull();
+    expect(toast()).toBe('Не получилось, ничего не изменено');
+    expect(rows()).toEqual(before);
+  });
+});
+
+it('goes away with an exercise that is taken out under it, one with done sets too', () => {
+  const squat = seedCard(
+    app,
+    0,
+    SQUAT.slug,
+    [
+      [80, 8],
+      [80, 8],
+    ],
+    [0],
+  );
+  openMenu();
+  expect(find(MenuSheet)).not.toBeNull();
+  act(() => {
+    app.dispatch({ kind: COMMAND_KIND.RemoveWorkoutExercise, payload: { id: squat } });
+  });
+  expect(find(MenuSheet)).toBeNull();
 });
 
 describe('«Убрать из тренировки»', () => {

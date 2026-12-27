@@ -195,6 +195,18 @@ describe('one of the library', () => {
     expect(app.rows(TABLE_NAME.CurrentTimer)).toEqual([running]);
   });
 
+  it('that is refused is said over the workout and not under the sheet, and changes nothing', () => {
+    squat = seedCard(app, 0, SQUAT.slug, FIVE);
+    const before = stored();
+    openReplace();
+    tapSlowly(WORKOUT_TEST_ID.FoldAll);
+    disk.failOnce(`INTO ${TABLE_NAME.WorkoutSets}`);
+    tapSlowly(offered(FRONT.slug));
+    expect(find(AddSheet)).toBeNull();
+    expect(said()).toBe('Не получилось, ничего не изменено');
+    expect(stored()).toEqual(before);
+  });
+
   it('is not undone once a set of it was done, and nothing is lost', () => {
     squat = seedCard(app, 0, SQUAT.slug, [[100, 5]]);
     seedCard(app, 1, DEADLIFT.slug, [[100, 5]]);

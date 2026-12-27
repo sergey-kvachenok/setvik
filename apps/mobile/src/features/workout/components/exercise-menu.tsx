@@ -1,5 +1,5 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID, type WorkoutExercise } from '@tally/shared/model';
+import { isStanding, WORKOUT_TEST_ID, type WorkoutExercise } from '@tally/shared/model';
 import { View } from 'react-native';
 
 import { ICON, NoteBox, OutlinedButton, Sheet, UiText } from '@/components/ui';
@@ -72,8 +72,8 @@ const Menu = ({
   );
 };
 
-/** «⋯» of an exercise in the running workout (requirements 5.5); nothing once the workout has it no more. */
+/** «⋯» of an exercise in the running workout (requirements 5.5); nothing once it was taken out of it. */
 export const ExerciseMenu = ({ cardId, ...rest }: Props) => {
   const rows = useCard(cardId);
-  return rows === undefined ? null : <Menu card={rows.card} {...rest} />;
+  return rows === undefined || !isStanding(rows.card) ? null : <Menu card={rows.card} {...rest} />;
 };

@@ -91,10 +91,14 @@ const Offered = ({
   const pick = useCallback(
     (id: string, name: string) => {
       oneAtATime(() => {
-        if (add(id, name)) onClose();
+        // As with the gestures of «⋯»: what is said of a refused replacement would stand under the sheet.
+        if (replacedId !== null) {
+          onClose();
+          add(id, name);
+        } else if (add(id, name)) onClose();
       });
     },
-    [add, onClose, oneAtATime],
+    [add, onClose, oneAtATime, replacedId],
   );
   const create = (name: string) => {
     oneAtATime(() => {
