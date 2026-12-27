@@ -6,7 +6,7 @@ import { FormScroll, OneAtATimeContext, Screen, useOneAtATime } from '@/componen
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useBackTo } from '@/lib/navigation/use-back-to';
 import { useGuardOnReturn } from '@/lib/navigation/use-guard-on-return';
-import { selectRunningWorkout } from '@/lib/store/selectors';
+import { selectIsRead, selectRunningWorkout } from '@/lib/store/selectors';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
@@ -25,13 +25,15 @@ export const WorkoutScreen = () => {
   const { content } = useTheme().theme.layout;
   const goBack = useBackTo(TODAY);
   const workout = useAppStore(selectRunningWorkout);
+  const isRead = useAppStore(selectIsRead);
   const oneAtATime = useOneAtATime();
   useGuardOnReturn(oneAtATime);
   const [isAdding, setAdding] = useState(false);
   const add = useCallback(() => {
     setAdding(true);
   }, []);
-  if (workout === null) return <WorkoutOver onLeave={goBack} />;
+  // The line of a rest opens this screen before anything else is, the rows not read yet included.
+  if (workout === null) return isRead ? <WorkoutOver onLeave={goBack} /> : null;
   return (
     <OneAtATimeContext value={oneAtATime}>
       <Screen

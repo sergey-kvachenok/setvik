@@ -258,8 +258,14 @@ describe('«Отменить тренировку»', () => {
   });
 });
 
-it('without a running workout its screen leaves to «Сегодня»', () => {
+it('without a running workout its screen leaves to «Сегодня», once the rows of the phone are read', () => {
+  const read = { ...app.store.getState(), runningWorkout: null };
   app.stop();
+  // The line of a rest starts the app right at this screen.
   open();
+  expect(router.dismissTo).not.toHaveBeenCalled();
+  act(() => {
+    app.store.setState(read, true);
+  });
   expect(router.dismissTo).toHaveBeenCalledExactlyOnceWith('/(tabs)/today');
 });
