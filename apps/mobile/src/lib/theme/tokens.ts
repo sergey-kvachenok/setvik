@@ -366,14 +366,15 @@ export const LAYOUT = {
     /** «Свернуть» under the spread sets. */
     fold: { bottom: 8, height: 32, left: 12, right: 6, gap: 4 },
     /**
-     * The open set that is timed, before it is done. «Удалить» lies in its corner, beside its name, up to the
-     * font scale at which they would meet; with a larger one it has a line of its own.
+     * The open set that is timed, before it is done. «Удалить» lies in its corner, beside its name in the
+     * middle, on a screen `cornerFrom` wide, by the size of the font; on a narrower one, or with a larger font,
+     * they would meet.
      */
     timed: {
       vertical: 14,
       side: 12,
       gap: 10,
-      remove: { top: 8, right: 12, besideUpTo: 1.15 },
+      remove: { top: 8, right: 12, cornerFrom: 360 },
     },
     complete: { top: 8, bottom: 10, height: 56, radius: 14, gap: 8 },
     /**

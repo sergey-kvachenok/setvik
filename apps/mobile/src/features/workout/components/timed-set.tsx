@@ -2,11 +2,11 @@ import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
 import { timedRunOf } from '@tally/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
 import { NumberStepper } from '@/components/number-stepper';
 import { TallNumberStepper } from '@/components/tall-number-stepper';
-import { ActionPill, ICON, UiText } from '@/components/ui';
+import { ActionPill, ICON } from '@/components/ui';
 import {
   DeleteSet,
   OpenFrame,
@@ -18,10 +18,12 @@ import { useMessages } from '@/lib/i18n/use-messages';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { useIsDeleteInCorner } from '../hooks/use-is-delete-in-corner';
 import { useRunGestures } from '../hooks/use-run-gestures';
 import { useSetGestures } from '../hooks/use-set-gestures';
 import { selectTimerOfSet } from '../lib/read-workout';
 import { RunningTime } from './running-time';
+import { TimedHead } from './timed-head';
 import { TimerModeSwitch } from './timer-mode-switch';
 
 type Props = {
@@ -51,10 +53,10 @@ export const TimedSet = ({ card, set, index, count, looks, frame }: Props) => {
     set,
     card,
   );
-  const { fontScale } = useWindowDimensions();
+  const isInCorner = useIsDeleteInCorner();
   const { timed } = useTheme().theme.layout.workout;
   const title = titleOf(index, false);
-  const { top, right, besideUpTo } = timed.remove;
+  const { top, right } = timed.remove;
   // It stays while the set runs: a tap then says to stop the set first.
   const deletes =
     count === 1 ? null : (
@@ -62,9 +64,7 @@ export const TimedSet = ({ card, set, index, count, looks, frame }: Props) => {
         testID={WORKOUT_TEST_ID.Set}
         title={title}
         onPress={remove}
-        style={
-          fontScale > besideUpTo ? { alignSelf: 'flex-end' } : { position: 'absolute', top, right }
-        }
+        style={isInCorner ? { position: 'absolute', top, right } : null}
       />
     );
   return (
@@ -79,12 +79,7 @@ export const TimedSet = ({ card, set, index, count, looks, frame }: Props) => {
         }}
       >
         {run === null ? (
-          <>
-            <UiText size="caption" weight="bold" tone="textSecondary">
-              {title}
-            </UiText>
-            {deletes}
-          </>
+          <TimedHead name={title}>{deletes}</TimedHead>
         ) : (
           <RunningTime run={run} number={index + 1} count={count}>
             {deletes}

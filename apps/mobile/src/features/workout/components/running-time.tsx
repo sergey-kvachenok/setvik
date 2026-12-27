@@ -4,21 +4,22 @@ import type { TimedRun } from '@tally/shared/workout';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { FittedNumber, UiText } from '@/components/ui';
+import { FittedNumber } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useRenderProbe } from '@/lib/perf/render-probe';
 
 import { useNow } from '../hooks/use-now';
 import { runView } from '../lib/run-view';
+import { TimedHead } from './timed-head';
 
 type Props = {
   readonly run: TimedRun;
   readonly number: number;
   /** How many sets the exercise has. */
   readonly count: number;
-  /** Between the two. */
-  readonly children?: ReactNode;
+  /** «Удалить», if the set has it. */
+  readonly children: ReactNode;
 };
 
 /** What a second changes in a set that runs: «Приготовьтесь» or «Подход 2 из 3», and the time. */
@@ -36,10 +37,7 @@ export const RunningTime = ({ run, number, count, children }: Props) => {
   });
   return (
     <>
-      <UiText size="caption" weight="bold" tone="textSecondary">
-        {name}
-      </UiText>
-      {children}
+      <TimedHead name={name}>{children}</TimedHead>
       {/* No live region: TalkBack reads the time when it is asked, not at each second. */}
       <View
         testID={WORKOUT_TEST_ID.RunningTime}

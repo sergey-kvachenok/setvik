@@ -1,3 +1,5 @@
+import { View } from 'react-native';
+
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { Icon } from './icon';
@@ -42,21 +44,29 @@ export const ActionPill = ({
       onPress={onPress}
       disabled={isInactive}
       style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap,
         minHeight: height,
-        minWidth,
+        // Beside the buttons of a narrow phone it gives way: its sides, not its label.
         flexShrink: 1,
+        alignItems: 'center',
         paddingHorizontal: side,
         borderRadius: radii.chip,
         backgroundColor: isInactive ? colors.surfaceRaised : colors[LOOK[look].ground],
       }}
     >
-      <Icon name={icon} color={colors[tone]} size="boxed" />
-      <UiText size="mark" weight="bold" tone={tone}>
-        {label}
-      </UiText>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap,
+          minWidth: minWidth - 2 * side,
+        }}
+      >
+        <Icon name={icon} color={colors[tone]} size="boxed" />
+        <UiText size="mark" weight="bold" tone={tone}>
+          {label}
+        </UiText>
+      </View>
     </TapArea>
   );
 };

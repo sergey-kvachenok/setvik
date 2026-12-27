@@ -132,7 +132,10 @@ const seedPlank = (
 };
 const mode = (value: SetTimerMode) => `${TimerMode}-${value}`;
 
+const PHONE = { width: 360, height: 800, scale: 2, fontScale: 1 };
+
 beforeEach(() => {
+  vi.spyOn(Dimensions, 'get').mockReturnValue(PHONE);
   vi.useFakeTimers({ now: Date.parse(TEST_NOW) });
   vi.spyOn(AppState, 'currentState', 'get').mockReturnValue('active');
   vi.spyOn(AppState, 'addEventListener').mockImplementation((_event, listener) => {
@@ -476,16 +479,15 @@ describe('«Удалить» of a set with a time', () => {
     expect([planks().length, timer().length]).toEqual([3, 1]);
   });
 
-  it('has a line of its own with a font of 200%', () => {
-    vi.spyOn(Dimensions, 'get').mockReturnValue({
-      width: 360,
-      height: 800,
-      scale: 2,
-      fontScale: 2,
-    });
+  it('lies in the corner, and with a font of 200% in the line of the name', () => {
+    const isInCorner = () => byTestId(DELETE).style.position === 'absolute';
     seedPlank();
     open();
-    expect(byTestId(DELETE).style.position).not.toBe('absolute');
+    expect(isInCorner()).toBe(true);
+    m.unmount();
+    vi.spyOn(Dimensions, 'get').mockReturnValue({ ...PHONE, fontScale: 2 });
+    open();
+    expect(isInCorner()).toBe(false);
   });
 });
 
