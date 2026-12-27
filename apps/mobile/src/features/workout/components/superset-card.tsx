@@ -40,7 +40,7 @@ export const SupersetCard = memo(function SupersetCard({
   const [firstId = ''] = ids;
   return (
     <CardFrame testID={WORKOUT_TEST_ID.superset(place)} edge="superset" isLifted={isLifted}>
-      <SupersetHead firstId={firstId} place={place} />
+      <SupersetHead firstId={firstId} place={place} onOpen={openId === null ? onOpen : null} />
       {ids.map((id, index) => (
         <SupersetMember
           key={id}

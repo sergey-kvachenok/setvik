@@ -159,6 +159,37 @@ describe('a superset of two with three sets, before another exercise', () => {
     expect([handle(0), handle(1)].map((id) => find(id) === null)).toEqual([false, true]);
   });
 
+  it('closed, opens by its head where a row of it does: at the turn, also in the middle of a round', () => {
+    openCard(plank);
+    open();
+    tapSlowly(SupersetHead);
+    expect(openSet()).toBe('Присед: Подход 1 из 3');
+    complete();
+    tapSlowly(card(2));
+    expect(openSet()).toBe('Планка: Подход 1');
+    tapSlowly(SupersetHead);
+    expect(openSet()).toBe('Становая: Подход 1 из 3');
+  });
+
+  it('open, does nothing at a tap on its head, which is a heading', () => {
+    openCard(squat);
+    open();
+    complete();
+    // Not at the turn: opened again it would go there.
+    tapSlowly(card(0));
+    tapSlowly(PART_TEST_ID.row(within(0, Rows), 2));
+    expect(byTestId(SupersetHead).getAttribute('role')).toBe('heading');
+    tapSlowly(SupersetHead);
+    expect(openSet()).toBe('Присед: Подход 3 из 3');
+  });
+
+  it('closed, does not open at a tap on ⠿', () => {
+    openCard(plank);
+    open();
+    tapSlowly(handle(0));
+    expect(openSet()).toBe('Планка: Подход 1');
+  });
+
   it('goes in turns, and the rest comes after a round', () => {
     openCard(plank);
     open();
