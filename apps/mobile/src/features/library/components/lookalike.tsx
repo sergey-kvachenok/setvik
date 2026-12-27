@@ -46,7 +46,7 @@ const FoundExercise = memo(function FoundExercise({ id, name, type, onPick }: Fo
       }}
     >
       <Icon name={TYPE_ICON[type]} color={c.text} />
-      <UiText style={{ flex: 1 }}>
+      <UiText style={{ flex: 1, minWidth: 0 }}>
         {`${maybe} `}
         <UiText weight="bold">{name}</UiText>
       </UiText>

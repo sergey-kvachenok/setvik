@@ -51,7 +51,11 @@ export const UndoToast = ({ message, testID, bottom, action, onPlaced }: Props) 
         backgroundColor: theme.colors.toast,
       }}
     >
-      <UiText tone="onToast" style={{ flex: 1, paddingVertical: toast.padding }}>
+      <UiText
+        tone="onToast"
+        lines={toast.lines}
+        style={{ flex: 1, minWidth: 0, paddingVertical: toast.padding }}
+      >
         {message}
       </UiText>
       {action ? (

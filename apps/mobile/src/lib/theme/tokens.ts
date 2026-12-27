@@ -467,6 +467,8 @@ export const LAYOUT = {
     padding: 6,
     gap: 8,
     actionPadding: 8,
+    /** Three of the longest names on a phone 360 wide; with a font of 200% they would be higher than the screen. */
+    lines: 10,
   },
 } as const;
 /**

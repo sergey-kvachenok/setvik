@@ -51,7 +51,12 @@ export const OtherExerciseNote = ({ testID, icon, text, action, isInstead = fals
           <View style={{ marginTop: iconTop }}>
             <Icon name={icon} color={colors[tone]} size="value" />
           </View>
-          <UiText size="notice" weight="semiBold" tone={tone} style={{ flexShrink: 1 }}>
+          <UiText
+            size="notice"
+            weight="semiBold"
+            tone={tone}
+            style={{ flexShrink: 1, minWidth: 0 }}
+          >
             {text}
           </UiText>
         </View>
