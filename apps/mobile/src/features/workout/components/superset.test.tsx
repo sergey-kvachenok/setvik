@@ -56,6 +56,8 @@ const {
   StopTimer,
   RunningTime,
   SupersetHead,
+  SupersetWith,
+  partner,
   card,
   handle,
   superset,
@@ -259,6 +261,69 @@ describe('a superset of two with three sets, before another exercise', () => {
     tap(`${SET}-reps-more`);
     detach();
     expect(rendered.filter((name) => /Card|Member/.test(name))).toEqual(['SupersetMember']);
+  });
+});
+
+describe('a superset made of an exercise that is begun, two sets of its four done', () => {
+  beforeEach(() => {
+    openCard(seedCard(app, 0, SQUAT.slug, [...SETS, [80, 8]]));
+    seedCard(app, 1, DEADLIFT.slug, SETS);
+    seedTimedCard(app, 2, [{ timeSec: 20 }]);
+    open();
+    complete();
+    complete();
+  });
+  const join = () => {
+    tapSlowly(Menu);
+    tapSlowly(SupersetWith);
+    tapSlowly(partner(1));
+    expect(openSet()).toBe('Присед: Подход 3 из 4');
+  };
+
+  it('goes on with it after another exercise was looked at, and rests only after the round', () => {
+    tapSlowly(RestEnd);
+    join();
+    tapSlowly(card(2));
+    expect(openSet()).toBe('Планка: Подход 1');
+    tapSlowly(card(0));
+    expect(openSet()).toBe('Присед: Подход 3 из 4');
+    restart();
+    expect(openSet()).toBe('Присед: Подход 3 из 4');
+    complete();
+    expect(openSet()).toBe('Становая: Подход 1 из 3');
+    expect(find(Rest)).toBeNull();
+    // In the middle of a round it is the other one's turn, wherever the user looked.
+    tapSlowly(card(2));
+    tapSlowly(card(0));
+    expect(openSet()).toBe('Становая: Подход 1 из 3');
+    restart();
+    expect(openSet()).toBe('Становая: Подход 1 из 3');
+    complete();
+    expect(byTestId(RestOpen).textContent).toBe('Отдых после круга');
+    expect(openSet()).toBe('Присед: Подход 4 из 4');
+  });
+
+  it('while its rest runs the bar of the rest leads to it too', () => {
+    join();
+    tapSlowly(card(2));
+    tapSlowly(RestOpen);
+    expect(openSet()).toBe('Присед: Подход 3 из 4');
+    restart();
+    expect(openSet()).toBe('Присед: Подход 3 из 4');
+  });
+
+  it('nor does a set of another exercise done since move the turn', () => {
+    tapSlowly(RestEnd);
+    tapSlowly(card(1));
+    complete();
+    tapSlowly(RestEnd);
+    tapSlowly(card(0));
+    tapSlowly(Menu);
+    tapSlowly(SupersetWith);
+    tapSlowly(partner(2));
+    tapSlowly(card(2));
+    tapSlowly(card(0));
+    expect(openSet()).toBe('Присед: Подход 3 из 4');
   });
 });
 

@@ -35,6 +35,7 @@ import {
   timerPlan,
   type Turn,
   type TurnCard,
+  turnCardsOf,
   turnInBlock,
 } from '@tally/shared/workout';
 
@@ -92,11 +93,13 @@ export const selectCanFinish = (state: AppState): boolean => hasDoneSet(allSets(
 
 /** The cards of a workout as their turns are counted; a new list each time. */
 export const readTurnCards = (state: AppState, workoutId: string): readonly TurnCard[] =>
-  readCards(state, workoutId).map(({ id, isWithPrevious }) => ({
-    id,
-    isWithPrevious,
-    sets: readSets(state, id),
-  }));
+  turnCardsOf(
+    readCards(state, workoutId).map((card) => ({ ...card, sets: readSets(state, card.id) })),
+    {
+      restSetIds: [selectRunningRest(state), state.endedRest].flatMap((rest) => rest?.setId ?? []),
+      sets: allSets(state),
+    },
+  );
 
 /** The card whose timer runs, of its rest or of its set. */
 export const selectTimedId = ({ currentTimer, workoutSets }: AppState): string | null =>

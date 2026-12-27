@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { isSetTimer } from '../model/current-timer';
+import { isRestTimer, isSetTimer } from '../model/current-timer';
 import { makeWorkoutExercise, makeWorkoutSet, testIsoAt, testUuid } from '../testing';
 import { blocksOf, blockWith, roundsLeft } from './superset';
 import { secondsBetween } from './stored-times';
 import { hasOtherToDo, timerAfterSet } from './timer-chain';
-import { begunCard, firstTurnInBlock, nextTurn, turnInBlock, turnNow } from './turns';
+import { begunCard, firstTurnInBlock, nextTurn, turnCardsOf, turnInBlock, turnNow } from './turns';
 
 // Who follows whom in a superset and where its rests are (requirements 5.6), written out: «A3» is the third
 // set of the first exercise, «90» a rest of so many seconds.
@@ -47,24 +47,50 @@ const workoutOf = (given: readonly Given[]) => {
 };
 type Cards = ReturnType<typeof workoutOf>;
 
-const nameOf = (cards: Cards, setId: string | undefined): string => {
+/** The cards as the turn is asked of them; `restOf`: the set whose rest runs or waits to be recorded. */
+const turnsOf = (cards: Cards, restOf: string | null = null) =>
+  turnCardsOf(cards, {
+    restSetIds: restOf === null ? [] : [restOf],
+    sets: cards.flatMap(({ sets }) => sets),
+  });
+/** The set done last. */
+const lastDone = (cards: Cards): string | null =>
+  cards
+    .flatMap(({ sets }) => sets)
+    .reduce<{ id: string; doneAt: string } | null>(
+      (last, { id, doneAt }) =>
+        doneAt !== null && doneAt > (last?.doneAt ?? '') ? { id, doneAt } : last,
+      null,
+    )?.id ?? null;
+
+const nameOf = (
+  cards: readonly { readonly sets: readonly { readonly id: string }[] }[],
+  setId: string | undefined,
+): string => {
   const place = cards.findIndex(({ sets }) => sets.some(({ id }) => id === setId));
   const at = cards[place]?.sets.findIndex(({ id }) => id === setId) ?? -1;
   return `${LETTERS[place] ?? ''}${String(at + 1)}`;
 };
 
-/** Does every set whose turn it is, from the first turn of a superset just made, to the end of the workout. */
+/**
+ * Does every set whose turn it is, from the first turn of a superset just made, to the end of the workout. What
+ * was done before was done with the exercises alone, so a rest follows it.
+ */
 const played = (given: readonly Given[]): string => {
   let cards = workoutOf(given);
-  let turn = firstTurnInBlock(cards, cards[0]?.id ?? '');
+  let restOf = lastDone(cards);
+  let turn = firstTurnInBlock(turnsOf(cards, restOf), cards[0]?.id ?? '');
   const said: string[] = [];
   for (let second = 0; turn !== null; second += 1000) {
     const { cardId, setId } = turn;
+    // Looked away from and opened again, it goes on at the same set.
+    expect(turnInBlock(turnsOf(cards, restOf), cardId)).toEqual(turn);
+    const restBeforeSec = restOf === null ? null : 1;
     const doneAt = testIsoAt(second);
     said.push(nameOf(cards, setId));
     cards = cards.map((card) => ({
       ...card,
-      sets: card.sets.map((set) => (set.id === setId ? { ...set, doneAt } : set)),
+      sets: card.sets.map((set) => (set.id === setId ? { ...set, doneAt, restBeforeSec } : set)),
     }));
     const card = cards.find(({ id }) => id === cardId);
     if (card === undefined) throw new Error('the turn is of a card there is not');
@@ -78,9 +104,10 @@ const played = (given: readonly Given[]): string => {
     if (timer?.restEndsAt) {
       said.push(String(secondsBetween(doneAt, timer.restEndsAt)) + (timer.goesOn ? ' on' : ''));
     }
-    turn = nextTurn(cards, cardId);
-    // An app that starts now knows only what was done when.
-    expect(turnNow(cards)).toEqual(turn);
+    restOf = isRestTimer(timer) ? setId : null;
+    turn = nextTurn(turnsOf(cards, restOf), cardId);
+    // An app that starts now knows only what was done when, and the rests.
+    expect(turnNow(turnsOf(cards, restOf))).toEqual(turn);
   }
   return said.join(' ');
 };
@@ -159,15 +186,39 @@ describe('a superset goes round, and rests after a round as its first exercise d
 
 describe('a superset among other exercises', () => {
   it('begins after its set done last, and a new one at its first', () => {
-    const begun = workoutOf([
-      { sets: 2, done: [1] },
-      { sets: 2 },
-      { sets: 1, done: [1], isAlone: true },
-    ]);
+    const begun = turnsOf(
+      workoutOf([{ sets: 2, done: [1] }, { sets: 2 }, { sets: 1, done: [1], isAlone: true }]),
+    );
     expect(nameOf(begun, turnNow(begun)?.setId)).toBe('B1');
     expect(nameOf(begun, turnInBlock(begun, begun[0]?.id ?? '')?.setId)).toBe('B1');
-    const fresh = workoutOf([{ sets: 1, done: [1] }, { sets: 2, isAlone: true }, { sets: 2 }]);
+    const fresh = turnsOf(
+      workoutOf([{ sets: 1, done: [1] }, { sets: 2, isAlone: true }, { sets: 2 }]),
+    );
     expect(nameOf(fresh, turnNow(fresh)?.setId)).toBe('B1');
+  });
+
+  // «A2» was done last in the block, and then «C1» where it is done.
+  it.each<[string, { rest: 'now' | 'recorded' | null; other: boolean; next: string }]>([
+    ['a rest runs or waits: the round is over', { rest: 'now', other: false, next: 'A3' }],
+    ['the set of another one recorded it', { rest: 'recorded', other: true, next: 'A3' }],
+    ['no rest: in the middle of a round', { rest: null, other: false, next: 'B1' }],
+    ['nor before the set of another one', { rest: null, other: true, next: 'B1' }],
+    ['a rest after that set is not of the block', { rest: 'now', other: true, next: 'B1' }],
+  ])('a rest says that the round is over: %s', (_name, { rest, other, next }) => {
+    const cards = workoutOf([
+      { sets: 5, done: [1, 2] },
+      { sets: 3 },
+      { sets: 2, isAlone: true, done: other ? [1] : [] },
+    ]).map((card, place) =>
+      place === 2 && rest === 'recorded'
+        ? { ...card, sets: card.sets.map((set) => ({ ...set, restBeforeSec: 60 })) }
+        : card,
+    );
+    const turns = turnsOf(cards, rest === 'now' ? lastDone(cards) : null);
+    const turn = turnInBlock(turns, cards[0]?.id ?? '');
+    expect(nameOf(cards, turn?.setId)).toBe(next);
+    // After a start of the app the workout opens there too, unless another exercise was done last.
+    if (!other) expect(turnNow(turns)).toEqual(turn);
   });
 
   it('has as many rounds left as the longest of its exercises has sets', () => {
@@ -176,7 +227,9 @@ describe('a superset among other exercises', () => {
   });
 
   it('is not reminded of itself, and another exercise is of it', () => {
-    const cards = workoutOf([{ sets: 2, done: [1] }, { sets: 2 }, { sets: 1, isAlone: true }]);
+    const cards = turnsOf(
+      workoutOf([{ sets: 2, done: [1] }, { sets: 2 }, { sets: 1, isAlone: true }]),
+    );
     expect(cards.map(({ id }) => begunCard(cards, id))).toEqual([null, null, cards[0]?.id]);
   });
 });

@@ -65,8 +65,8 @@ it('a button of the rest leaves the objects of the sets and the cards', () => {
   expect(h.store.getState().currentTimer).toMatchObject({ restEndsAt: testIsoAt(105) });
   h.run(COMMAND_KIND.EndRest, { setId: FIRST, endedAt: testIsoAt(5) });
   const after = h.store.getState();
-  expect(after.currentTimer).toBeNull();
+  expect(after).toMatchObject({ currentTimer: null, endedRest: { setId: FIRST } });
   for (const slice of Object.keys(before) as (keyof typeof before)[]) {
-    if (slice !== 'currentTimer') expect(after[slice]).toBe(before[slice]);
+    if (slice !== 'currentTimer' && slice !== 'endedRest') expect(after[slice]).toBe(before[slice]);
   }
 });
