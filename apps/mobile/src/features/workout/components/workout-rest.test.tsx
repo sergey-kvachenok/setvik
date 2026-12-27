@@ -323,7 +323,9 @@ describe('the ticking', () => {
 });
 
 describe('the exercise that rests', () => {
-  const edgeOf = (place: number) => byTestId(card(place)).style.boxShadow;
+  /** Of a closed one it is around the whole row, ⠿ included. */
+  const edgeOf = (place: number) =>
+    byTestId(card(place)).closest<HTMLElement>('[style*="box-shadow"]')?.style.boxShadow ?? '';
 
   it('has the lime edge, open and closed, while the rest runs', () => {
     seedRest();

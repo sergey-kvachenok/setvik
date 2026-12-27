@@ -122,6 +122,7 @@ export const en: Messages = {
   [MESSAGE_KEY.Note]: 'Note',
   [MESSAGE_KEY.NotePlaceholder]: 'Technique, machine settings: seat on 4',
   [MESSAGE_KEY.MenuOpen]: 'More',
+  [MESSAGE_KEY.Drag]: 'Drag',
   [MESSAGE_KEY.Done]: 'Done',
   [MESSAGE_KEY.GroupsOrder]: 'Order of groups',
   [MESSAGE_KEY.GroupsOrderTitle]: 'Order',

@@ -54,8 +54,8 @@ export const StackedSets = ({ sets, at, looks, onSpread, children }: Props) => {
           accessibilityState={{ expanded: false }}
           onPress={onSpread}
           drawnHeight={seenOf(at)}
-          // Under them the open set begins, over them the touch zone of «⋯» ends. That leaves less than the least
-          // zone; the line under the open set spreads the sets too.
+          // Under them the open set begins, over them the touch zones of ⠿ and «⋯» end. That leaves less than
+          // the least zone; the line under the open set spreads the sets too.
           room={{ top: vertical + open.title.bottom - menuZone.bottom, bottom: 0 }}
           style={[sides, { marginTop: vertical, marginBottom: -vertical, zIndex: 0 }]}
         >

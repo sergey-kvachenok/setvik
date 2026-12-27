@@ -79,7 +79,16 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   «До остановки» asks nothing: only «Стоп» ends it.
 - **The screen scrolls only when the open set changes, or moves as the sets are spread out or stacked,
   and is not wholly visible then**, and at once when the phone asks for less motion; a changed number, or
-  the screen being opened, moves nothing.
+  the screen being opened, moves nothing. While an exercise is dragged only the drag scrolls: a set that
+  opens meanwhile is shown once the finger is up.
+- **The exercises are put in another order by ⠿** (requirements 5.2; `useOrderCards`,
+  `apps/mobile/src/features/workout/hooks/use-order-cards.ts`; the command: `commands.md`, "A new order is one
+  command per completed drag"; the drag itself: `platform.md`, "One drag, two ways to lay the elements out").
+  What is open, its page, the rest, the set that runs, «По таймеру» and the notification belong to an exercise
+  or a set by id and never to a place, so they stay with it; an exercise that was open only because the turn was
+  in it stays open. The turn goes on in the new order. A number being typed is taken first. There is no other way to change the order, as for the groups.
+- **A timer that comes to 0 during a drag is recorded as always.** The drag goes on, unless it is of the very
+  exercise that closes then: its ⠿ is another one from then on, and the drag ends with the order as it was.
 - **Start values are written when the exercise enters the workout** (requirements 3.2; which source
   comes first is said there): from the program, «Прошлый раз», «Лучший раз» or the library, all read
   on the phone. A source without data is an inactive choice of the menu (requirements 5.5).

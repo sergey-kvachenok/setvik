@@ -10,7 +10,7 @@ import { isCardLocked, isDone, isSetLocked, unitsOfCard } from '@tally/shared/wo
 import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 
-import { ICON, IconButton, UiText } from '@/components/ui';
+import { DragHandle, ICON, IconButton, UiText } from '@/components/ui';
 import { AddSetButton, SetList, useSetLooks } from '@/features/exercise';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { readLastTime } from '@/lib/store/history-reader';
@@ -30,6 +30,8 @@ import { StackedSets } from './stacked-sets';
 import { TimedSet } from './timed-set';
 
 type Props = {
+  /** Its place in the workout, for the testID of its handle. */
+  readonly place: number;
   readonly name: string;
   readonly card: WorkoutExercise;
   readonly sets: readonly WorkoutSet[];
@@ -46,7 +48,16 @@ type Props = {
  * set in the list the form of an exercise has. Once every set is done it is spread, until one of them is
  * opened.
  */
-export const OpenCard = ({ name, card, sets, timedId, onOpenCard, onMenu, frame }: Props) => {
+export const OpenCard = ({
+  place,
+  name,
+  card,
+  sets,
+  timedId,
+  onOpenCard,
+  onMenu,
+  frame,
+}: Props) => {
   const t = useMessages();
   const { title, top, side, bottom } = useTheme().theme.layout.workout.open;
   const looks = useSetLooks(card, unitsOfCard(card));
@@ -117,9 +128,13 @@ export const OpenCard = ({ name, card, sets, timedId, onOpenCard, onMenu, frame 
           paddingLeft: title.left,
         }}
       >
-        <UiText size="openCard" weight="heading" heading style={{ flex: 1, minWidth: 0 }}>
-          {name}
-        </UiText>
+        <DragHandle testID={WORKOUT_TEST_ID.handle(place)} label={t(MESSAGE_KEY.Drag)} />
+        {/* No touch is the name's: the zone of the handle goes over its beginning. */}
+        <View pointerEvents="none" style={{ flex: 1, minWidth: 0 }}>
+          <UiText size="openCard" weight="heading" heading>
+            {name}
+          </UiText>
+        </View>
         <SetDots sets={sets} />
         <IconButton
           testID={WORKOUT_TEST_ID.Menu}

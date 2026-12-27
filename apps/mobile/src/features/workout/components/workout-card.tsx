@@ -1,23 +1,24 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID } from '@tally/shared/model';
 import { type ComponentRef, memo, type RefObject } from 'react';
-import { View } from 'react-native';
+import type { View } from 'react-native';
 
 import { useRenderProbe } from '@/lib/perf/render-probe';
 import { useAppStore } from '@/lib/store/use-app-store';
-import { useTheme } from '@/lib/theme/use-theme';
 
 import { useCard, useCardName } from '../hooks/use-card';
-import { useTimerEdge } from '../hooks/use-timer-edge';
 import { selectRunningSetId, selectTimedId } from '../lib/read-workout';
 import { ClosedCard } from './closed-card';
 import { OpenCard } from './open-card';
+import { OpenCardFrame } from './open-card-frame';
 
 type Props = {
   readonly id: string;
-  /** Its place in the workout, for its testID. */
+  /** Its place in the workout, for its testIDs. */
   readonly place: number;
   readonly isOpen: boolean;
+  /** A finger drags it to another place. */
+  readonly isLifted: boolean;
   readonly onOpen: (id: string) => void;
   /** «⋯» of the open one. */
   readonly onMenu: (id: string) => void;
@@ -30,13 +31,12 @@ export const WorkoutCard = memo(function WorkoutCard({
   id,
   place,
   isOpen,
+  isLifted,
   onOpen,
   onMenu,
   frame,
 }: Props) {
   useRenderProbe('WorkoutCard');
-  const { colors, layout, radii } = useTheme().theme;
-  const edge = useTimerEdge();
   const rows = useCard(id);
   const name = useCardName(id);
   // Of a closed card only whether the timer is its own: the others do not render when one begins.
@@ -47,15 +47,15 @@ export const WorkoutCard = memo(function WorkoutCard({
   const isSetTimed = useAppStore((state) => timedId === id && selectRunningSetId(state) !== null);
   if (rows === undefined) return null;
   const { card, sets } = rows;
-  const testID = WORKOUT_TEST_ID.card(place);
   const isTimed = timedId === id;
   if (!isOpen) {
     return (
       <ClosedCard
-        testID={testID}
+        place={place}
         name={name}
         type={card.type}
         sets={sets}
+        isLifted={isLifted}
         timerKey={
           isTimed ? (isSetTimed ? MESSAGE_KEY.WorkoutSetRuns : MESSAGE_KEY.WorkoutRestRuns) : null
         }
@@ -66,18 +66,9 @@ export const WorkoutCard = memo(function WorkoutCard({
     );
   }
   return (
-    <View
-      testID={testID}
-      style={{
-        marginVertical: layout.workout.open.outside,
-        borderWidth: layout.border,
-        borderColor: colors.line,
-        borderRadius: radii.tile,
-        backgroundColor: colors.background,
-        ...(isTimed && edge),
-      }}
-    >
+    <OpenCardFrame testID={WORKOUT_TEST_ID.card(place)} isTimed={isTimed} isLifted={isLifted}>
       <OpenCard
+        place={place}
         name={name}
         card={card}
         sets={sets}
@@ -86,6 +77,6 @@ export const WorkoutCard = memo(function WorkoutCard({
         onMenu={onMenu}
         frame={frame}
       />
-    </View>
+    </OpenCardFrame>
   );
 });

@@ -119,6 +119,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.Note]: 'Notatka',
   [MESSAGE_KEY.NotePlaceholder]: 'Technika, ustawienia maszyny: siedzisko na 4',
   [MESSAGE_KEY.MenuOpen]: 'Więcej',
+  [MESSAGE_KEY.Drag]: 'Przeciągnij',
   [MESSAGE_KEY.Done]: 'Gotowe',
   [MESSAGE_KEY.GroupsOrder]: 'Kolejność grup',
   [MESSAGE_KEY.GroupsOrderTitle]: 'Kolejność',

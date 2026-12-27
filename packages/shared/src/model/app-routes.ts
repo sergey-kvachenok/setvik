@@ -218,6 +218,8 @@ export const WORKOUT_TEST_ID = {
   numbers: (from: NumbersFrom): string => `workout-menu-numbers-${from}`,
   /** An exercise by its place in the workout. */
   card: (place: number): string => `workout-card-${place}`,
+  /** ⠿ of it. */
+  handle: (place: number): string => `workout-handle-${place}`,
   /** A group of the sheet, and an exercise in it. */
   group: (group: GroupKey): string => `workout-add-group-${group}`,
   offered: (id: string): string => `workout-add-exercise-${id}`,

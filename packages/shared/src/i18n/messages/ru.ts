@@ -118,6 +118,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.Note]: 'Заметка',
   [MESSAGE_KEY.NotePlaceholder]: 'Техника, настройки тренажёра: сиденье на 4',
   [MESSAGE_KEY.MenuOpen]: 'Ещё',
+  [MESSAGE_KEY.Drag]: 'Перетащить',
   [MESSAGE_KEY.Done]: 'Готово',
   [MESSAGE_KEY.GroupsOrder]: 'Порядок групп',
   [MESSAGE_KEY.GroupsOrderTitle]: 'Порядок',

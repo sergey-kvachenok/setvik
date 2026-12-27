@@ -122,6 +122,8 @@ export const MESSAGE_KEY = {
   NotePlaceholder: 'field.note.placeholder',
   // The own groups and the archive (requirements 4.8, 4.9).
   MenuOpen: 'action.menu',
+  /** ⠿, by which something is put in another place of its list. */
+  Drag: 'action.drag',
   Done: 'action.done',
   // The mode in which the groups are put in another order (requirements «4.1а»).
   GroupsOrder: 'groups.order',
