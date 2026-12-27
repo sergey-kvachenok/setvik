@@ -27,6 +27,7 @@ import {
   TEST_ID,
   testIsoAt,
   testUuid,
+  ownChangesOf,
 } from '../../testing';
 import type { PayloadOf } from '../command';
 import { parseCommand } from '../command';
@@ -350,7 +351,7 @@ describe('ChangeWorkoutWeightStep', () => {
     const model = withCard({ ownWeightStep: 7.5, usesOwnWeightStep: true });
     const before = model.domainState();
     const result = model.execute(change(chosenStep(1)));
-    expect(result.ok && result.changes).toHaveLength(1);
+    expect(ownChangesOf(result)).toHaveLength(1);
     expect(model.domainState()).toEqual({
       ...before,
       [WorkoutExercises]: before[WorkoutExercises].map((card) =>

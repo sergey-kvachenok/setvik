@@ -56,6 +56,9 @@ it('a failure in the middle of a gesture leaves neither the set nor the rest', (
   });
 });
 
+/** What a button of the rest writes, with the last action of the workout. */
+const WRITTEN: ReadonlySet<string> = new Set(['currentTimer', 'endedRest', 'runningWorkout']);
+
 it('a button of the rest leaves the objects of the sets and the cards', () => {
   const h = runningApp();
   h.add(300, SQUAT.slug, 2);
@@ -67,6 +70,6 @@ it('a button of the rest leaves the objects of the sets and the cards', () => {
   const after = h.store.getState();
   expect(after).toMatchObject({ currentTimer: null, endedRest: { setId: FIRST } });
   for (const slice of Object.keys(before) as (keyof typeof before)[]) {
-    if (slice !== 'currentTimer' && slice !== 'endedRest') expect(after[slice]).toBe(before[slice]);
+    if (!WRITTEN.has(slice)) expect(after[slice]).toBe(before[slice]);
   }
 });

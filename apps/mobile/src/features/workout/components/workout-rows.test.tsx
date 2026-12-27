@@ -75,7 +75,7 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
   tapSlowly(WORKOUT_TEST_ID.Complete);
   add(DEADLIFT.slug);
 
-  // The clock says a second more at each reading: a command that asks for the time or an id reads it.
+  // The clock says a second more at each reading, and each command reads it once.
   const [WORKOUT, OWN_CARD, OWN_SET, CARD, SET] = [1001, 1002, 1003, 1004, 1005].map(testUuid);
   const card = {
     workoutId: WORKOUT,
@@ -109,6 +109,8 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
       startedAt: testIsoAt(1),
       finishedAt: null,
       localDay: '2026-01-05',
+      pausedSec: 0,
+      lastActionAt: testIsoAt(5),
     },
   ]);
   expect(rows.workout_exercises).toEqual([
@@ -136,7 +138,7 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
       workoutExerciseId: OWN_CARD,
       weight: 62.5,
       reps: 8,
-      doneAt: testIsoAt(3),
+      doneAt: testIsoAt(4),
     },
     {
       ...set,

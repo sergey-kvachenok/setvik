@@ -1,5 +1,6 @@
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { WORKOUT_STATE, type WorkoutSet, workoutSchema } from '../../model/workout';
+import { ACTIVITY, activityOf } from '../../workout/activity';
 import { hasDoneSet, isDone, withChangedSets } from '../../workout/card-sets';
 import { endedByTimer } from '../../workout/timed-set';
 import { REFUSAL_REASON } from '../refusal';
@@ -38,13 +39,16 @@ const settledSets = (
  * «Завершить тренировку»: an exercise without a done set goes with its sets, the undone sets of the others
  * stay, one that was taken out with done sets gets a place after the others, and the timer goes: a rest and a
  * set that still runs are not recorded, a set the timer had ended by then is. A clock set back before the
- * start gives no end: which it was is not known.
+ * start gives no end: which it was is not known. One that is paused ended at its last action (requirements 5.8).
  */
 export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (model, command) => {
-  const { id, finishedAt } = command.payload;
+  const { id } = command.payload;
   const running = runningWorkoutOf(model, id);
   if (!running.ok) return running;
   const { workout } = running;
+  const activity = activityOf(workout, model.getCurrentTimer(), command.payload.finishedAt);
+  const finishedAt =
+    activity.state === ACTIVITY.Paused ? activity.lastActionAt : command.payload.finishedAt;
   const { sets, due } = settledSets(model, setsOfWorkout(model, id), finishedAt);
   if (!hasDoneSet(sets)) return refuse(REFUSAL_REASON.WorkoutNothingDone);
   const begun = new Set(sets.filter(isDone).map(({ workoutExerciseId }) => workoutExerciseId));
@@ -53,6 +57,7 @@ export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (m
     ...workout,
     state: WORKOUT_STATE.Finished,
     finishedAt: isKnown ? finishedAt : null,
+    lastActionAt: null,
   };
   const isAny = () => true;
   const { changes } = cardsRemoved(model, id, (card) => !begun.has(card.id), isAny);
@@ -79,16 +84,21 @@ export const applyCancelWorkout: Applier<typeof COMMAND_KIND.CancelWorkout> = (m
     payload: {
       ...workoutSchema.parse(running.workout),
       state: WORKOUT_STATE.Running,
+      lastActionAt: running.workout.lastActionAt,
       cards: [...removed],
       ...timers,
     },
   });
 };
 
-/** The «Отменить» of that: the rows as they were, unless another workout runs by now. */
+/**
+ * The «Отменить» of that: the rows as they were, unless another workout runs by now. It is an action as any
+ * other, but a workout that is paused stays so (requirements 5.8).
+ */
 export const applyRestoreWorkout: Applier<typeof COMMAND_KIND.RestoreWorkout> = (
   model,
   command,
+  at,
 ) => {
   const { cards, timer, endedRest, ...workout } = command.payload;
   if (model.getWorkout(workout.id) !== null) return refuse(REFUSAL_REASON.WorkoutExists);
@@ -98,8 +108,12 @@ export const applyRestoreWorkout: Applier<typeof COMMAND_KIND.RestoreWorkout> = 
   if (own.length > 0 && model.rows(TABLE_NAME.Exercises, own).length < own.length) {
     return refuse(REFUSAL_REASON.ExerciseNotFound);
   }
+  const { state, lastActionAt } = activityOf(workout, timer, at);
   return applied([
-    insertRow(TABLE_NAME.Workouts, workout),
+    insertRow(TABLE_NAME.Workouts, {
+      ...workout,
+      lastActionAt: state === ACTIVITY.Paused ? lastActionAt : at,
+    }),
     // All of them, as they stood: nothing else is in it yet.
     ...cards.flatMap(({ sets, ...card }) => newCard(card, sets)),
     ...timersRestored(

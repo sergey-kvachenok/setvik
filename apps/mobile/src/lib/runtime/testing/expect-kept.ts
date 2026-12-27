@@ -1,3 +1,4 @@
+import { besideLastAction } from '@tally/shared/testing';
 import { expect } from 'vitest';
 
 import { snapshotLocalDb } from '../../db/testing/snapshot';
@@ -19,11 +20,11 @@ export const expectKept = (app: StartedApp, expected: object): StartedApp => {
 
 /** «Отменить» of what `act` does gives the rows as they were, and a restart keeps them so. */
 export const expectUndone = (app: StartedApp, act: () => ReturnType<StartedApp['run']>): void => {
-  const before = app.rows();
+  const before = besideLastAction(app.rows());
   const { inverse } = act();
-  expect(app.rows()).not.toEqual(before);
+  expect(besideLastAction(app.rows())).not.toEqual(before);
   if (inverse === null) throw new Error('no «Отменить»');
   app.run(inverse);
-  expect(app.rows()).toEqual(before);
-  expect(app.restart().rows()).toEqual(before);
+  expect(besideLastAction(app.rows())).toEqual(before);
+  expect(besideLastAction(app.restart().rows())).toEqual(before);
 };

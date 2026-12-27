@@ -31,7 +31,8 @@ const { Workouts, WorkoutExercises, WorkoutSets, Exercises } = TABLE_NAME;
 const refused = (refusal: string) => ({ ok: false, refusal });
 const SQUAT_CARD = namedExerciseOf(SQUAT.slug, false);
 
-const finish = (finishedAt = testIsoAt(3_600)) =>
+/** Twenty minutes after the last action: the workout is not paused. */
+const finish = (finishedAt = testIsoAt(1_200)) =>
   makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt });
 const cancel = makeCommand(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout });
 
@@ -81,8 +82,10 @@ describe('FinishWorkout', () => {
         id: TEST_ID.Workout,
         state: 'finished',
         startedAt: TEST_NOW,
-        finishedAt: '2026-01-05T11:00:00.000Z',
+        finishedAt: '2026-01-05T10:20:00.000Z',
         localDay: '2026-01-05',
+        pausedSec: 0,
+        lastActionAt: null,
       },
     ]);
     const cards = model.getWorkoutExercises(TEST_ID.Workout);

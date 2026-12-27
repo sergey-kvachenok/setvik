@@ -23,7 +23,7 @@ export const updateRow = <T extends TableWith<typeof ROW_CHANGE_OP.Update>>(
   table: T,
   id: string,
   patch: Partial<TableRow[T]>,
-): RowChange => ({ table, op: ROW_CHANGE_OP.Update, id, patch });
+): RowChange => ({ table, op: ROW_CHANGE_OP.Update, id, patch }) as RowChange;
 
 const wholeRow = <T extends TableName>(op: string, table: T, row: TableRow[T]): RowChange =>
   ({ table, op, id: (row as StoredRow)[TABLE_KEY[table]], row }) as RowChange;

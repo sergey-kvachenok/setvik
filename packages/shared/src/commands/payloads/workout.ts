@@ -26,7 +26,16 @@ export const startWorkoutPayloadSchema = z.strictObject(
 
 const whichWorkout = workoutSchema.pick({ id: true }).shape;
 
-/** FinishWorkout: which one, and the time of the tap. */
+/** The last action of a running workout, which always has one (WORKOUT_RULES). */
+const lastActionSchema = workoutSchema.shape.lastActionAt.unwrap();
+
+/** ResumeWorkout: which one, and the time of the tap. */
+export const resumeWorkoutPayloadSchema = z.strictObject({
+  ...whichWorkout,
+  resumedAt: lastActionSchema,
+});
+
+/** FinishWorkout: which one, and when it ends: the time of the tap, or the last action (requirements 5.8). */
 export const finishWorkoutPayloadSchema = z.strictObject({
   ...whichWorkout,
   finishedAt: workoutSchema.shape.finishedAt.unwrap(),
@@ -161,6 +170,7 @@ export const restoreWorkoutPayloadSchema = z
   .strictObject({
     ...workoutSchema.shape,
     state: z.literal(WORKOUT_STATE.Running),
+    lastActionAt: lastActionSchema,
     cards: storedCardsSchema,
     ...storedTimersShape,
   })

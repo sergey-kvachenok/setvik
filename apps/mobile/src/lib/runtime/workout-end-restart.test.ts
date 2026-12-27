@@ -135,7 +135,7 @@ describe('the day of a workout', () => {
     ['ten to midnight, five hours behind', '2026-12-27T04:50:00.000Z', WEST, EAST, '2026-12-26'],
     ['ten past midnight, five hours behind', '2026-12-27T05:10:00.000Z', WEST, EAST, '2026-12-27'],
   ])(
-    'is that of «Начать» at %s, though it ends an hour later in another zone',
+    'is that of «Начать» at %s, though it ends half an hour later in another zone',
     (_name, startedAt, ahead, later, day) => {
       let now = startedAt;
       let zone = ahead;
@@ -144,7 +144,7 @@ describe('the day of a workout', () => {
       const workout = { id: TEST_ID.Workout, startedAt, localDay: day };
       expect(app.rows()).toMatchObject({ workouts: [{ ...workout, state: 'running' }] });
       zone = later;
-      now = new Date(Date.parse(startedAt) + 3_600_000).toISOString();
+      now = new Date(Date.parse(startedAt) + 1_800_000).toISOString();
       const again = app.restart();
       complete(again, FIRST_SET);
       finish(again);

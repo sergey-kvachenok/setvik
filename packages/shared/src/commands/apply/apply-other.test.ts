@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { createMemoryModel, makeCommand, makeSettings, roundTrip } from '../../testing';
+import { createMemoryModel, makeCommand, makeSettings, roundTrip, TEST_NOW } from '../../testing';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import { applyCommand } from './apply-command';
@@ -20,7 +20,7 @@ describe('UpdateSettings', () => {
   });
 
   it('refuses when the settings row is missing', () => {
-    expect(applyCommand(createMemoryModel(), settings)).toEqual({
+    expect(applyCommand(createMemoryModel(), settings, TEST_NOW)).toEqual({
       ok: false,
       refusal: REFUSAL_REASON.SettingsNotFound,
     });
@@ -31,7 +31,7 @@ describe('applyCommand', () => {
   it('never mutates the model it reads', () => {
     const model = createMemoryModel({ [TABLE_NAME.UserSettings]: [makeSettings()] });
     const before = model.domainState();
-    applyCommand(model, settings);
+    applyCommand(model, settings, TEST_NOW);
     expect(model.domainState()).toEqual(before);
   });
 });

@@ -123,7 +123,7 @@ export const TABLE_FACTS = {
   },
   workouts: {
     key: 'id',
-    ops: [Insert, Upsert, Delete],
+    ops: [Insert, Upsert, Update, Delete],
     oneWhile: { index: 'workouts_active_idx', ...RUNNING },
   },
   workout_exercises: {

@@ -13,3 +13,5 @@ export * from './timed-set';
 export * from './timer-chain';
 export * from './timer-signals';
 export * from './local-day';
+export * from './activity';
+export * from './running-time';

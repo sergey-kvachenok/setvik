@@ -13,11 +13,12 @@ import { showUndo, type ToastStore } from '../store/toast-store';
 export const createPreviewDispatcher =
   (model: MemoryModel, store: AppStore, toasts: ToastStore): Dispatch =>
   (input, options = {}) => {
-    const parsed = buildCommand({ clock: systemClock, zone: systemZone, newId: newUuid }, input);
+    const at = systemClock();
+    const parsed = buildCommand({ zone: systemZone, newId: newUuid }, input, at);
     if (!parsed.ok) return { ok: false, reason: DISPATCH_FAILURE.Invalid, issues: parsed.issues };
     const { command } = parsed;
     const message = toastMessageOf(command, model, options);
-    const result = model.execute(command);
+    const result = model.execute(command, at.toISOString());
     if (!result.ok) {
       return { ok: false, reason: DISPATCH_FAILURE.Refused, refusal: result.refusal };
     }

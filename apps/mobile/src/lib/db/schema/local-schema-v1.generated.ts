@@ -176,7 +176,11 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   started_at TEXT NOT NULL CHECK (typeof(started_at) = 'text' AND started_at GLOB '[0-9][0-9][0-9][0-9]-*' AND started_at >= '0001-01-01T00:00:00.000Z' AND started_at IS strftime('%Y-%m-%dT%H:%M:%fZ', started_at, '+0 seconds')),
   finished_at TEXT CHECK (finished_at IS NULL OR (typeof(finished_at) = 'text' AND finished_at GLOB '[0-9][0-9][0-9][0-9]-*' AND finished_at >= '0001-01-01T00:00:00.000Z' AND finished_at IS strftime('%Y-%m-%dT%H:%M:%fZ', finished_at, '+0 seconds'))),
   local_day TEXT NOT NULL CHECK (typeof(local_day) = 'text' AND local_day GLOB '[0-9][0-9][0-9][0-9]-*' AND local_day >= '0001-01-01' AND local_day IS strftime('%Y-%m-%d', local_day, '+0 days')),
+  paused_sec INTEGER NOT NULL CHECK (typeof(paused_sec) = 'integer' AND paused_sec BETWEEN -2147483648 AND 2147483647 AND paused_sec BETWEEN 0 AND 2147483647),
+  last_action_at TEXT CHECK (last_action_at IS NULL OR (typeof(last_action_at) = 'text' AND last_action_at GLOB '[0-9][0-9][0-9][0-9]-*' AND last_action_at >= '0001-01-01T00:00:00.000Z' AND last_action_at IS strftime('%Y-%m-%dT%H:%M:%fZ', last_action_at, '+0 seconds'))),
   CHECK (NOT (state IS 'running') OR NOT (finished_at IS NOT NULL)),
+  CHECK (NOT (state IS 'running') OR (last_action_at IS NOT NULL)),
+  CHECK (NOT (state IS 'finished') OR NOT (last_action_at IS NOT NULL)),
   CHECK (NOT (finished_at IS NOT NULL) OR (started_at IS NOT NULL AND finished_at >= started_at))
 );`,
   `CREATE TABLE IF NOT EXISTS workout_exercises (

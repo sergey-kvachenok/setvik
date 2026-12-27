@@ -1,6 +1,7 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
 import { LOCALE, type Locale, TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
 import {
+  besideLastAction,
   DEADLIFT,
   makeCatalog,
   makeSettings,
@@ -52,7 +53,8 @@ const later = () => {
   });
 };
 const said = () => find(TOAST_TEST_ID)?.textContent ?? '';
-const stored = () => [Workouts, WorkoutExercises, WorkoutSets].map((table) => app.rows(table));
+const stored = () =>
+  [Workouts, WorkoutExercises, WorkoutSets].map((table) => besideLastAction(app.rows(table)));
 const speak = (locale: Locale) => {
   app.seed({ [TABLE_NAME.UserSettings]: [makeSettings({ locale })] });
 };

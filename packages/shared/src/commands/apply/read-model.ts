@@ -9,7 +9,7 @@ import type { TableName } from '../../model/row-change-tables';
 import type { CatalogEntry } from '../../model/table-shape/catalog-tables';
 import type { ROW_SCHEMAS } from '../../model/table-shape/row-schemas';
 import type { UserSettings } from '../../model/user';
-import type { Workout, WorkoutExercise, WorkoutSet } from '../../model/workout';
+import type { RunningWorkout, Workout, WorkoutExercise, WorkoutSet } from '../../model/workout';
 import type { PastSet } from '../../workout/past-times';
 
 /**
@@ -32,7 +32,7 @@ export type ReadModel = {
   getArchivedExercise(key: string): ArchivedExercise | null;
   getWorkout(id: string): Workout | null;
   /** The workout that runs: at most one. */
-  getRunningWorkout(): Workout | null;
+  getRunningWorkout(): RunningWorkout | null;
   /** How many workouts of the history the exercise of a key (exerciseKeyOf) stands in. */
   countFinishedWorkouts(key: string): number;
   /** Every set the exercise of a key has in the history, in no order: what pastTimesOf is made of. */

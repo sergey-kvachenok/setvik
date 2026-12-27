@@ -5,12 +5,13 @@ import { TapCard, UiText } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useRenderProbe } from '@/lib/perf/render-probe';
 
+import type { ShownWorkout } from '../hooks/use-running-workout';
 import { WorkoutClock } from './workout-clock';
 
-type Props = { readonly startedAt: string; readonly onPress: () => void };
+type Props = { readonly workout: ShownWorkout; readonly onPress: () => void };
 
 /** «Идёт тренировка» on «Сегодня» (requirements 5.1): its time, and the way back to it. */
-export const RunningCard = ({ startedAt, onPress }: Props) => {
+export const RunningCard = ({ workout: { startedAt, pausedSec }, onPress }: Props) => {
   useRenderProbe('RunningCard');
   const t = useMessages();
   const running = t(MESSAGE_KEY.WorkoutRunning);
@@ -29,7 +30,7 @@ export const RunningCard = ({ startedAt, onPress }: Props) => {
       <UiText size="running" weight="heading">
         {name}
       </UiText>
-      <WorkoutClock startedAt={startedAt} place="line" />
+      <WorkoutClock startedAt={startedAt} pausedSec={pausedSec} place="line" />
     </TapCard>
   );
 };

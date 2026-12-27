@@ -27,7 +27,7 @@ let m: Mounted;
 const { byTestId } = gesturesOn(() => m.container);
 const shown = () => byTestId(WORKOUT_TEST_ID.Clock).textContent;
 const open = (startedAt = '2026-12-24T09:59:00.000Z') => {
-  m = mount(<WorkoutClock startedAt={startedAt} place="line" />);
+  m = mount(<WorkoutClock startedAt={startedAt} pausedSec={0} place="line" />);
 };
 
 beforeEach(() => {
@@ -88,7 +88,7 @@ it.each([
   ['9:59', '10:00', '2026-12-24T09:50:01.000Z'],
   ['59:59', '1:00:00', '2026-12-24T09:00:01.000Z'],
 ])('in a header the tick from %s to %s takes no other room', (before, after, startedAt) => {
-  m = mount(<WorkoutClock startedAt={startedAt} place="header" />);
+  m = mount(<WorkoutClock startedAt={startedAt} pausedSec={0} place="header" />);
   /** What the layout is made of: all but what stands out of it. */
   const inPlace = () => {
     const copy = m.container.cloneNode(true) as HTMLElement;

@@ -30,15 +30,16 @@ const ledToBy = (model: ReadModel, rest: RestTimer): WorkoutSet | null => {
 
 /**
  * A rest in a chain was ended at `endedAt`, unless it was over by then: it is exact, and the set it led to
- * begins at the same moment, without a preparation.
+ * begins at the same moment, without a preparation. That moment is the action, however late it is seen.
  */
 const goneOn = (rest: RestTimer, next: WorkoutSet, endedAt: string): ApplySuccess => {
   const at = isRestOver(rest, Date.parse(endedAt)) ? rest.restEndsAt : endedAt;
-  return applied([
+  const changes = [
     upsertRow(TABLE_NAME.EndedRest, restEnded(rest, at)),
     // The set takes the row of the rest.
     upsertRow(TABLE_NAME.CurrentTimer, setInChain(next.id, at)),
-  ]);
+  ];
+  return { ok: true, changes, actionAt: at };
 };
 
 /** «−15 с», «+15 с»: of this rest only, never of the planned one. «−15 с» past the end ends it. */
@@ -67,13 +68,19 @@ export const applyEndRest: Applier<typeof COMMAND_KIND.EndRest> = (model, comman
     : goneOn(found.rest, next, endedAt);
 };
 
-/** The timer runs on, and nothing follows it by itself until the next «Старт». */
+/**
+ * The timer runs on, and nothing follows it by itself until the next «Старт». Of a rest that is over the app says
+ * so by itself, which is no action of the user.
+ */
 export const applyStopTimerChain: Applier<typeof COMMAND_KIND.StopTimerChain> = (
   model,
   command,
+  at,
 ) => {
   const timer = model.getCurrentTimer();
-  return timer?.setId === command.payload.setId
-    ? applied([upsertRow(TABLE_NAME.CurrentTimer, { ...timer, goesOn: false })])
-    : refuse(REFUSAL_REASON.TimerNotFound);
+  if (timer?.setId !== command.payload.setId) return refuse(REFUSAL_REASON.TimerNotFound);
+  const result = applied([upsertRow(TABLE_NAME.CurrentTimer, { ...timer, goesOn: false })]);
+  return isRestTimer(timer) && isRestOver(timer, Date.parse(at))
+    ? { ...result, actionAt: null }
+    : result;
 };

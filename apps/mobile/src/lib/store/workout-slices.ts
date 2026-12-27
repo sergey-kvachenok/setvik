@@ -4,7 +4,7 @@ import { isStanding, TABLE_NAME, type WorkoutExercise, type WorkoutSet } from '@
 import type { AppState } from './app-state';
 import { readAgain, readWhole, withIds } from './read-again';
 import { reuseRow, type RowsById } from './stable-rows';
-import { type TouchedRow, touchesWorkout } from './touched-rows';
+import { patchedWorkout, type TouchedRow, touchesWorkout } from './touched-rows';
 
 // The slices of the running workout, of its cards, of their sets and of its timers. They are read whole when a workout
 // begins, ends or comes back; its other gestures read back what they wrote.
@@ -79,7 +79,7 @@ export const workoutSlices = (
     touched === undefined || touchesWorkout(touched)
       ? runningRows(model, previous)
       : {
-          runningWorkout: previous.runningWorkout,
+          runningWorkout: patchedWorkout(previous.runningWorkout, touched),
           cards: readAgain(model, TABLE_NAME.WorkoutExercises, previous.workoutExercises, touched),
           sets: readAgain(model, TABLE_NAME.WorkoutSets, previous.workoutSets, touched),
           currentTimer: touched.some(({ table }) => table === TABLE_NAME.CurrentTimer)

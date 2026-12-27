@@ -6,19 +6,18 @@ import { ScrollView, View } from 'react-native';
 import { ICON, OutlinedButton, Screen, useOneAtATime } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { TAB_TITLE } from '@/lib/navigation/tab-titles';
-import { selectRunningWorkout } from '@/lib/store/selectors';
-import { useAppStore } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { goToWorkout } from '../hooks/go-to-workout';
+import { useRunningWorkout } from '../hooks/use-running-workout';
 import { RunningCard } from './running-card';
 
 /** «Сегодня» without a program (requirements 5.1): the running workout, or a way to begin an empty one. */
 export const TodayScreen = () => {
   const t = useMessages();
   const { content, today } = useTheme().theme.layout;
-  const workout = useAppStore(selectRunningWorkout);
+  const workout = useRunningWorkout();
   const gesture = useGesture();
   // A second fast tap would begin another workout, or open the same screen twice.
   const oneAtATime = useOneAtATime();
@@ -44,7 +43,7 @@ export const TodayScreen = () => {
             />
           ) : (
             <RunningCard
-              startedAt={workout.startedAt}
+              workout={workout}
               onPress={() => {
                 oneAtATime(goToWorkout);
               }}

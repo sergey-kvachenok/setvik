@@ -9,6 +9,7 @@ import { exerciseKeyOf } from '../model/named-exercise';
 import { TABLE_NAME } from '../model/row-change-tables';
 import { CATALOG_TABLE } from '../model/table-shape/catalog-tables';
 import { isFinished, isRunning } from '../model/workout';
+import { TEST_NOW } from './clock';
 import { createMemoryStore, type MemorySeed, type MemoryStore } from './memory-store';
 
 // An in-memory ReadModel that commits RowWrite[] with the production rule. Tests chain
@@ -16,8 +17,8 @@ import { createMemoryStore, type MemorySeed, type MemoryStore } from './memory-s
 
 export type MemoryModel = ReadModel &
   MemoryStore & {
-    /** applyCommand, then commit when it applied. */
-    execute(command: Command): ApplyResult;
+    /** applyCommand, then commit when it applied; made at TEST_NOW, unless the test is about when. */
+    execute(command: Command, at?: string): ApplyResult;
   };
 
 /** The cards of an exercise in the workouts that are over. */
@@ -82,8 +83,8 @@ export const createMemoryModel = (
         .rows(TABLE_NAME.WorkoutSets)
         .filter((set) => cardIds.includes(set.workoutExerciseId))
         .sort(inPlaceOrder),
-    execute: (command) => {
-      const result = applyCommand(model, command);
+    execute: (command, at = TEST_NOW) => {
+      const result = applyCommand(model, command, at);
       if (result.ok) store.commit(result.changes);
       return result;
     },

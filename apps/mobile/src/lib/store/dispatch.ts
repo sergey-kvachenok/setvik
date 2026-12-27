@@ -68,18 +68,20 @@ const reportProblem = (
 
 type Run = {
   readonly command: Command;
+  /** When it was made. */
+  readonly at: Date;
   readonly options: DispatchOptions;
   /** Told when the command is written and the store could not follow. */
   readonly onBehind: () => void;
 };
 
-const run = (deps: DispatchDeps, { command, options, onBehind }: Run): DispatchResult => {
+const run = (deps: DispatchDeps, { command, at, options, onBehind }: Run): DispatchResult => {
   const model = createSqliteReadModel(deps.db);
   // Describe and apply read each row once; the store then reads what was written afresh.
   const reads = readThrough(model);
   // Before apply: the toast names what is about to change.
   const message = toastMessageOf(command, reads, options);
-  const result = applyLocally(deps.db, reads, command);
+  const result = applyLocally(deps.db, reads, command, at.toISOString());
   if (!result.ok) return { ok: false, reason: DISPATCH_FAILURE.Refused, refusal: result.refusal };
   const { changes, inverse, problem } = result;
   // It changed nothing: there is nothing to show or to undo.
@@ -115,9 +117,10 @@ export const createDispatcher = (deps: DispatchDeps): Dispatch => {
     });
     if (isBehind) return notApplied(BEHIND);
     try {
-      const parsed = buildCommand(deps, input);
+      const at = deps.clock();
+      const parsed = buildCommand(deps, input, at);
       if (!parsed.ok) return { ok: false, reason: DISPATCH_FAILURE.Invalid, issues: parsed.issues };
-      return run(deps, { command: parsed.command, options, onBehind });
+      return run(deps, { command: parsed.command, at, options, onBehind });
     } catch (error) {
       // Thrown before or inside applyLocally, which rolled back: nothing was written.
       deps.report(ERROR_KIND.LocalApply, `${input.kind} not applied`, error);

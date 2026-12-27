@@ -7,6 +7,7 @@ import {
   WORKOUT_TEST_ID,
 } from '@tally/shared/model';
 import {
+  besideLastAction,
   DEADLIFT,
   makeCatalog,
   makeHistory,
@@ -69,7 +70,7 @@ const tapSlowly = (id: string) => {
   later();
 };
 const said = () => find(TOAST_TEST_ID)?.textContent ?? '';
-const stored = () => snapshotLocalDb(disk);
+const stored = () => besideLastAction(snapshotLocalDb(disk));
 const cards = () =>
   app
     .rows(TABLE_NAME.WorkoutExercises)
