@@ -1,5 +1,9 @@
+import { snakeOf } from '../model/table-shape/column-case';
+import type { Workout } from '../model/workout';
+
+const FIELD = 'lastActionAt' satisfies keyof Workout;
 /** The names of the last action of a workout: of the row schema, and of the column of the phone. */
-const LAST_ACTION: ReadonlySet<string> = new Set(['lastActionAt', 'last_action_at']);
+const LAST_ACTION: ReadonlySet<string> = new Set([FIELD, snakeOf(FIELD)]);
 
 /**
  * Rows, or anything made of them, without the last action of a workout: a gesture and its «Отменить» both are one,

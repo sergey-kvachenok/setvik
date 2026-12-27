@@ -342,8 +342,7 @@ export const LAYOUT = {
   linkButton: { height: 32, side: 4, gap: 4, top: 6, bottom: 4 },
   /** The parts of «Сегодня», one under another. */
   today: { gap: 14 },
-  /** A card that is one button. */
-  /** `actionGap`: between the buttons of a card that has its own. */
+  /** A card that is one button, or has its own: `actionGap` is between them. */
   tapCard: { padding: 16, gap: 12, actionGap: 10 },
   /** The exercises of a workout, one under another. */
   workout: {

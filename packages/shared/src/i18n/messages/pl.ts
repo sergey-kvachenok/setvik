@@ -306,7 +306,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.ToastUpdateSettings]: 'Ustawienia zapisane',
   [MESSAGE_KEY.ToastGestureFailed]: 'Nie udało się, nic nie zmieniono',
   [MESSAGE_KEY.ToastWorkoutGone]: 'Trening już nie trwa, nic nie zmieniono',
-  [MESSAGE_KEY.ToastWorkoutPaused]: 'Trening jest wstrzymany. Wznowisz go w zakładce „Dzisiaj”',
+  [MESSAGE_KEY.ToastWorkoutPaused]: 'Trening jest wstrzymany. Kontynuuj go w zakładce „Dzisiaj”',
   [MESSAGE_KEY.ToastUndoFailed]: 'Nie udało się cofnąć',
   [MESSAGE_KEY.ToastThemeLater]:
     'Motyw „{theme}” pojawi się później — jego kolory nie są jeszcze zatwierdzone',

@@ -35,7 +35,7 @@ export const resumeWorkoutPayloadSchema = z.strictObject({
   resumedAt: lastActionSchema,
 });
 
-/** FinishWorkout: which one, and when it ends: the time of the tap, or the last action (requirements 5.8). */
+/** FinishWorkout: which one, and the time of the tap; a paused one ends where its time stands (requirements 5.8). */
 export const finishWorkoutPayloadSchema = z.strictObject({
   ...whichWorkout,
   finishedAt: workoutSchema.shape.finishedAt.unwrap(),
