@@ -1,6 +1,7 @@
 import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
 import { DEADLIFT, makeCatalog, makeSettings, makeWorkout, SQUAT } from '@tally/shared/testing';
 import { act } from 'react';
+import type { PressableProps } from 'react-native';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PART_TEST_ID } from '@/components/ui';
@@ -22,7 +23,22 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { card, Set: SET, Complete, Line, PagesBefore, Rows } = WORKOUT_TEST_ID;
+type Slop = { readonly top: number; readonly bottom: number };
+/** How far the touch zone of a control goes past what is drawn: react-native-web leaves it out of the page. */
+const slops = vi.hoisted(() => new Map<string, unknown>());
+vi.mock('react-native', async (original) => {
+  const native = await original<typeof import('react-native')>();
+  return {
+    ...native,
+    Pressable: (props: PressableProps) => {
+      if (props.testID !== undefined) slops.set(props.testID, props.hitSlop);
+      return <native.Pressable {...props} />;
+    },
+  };
+});
+const slopOf = (id: string) => slops.get(id) as Slop;
+
+const { card, Set: SET, Complete, Line, Menu, PagesBefore, Rows } = WORKOUT_TEST_ID;
 const LINE = PART_TEST_ID.toggle(Line);
 const BEFORE = PART_TEST_ID.toggle(PagesBefore);
 const FOLD = PART_TEST_ID.toggle(Rows);
@@ -99,6 +115,30 @@ it.each([
   expect(isSpread()).toBe(false);
   expect(openSet()).toBe('3');
 });
+
+it.each([1, 2, 4])(
+  'with %i sets done before the open one a tap on «⋯» is not for their edges',
+  (count) => {
+    seedCard(
+      app,
+      0,
+      SQUAT.slug,
+      EIGHTS,
+      Array.from({ length: count }, (_, place) => place),
+    );
+    open();
+    const title = byTestId(Menu).parentElement;
+    const edges = byTestId(BEFORE);
+    expect(edges.previousElementSibling).toBe(title);
+    // Between what is drawn of the two. In a title of more lines «⋯» stands in its middle, so it is only further.
+    const between =
+      parseFloat(getComputedStyle(title ?? edges).paddingBottom) +
+      parseFloat(getComputedStyle(edges).marginTop);
+    expect(slopOf(Menu).bottom).toBeGreaterThan(0);
+    expect(slopOf(BEFORE).top).toBeGreaterThan(0);
+    expect(slopOf(Menu).bottom + slopOf(BEFORE).top).toBeLessThanOrEqual(between);
+  },
+);
 
 it('a tap on a set makes it the top page, a done one too', () => {
   seedCard(app, 0, SQUAT.slug, EIGHTS, [0]);

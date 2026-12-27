@@ -12,6 +12,7 @@ export { PictureChoice } from './picture-choice';
 export { Switch } from './switch';
 export { TextField } from './text-field';
 export { TapArea } from './tap-area';
+export { touchGrowth } from './touch-growth';
 export { Screen } from './screen';
 export { OutlinedButton } from './outlined-button';
 export { PrimaryButton } from './primary-button';

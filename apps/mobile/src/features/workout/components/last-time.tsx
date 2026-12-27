@@ -23,7 +23,8 @@ type Props = {
 
 /**
  * «Прошлый раз, 1 дек: 100×5 · 90×8» (requirements 5.2): the last finished workout with the exercise of the
- * card, its numbers in the units of the card, «—» for a set that was not done. A number that changes under it does not draw it again.
+ * card, its numbers in the units of the card, «—» for a set that was not done. A number that changes under it
+ * does not draw it again.
  */
 export const LastTime = memo(function LastTime({ card, last, looks }: Props) {
   useRenderProbe('LastTime');
