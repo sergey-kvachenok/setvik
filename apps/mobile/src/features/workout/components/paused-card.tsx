@@ -6,7 +6,7 @@ import { useContext } from 'react';
 import { OneAtATimeContext, PrimaryButton, TileCard, UiText } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
-import { useTimeOfDay } from '@/lib/i18n/use-time-of-day';
+import { useWallTime } from '@/lib/i18n/use-wall-time';
 import { formatRunningTime } from '@/lib/number-entry/minutes-seconds';
 
 import { useContinueWorkout } from '../hooks/use-continue-workout';
@@ -27,7 +27,7 @@ export const PausedCard = ({ workout, since }: Props) => {
   const paused = t(MESSAGE_KEY.WorkoutPaused);
   const name = t(MESSAGE_KEY.WorkoutUntitled);
   const time = formatRunningTime(runningSecondsOf(workout, Date.parse(since)));
-  const sinceText = format(pausedSinceMessage(useTimeOfDay(since)));
+  const sinceText = format(pausedSinceMessage(useWallTime(since)));
   const goOn = useContinueWorkout(workout.id);
   return (
     <TileCard

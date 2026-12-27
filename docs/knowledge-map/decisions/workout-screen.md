@@ -193,7 +193,9 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
     running one. The screen of the workout leaves to it, as from a workout that ended, also when it is opened by
     its address or by «Отменить» of the cancel.
   - The time on the card is in the zone and by the clock of the phone (12 or 24 hours) and follows both
-    (`useTimeOfDay`, `apps/mobile/src/lib/i18n/use-time-of-day.ts`).
+    (`useWallTime`, `apps/mobile/src/lib/i18n/use-wall-time.ts`). The day beside it, when it is not today, is
+    counted between two days of the phone's calendar (`daysBetween`, `packages/shared/src/workout/local-day.ts`) and
+    read again when the app returns: nothing waits for midnight.
 - **Steppers are action-sized** (`TOUCH.actionDp`) like every button of the set editor
   (decision of the author): the touch zone is that size; the button is drawn as in the prototype.
 

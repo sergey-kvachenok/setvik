@@ -159,6 +159,8 @@ export const MESSAGE_KEY = {
   WorkoutRunning: 'workout.running',
   WorkoutPaused: 'workout.paused',
   WorkoutPausedSince: 'workout.pausedSince',
+  WorkoutPausedSinceYesterday: 'workout.pausedSince.yesterday',
+  WorkoutPausedSinceDay: 'workout.pausedSince.day',
   WorkoutEmpty: 'workout.empty',
   WorkoutUntitled: 'workout.untitled',
   Continue: 'action.continue',

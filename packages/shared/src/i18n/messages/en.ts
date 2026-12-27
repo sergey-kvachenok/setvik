@@ -162,6 +162,8 @@ export const en: Messages = {
   [MESSAGE_KEY.WorkoutRunning]: 'Workout in progress',
   [MESSAGE_KEY.WorkoutPaused]: 'Paused',
   [MESSAGE_KEY.WorkoutPausedSince]: 'since {time}',
+  [MESSAGE_KEY.WorkoutPausedSinceYesterday]: 'since yesterday, {time}',
+  [MESSAGE_KEY.WorkoutPausedSinceDay]: 'since {day}, {time}',
   [MESSAGE_KEY.WorkoutEmpty]: 'Empty workout',
   [MESSAGE_KEY.WorkoutUntitled]: 'Workout',
   [MESSAGE_KEY.Continue]: 'Continue',

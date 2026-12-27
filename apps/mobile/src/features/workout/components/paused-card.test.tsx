@@ -160,7 +160,40 @@ describe('the card of a paused workout', () => {
     phone.zone = 180;
     goTo('background');
     goTo('active');
-    expect(byTestId(Paused).textContent).toContain('since 22:42');
+    expect(byTestId(Paused).textContent).toContain('since yesterday, 22:42');
+  });
+
+  // The last action was on the 5th of January at 19:42 of UTC.
+  it.each([
+    ['that evening', '2026-01-05T23:59:00.000Z', 0, 'с 19:42'],
+    ['ten minutes after midnight', '2026-01-06T00:10:00.000Z', 0, 'со вчера, 19:42'],
+    ['the next evening', '2026-01-06T23:59:00.000Z', 0, 'со вчера, 19:42'],
+    ['two days later', '2026-01-07T00:10:00.000Z', 0, 'с 5 янв, 19:42'],
+    ['in another year', '2027-01-02T10:00:00.000Z', 0, 'с 5 янв 2026, 19:42'],
+    // Three hours to the west it is still the 5th, 22:10.
+    ['on the same day of the phone', '2026-01-06T01:10:00.000Z', -180, 'с 16:42'],
+    // Three hours to the east it is the 6th already, 00:30.
+    ['on the next day of the phone', '2026-01-05T21:30:00.000Z', 180, 'со вчера, 22:42'],
+  ])('names the day unless it is today: %s', (_name, now, ahead, text) => {
+    phone.zone = ahead;
+    forget();
+    vi.setSystemTime(Date.parse(now));
+    m = mountWithToasts(<TodayScreen />);
+    expect(byTestId(Paused).textContent).toContain(`${text}Продолжить`);
+    expect(byTestId(Paused).firstElementChild?.getAttribute('aria-label')).toMatch(
+      new RegExp(`, ${text}$`),
+    );
+  });
+
+  it('names it once the app returns on another day, and waits for no midnight', () => {
+    forget();
+    openToday('23:59:00');
+    expect(byTestId(Paused).textContent).toContain('с 19:42');
+    expect(vi.getTimerCount()).toBe(0);
+    goTo('background');
+    vi.setSystemTime(Date.parse('2026-01-06T00:01:00.000Z'));
+    goTo('active');
+    expect(byTestId(Paused).textContent).toContain('со вчера, 19:42');
   });
 
   it('comes at its moment, in place of the running one, and while the app was away', () => {

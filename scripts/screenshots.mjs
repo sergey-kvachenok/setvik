@@ -636,6 +636,14 @@ const pausedStates = [
     hides: [WORKOUT_TEST_ID.Running],
   },
   {
+    // The day is named when it is not today's.
+    state: 'paused-days',
+    workout: PREVIEW_WORKOUT.PausedDays,
+    shows: [WORKOUT_TEST_ID.Paused],
+    text: /с \d+ [а-я]+.*, \d+:\d\d/,
+    hides: [WORKOUT_TEST_ID.Running],
+  },
+  {
     // The set nobody stopped counts among the done ones, with a line of its own.
     state: 'paused-finish-sheet-running',
     workout: PREVIEW_WORKOUT.PausedRunning,

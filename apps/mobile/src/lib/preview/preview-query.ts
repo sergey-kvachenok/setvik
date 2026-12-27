@@ -66,7 +66,7 @@ export const PREVIEW_NAME = {
  * before another exercise; a superset of two in its second round, before another exercise; one of an exercise
  * with a time, at the tenth of its twelve sets, and one of a long name; the most sets with the largest
  * numbers, in an exercise and in a superset; the longest names, in both; and a paused one, with a set done,
- * without, and with one that nobody stopped.
+ * without, with one that nobody stopped, and days ago.
  */
 export const PREVIEW_WORKOUT = {
   None: 'none',
@@ -92,6 +92,7 @@ export const PREVIEW_WORKOUT = {
   Paused: 'paused',
   PausedUndone: 'paused-undone',
   PausedRunning: 'paused-running',
+  PausedDays: 'paused-days',
 } as const;
 export type PreviewWorkout = (typeof PREVIEW_WORKOUT)[keyof typeof PREVIEW_WORKOUT];
 

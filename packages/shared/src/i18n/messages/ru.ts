@@ -157,6 +157,8 @@ export const ru: Messages = {
   [MESSAGE_KEY.WorkoutRunning]: 'Идёт тренировка',
   [MESSAGE_KEY.WorkoutPaused]: 'На паузе',
   [MESSAGE_KEY.WorkoutPausedSince]: 'с {time}',
+  [MESSAGE_KEY.WorkoutPausedSinceYesterday]: 'со вчера, {time}',
+  [MESSAGE_KEY.WorkoutPausedSinceDay]: 'с {day}, {time}',
   [MESSAGE_KEY.WorkoutEmpty]: 'Пустая тренировка',
   [MESSAGE_KEY.WorkoutUntitled]: 'Тренировка',
   [MESSAGE_KEY.Continue]: 'Продолжить',

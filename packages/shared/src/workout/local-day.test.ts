@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { localDayOf } from './local-day';
+import { daysBetween, localDayOf } from './local-day';
 
 const [MINSK, NEW_YORK] = [180, -300];
 
@@ -23,4 +23,15 @@ describe('the day it is where the phone is', () => {
     expect(localDayOf(new Date('2026-10-24T22:30:00.000Z'), warsaw)).toBe('2026-10-25');
     expect(localDayOf(new Date('2026-10-25T22:30:00.000Z'), warsaw)).toBe('2026-10-25');
   });
+});
+
+it.each([
+  ['2026-12-27', '2026-12-27', 0],
+  ['2026-12-26', '2026-12-27', 1],
+  ['2026-12-31', '2027-01-01', 1],
+  ['2028-02-28', '2028-03-01', 2],
+  // Over the change of the clocks a day has 23 or 25 hours, and is one all the same.
+  ['2026-10-24', '2026-10-26', 2],
+])('from %s to %s the calendar goes %i days on', (from, to, days) => {
+  expect(daysBetween(from, to)).toBe(days);
 });

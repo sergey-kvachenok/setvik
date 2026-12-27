@@ -15,6 +15,7 @@ import {
   lockedMessage,
   numbersFromMessage,
   numbersOfDayMessage,
+  pausedSinceMessage,
   removedMessage,
   roundsLeftMessage,
   runningSetMessage,
@@ -227,5 +228,30 @@ describe('a superset', () => {
     expect(formatParam('ru', supersetHintMessage(MESSAGES.ru['superset.letters']))).toBe(
       'Подходы пойдут по очереди: А1, Б1, А2, Б2…; отдых — после круга. Можно и перетащить упражнение на другое.',
     );
+  });
+});
+
+describe('since when a workout is paused', () => {
+  it.each([
+    ['ru', '2026-12-27', 'с 19:42'],
+    ['ru', '2026-12-28', 'со вчера, 19:42'],
+    ['ru', '2026-12-29', 'с 27 дек, 19:42'],
+    ['ru', '2027-01-02', 'с 27 дек 2026, 19:42'],
+    ['en', '2026-12-27', 'since 19:42'],
+    ['en', '2026-12-28', 'since yesterday, 19:42'],
+    ['en', '2026-12-29', 'since Dec 27, 19:42'],
+    ['en', '2027-01-02', 'since Dec 27, 2026, 19:42'],
+    ['pl', '2026-12-27', 'od 19:42'],
+    ['pl', '2026-12-28', 'od wczoraj, 19:42'],
+    ['pl', '2026-12-29', 'od 27 gru, 19:42'],
+    ['pl', '2027-01-02', 'od 27 gru 2026, 19:42'],
+  ] as const)('%s, seen on %s: %s', (locale, today, text) => {
+    const since = pausedSinceMessage({ time: '19:42', day: '2026-12-27', today });
+    expect(formatParam(locale, since)).toBe(text);
+  });
+
+  it('is yesterday on the first of January too', () => {
+    const since = pausedSinceMessage({ time: '23:50', day: '2026-12-31', today: '2027-01-01' });
+    expect(formatParam('ru', since)).toBe('со вчера, 23:50');
   });
 });
