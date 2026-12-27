@@ -1,7 +1,7 @@
 import { EDGE_SCROLL } from '@/lib/theme/tokens';
 
 /** What is seen of a list, in the coordinates of the finger. */
-export type Edges = { readonly top: number; readonly bottom: number };
+type Edges = { readonly top: number; readonly bottom: number };
 
 type Scrolled = {
   readonly offset: number;

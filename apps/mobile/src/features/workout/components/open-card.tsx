@@ -133,13 +133,14 @@ export const OpenCard = ({
           paddingLeft: title.left,
         }}
       >
-        <DragHandle testID={WORKOUT_TEST_ID.handle(place)} label={t(MESSAGE_KEY.Drag)} />
-        {/* No touch is the name's: the zone of the handle goes over its beginning. */}
-        <View pointerEvents="none" style={{ flex: 1, minWidth: 0 }}>
-          <UiText size="openCard" weight="heading" heading>
-            {name}
-          </UiText>
-        </View>
+        <DragHandle
+          testID={WORKOUT_TEST_ID.handle(place)}
+          label={t(MESSAGE_KEY.Drag)}
+          gap={title.gap}
+        />
+        <UiText size="openCard" weight="heading" heading style={{ flex: 1, minWidth: 0 }}>
+          {name}
+        </UiText>
         <SetDots sets={sets} />
         <IconButton
           testID={WORKOUT_TEST_ID.Menu}

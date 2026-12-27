@@ -122,7 +122,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.Done]: 'Готово',
   [MESSAGE_KEY.GroupsOrder]: 'Порядок групп',
   [MESSAGE_KEY.GroupsOrderTitle]: 'Порядок',
-  [MESSAGE_KEY.GroupsOrderHint]: 'Перетащите плитки. Порядок сохранится на всех устройствах.',
+  [MESSAGE_KEY.GroupsOrderHint]: 'Перетащите плитки. Порядок сохранится.',
   [MESSAGE_KEY.GroupNew]: 'Новая группа',
   [MESSAGE_KEY.GroupRename]: 'Переименовать группу',
   [MESSAGE_KEY.GroupName]: 'Название группы',

@@ -128,9 +128,7 @@ describe('the mode «Порядок»', () => {
     tap(OpenOrder);
     await measured();
     expect(byTestId(OrderScreen).textContent).toContain('ПорядокГотово');
-    expect(byTestId(OrderScreen).textContent).toContain(
-      'Перетащите плитки. Порядок сохранится на всех устройствах.',
-    );
+    expect(byTestId(OrderScreen).textContent).toContain('Перетащите плитки. Порядок сохранится.');
     expect(names()).toEqual([
       'Грудь',
       'Верх спины',

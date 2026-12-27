@@ -42,7 +42,7 @@ const renderItem = (id: string, isLifted: boolean) => {
   drawn(id);
   return (
     <Drawn id={id}>
-      <DragHandle testID={handle(id)} label="drag" />
+      <DragHandle testID={handle(id)} label="drag" gap={8} />
       <Text testID={id}>{isLifted ? `${id} lifted` : id}</Text>
     </Drawn>
   );
@@ -224,6 +224,20 @@ it('a height that changes under the finger moves the others, and the drag goes o
   expect(order()).toEqual(['abcO']);
   expect(allSeen('abcO')).toEqual([0, 61, 122, 182]);
 });
+
+it.each([330, 470])(
+  'the held one getting %i high under a finger that does not move goes nowhere',
+  async (height) => {
+    await open('abOc');
+    const finger = drag(handle(OPEN));
+    openHeight = height;
+    act(layAgain);
+    await measured();
+    expect(allSeen('abOc')).toEqual([0, 61, 121, 121 + height]);
+    finger.up();
+    expect(taken).not.toHaveBeenCalled();
+  },
+);
 
 it('an order that was not taken goes back, and so does a drag the system took away', async () => {
   taken.mockReturnValue(false);

@@ -31,7 +31,7 @@ export const StackedSets = ({ sets, at, looks, onSpread, children }: Props) => {
   const locale = useLocale();
   const titleOf = useSetTitle();
   const { layout, touch } = useTheme().theme;
-  const { iconButton, setList, workout } = layout;
+  const { iconButton, dragHandle, setList, workout } = layout;
   const { pages, line, open } = workout;
   const all = t(MESSAGE_KEY.SetsAll);
   const said = sets
@@ -41,9 +41,10 @@ export const StackedSets = ({ sets, at, looks, onSpread, children }: Props) => {
   // They come right out of the open set: its margin goes to the far side of them. Each says its place
   // over or under what is beside it, so that the order of its own pages stays inside it.
   const sides = { marginHorizontal: -outside };
-  // «⋯» in the title over the edges: drawn, it ends at the foot of the title or, in the middle of a title of
-  // more lines, over it; its touch zone goes further down.
-  const menuZone = touchGrowth({ drawn: iconButton.alone, zone: touch.minDp });
+  // ⠿ and «⋯» in the title over the edges: drawn, they end at the foot of the title or, in the middle of a
+  // title of more lines, over it; their touch zones go further down, that of the lower one the most.
+  const drawn = Math.min(iconButton.alone, dragHandle.height);
+  const titleZone = touchGrowth({ drawn, zone: touch.minDp });
   const seenOf = (count: number): number => Math.min(count, pages.most) * pages.seen;
   return (
     <>
@@ -56,7 +57,7 @@ export const StackedSets = ({ sets, at, looks, onSpread, children }: Props) => {
           drawnHeight={seenOf(at)}
           // Under them the open set begins, over them the touch zones of ⠿ and «⋯» end. That leaves less than
           // the least zone; the line under the open set spreads the sets too.
-          room={{ top: vertical + open.title.bottom - menuZone.bottom, bottom: 0 }}
+          room={{ top: vertical + open.title.bottom - titleZone.bottom, bottom: 0 }}
           style={[sides, { marginTop: vertical, marginBottom: -vertical, zIndex: 0 }]}
         >
           <SetPages

@@ -86,9 +86,11 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   command per completed drag"; the drag itself: `platform.md`, "One drag, two ways to lay the elements out").
   What is open, its page, the rest, the set that runs, «По таймеру» and the notification belong to an exercise
   or a set by id and never to a place, so they stay with it; an exercise that was open only because the turn was
-  in it stays open. The turn goes on in the new order. A number being typed is taken first. There is no other way to change the order, as for the groups.
+  in it stays open. The turn goes on in the new order. A number being typed is taken first. There is no other
+  way to change the order, as for the groups.
 - **A timer that comes to 0 during a drag is recorded as always.** The drag goes on, unless it is of the very
-  exercise that closes then: its ⠿ is another one from then on, and the drag ends with the order as it was.
+  exercise that closes or opens then: its ⠿ is another one from then on, and the drag ends with the order as it
+  was.
 - **Start values are written when the exercise enters the workout** (requirements 3.2; which source
   comes first is said there): from the program, «Прошлый раз», «Лучший раз» or the library, all read
   on the phone. A source without data is an inactive choice of the menu (requirements 5.5).
