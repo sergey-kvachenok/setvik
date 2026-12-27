@@ -100,6 +100,40 @@ describe('FinishWorkout', () => {
     expect(model.rows(WorkoutSets)).toHaveLength(4);
   });
 
+  it('puts an exercise that was taken out with done sets after the others', () => {
+    const model = workoutOf([[true], [false], [true, false]]);
+    // Between the two that are done, by the order of the ids.
+    const gone = makeWorkoutExercise({ id: testUuid(205), position: null, ...SQUAT_CARD });
+    const done = makeWorkoutSet({
+      id: testUuid(290),
+      workoutExerciseId: gone.id,
+      doneAt: TEST_NOW,
+    });
+    const { Insert } = ROW_CHANGE_OP;
+    model.commit([
+      { table: WorkoutExercises, op: Insert, id: gone.id, row: gone },
+      { table: WorkoutSets, op: Insert, id: done.id, row: done },
+    ]);
+    expect(model.getWorkoutExercises(TEST_ID.Workout).at(-1)).toEqual(gone);
+    expect(model.execute(finish()).ok).toBe(true);
+    const cards = model.getWorkoutExercises(TEST_ID.Workout);
+    expect(cards.map(({ id, position }) => [id, position])).toEqual([
+      [cardId(0), 0],
+      [cardId(2), 1],
+      [gone.id, 2],
+    ]);
+    expect(model.getWorkoutSet(done.id)).toEqual(done);
+  });
+
+  it('finishes with nothing but such an exercise', () => {
+    const model = workoutOf([[true]]);
+    const row = { ...makeWorkoutExercise({ id: cardId(0), ...SQUAT_CARD }), position: null };
+    model.commit([{ table: WorkoutExercises, op: ROW_CHANGE_OP.Upsert, id: row.id, row }]);
+    expect(model.execute(cancel)).toEqual(refused('workout_set_done'));
+    expect(model.execute(finish()).ok).toBe(true);
+    expect(model.rows(WorkoutExercises)).toEqual([{ ...row, position: 0 }]);
+  });
+
   it('leaves the day of the start, whatever day it ends on', () => {
     const start = { startedAt: '2026-01-05T20:50:00.000Z', localDay: '2026-01-05' };
     const model = workoutOf([[true]], { [Workouts]: [makeWorkout(start)] });

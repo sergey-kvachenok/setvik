@@ -42,8 +42,8 @@ export type AppState = {
   /** The exercises in the archive, of the catalog and own ones, by the id of the row that says so. */
   readonly archivedExercises: RowsById<ArchivedExercise>;
   /**
-   * The workout that runs, its cards by id and in their order, and their sets the same way per card. Of the
-   * history nothing is here: the store does not grow with it.
+   * The workout that runs, its cards by id and those that stand in it (isStanding) in their order, and the
+   * sets of each card in theirs. Of the history nothing is here: the store does not grow with it.
    */
   readonly runningWorkout: Workout | null;
   readonly workoutExercises: RowsById<WorkoutExercise>;

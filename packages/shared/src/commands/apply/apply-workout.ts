@@ -5,7 +5,7 @@ import { isWithinBounds } from '../../exercise/recorded-form';
 import { mayStepBy } from '../../exercise/step-change';
 import type { ExerciseFields, SetValues } from '../../model/exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { NOT_DONE, WORKOUT_STATE, type WorkoutSet } from '../../model/workout';
+import { isStanding, NOT_DONE, WORKOUT_STATE, type WorkoutSet } from '../../model/workout';
 import { setNumbersOf } from '../../workout/card-sets';
 import { cardSettingsOf } from '../../workout/entry';
 import { REFUSAL_REASON } from '../refusal';
@@ -64,7 +64,7 @@ export const applyAddWorkoutExercise: Applier<typeof COMMAND_KIND.AddWorkoutExer
   const row = {
     ...card,
     ...cardSettingsOf(exercise, defaults),
-    position: placeAtEnd(cards),
+    position: placeAtEnd(cards.filter(isStanding)),
   };
   return applied(newCard(row, cardSetsOf(exercise, sets, defaults)));
 };

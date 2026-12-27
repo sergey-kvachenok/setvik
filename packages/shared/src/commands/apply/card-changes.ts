@@ -1,5 +1,5 @@
 import { TABLE_NAME } from '../../model/row-change-tables';
-import type { WorkoutExercise, WorkoutSet } from '../../model/workout';
+import { isStanding, type WorkoutExercise, type WorkoutSet } from '../../model/workout';
 import { type StoredCard, storedCardOf } from '../payloads/workout';
 import { movedToPlace, withRowsBack } from './place-changes';
 import type { ReadModel } from './read-model';
@@ -25,21 +25,24 @@ export const newCard = (
 
 type Removal = { readonly changes: readonly RowChange[]; readonly removed: readonly StoredCard[] };
 
-/** Takes the cards that `goes` picks out of a workout, and says them as they were stored. */
+/**
+ * Deletes the cards of a workout that `goes` picks, and says them as they were stored. Of the others those that
+ * `isPlaced` picks stand at the places 0..n-1 afterwards.
+ */
 export const cardsRemoved = (
   model: ReadModel,
   workoutId: string,
   goes: (card: WorkoutExercise) => boolean,
+  isPlaced: (card: WorkoutExercise) => boolean = isStanding,
 ): Removal => {
   const cards = model.getWorkoutExercises(workoutId);
   const gone = cards.filter(goes);
-  if (gone.length === 0) return { changes: [], removed: [] };
   const sets = model.getWorkoutSets(gone.map(({ id }) => id));
   return {
     changes: [
       ...sets.map(({ id }) => deleteRow(TABLE_NAME.WorkoutSets, id)),
       ...gone.map(({ id }) => deleteRow(TABLE_NAME.WorkoutExercises, id)),
-      ...moved(cards.filter((card) => !goes(card))),
+      ...moved(cards.filter((card) => !goes(card) && isPlaced(card))),
     ],
     removed: gone.map((card) =>
       storedCardOf(
@@ -50,7 +53,7 @@ export const cardsRemoved = (
   };
 };
 
-/** Puts removed cards of one workout back, each at its place. */
+/** Puts deleted cards of one workout back, each at its place, or without one as it was. */
 export const cardsRestored = (
   model: ReadModel,
   workoutId: string,
@@ -59,8 +62,8 @@ export const cardsRestored = (
   if (removed.length === 0) return [];
   const back = removed.map(({ sets, ...card }) => ({ card, sets }));
   const cards = withRowsBack(
-    model.getWorkoutExercises(workoutId),
-    back.map(({ card }) => card),
+    model.getWorkoutExercises(workoutId).filter(isStanding),
+    back.map(({ card }) => card).filter(isStanding),
   );
   return [...back.flatMap(({ card, sets }) => newCard(card, sets)), ...moved(cards)];
 };

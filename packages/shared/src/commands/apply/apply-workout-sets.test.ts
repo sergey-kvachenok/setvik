@@ -292,3 +292,29 @@ describe('DeleteWorkoutSet', () => {
     expect(undone(noCard).first).toEqual(refused('workout_card_not_found'));
   });
 });
+
+// Requirements 5.5: an exercise that was taken out of the workout is there only for the history.
+describe('the sets of a card without a place', () => {
+  it('refuse every gesture as if the card were gone', () => {
+    const model = withSets({ doneAt: TEST_NOW }, {});
+    model.commit([upsertRow(WorkoutExercises, makeWorkoutExercise({ position: null }))]);
+    const before = model.domainState();
+    for (const command of [
+      edit(0, { reps: 4 }),
+      complete(1),
+      makeCommand(COMMAND_KIND.DeleteWorkoutSet, { id: testUuid(300) }),
+      makeCommand(COMMAND_KIND.AddWorkoutSet, {
+        id: testUuid(399),
+        workoutExerciseId: TEST_ID.WorkoutExercise,
+      }),
+      makeCommand(COMMAND_KIND.RestoreWorkoutSet, {
+        ...makeWorkoutSet({ id: testUuid(399), position: 1 }),
+        timer: null,
+        endedRest: null,
+      }),
+    ]) {
+      expect(model.execute(command)).toEqual(refused('workout_card_not_found'));
+    }
+    expect(model.domainState()).toEqual(before);
+  });
+});

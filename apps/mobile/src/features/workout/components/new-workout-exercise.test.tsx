@@ -74,7 +74,7 @@ const openForm = (name: string) => {
 const message = () => find(TOAST_TEST_ID)?.textContent;
 /** The own exercises, and the cards that came after the squat the workout begins with. */
 const created = () => app.rows(TABLE_NAME.Exercises).filter(({ id }) => id !== HANG.id);
-const added = () => app.rows(TABLE_NAME.WorkoutExercises).filter(({ position }) => position > 0);
+const added = () => app.rows(TABLE_NAME.WorkoutExercises).filter(({ position }) => position !== 0);
 
 beforeEach(() => {
   restartIds();

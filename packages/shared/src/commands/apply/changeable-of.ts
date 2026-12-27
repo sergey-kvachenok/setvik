@@ -1,4 +1,9 @@
-import type { WorkoutExercise, WorkoutSet } from '../../model/workout';
+import {
+  isStanding,
+  type StandingCard,
+  type WorkoutExercise,
+  type WorkoutSet,
+} from '../../model/workout';
 import { REFUSAL_REASON } from '../refusal';
 import type { Found } from './apply-result';
 import type { ReadModel } from './read-model';
@@ -8,16 +13,24 @@ import { refusedByOtherCard, refusedByOtherSet } from './timer-changes';
 
 // What of the running workout a gesture may change: while a timer runs, nothing but what it is of.
 
+/** A card that stands in the running workout; one that was taken out of it is as good as gone. */
+export const standingCardOf = (
+  model: ReadModel,
+  id: string,
+): Found<{ readonly card: StandingCard }> => {
+  const card = model.getWorkoutExercise(id);
+  if (card === null || !isStanding(card)) return refuse(REFUSAL_REASON.WorkoutCardNotFound);
+  const running = runningWorkoutOf(model, card.workoutId);
+  return running.ok ? { ok: true, card } : running;
+};
+
 /** A card of the running workout whose settings may change. */
 export const changeableCardOf = (
   model: ReadModel,
   id: string,
 ): Found<{ readonly card: WorkoutExercise }> => {
-  const card = model.getWorkoutExercise(id);
-  if (card === null) return refuse(REFUSAL_REASON.WorkoutCardNotFound);
-  const running = runningWorkoutOf(model, card.workoutId);
-  if (!running.ok) return running;
-  return refusedByOtherCard(model, id) ?? { ok: true, card };
+  const found = standingCardOf(model, id);
+  return found.ok ? (refusedByOtherCard(model, id) ?? found) : found;
 };
 
 export type SetOfCard = { readonly set: WorkoutSet; readonly card: WorkoutExercise };

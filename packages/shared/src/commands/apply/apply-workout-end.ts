@@ -36,7 +36,7 @@ const settledSets = (
 
 /**
  * «Завершить тренировку»: an exercise without a done set goes with its sets, the undone sets of the others
- * stay, and the timer goes: a rest and a set that still runs are not recorded, a set the timer had ended by then
+ * stay, one that was taken out with done sets gets a place after the others, and the timer goes: a rest and a set that still runs are not recorded, a set the timer had ended by then
  * is. A clock set back before the start gives no end: which it was is not known.
  */
 export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (model, command) => {
@@ -53,7 +53,8 @@ export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (m
     state: WORKOUT_STATE.Finished,
     finishedAt: isKnown ? finishedAt : null,
   };
-  const { changes } = cardsRemoved(model, id, (card) => !begun.has(card.id));
+  const isAny = () => true;
+  const { changes } = cardsRemoved(model, id, (card) => !begun.has(card.id), isAny);
   const all = [
     ...timersRemoved(allTimers(model)),
     ...due.map((row) => upsertRow(TABLE_NAME.WorkoutSets, row)),

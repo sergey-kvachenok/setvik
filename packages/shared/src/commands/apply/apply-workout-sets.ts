@@ -6,12 +6,11 @@ import { canBeDone, editedNumbers, isDone, mayHold, setNumbersOf } from '../../w
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier, Found } from './apply-result';
-import { changeableSetOf } from './changeable-of';
+import { changeableSetOf, standingCardOf } from './changeable-of';
 import { movedToPlace, placeAtEnd, withRowsBack } from './place-changes';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
-import { runningWorkoutOf } from './running-workout-of';
 import { setDone } from './set-done';
 import {
   refusedByOtherCard,
@@ -67,10 +66,9 @@ type CardSets = { readonly card: WorkoutExercise; readonly sets: readonly Workou
 /** The sets of a card of the running workout, once one with the `id` may join them. */
 const setsToJoin = (model: ReadModel, id: string, cardId: string): Found<CardSets> => {
   if (model.getWorkoutSet(id) !== null) return refuse(REFUSAL_REASON.WorkoutSetExists);
-  const card = model.getWorkoutExercise(cardId);
-  if (card === null) return refuse(REFUSAL_REASON.WorkoutCardNotFound);
-  const running = runningWorkoutOf(model, card.workoutId);
-  if (!running.ok) return running;
+  const found = standingCardOf(model, cardId);
+  if (!found.ok) return found;
+  const { card } = found;
   const sets = model.getWorkoutSets([card.id]);
   return hasRoomForSet(sets) ? { ok: true, card, sets } : refuse(REFUSAL_REASON.WorkoutSetsFull);
 };
