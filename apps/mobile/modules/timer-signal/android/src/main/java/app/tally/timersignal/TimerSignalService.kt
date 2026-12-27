@@ -190,7 +190,9 @@ internal class TimerSignalService : Service() {
       try {
         store.save(timer)
       } catch (error: Exception) {
-        // The signals come all the same, for as long as the process lives.
+        // The signals come all the same, for as long as the process lives; the timer that was left before is
+        // not to be played in the place of this one.
+        store.clear()
         SignalFailures.tell("the timer is not kept for a killed process", error)
       }
       told = timer

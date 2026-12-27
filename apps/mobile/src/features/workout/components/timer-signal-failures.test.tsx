@@ -58,11 +58,11 @@ const events = (): (ErrorEvent | null)[] => {
 
 it('two failures are two events that say what failed, one that repeats is sent once', () => {
   const failed = (failure: SignalFailure) => phone.addListener.mock.calls[0]?.[1](failure);
-  const line = { operation: 'the rest is not held in the foreground', cause: 'Жим лёжа' };
+  const line = { operation: 'the line of the timer is not shown', cause: 'Жим лёжа' };
   const signal = { operation: 'a signal did not play', cause: 'Жим лёжа' };
   for (const failure of [line, signal, line, signal]) failed(failure);
   expect(events()).toMatchObject([
-    { tags: { kind: 'signal', operation: 'the rest is not held in the foreground' } },
+    { tags: { kind: 'signal', operation: 'the line of the timer is not shown' } },
     { tags: { kind: 'signal', operation: 'a signal did not play' } },
   ]);
   expect(JSON.stringify(events())).not.toContain('Жим');
