@@ -5,7 +5,7 @@ import { showDone } from '@/lib/store/show-message';
 import { readAppState } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
 
-import { goToWorkout } from './go-to-workout';
+import { goToRestored } from './go-to-workout';
 import { forgetWorkoutUi } from './workout-ui-store';
 
 /** The two ways a workout ends (requirements 5.2, 5.5), and what comes before the first. Its screen leaves by itself once it runs no more. */
@@ -31,7 +31,7 @@ export const useWorkoutEnd = (workoutId: string) => {
   const cancel = () => {
     const isCancelled = gesture(
       { kind: COMMAND_KIND.CancelWorkout, payload: { id: workoutId } },
-      { onUndone: goToWorkout },
+      { onUndone: goToRestored },
     );
     if (isCancelled) forgetWorkoutUi();
   };

@@ -24,6 +24,7 @@ import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
 import { seedCard, setId } from '@/testing/workout-cards';
+import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi, readWorkoutUi } from '../hooks/workout-ui-store';
 import { WorkoutScreen } from './workout-screen';
@@ -60,7 +61,7 @@ const speak = (locale: Locale) => {
 };
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  stopPhoneTime();
   forgetWorkoutUi();
   db = failingDb(openSettingsDb());
   app = startAppHarness(makeCatalog(1, SQUAT, DEADLIFT), db);

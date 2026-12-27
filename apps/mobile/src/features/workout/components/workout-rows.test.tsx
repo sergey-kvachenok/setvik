@@ -18,6 +18,7 @@ import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn } from '@/testing/screen-gestures';
+import { stopPhoneTime } from '@/testing/phone-time';
 
 import { TodayScreen } from './today-screen';
 import { WorkoutScreen } from './workout-screen';
@@ -34,7 +35,7 @@ const show = (screen: ReactNode) => {
   m = mountWithToasts(screen);
 };
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  stopPhoneTime();
 });
 afterEach(() => {
   m?.unmount();

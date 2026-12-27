@@ -35,6 +35,7 @@ import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
+import { stopPhoneTime } from '@/testing/phone-time';
 import { gesturesOn } from '@/testing/screen-gestures';
 import { seedCard } from '@/testing/workout-cards';
 
@@ -80,6 +81,7 @@ const created = () => app.rows(TABLE_NAME.Exercises).filter(({ id }) => id !== H
 const added = () => app.rows(TABLE_NAME.WorkoutExercises).filter(({ position }) => position !== 0);
 
 beforeEach(() => {
+  stopPhoneTime();
   restartIds();
   forgetWorkoutUi();
   db = failingDb(openSettingsDb());
@@ -98,6 +100,7 @@ beforeEach(() => {
 afterEach(() => {
   m.unmount();
   app.stop();
+  vi.useRealTimers();
   vi.mocked(router.dismissTo).mockReset();
   vi.mocked(router.replace).mockReset();
   vi.mocked(router.back).mockReset();

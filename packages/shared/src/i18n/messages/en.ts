@@ -160,6 +160,8 @@ export const en: Messages = {
   [MESSAGE_KEY.GroupArchivedHint]:
     'The group is in the archive: it is not seen in the library and the search. Its exercises open for viewing only.',
   [MESSAGE_KEY.WorkoutRunning]: 'Workout in progress',
+  [MESSAGE_KEY.WorkoutPaused]: 'Paused',
+  [MESSAGE_KEY.WorkoutPausedSince]: 'since {time}',
   [MESSAGE_KEY.WorkoutEmpty]: 'Empty workout',
   [MESSAGE_KEY.WorkoutUntitled]: 'Workout',
   [MESSAGE_KEY.Continue]: 'Continue',
@@ -306,6 +308,7 @@ export const en: Messages = {
   [MESSAGE_KEY.ToastUpdateSettings]: 'Settings saved',
   [MESSAGE_KEY.ToastGestureFailed]: 'That did not work; nothing changed',
   [MESSAGE_KEY.ToastWorkoutGone]: 'The workout is no longer running; nothing changed',
+  [MESSAGE_KEY.ToastWorkoutPaused]: 'The workout is paused. Continue it on “Today”',
   [MESSAGE_KEY.ToastUndoFailed]: 'Could not undo',
   [MESSAGE_KEY.ToastThemeLater]:
     'The “{theme}” theme comes later: its colours are not approved yet',

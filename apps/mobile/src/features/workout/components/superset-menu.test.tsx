@@ -24,6 +24,7 @@ import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
 import { seedCard, seedSuperset, seedTimedCard, setId } from '@/testing/workout-cards';
+import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
 import { inSupersetWith } from '../lib/entry-place';
@@ -95,7 +96,7 @@ const openMenu = (cardId: string, item: string) => {
 const isOpenIn = (place: number) => byTestId(card(place)).contains(byTestId(SET));
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  stopPhoneTime();
   restartIds();
   forgetWorkoutUi();
   disk = failingDb(openSettingsDb());

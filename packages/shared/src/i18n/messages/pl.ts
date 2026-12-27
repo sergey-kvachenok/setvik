@@ -156,6 +156,8 @@ export const pl: Messages = {
   [MESSAGE_KEY.GroupArchivedHint]:
     'Grupa jest w archiwum: nie widać jej w bibliotece i wyszukiwaniu. Ćwiczenia otwierają się tylko do podglądu.',
   [MESSAGE_KEY.WorkoutRunning]: 'Trening trwa',
+  [MESSAGE_KEY.WorkoutPaused]: 'Wstrzymany',
+  [MESSAGE_KEY.WorkoutPausedSince]: 'od {time}',
   [MESSAGE_KEY.WorkoutEmpty]: 'Pusty trening',
   [MESSAGE_KEY.WorkoutUntitled]: 'Trening',
   [MESSAGE_KEY.Continue]: 'Kontynuuj',
@@ -303,6 +305,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.ToastUpdateSettings]: 'Ustawienia zapisane',
   [MESSAGE_KEY.ToastGestureFailed]: 'Nie udało się, nic nie zmieniono',
   [MESSAGE_KEY.ToastWorkoutGone]: 'Trening już nie trwa, nic nie zmieniono',
+  [MESSAGE_KEY.ToastWorkoutPaused]: 'Trening jest wstrzymany. Wznowisz go w zakładce „Dzisiaj”',
   [MESSAGE_KEY.ToastUndoFailed]: 'Nie udało się cofnąć',
   [MESSAGE_KEY.ToastThemeLater]:
     'Motyw „{theme}” pojawi się później — jego kolory nie są jeszcze zatwierdzone',

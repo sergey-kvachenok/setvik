@@ -26,6 +26,7 @@ import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
 import { seedCard, type SetRow } from '@/testing/workout-cards';
+import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
 import { WorkoutScreen } from './workout-screen';
@@ -87,7 +88,7 @@ const changeCard = (change: Partial<WorkoutExercise>) => {
 const reps = () => storedSets().map(([, count]) => count);
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  stopPhoneTime();
   restartIds();
   forgetWorkoutUi();
   db = failingDb(openSettingsDb());

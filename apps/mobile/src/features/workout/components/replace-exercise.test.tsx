@@ -35,6 +35,7 @@ import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn } from '@/testing/screen-gestures';
 import { seedCard, seedTimedCard, setId } from '@/testing/workout-cards';
+import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
 import { insteadOf } from '../lib/entry-place';
@@ -97,7 +98,7 @@ const replaceBy = (slug: string) => {
 };
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  stopPhoneTime();
   restartIds();
   forgetWorkoutUi();
   disk = failingDb(openSettingsDb());

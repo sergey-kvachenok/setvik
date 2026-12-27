@@ -343,7 +343,8 @@ export const LAYOUT = {
   /** The parts of «Сегодня», one under another. */
   today: { gap: 14 },
   /** A card that is one button. */
-  tapCard: { padding: 16, gap: 12 },
+  /** `actionGap`: between the buttons of a card that has its own. */
+  tapCard: { padding: 16, gap: 12, actionGap: 10 },
   /** The exercises of a workout, one under another. */
   workout: {
     empty: { top: 35, side: 4, bottom: 19 },

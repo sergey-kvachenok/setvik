@@ -155,6 +155,8 @@ export const ru: Messages = {
   [MESSAGE_KEY.GroupArchivedHint]:
     'Группа в архиве: её не видно в библиотеке и поиске. Упражнения открываются только для просмотра.',
   [MESSAGE_KEY.WorkoutRunning]: 'Идёт тренировка',
+  [MESSAGE_KEY.WorkoutPaused]: 'На паузе',
+  [MESSAGE_KEY.WorkoutPausedSince]: 'с {time}',
   [MESSAGE_KEY.WorkoutEmpty]: 'Пустая тренировка',
   [MESSAGE_KEY.WorkoutUntitled]: 'Тренировка',
   [MESSAGE_KEY.Continue]: 'Продолжить',
@@ -302,6 +304,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.ToastUpdateSettings]: 'Настройки сохранены',
   [MESSAGE_KEY.ToastGestureFailed]: 'Не получилось, ничего не изменено',
   [MESSAGE_KEY.ToastWorkoutGone]: 'Тренировка уже не идёт, ничего не изменено',
+  [MESSAGE_KEY.ToastWorkoutPaused]: 'Тренировка на паузе. Продолжить можно на «Сегодня»',
   [MESSAGE_KEY.ToastUndoFailed]: 'Отменить не получилось',
   [MESSAGE_KEY.ToastThemeLater]: 'Тема «{theme}» появится позже — её цвета ещё не утверждены',
   [MESSAGE_KEY.ToastWrongTime]: 'Введите время как мин:сек, например 1:30',

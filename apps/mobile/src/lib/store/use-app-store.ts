@@ -28,6 +28,9 @@ export const useAppRows = <T>(selector: (state: AppState) => readonly T[]): read
 export const readAppState = <T>(selector: (state: AppState) => T): T =>
   selector(appStore.getState());
 
+/** Tells of every change of the store, for what depends on the clock as well; returns the unsubscribe. */
+export const watchAppState = (listener: () => void): (() => void) => appStore.subscribe(listener);
+
 /** The catalog as it is now, for the same; null until it is read. */
 export const readShownCatalog = (): Catalog | null => shownCatalogStore.getState().catalog;
 

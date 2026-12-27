@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { LOCALES } from '../model/constants';
 import { MESSAGES } from './catalog';
-import { formatMessage, placeholdersOf } from './format';
+import { formatMessage, formatTimeOfDay, placeholdersOf } from './format';
 import { MESSAGE_KEY } from './keys';
 import {
   exerciseCountMessage,
@@ -13,6 +13,20 @@ import {
 } from './library-messages';
 
 const CHEST = { key: 'chest', ownName: null, isArchived: false };
+
+describe('formatTimeOfDay', () => {
+  it.each([
+    ['ru', '2026-01-05T16:42:59.999Z', 180, true, '19:42'],
+    ['pl', '2026-01-05T23:05:00.000Z', 60, true, '0:05'],
+    ['en', '2026-01-05T03:07:00.000Z', -300, true, '22:07'],
+    ['en', '2026-01-05T00:42:00.000Z', -300, false, '7:42 PM'],
+    ['en', '2026-01-05T00:05:00.000Z', 0, false, '12:05 AM'],
+  ] as const)('%s, %s where the clock is %i minutes ahead', (locale, at, ahead, is24Hour, text) => {
+    const shown = formatTimeOfDay(locale, at, { zone: () => ahead, is24Hour });
+    // The space before the half of the day is a narrow one in some versions of the data.
+    expect(shown.replace(/\s/u, ' ')).toBe(text);
+  });
+});
 
 describe('formatMessage', () => {
   it('fills parameters, formats numbers and translates nested messages', () => {

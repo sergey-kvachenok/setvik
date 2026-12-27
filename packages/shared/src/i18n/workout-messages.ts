@@ -207,3 +207,9 @@ export const exerciseHistoryMessage = (workouts: number | null): MessageRef => {
     params: { history, count: workouts, workouts: { count: workouts, word: WORKOUTS } },
   };
 };
+
+/** Since when a workout is paused: «с 19:42»; `time` is written already (formatTimeOfDay). */
+export const pausedSinceMessage = (time: string): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutPausedSince,
+  params: { time },
+});

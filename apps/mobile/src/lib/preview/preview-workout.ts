@@ -32,8 +32,15 @@ import {
   type PreviewWorkout,
 } from './preview-query';
 
-/** How long the workout of a preview runs when it opens. */
+/** How long the workout of a preview runs when it opens, or ran until it was paused. */
 const RUNS_FOR_MS = (12 * 60 + 34) * MS_PER_SECOND;
+
+/** How long ago the last action of a paused one was. */
+const IDLE_FOR_MS = 60 * 60 * MS_PER_SECOND;
+const IS_PAUSED: ReadonlySet<PreviewWorkout> = new Set([
+  PREVIEW_WORKOUT.Paused,
+  PREVIEW_WORKOUT.PausedUndone,
+]);
 
 type Card = {
   /** Its id in the library (namedExerciseOf). */
@@ -183,6 +190,8 @@ const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
     { ...LONGEST_WORDS, done: 0, isWithPrevious: true },
     { ...LONGEST_WORD, done: 0 },
   ],
+  [PREVIEW_WORKOUT.Paused]: [{ ...WAITING, done: 1 }],
+  [PREVIEW_WORKOUT.PausedUndone]: [WAITING],
   [PREVIEW_WORKOUT.Several]: [
     { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT], done: 3 },
     {
@@ -261,7 +270,8 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
     position,
     id: testUuid(FIRST_CARD_ID + position),
   }));
-  const startedAt = new Date(now.getTime() - RUNS_FOR_MS);
+  const lastActionAt = new Date(now.getTime() - (IS_PAUSED.has(workout) ? IDLE_FOR_MS : 0));
+  const startedAt = new Date(lastActionAt.getTime() - RUNS_FOR_MS);
   const restsFor = RESTS_FOR_SEC[workout];
   const doneAt = new Date(now.getTime() - (restsFor ?? 0) * MS_PER_SECOND).toISOString();
   const rest = restsFor === undefined ? null : restAfter(setIdOf(0, 0), doneAt, SETTINGS.restSec);
@@ -281,6 +291,7 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
       ...(past.workouts ?? []),
       makeWorkout({
         startedAt: startedAt.toISOString(),
+        lastActionAt: lastActionAt.toISOString(),
         localDay: localDayOf(startedAt, systemZone),
       }),
     ],

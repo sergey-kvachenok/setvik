@@ -16,6 +16,7 @@ import { selectIsRead } from '@/lib/store/selectors';
 import { readAppState, useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { useIsPaused } from '../hooks/use-is-paused';
 import { readPartners } from '../hooks/use-partners';
 import { useRunningWorkout } from '../hooks/use-running-workout';
 import { AT_THE_END, type EntryPlace, inSupersetWith, insteadOf } from '../lib/entry-place';
@@ -36,13 +37,14 @@ type OpenSheet =
 
 const TODAY = APP_ROUTES.tab(TAB.Today);
 
-/** The running workout over the whole screen (requirements 5.2); «Сегодня» once there is none. */
+/** The running workout over the whole screen (requirements 5.2); «Сегодня» once there is none or it is paused. */
 export const WorkoutScreen = () => {
   const t = useMessages();
   const { content } = useTheme().theme.layout;
   const goBack = useBackTo(TODAY);
   const workout = useRunningWorkout();
   const isRead = useAppStore(selectIsRead);
+  const isPaused = useIsPaused();
   const oneAtATime = useOneAtATime();
   useGuardOnReturn(oneAtATime);
   const [sheet, setSheet] = useState<OpenSheet>(null);
@@ -81,6 +83,8 @@ export const WorkoutScreen = () => {
   }, []);
   // The line of a rest opens this screen before anything else is, the rows not read yet included.
   if (workout === null) return isRead ? <WorkoutOver onLeave={goBack} /> : null;
+  // Its card on «Сегодня» is all there is of a paused one, whether the pause came here or a link leads here.
+  if (isPaused) return <WorkoutOver onLeave={goBack} />;
   return (
     <OneAtATimeContext value={oneAtATime}>
       <Screen
