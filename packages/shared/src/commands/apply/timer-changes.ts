@@ -16,6 +16,7 @@ import type { ApplyRefusal } from './apply-result';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
+import { setsOfWorkout } from './sets-of-workout';
 
 // What the other gestures of a workout do to its timer and to the rest that waits to be recorded, and what the
 // timer does to them (requirements 5.2, 5.3).
@@ -77,10 +78,8 @@ const isRestNext = (
   const beganAt = restBeganAt(rest, (setId) => back.find(({ id }) => id === setId));
   if (beganAt === null) return false;
   const running = model.getRunningWorkout();
-  const cards = running === null ? [] : model.getWorkoutExercises(running.id);
-  return !model
-    .getWorkoutSets(cards.map(({ id }) => id))
-    .some(({ doneAt }) => doneAt !== null && doneAt > beganAt);
+  const sets = running === null ? [] : setsOfWorkout(model, running.id);
+  return !sets.some(({ doneAt }) => doneAt !== null && doneAt > beganAt);
 };
 
 /**

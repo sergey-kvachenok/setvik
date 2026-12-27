@@ -11,6 +11,7 @@ import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-b
 import { runningSetOf } from './running-set-of';
 import { runningWorkoutOf } from './running-workout-of';
 import { rowsDone } from './set-done';
+import { setsOfWorkout } from './sets-of-workout';
 import { allTimers, timersOfSets, timersRemoved, timersRestored } from './timer-changes';
 
 // How a running workout ends (requirements 5.2, 5.5): with a done set it goes to the history, without one
@@ -43,8 +44,7 @@ export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (m
   const running = runningWorkoutOf(model, id);
   if (!running.ok) return running;
   const { workout } = running;
-  const stored = model.getWorkoutSets(model.getWorkoutExercises(id).map((card) => card.id));
-  const { sets, due } = settledSets(model, stored, finishedAt);
+  const { sets, due } = settledSets(model, setsOfWorkout(model, id), finishedAt);
   if (!hasDoneSet(sets)) return refuse(REFUSAL_REASON.WorkoutNothingDone);
   const begun = new Set(sets.filter(isDone).map(({ workoutExerciseId }) => workoutExerciseId));
   const isKnown = finishedAt >= workout.startedAt;

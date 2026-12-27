@@ -9,12 +9,10 @@ import type { ApplyResult } from './apply-result';
 import type { SetOfCard } from './changeable-of';
 import type { ReadModel } from './read-model';
 import { applied, refuse, upsertRow } from './row-change-builders';
+import { setsOfWorkout } from './sets-of-workout';
 import { allTimers, timersRemoved } from './timer-changes';
 
 // What is written when a set is done, by «Готово» or by its timer (requirements 5.2, 5.3, 5.4).
-
-const setsOfWorkout = (model: ReadModel, workoutId: string): readonly WorkoutSet[] =>
-  model.getWorkoutSets(model.getWorkoutExercises(workoutId).map(({ id }) => id));
 
 /** What the set keeps of the rest before it: the one that runs, or the one that waits to be recorded. */
 const restTaken = (model: ReadModel, doneAt: string): ReturnType<typeof restBefore> => {
