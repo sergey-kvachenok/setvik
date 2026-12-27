@@ -89,6 +89,11 @@ export const workoutExerciseSchema = z.object({
    * the history (isStanding). In a finished workout every card has a place.
    */
   position: placeSchemaOf(WRONG_CARD_PLACE_MESSAGE).nullable(),
+  /**
+   * It is done in turns with the exercise of the place before it: the two are of one superset (requirements
+   * 5.6). All else about supersets is counted from this (workout/superset.ts).
+   */
+  isWithPrevious: z.boolean(),
   ...namedExerciseShape,
   ...cardSettingsShape,
   /** Where its numbers were taken from last, whatever was changed in them since; null: from no such time. */
@@ -105,6 +110,8 @@ export const isStanding = (card: WorkoutExercise): card is StandingCard => card.
 export const WORKOUT_EXERCISE_RULES: readonly RowRule<keyof WorkoutExercise>[] = [
   ...NAMED_EXERCISE_RULES,
   OWN_STEP_RULE,
+  // There is one before it: it is neither the first nor without a place.
+  { when: 'isWithPrevious', field: 'position', above: 0 },
 ];
 
 /** A set of a card: its numbers, in the units of the card, when it was done and the rest before it. */

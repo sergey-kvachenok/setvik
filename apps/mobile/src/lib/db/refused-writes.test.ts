@@ -147,6 +147,7 @@ describe('a value outside its domain is refused', () => {
     ['a leap day', START, '2028-02-29T10:00:00.000Z'],
     ['an end at the start', END, testIsoAt(0)],
     ['a finished workout whose end is unknown', END, null],
+    ['the second card with the one before it', `${CARD_PLACE}, is_with_previous = 1`, 1],
     ['a leap day of a workout', DAY, '2028-02-29'],
     ['the first day there is', DAY, '0001-01-01'],
   ])('and taken inside it: %s', (_name, { sql, values }) => {
@@ -169,6 +170,8 @@ describe('columns that contradict each other are refused', () => {
     ['a weight without its unit', 'UPDATE exercise_sets SET weight = 0'],
     ['an edited group that is not said to be', "UPDATE exercise_edits SET muscle_group = 'chest'"],
     ['a card of two exercises', "UPDATE workout_exercises SET exercise_slug = 'squat'"],
+    ['the first card with the one before it', `${CARD_PLACE}, is_with_previous = 1`, 0],
+    ['a card without a place with it', `${CARD_PLACE}, is_with_previous = 1`, null],
     ['a card of none', 'UPDATE workout_exercises SET exercise_id = NULL'],
     [
       'a row of the archive of two exercises',

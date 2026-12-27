@@ -25,6 +25,10 @@ const span = z
   .object({ start: z.string().nullable(), end: z.string().nullable() })
   .superRefine(keepsRowRules([{ field: 'end', notBefore: 'start' }]));
 
+const placed = z
+  .object({ isOn: z.boolean(), place: z.number().nullable() })
+  .superRefine(keepsRowRules([{ when: 'isOn', field: 'place', above: 0 }]));
+
 describe('the rules between the fields of a row', () => {
   it.each([
     ['a flag that is off asks nothing', { isOwn: false, name: null, choice: 'a' }, []],
@@ -54,6 +58,16 @@ describe('the rules between the fields of a row', () => {
     ['an end without a start', { start: null, end: AT }, ['end']],
   ])('an end is not before the start: %s', (_case, row, broken) => {
     const parsed = span.safeParse(row);
+    expect(parsed.error?.issues.map((issue) => issue.path.join()) ?? []).toEqual(broken);
+  });
+
+  it.each([
+    ['more', { isOn: true, place: 1 }, []],
+    ['not more', { isOn: true, place: 0 }, ['place']],
+    ['no number', { isOn: true, place: null }, ['place']],
+    ['a flag that is off asks nothing', { isOn: false, place: 0 }, []],
+  ])('a flag needs a number that is more: %s', (_case, row, broken) => {
+    const parsed = placed.safeParse(row);
     expect(parsed.error?.issues.map((issue) => issue.path.join()) ?? []).toEqual(broken);
   });
 

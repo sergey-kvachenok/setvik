@@ -105,6 +105,7 @@ describe('AddWorkoutExercise', () => {
         id: TEST_ID.WorkoutExercise,
         workoutId: TEST_ID.Workout,
         position: 0,
+        isWithPrevious: false,
         exerciseSlug: null,
         exerciseId: TEST_ID.Exercise,
         type: 'weight_reps',

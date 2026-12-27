@@ -16,6 +16,12 @@ export type PairRule<F extends string = string> = {
   readonly field: F;
   readonly must: (typeof FIELD_STATE)[keyof typeof FIELD_STATE];
 };
+/** While the flag `when` is set, the number `field` is there and is more than `above`. */
+export type AboveRule<F extends string = string> = {
+  readonly when: F;
+  readonly field: F;
+  readonly above: number;
+};
 /** One of the fields is set and the others are empty. None of them is a flag. */
 export type ExactlyOneRule<F extends string = string> = { readonly exactlyOne: readonly F[] };
 /** The stored timestamp `field`, when there is one, needs the one of `notBefore` and is not before it. */
@@ -23,7 +29,8 @@ export type NotBeforeRule<F extends string = string> = {
   readonly field: F;
   readonly notBefore: F;
 };
-export type RowRule<F extends string = string> = PairRule<F> | ExactlyOneRule<F> | NotBeforeRule<F>;
+export type RowRule<F extends string = string> =
+  PairRule<F> | AboveRule<F> | ExactlyOneRule<F> | NotBeforeRule<F>;
 
 const BROKEN_ROW_RULE_MESSAGE = 'broken_row_rule';
 
@@ -36,6 +43,10 @@ const isKept = (row: Readonly<Record<string, unknown>>, rule: RowRule): boolean 
     return rule.exactlyOne.filter((field) => isSet(row[field])).length === 1;
   if ('notBefore' in rule) {
     return !isSet(row[rule.field]) || isNotBefore(row[rule.field], row[rule.notBefore]);
+  }
+  if ('above' in rule) {
+    const value = row[rule.field];
+    return !isSet(row[rule.when]) || (typeof value === 'number' && value > rule.above);
   }
   const applies = rule.is === undefined ? isSet(row[rule.when]) : row[rule.when] === rule.is;
   return !applies || isSet(row[rule.field]) === (rule.must === FIELD_STATE.Set);

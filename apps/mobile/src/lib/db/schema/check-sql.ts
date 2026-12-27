@@ -128,6 +128,10 @@ export const rowRuleSql = (rule: RowRule, columns: readonly ColumnSpec[]): strin
     const [later, earlier] = [snakeOf(rule.field), snakeOf(rule.notBefore)];
     return `NOT (${isSet(rule.field)}) OR (${isSet(rule.notBefore)} AND ${later} >= ${earlier})`;
   }
+  if ('above' in rule) {
+    const more = `${snakeOf(rule.field)} > ${String(rule.above)}`;
+    return `NOT (${isSet(rule.when)}) OR (${isSet(rule.field)} AND ${more})`;
+  }
   const field = `(${isSet(rule.field)})`;
   const applies =
     rule.is === undefined ? isSet(rule.when) : `${snakeOf(rule.when)} IS ${sqlText(rule.is)}`;
