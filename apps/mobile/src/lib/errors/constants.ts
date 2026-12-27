@@ -13,7 +13,7 @@ export const ERROR_KIND = {
   Settled: 'settled',
   /** What a screen asks of the history could not be read. */
   HistoryRead: 'history_read',
-  /** A signal of the timer could not be played, or the phone's own code did not hold the timer. */
+  /** The phone's own code did not play a signal of the timer, or did not hold the timer or the question of a workout. */
   Signal: 'signal',
   /** Rows of the phone that belong together are not all there. */
   IncompleteRows: 'incomplete_rows',

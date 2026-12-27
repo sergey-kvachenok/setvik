@@ -6,15 +6,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { RuntimeGate } from '@/components/runtime-gate';
 import { ThemeStatusBar } from '@/components/theme-status-bar';
 import { ToastHost } from '@/components/toast-host';
-import { getSentryDsn } from '@/config/env';
-import { TimerSignals, TimerZero } from '@/features/workout';
-import { startErrorReporting } from '@/lib/errors/error-reporting';
+import { ForgottenQuestion, TimerSignals, TimerZero } from '@/features/workout';
 import { ThemeProvider } from '@/lib/theme/theme-provider';
 
 export { AppErrorBoundary as ErrorBoundary } from '@/components/app-error-boundary';
-
-// Before the first render, so a failing start is reported too; off without a DSN.
-startErrorReporting(getSentryDsn());
 
 export default function RootLayout() {
   return (
@@ -30,6 +25,7 @@ export default function RootLayout() {
             <ToastHost />
             <TimerSignals />
             <TimerZero />
+            <ForgottenQuestion />
           </GestureHandlerRootView>
         </RuntimeGate>
       </ThemeProvider>

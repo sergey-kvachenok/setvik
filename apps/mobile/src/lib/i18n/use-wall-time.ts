@@ -1,10 +1,10 @@
-import { formatTimeOfDay, type WallTime } from '@tally/shared/i18n';
+import type { WallTime } from '@tally/shared/i18n';
 import { localDayOf } from '@tally/shared/workout';
-import { getCalendars } from 'expo-localization';
 import { useSyncExternalStore } from 'react';
 
 import { systemClock, systemZone } from '../runtime/system-clock';
 import { watchActivity } from '../runtime/watch-activity';
+import { timeOfDay } from './time-of-day';
 import { useLocale } from './use-messages';
 
 const watchReturn = (onForeground: () => void): (() => void) =>
@@ -17,12 +17,7 @@ const watchReturn = (onForeground: () => void): (() => void) =>
  */
 export const useWallTime = (at: string): WallTime => {
   const locale = useLocale();
-  const time = useSyncExternalStore(watchReturn, () =>
-    formatTimeOfDay(locale, at, {
-      zone: systemZone,
-      is24Hour: getCalendars().at(0)?.uses24hourClock !== false,
-    }),
-  );
+  const time = useSyncExternalStore(watchReturn, () => timeOfDay(locale, at));
   const day = useSyncExternalStore(watchReturn, () => localDayOf(new Date(at), systemZone));
   const today = useSyncExternalStore(watchReturn, () => localDayOf(systemClock(), systemZone));
   return { time, day, today };

@@ -54,19 +54,14 @@ export const WorkoutEnd = ({ workoutId, isPaused = false }: Props) => {
         />
       )}
       {isAsking ? (
-        // Its «Завершить» comes under the finger that opened it: a second fast tap answers nothing.
         <FinishSheet
           leftSec={leftSec}
           onCancel={() => {
-            oneAtATime(() => {
-              setAsking(false);
-            });
+            setAsking(false);
           }}
           onFinish={() => {
-            oneAtATime(() => {
-              setAsking(false);
-              finish({ isLeft: isPaused });
-            });
+            setAsking(false);
+            finish({ isLeft: isPaused });
           }}
         />
       ) : null}

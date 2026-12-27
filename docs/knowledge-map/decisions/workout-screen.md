@@ -169,7 +169,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   `SignalPlayer.kt` there, after the prototype). They are never left to a notification channel, which the
   system mutes ("What the device showed", below). They ask for no audio focus, so the user's music goes on.
   iOS has none of it yet: there no signal comes, the example of the settings included, and nothing else
-  changes. How the forgotten-workout question of 5.8 is delivered is settled in step 8b.
+  changes.
 - **The lock-screen card** (requirements 5.7) is the Android persistent notification first; the iOS
   Live Activity comes with iOS, after it is checked on a device. Its buttons and the notification's
   buttons call the same commands as the screen (CLAUDE.md, "Invariants"). The notification libraries
@@ -181,8 +181,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   (requirements 5.8); nothing finishes a workout automatically.
   - **Nothing runs to pause it and nothing is written.** One function answers from the last action, what runs and
     the clock (`activityOf`, `packages/shared/src/workout/activity.ts`): whether the workout goes on, is asked
-    about or is paused, when each comes, and where the time stands. The screens, the commands and, from step 8b,
-    the notification ask it, so a killed app and one in front agree.
+    about or is paused, when each comes, and where the time stands. The screens, the commands and the notification
+    ("How a forgotten workout is asked about", below) ask it, so a killed app and one in front agree.
   - A rest counts as activity to its end by the plan, and a set in «До остановки» to the end of its planned time;
     the time stands at the last action in the first case and at that end in the second. What ends by itself is
     never paused: once its 0 is written, that 0 is the last action. `afterChain` (the same file) says ahead where
@@ -221,7 +221,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   activity, `mediaPlayback` is for media the user plays, `systemExempted` needs the exact alarms.
   Google Play reviews this type: the reason is in the manifest of the module, and the Play Console asks for a
   description and a video before the first release there.
-- **The service keeps the list in a file of its own** (`TimerStore.kt`) and is `START_STICKY`: Android
+- **The service keeps the list in a file of its own** (`TimerStore.kt`, over `KeptFile` of `modules/native-shared`) and is `START_STICKY`: Android
   starts it again about a second after it killed the process, and it goes on from the file. Android
   also offers to hand back what a service was started with, and then waits twice as long as the oldest
   of those starts is old (`ActiveServices.scheduleServiceRestartLocked` in its source; measured below):
@@ -251,7 +251,51 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   says, with the time, and «Отдых окончен» after the end of a rest. It has no buttons and no sound, a
   tap opens the workout, and it goes with the timer. It is a makeshift that Android's service needs:
   neither the requirements nor the prototype have it, and the card of step 18 takes its place.
-- **The notifications are asked for once, as the first timer begins.** Refused, only the line is missing.
+- **The notifications are asked for once, as the first timer begins**, or with the rest timer off at the first
+  «Готово», since the question of a forgotten workout needs them too. Refused, the line is missing and that
+  question does not come; the card «На паузе» of «Сегодня» is then all there is.
+
+## How a forgotten workout is asked about
+
+The question of requirements 5.8 and the pause in its stead are one Android notification of the app's own native code
+(`apps/mobile/modules/workout-question`). iOS has none of it yet.
+
+- **The phone is told ahead, and the app need not run when the moment comes.** After every change of what is stored
+  one place (`tellQuestion`, `apps/mobile/src/features/workout/hooks/tell-question.ts`) says what becomes of the workout
+  if nobody touches it again: two moments with a text and a link each, and the two buttons. The moments are those of
+  `activityOf` at the end of all that goes on by itself (`forgottenOf`, `packages/shared/src/workout/forgotten.ts`); the
+  native code knows no workout, no set and no rule. A gesture does not wait for it: the phone is told a second later,
+  once for several gestures, and at once when the app goes to the background.
+- **The alarm is inexact and allowed in idle** (`setAndAllowWhileIdle`). No permission is asked for, and nothing runs in
+  the 30 minutes. Android may hold such an alarm back by up to three quarters of the time that was left when it was
+  set; how late it came is measured below. Late is harmless: the pause is counted from the rows, never from the
+  notification. When both moments have passed, only the pause is shown.
+- **What was told is in a file**, as the timer's is, together with the moment of the notice shown last. From it the
+  alarm is set again, without the app, after a restart of the phone, an update of the app and a change of the clock
+  or of the zone (`QuestionReceiver.kt`). After a restart that begins with a lock, Android tells the app only once the
+  phone is unlocked. What the user stops in the system's list of active apps stays silent until the app is opened.
+- **It rings once.** Its channel is its own, of the default importance. The pause that takes the place of a question
+  which was shown comes without a sound, and so does one that the app itself shows when it is opened. A notification
+  the user swiped away does not come back, except that the pause still comes after the question.
+- **It names what it is about**: the workout and the last action (`AskedAbout`, the same shared file). A button answers
+  only while that workout runs, nothing was done in it since, and it is asked about or paused (`isStillAsked`).
+  Otherwise it changes nothing, and the notification goes, or says what is so now.
+- **«Продолжить» runs without a screen**: a headless task (`answerQuestion`,
+  `apps/mobile/src/features/workout/hooks/answer-question.ts`) over the runtime that the screens use too, so the store and
+  the screens follow when the app is open. What «По таймеру» did without the app is written first. The task is
+  registered in the entry of the bundle (`apps/mobile/index.ts`), since without a screen the layout of the app is never
+  loaded. When the database does not open, the notification stays, to be tapped again.
+- **«Завершить» is a link** to «Сегодня» with what was asked (`APP_ROUTES.endForgotten`), and the system asks to unlock.
+  The screen waits for the rows and for the 0s that passed, takes the answer once (`useAnsweredEnd`,
+  `apps/mobile/src/features/workout/hooks/use-answered-end.ts`), and opens the sheet, or cancels at once a workout with
+  nothing to record.
+- **The lock screen shows it whole**, for «Продолжить» to be there: it says a time and no more. Once it names the
+  workout (step 10), that is to be weighed again.
+- **Its texts are made when it is told.** The clock and the zone they were made for stay in them until the app is
+  opened again, and the pause names no day.
+- **A failure of the native code** goes the way of the signals' (`SignalFailures`, `modules/native-shared`): to the app
+  while it runs, and to the phone's log always. `modules/native-shared` has all that the two modules share: that, the
+  kept file, the sign and the opening of a link.
 
 ## What the device showed
 

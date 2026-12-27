@@ -66,17 +66,21 @@ export const forgottenOf = (
 const askedAboutSchema = z.strictObject({ workoutId: uuidSchema, lastActionAt: timestampSchema });
 export type AskedAbout = z.infer<typeof askedAboutSchema>;
 
-/** As one text, which the phone's own code and a link carry without reading it. */
-export const writeAskedAbout = (about: AskedAbout): string => JSON.stringify(about);
+const BETWEEN = '_';
+
+/**
+ * As one text, which the phone's own code and a link carry without reading it, so it has no character that a link
+ * writes in another way.
+ */
+export const writeAskedAbout = ({ workoutId, lastActionAt }: AskedAbout): string =>
+  `${workoutId}${BETWEEN}${String(Date.parse(lastActionAt))}`;
 
 /** Null: the text is none of ours. */
 export const readAskedAbout = (text: string): AskedAbout | null => {
-  try {
-    return askedAboutSchema.safeParse(JSON.parse(text)).data ?? null;
-  } catch {
-    // Not JSON at all.
-    return null;
-  }
+  const [workoutId, ms, ...more] = text.split(BETWEEN);
+  const at = new Date(Number(ms));
+  if (more.length > 0 || Number.isNaN(at.getTime())) return null;
+  return askedAboutSchema.safeParse({ workoutId, lastActionAt: at.toISOString() }).data ?? null;
 };
 
 /**

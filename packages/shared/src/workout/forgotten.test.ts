@@ -84,8 +84,10 @@ describe('a button of the question', () => {
   const about = { workoutId: workout.id, lastActionAt: LAST };
 
   it('brings back what it was asked about, and nothing that is none of ours', () => {
-    expect(readAskedAbout(writeAskedAbout(about))).toEqual(about);
-    for (const text of ['', 'null', '{}', '{"workoutId":"1","lastActionAt":"2026"}']) {
+    const text = writeAskedAbout(about);
+    expect(encodeURIComponent(text)).toBe(text);
+    expect(readAskedAbout(text)).toEqual(about);
+    for (const text of ['', 'null', '1_1767642120000', workout.id, `${workout.id}_x`]) {
       expect(readAskedAbout(text)).toBeNull();
     }
   });

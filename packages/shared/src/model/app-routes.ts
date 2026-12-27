@@ -63,6 +63,8 @@ export const APP_ROUTES = {
   /** "/": the start route; it redirects to FIRST_TAB. */
   start: (): string => '/',
   tab: tabPath,
+  /** «Сегодня» with the answer «Завершить» to the question of a forgotten workout: which one (writeAskedAbout). */
+  endForgotten: (asked: string): string => `${tabPath(TAB.Today)}${queryOf({ asked })}`,
   /** A list of the library: a group of either kind, cardio, or the exercises without a group. */
   libraryGroup: (group: GroupKey): string => `${tabPath(TAB.Library)}/${group}`,
   archive: (): string => `${tabPath(TAB.Library)}/archive`,

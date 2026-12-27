@@ -179,7 +179,13 @@ export default tseslint.config(
             },
             {
               from: { element: { type: 'mobile-root' } },
-              allow: { to: { element: { type: ['mobile-root', 'mobile-config'] } } },
+              allow: {
+                to: {
+                  element: {
+                    type: ['mobile-root', 'mobile-config', 'mobile-lib', 'mobile-feature'],
+                  },
+                },
+              },
             },
           ],
         },

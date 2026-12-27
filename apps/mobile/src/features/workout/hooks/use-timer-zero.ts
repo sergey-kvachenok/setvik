@@ -1,31 +1,19 @@
 import { MS_PER_SECOND } from '@tally/shared/model';
 import { useEffect, useRef } from 'react';
 
-import { ERROR_KIND } from '@/lib/errors/constants';
-import { reportError } from '@/lib/errors/error-sink';
 import { systemClock } from '@/lib/runtime/system-clock';
 import { isAppActive, watchActivity } from '@/lib/runtime/watch-activity';
 import { readAppState, useAppStore } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
-import { timerSignal } from '@/lib/timer-signal/timer-signal-module';
 
 import { selectZeroAt } from '../lib/read-workout';
+import { hasSounded } from './has-sounded';
 import { passZero } from './pass-zero';
 
 /** How soon the phone is asked again of a signal that may still come. */
 const ASKED_AGAIN_MS = MS_PER_SECOND;
 
 const now = (): number => systemClock().getTime();
-
-/** Whether the signal of a 0 that nobody saw came; null: it may still come. A phone that has none says yes. */
-const hasSounded = (zeroAt: number): boolean | null => {
-  try {
-    return timerSignal === null || timerSignal.hasSounded(zeroAt);
-  } catch (error) {
-    reportError(ERROR_KIND.Signal, 'the phone did not say what sounded', error);
-    return false;
-  }
-};
 
 /**
  * Writes what comes at a 0, whichever screen is open (requirements 5.4): a set in «По таймеру» ends, and the
