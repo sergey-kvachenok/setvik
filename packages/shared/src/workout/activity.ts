@@ -1,8 +1,16 @@
 import { type CurrentTimer, isRestTimer, type RestTimer } from '../model/current-timer';
-import type { RunningWorkout, WorkoutExercise, WorkoutSet } from '../model/workout';
+import type { RunningWorkout } from '../model/workout';
 import { laterOf, movedBy } from './stored-times';
-import { endsByTimerAt, plannedEndOf, type TimedRun, timedRunOf } from './timed-set';
-import { nextZeroAt, type RestRules, stepOfChain, type TimedCard } from './timer-chain';
+import {
+  type CardOfTimer,
+  doneAsPlanned,
+  endsByTimerAt,
+  plannedEndOf,
+  type TimedRun,
+  timedSetOf,
+  type TimeRecorded,
+} from './timed-set';
+import { type RestRules, stepOfChain, type TimedCard } from './timer-chain';
 
 // A forgotten workout (requirements 5.8): after how long without an action it is asked about and when it is
 // paused. Nothing of it is stored but the last action, and nothing has to run meanwhile: whoever asks gets the
@@ -36,23 +44,23 @@ export type WhatRuns = RestTimer | TimedRun | null;
 const isRest = (runs: RestTimer | TimedRun): runs is RestTimer => 'restEndsAt' in runs;
 
 /** What the timer is of; `of`: the card of its set, with that set at least. */
-export const whatRunsOf = (
-  timer: CurrentTimer | null,
-  of:
-    | {
-        readonly card: Pick<WorkoutExercise, 'timerMode'>;
-        readonly sets: readonly Pick<WorkoutSet, 'id' | 'timeSec'>[];
-      }
-    | undefined,
-): WhatRuns => {
+export const whatRunsOf = (timer: CurrentTimer | null, of: CardOfTimer | undefined): WhatRuns => {
   if (timer === null || isRestTimer(timer)) return timer;
-  const set = of?.sets.find(({ id }) => id === timer.setId);
-  return of === undefined || set === undefined ? null : timedRunOf(timer, set, of.card);
+  return of === undefined ? null : (timedSetOf(timer, of)?.run ?? null);
 };
 
 /** The set that runs until «Стоп», whatever its plan; null: none does. */
 export const untilStoppedOf = (runs: WhatRuns): TimedRun | null =>
   runs === null || isRest(runs) || endsByTimerAt(runs) !== null ? null : runs;
+
+/**
+ * What the set that runs is recorded as when a paused workout is finished (requirements 5.8), the user having left
+ * it: its planned time. Null: no set is to be recorded.
+ */
+export const recordedIfLeft = (runs: WhatRuns): TimeRecorded | null => {
+  const run = untilStoppedOf(runs);
+  return run && doneAsPlanned(run);
+};
 
 type LastAction = Pick<RunningWorkout, 'lastActionAt'>;
 
@@ -107,6 +115,5 @@ export const afterChain = (
     const last = isRestTimer(timer) ? { ...timer, goesOn: false } : timer;
     return { lastActionAt, runs: whatRunsOf(last, of) };
   }
-  const zeroAt = nextZeroAt(timer, of) ?? lastActionAt;
-  return afterChain(laterOf(lastActionAt, zeroAt), next.timer, { ...of, sets: next.sets }, rules);
+  return afterChain(laterOf(lastActionAt, next.at), next.timer, { ...of, sets: next.sets }, rules);
 };

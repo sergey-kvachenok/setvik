@@ -8,7 +8,7 @@ import {
   makeWorkoutSet,
   testUuid,
 } from '../testing';
-import { activityOf, afterChain, type WhatRuns } from './activity';
+import { activityOf, afterChain, recordedIfLeft, type WhatRuns } from './activity';
 import { runningSecondsOf } from './running-time';
 import type { TimedRun } from './timed-set';
 import type { TimedCard } from './timer-chain';
@@ -83,6 +83,16 @@ describe('a workout nobody touches', () => {
       asksAt: at('20:40:00'),
       pausesAt: at('20:45:00'),
     });
+  });
+
+  it('records a set that is left with its plan, and only one in «До остановки»', () => {
+    expect(recordedIfLeft(run('until_stopped'))).toEqual({
+      timeSec: 1_200,
+      doneAt: at('20:02:00'),
+    });
+    for (const runs of [run('planned'), makeRestTimer(), null]) {
+      expect(recordedIfLeft(runs)).toBeNull();
+    }
   });
 
   it('is paused over midnight, and never by a clock set back', () => {

@@ -20,6 +20,7 @@ import {
   isCardLocked,
   isDone,
   nextZeroAt,
+  recordedIfLeft,
   openingCard,
   openingSet,
   type RestRules,
@@ -37,6 +38,8 @@ import {
   type TurnCard,
   turnCardsOf,
   turnInBlock,
+  type WhatRuns,
+  whatRunsOf,
 } from '@tally/shared/workout';
 
 import type { AppState } from '@/lib/store/app-state';
@@ -123,10 +126,6 @@ export const selectRunningSetId = ({ currentTimer }: AppState): string | null =>
 export const selectRunningSet = (state: AppState): WorkoutSet | undefined =>
   state.workoutSets[selectRunningSetId(state) ?? ''];
 
-/** Its planned time, in seconds; null: no set runs. */
-export const selectPlanOfRunning = (state: AppState): number | null =>
-  selectRunningSet(state)?.timeSec ?? null;
-
 /** The timer of that set; null: the set does not run. */
 export const selectTimerOfSet = ({ currentTimer }: AppState, setId: string): SetTimer | null =>
   isSetTimer(currentTimer) && currentTimer.setId === setId ? currentTimer : null;
@@ -167,6 +166,14 @@ export const readRunningTimer = (state: AppState): RunningTimer | null => {
     },
   };
 };
+
+/** What runs in the workout, a rest or a set. */
+export const readWhatRuns = (state: AppState): WhatRuns =>
+  whatRunsOf(state.currentTimer, readRunningTimer(state) ?? undefined);
+
+/** The time the set that still runs is recorded with when a paused workout is finished; null: none is. */
+export const selectTimeIfLeft = (state: AppState): number | null =>
+  recordedIfLeft(readWhatRuns(state))?.timeSec ?? null;
 
 /** When something is to be written of the timer by itself; null: only a gesture ends it. */
 export const selectZeroAt = (state: AppState): string | null => {

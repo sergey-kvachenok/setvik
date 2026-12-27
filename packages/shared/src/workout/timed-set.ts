@@ -48,6 +48,23 @@ export const timedRunOf = (
     ? { startsAt: timer.setStartsAt, plannedSec: timeSec, timerMode }
     : null;
 
+type OfTimer = Pick<WorkoutSet, 'id' | 'timeSec'>;
+/** What of a card says how the timer times a set of it. */
+export type CardOfTimer<S extends OfTimer = OfTimer> = {
+  readonly card: Pick<WorkoutExercise, 'timerMode'>;
+  readonly sets: readonly S[];
+};
+
+/** The set of a card that the timer is of, and how it is timed; null: the timer is of a rest, or of no set of it. */
+export const timedSetOf = <S extends OfTimer>(
+  timer: CurrentTimer | null,
+  { card, sets }: CardOfTimer<S>,
+): { readonly set: S; readonly run: TimedRun } | null => {
+  const set = sets.find(({ id }) => id === timer?.setId);
+  const run = set && timedRunOf(timer, set, card);
+  return set && run ? { set, run } : null;
+};
+
 export type TimeRecorded = {
   readonly timeSec: number;
   readonly doneAt: string;

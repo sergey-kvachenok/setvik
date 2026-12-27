@@ -6,7 +6,7 @@ import {
   type Signal,
 } from '../model/constants';
 import { type CurrentTimer, isRestTimer, type RestTimer } from '../model/current-timer';
-import { plannedEndOf, timedRunOf } from './timed-set';
+import { plannedEndOf, timedSetOf } from './timed-set';
 import { type ChainStep, type RestRules, stepOfChain, type TimedCard } from './timer-chain';
 
 // What the phone tells of a timer, and of all that follows it by itself (requirements 5.4 «Сигналы»). It is
@@ -82,9 +82,8 @@ const planOfRest = (
 
 /** Its start is told by what is before it: a rest, or the preparation (timerPlan). */
 const planOfSet = (timer: CurrentTimer, of: TimedCard, next: ChainStep | null): OwnPlan | null => {
-  const set = of.sets.find(({ id }) => id === timer.setId);
-  const run = set && timedRunOf(timer, set, of.card);
-  if (!run) return null;
+  const run = timedSetOf(timer, of)?.run;
+  if (run === undefined) return null;
   const from = Date.parse(run.startsAt);
   const zeroAt = Date.parse(plannedEndOf(run));
   // Without a rest between them the end of a set is the start of the next one, and has its long signal.

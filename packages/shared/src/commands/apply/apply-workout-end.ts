@@ -5,9 +5,9 @@ import {
   type WorkoutSet,
   workoutSchema,
 } from '../../model/workout';
-import { ACTIVITY, activityOf, whatRunsOf } from '../../workout/activity';
+import { ACTIVITY, activityOf, recordedIfLeft, whatRunsOf } from '../../workout/activity';
 import { hasDoneSet, isDone, withChangedSets } from '../../workout/card-sets';
-import { doneAsPlanned, endedByTimer } from '../../workout/timed-set';
+import { endedByTimer } from '../../workout/timed-set';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import { type Applier, APPLY_PROBLEM } from './apply-result';
@@ -42,7 +42,7 @@ const settledSets = (
   { at, isLeft }: End,
 ): { readonly sets: readonly WorkoutSet[]; readonly due: readonly WorkoutSet[] } => {
   const running = runningSetOf(model);
-  const done = running && (isLeft ? doneAsPlanned(running.run) : endedByTimer(running.run, at));
+  const done = running && (isLeft ? recordedIfLeft(running.run) : endedByTimer(running.run, at));
   if (running === null || done === null) return { sets, due: [] };
   const ofCard = sets.filter(({ workoutExerciseId }) => workoutExerciseId === running.card.id);
   const due = rowsDone(model, { ...running, sets: ofCard }, done);

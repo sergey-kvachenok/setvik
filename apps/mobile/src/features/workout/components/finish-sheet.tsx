@@ -15,7 +15,7 @@ import { useAppStore } from '@/lib/store/use-app-store';
 import { readWorkoutProgress } from '../lib/read-workout';
 
 type Props = {
-  /** The planned time of the set that still runs and is recorded with it, in seconds; null: none is. */
+  /** The time a set that still runs is recorded with, in seconds; null: none is. */
   readonly leftSec: number | null;
   readonly onCancel: () => void;
   readonly onFinish: () => void;

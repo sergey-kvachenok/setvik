@@ -1,18 +1,17 @@
-import { ACTIVITY, type Activity, activityOf, whatRunsOf } from '@tally/shared/workout';
+import { ACTIVITY, type Activity, activityOf } from '@tally/shared/workout';
 import { useSyncExternalStore } from 'react';
 
 import { systemClock } from '@/lib/runtime/system-clock';
 import { isAppActive, watchActivity } from '@/lib/runtime/watch-activity';
 import { readAppState, watchAppState } from '@/lib/store/use-app-store';
 
-import { readRunningTimer } from '../lib/read-workout';
+import { readWhatRuns } from '../lib/read-workout';
 
 /** What the running workout is at `at`; null: none runs. */
 const readActivity = (at: Date): Activity | null =>
   readAppState((state) => {
-    const { runningWorkout, currentTimer } = state;
-    const runs = whatRunsOf(currentTimer, readRunningTimer(state) ?? undefined);
-    return runningWorkout && activityOf(runningWorkout, runs, at.toISOString());
+    const { runningWorkout } = state;
+    return runningWorkout && activityOf(runningWorkout, readWhatRuns(state), at.toISOString());
   });
 
 /**
