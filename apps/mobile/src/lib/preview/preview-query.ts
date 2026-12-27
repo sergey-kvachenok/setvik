@@ -30,6 +30,12 @@ export const PREVIEW_EXERCISE = {
   InArchivedGroup: '00000000-0000-4000-8000-000000000105',
 } as const;
 
+/** Two more, of the longest names there may be: of words, and of one word. Only PREVIEW_WORKOUT.LongestNames has them. */
+export const PREVIEW_LONGEST_NAMED = {
+  Words: '00000000-0000-4000-8000-000000000106',
+  OneWord: '00000000-0000-4000-8000-000000000107',
+} as const;
+
 /** The exercises of the catalog a preview opens: two as the catalog has them, one the user renamed and edited, one in the archive, one with a time and cardio with a time, and one of a long name. */
 export const PREVIEW_CATALOG = {
   Untouched: 'deadlift',
@@ -41,10 +47,12 @@ export const PREVIEW_CATALOG = {
   TimedCardio: 'running',
 } as const;
 
-/** What the user of a preview calls the own exercise of a group, the renamed one of the catalog, and the own groups. */
+/** What the user of a preview calls the own exercise of a group, the renamed one of the catalog, those of the longest names, and the own groups. */
 export const PREVIEW_NAME = {
   InGroup: 'Тяга в Смите к поясу',
   Edited: 'Жим лёжа с паузой',
+  LongestWords: 'Подтягивания обратным узким хватом с дополнительным весом 60',
+  LongestWord: 'Подтягивание'.repeat(5),
   OwnGroup: 'Мои базовые',
   ArchivedGroup: 'Старая программа',
 } as const;
@@ -55,8 +63,9 @@ export const PREVIEW_NAME = {
  * several exercises, the first finished, the second begun, the third not; one exercise after finished
  * workouts, the only ones a preview has; two exercises, the first with a rest that runs, or is over; an
  * exercise with a time, or cardio with one, begun; and one with a time whose set runs, or runs past its plan,
- * before another exercise; a superset of two in its second round, before another exercise; and the most sets
- * with the largest numbers, in an exercise and in a superset.
+ * before another exercise; a superset of two in its second round, before another exercise; one of an exercise
+ * with a time, at the tenth of its twelve sets, and one of a long name; the most sets with the largest
+ * numbers, in an exercise and in a superset; and the longest names, in both.
  */
 export const PREVIEW_WORKOUT = {
   None: 'none',
@@ -76,7 +85,9 @@ export const PREVIEW_WORKOUT = {
   TimedOver: 'timed-over',
   TimedResting: 'timed-resting',
   Superset: 'superset',
+  SupersetTimed: 'superset-timed',
   Limits: 'limits',
+  LongestNames: 'longest-names',
 } as const;
 export type PreviewWorkout = (typeof PREVIEW_WORKOUT)[keyof typeof PREVIEW_WORKOUT];
 

@@ -27,6 +27,7 @@ import { systemZone } from '../runtime/system-clock';
 import {
   PREVIEW_CATALOG,
   PREVIEW_EXERCISE,
+  PREVIEW_LONGEST_NAMED,
   PREVIEW_WORKOUT,
   type PreviewWorkout,
 } from './preview-query';
@@ -109,6 +110,15 @@ const LONGEST: Card = {
   ),
   done: 20,
 };
+const LONGEST_WORDS: Omit<Card, 'done'> = {
+  exercise: PREVIEW_LONGEST_NAMED.Words,
+  isOwn: true,
+  sets: [EIGHT, EIGHT, EIGHT, EIGHT, EIGHT],
+};
+const LONGEST_WORD: Omit<Card, 'done'> = {
+  ...LONGEST_WORDS,
+  exercise: PREVIEW_LONGEST_NAMED.OneWord,
+};
 const WAITING: Card = { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT], done: 0 };
 
 const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
@@ -154,7 +164,25 @@ const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
     },
     { exercise: PREVIEW_CATALOG.Edited, sets: [EIGHT, EIGHT, EIGHT], done: 0 },
   ],
+  [PREVIEW_WORKOUT.SupersetTimed]: [
+    { ...PLANK, sets: Array.from({ length: 12 }, () => NOTHING), done: 9 },
+    {
+      exercise: PREVIEW_CATALOG.LongName,
+      recording: { type: EXERCISE_TYPE.WeightReps },
+      sets: [EIGHT, EIGHT, EIGHT, EIGHT, EIGHT, EIGHT],
+      done: 1,
+      isWithPrevious: true,
+    },
+    { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT], done: 0 },
+  ],
   [PREVIEW_WORKOUT.Limits]: [LONGEST, LONGEST, { ...LONGEST, isWithPrevious: true }],
+  // One of them begun, the superset in the middle of a round.
+  [PREVIEW_WORKOUT.LongestNames]: [
+    { ...LONGEST_WORDS, done: 1 },
+    { ...LONGEST_WORD, done: 0 },
+    { ...LONGEST_WORDS, done: 0, isWithPrevious: true },
+    { ...LONGEST_WORD, done: 0 },
+  ],
   [PREVIEW_WORKOUT.Several]: [
     { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT], done: 3 },
     {

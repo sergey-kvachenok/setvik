@@ -24,7 +24,14 @@ import {
 
 import { detectLocale } from '../i18n/use-messages';
 import type { PreviewParams } from './preview-params';
-import { PREVIEW_CATALOG, PREVIEW_EXERCISE, PREVIEW_GROUP, PREVIEW_NAME } from './preview-query';
+import {
+  PREVIEW_CATALOG,
+  PREVIEW_EXERCISE,
+  PREVIEW_GROUP,
+  PREVIEW_LONGEST_NAMED,
+  PREVIEW_NAME,
+  PREVIEW_WORKOUT,
+} from './preview-query';
 import { previewWorkoutSeed } from './preview-workout';
 
 const ROW = makeExercise({
@@ -80,6 +87,11 @@ const SWING = makeExercise({
   muscleGroup: null,
   ownGroupId: PREVIEW_GROUP.Archived,
 });
+/** Of names as long as they may be (EXERCISE_NAME_MAX_LENGTH), of words and of one word. */
+const LONGEST_NAMED = [
+  { ...ROW, id: PREVIEW_LONGEST_NAMED.Words, name: PREVIEW_NAME.LongestWords },
+  { ...ROW, id: PREVIEW_LONGEST_NAMED.OneWord, name: PREVIEW_NAME.LongestWord },
+];
 /** Renamed, with a rest, a note and sets of the user's; its group stays, so the tiles count as the catalog's. */
 const EDITED = makeExerciseEdits({
   exerciseSlug: PREVIEW_CATALOG.Edited,
@@ -104,7 +116,10 @@ export const previewSeed = (params: PreviewParams, now: Date): MemorySeed => ({
   [TABLE_NAME.UserSettings]: [
     makeSettings({ theme: params.theme, themeMode: params.mode, locale: detectLocale() }),
   ],
-  [TABLE_NAME.Exercises]: [ROW, HANG, RUN, PRESS, SWING],
+  [TABLE_NAME.Exercises]: [
+    ...[ROW, HANG, RUN, PRESS, SWING],
+    ...(params.workout === PREVIEW_WORKOUT.LongestNames ? LONGEST_NAMED : []),
+  ],
   [TABLE_NAME.OwnGroups]: OWN_GROUPS,
   [TABLE_NAME.GroupPlaces]: OWN_PLACES,
   [TABLE_NAME.ArchivedGroups]: [
@@ -125,6 +140,9 @@ export const previewSeed = (params: PreviewParams, now: Date): MemorySeed => ({
       { ...kg(70), reps: 8, isCustomized: true },
       { ...kg(70), reps: 6, isCustomized: true },
     ),
+    ...(params.workout === PREVIEW_WORKOUT.LongestNames
+      ? LONGEST_NAMED.flatMap(({ id }, at) => setsOf(id, 260 + at, { ...kg(80), reps: 8 }))
+      : []),
     ...setsOf(HANG.id, 210, { timeSec: 60 }),
     ...setsOf(PRESS.id, 224, { ...kg(16), reps: 12 }),
     ...setsOf(SWING.id, 226, { ...kg(24), reps: 15 }),
