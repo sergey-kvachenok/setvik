@@ -21,6 +21,11 @@ import {
 } from './apply-groups';
 import type { Applier } from './apply-result';
 import { applyEndRest, applyMoveRestEnd } from './apply-rest';
+import {
+  applyChangeWorkoutTimerMode,
+  applyEndTimedSet,
+  applyStartTimedSet,
+} from './apply-timed-set';
 import { applyUpdateSettings } from './apply-update-settings';
 import {
   applyAddWorkoutExercise,
@@ -60,11 +65,14 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.RestoreWorkout]: applyRestoreWorkout,
   [COMMAND_KIND.AddWorkoutExercise]: applyAddWorkoutExercise,
   [COMMAND_KIND.ChangeWorkoutWeightStep]: applyChangeWorkoutWeightStep,
+  [COMMAND_KIND.ChangeWorkoutTimerMode]: applyChangeWorkoutTimerMode,
   [COMMAND_KIND.AddWorkoutSet]: applyAddWorkoutSet,
   [COMMAND_KIND.EditWorkoutSet]: applyEditWorkoutSet,
   [COMMAND_KIND.CompleteWorkoutSet]: applyCompleteWorkoutSet,
   [COMMAND_KIND.DeleteWorkoutSet]: applyDeleteWorkoutSet,
   [COMMAND_KIND.RestoreWorkoutSet]: applyRestoreWorkoutSet,
+  [COMMAND_KIND.StartTimedSet]: applyStartTimedSet,
+  [COMMAND_KIND.EndTimedSet]: applyEndTimedSet,
   [COMMAND_KIND.MoveRestEnd]: applyMoveRestEnd,
   [COMMAND_KIND.EndRest]: applyEndRest,
 };

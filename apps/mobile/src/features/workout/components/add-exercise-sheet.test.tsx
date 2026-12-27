@@ -83,15 +83,15 @@ afterEach(() => {
   vi.mocked(router.push).mockReset();
 });
 
-it('lists the groups that have something to add, folded, without what is timed or in the archive', () => {
-  // «Планка» is the only one of its group, and it is done for a time.
+it('lists the groups that have something to add, folded, those with a time too, without what is in the archive', () => {
   expect(all(GROUPS).map((element) => element.getAttribute('aria-label'))).toEqual([
-    'Квадрицепс, 2 упражнения',
+    'Пресс, 1 упражнение',
+    'Квадрицепс, 3 упражнения',
     'Бицепс бедра, 1 упражнение',
   ]);
   expect(shownIds()).toEqual([]);
   tap(group(MUSCLE_GROUP.Quads));
-  expect(shownIds()).toEqual([SQUAT.slug, PAUSED.id]);
+  expect(shownIds()).toEqual([HANG.id, SQUAT.slug, PAUSED.id]);
   tap(group(MUSCLE_GROUP.Quads));
   expect(shownIds()).toEqual([]);
 });
@@ -99,19 +99,21 @@ it('lists the groups that have something to add, folded, without what is timed o
 it('«Развернуть все» unfolds every group, and then folds them', () => {
   expect(byTestId(FoldAll).textContent).toBe('Развернуть все');
   tap(FoldAll);
-  expect(shownIds()).toEqual([SQUAT.slug, PAUSED.id, DEADLIFT.slug]);
+  expect(shownIds()).toEqual([PLANK.slug, HANG.id, SQUAT.slug, PAUSED.id, DEADLIFT.slug]);
   expect(byTestId(FoldAll).textContent).toBe('Свернуть все');
   tap(FoldAll);
   expect(shownIds()).toEqual([]);
 });
 
-it('a search shows what it found, whatever is folded, and never what cannot be added', () => {
+it('a search shows what it found, whatever is folded, and never what is in the archive', () => {
   typeIn(AddSearch, 'присед');
   expect(shownIds()).toEqual([SQUAT.slug, PAUSED.id]);
   expect(find(FoldAll)).toBeNull();
   typeIn(AddSearch, 'приседания с паузой');
   expect(shownIds()).toEqual([PAUSED.id]);
   typeIn(AddSearch, 'планка');
+  expect(shownIds()).toEqual([PLANK.slug]);
+  typeIn(AddSearch, 'ничего такого');
   expect(shownIds()).toEqual([]);
   expect(byTestId(NothingFound).textContent).not.toBe('');
 });
@@ -178,6 +180,15 @@ it('an exercise of the catalog nobody set starts with one empty set', () => {
     { exerciseSlug: DEADLIFT.slug, exerciseId: null },
   ]);
   expect(app.rows(TABLE_NAME.WorkoutSets)).toMatchObject([{ weight: null, reps: null }]);
+});
+
+it('an exercise with a time starts with the times it has in the library', () => {
+  tap(FoldAll);
+  tap(offered(HANG.id));
+  expect(app.rows(TABLE_NAME.WorkoutExercises)).toMatchObject([
+    { exerciseId: HANG.id, type: 'time', timerMode: 'planned' },
+  ]);
+  expect(app.rows(TABLE_NAME.WorkoutSets)).toMatchObject([{ timeSec: 60, reps: null }]);
 });
 
 it('the card keeps its unit and its step when the exercise changes in the library', () => {

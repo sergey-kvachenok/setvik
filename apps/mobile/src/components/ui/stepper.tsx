@@ -1,13 +1,10 @@
-import { type KeyboardTypeOptions, View } from 'react-native';
+import type { KeyboardTypeOptions } from 'react-native';
 
-import { STEP } from '@/lib/number-entry/step-direction';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { ICON } from './icon-shapes';
 import { LabelRow } from './label-row';
 import { NumberField } from './number-field';
-import { PART_TEST_ID } from './part-test-ids';
-import { StepperButton } from './stepper-button';
+import { StepButtons } from './step-buttons';
 import { type StepperRules, useStepperValue } from './use-stepper-value';
 
 type Props = StepperRules & {
@@ -36,7 +33,7 @@ export const Stepper = ({
 }: Props) => {
   const { theme } = useTheme();
   const { stepper, hairline } = theme.layout;
-  const { text, type, step, finishTyping, settle } = useStepperValue(rules);
+  const number = useStepperValue(rules);
   return (
     <LabelRow
       testID={testID}
@@ -44,37 +41,24 @@ export const Stepper = ({
       labelLeast={stepper.labelLeast}
       style={{ borderBottomWidth: isLast ? 0 : hairline, borderBottomColor: theme.colors.line }}
     >
-      <View
-        style={{ flexDirection: 'row', alignItems: 'center', gap: stepper.gap, maxWidth: '100%' }}
+      <StepButtons
+        testID={testID}
+        label={label}
+        lessLabel={lessLabel}
+        moreLabel={moreLabel}
+        number={number}
+        gap={stepper.gap}
       >
-        <StepperButton
-          testID={PART_TEST_ID.less(testID)}
-          icon={ICON.Minus}
-          accessibilityLabel={`${label}: ${lessLabel}`}
-          onStep={() => {
-            step(STEP.Down);
-          }}
-          onRelease={settle}
-        />
         <NumberField
           testID={`${testID}-field`}
           accessibilityLabel={label}
-          value={text}
-          onChangeText={type}
+          value={number.text}
+          onChangeText={number.type}
           placeholder={NO_NUMBER}
-          onLeave={finishTyping}
+          onLeave={number.finishTyping}
           keyboardType={keyboardType}
         />
-        <StepperButton
-          testID={PART_TEST_ID.more(testID)}
-          icon={ICON.Plus}
-          accessibilityLabel={`${label}: ${moreLabel}`}
-          onStep={() => {
-            step(STEP.Up);
-          }}
-          onRelease={settle}
-        />
-      </View>
+      </StepButtons>
     </LabelRow>
   );
 };

@@ -5,6 +5,7 @@ import {
   DEADLIFT,
   makeCatalog,
   makeExerciseForm,
+  PLANK,
   SQUAT,
   TEST_DAY,
   TEST_ID,
@@ -24,9 +25,16 @@ import { createHarness, openSettingsDb } from './harness';
 export const EXERCISES = [testUuid(160), testUuid(161)] as const;
 export const SLUGS = [SQUAT.slug, DEADLIFT.slug] as const;
 
-/** An app with two own exercises, two of the catalog and a running workout. */
+/** What a timer refuses of the gestures on what it is not of, and on the set that runs. */
+const BY_TIMER: ReadonlySet<string> = new Set([
+  REFUSAL_REASON.WorkoutCardLocked,
+  REFUSAL_REASON.WorkoutSetLocked,
+  REFUSAL_REASON.WorkoutSetRuns,
+]);
+
+/** An app with two own exercises, three of the catalog and a running workout. */
 export const runningApp = (db = openSettingsDb()) => {
-  storeShippedCatalog(db, makeCatalog(1, SQUAT, DEADLIFT));
+  storeShippedCatalog(db, makeCatalog(1, SQUAT, DEADLIFT, PLANK));
   const h = createHarness(db);
   projectInto(h.store, createSqliteReadModel(db));
   const run = <K extends ImplementedKind>(kind: K, payload: DispatchInput<K>['payload']) => {
@@ -35,12 +43,12 @@ export const runningApp = (db = openSettingsDb()) => {
     return result;
   };
   let locked = 0;
-  /** A gesture in one card, which the rest of another one may refuse: then it changes nothing. */
+  /** A gesture in one card, which the timer may refuse: then it changes nothing. */
   const runInCard = <K extends ImplementedKind>(kind: K, payload: DispatchInput<K>['payload']) => {
     const before = h.store.getState();
     const result = h.dispatch({ kind, payload });
     if (result.ok) return result.inverse;
-    if (!('refusal' in result) || result.refusal !== REFUSAL_REASON.WorkoutCardLocked) {
+    if (!('refusal' in result) || !BY_TIMER.has(result.refusal)) {
       throw new Error(`not applied: ${JSON.stringify(result)}`);
     }
     if (h.store.getState() !== before) throw new Error('a refused gesture changed the store');
@@ -52,21 +60,21 @@ export const runningApp = (db = openSettingsDb()) => {
     run(COMMAND_KIND.CreateExercise, makeExerciseForm({ id, name: `Жим ${String(n)}`, sets }));
   }
   run(COMMAND_KIND.StartWorkout, { id: TEST_ID.Workout, startedAt: TEST_NOW, localDay: TEST_DAY });
-  const filled = (n: number, sets: number) =>
+  const filled = (n: number, sets: number, isTimed = false) =>
     Array.from({ length: sets }, (_, at) => ({
       id: testUuid(n + 1 + at),
       ...EMPTY_SET_VALUES,
-      ...weightIn(60, 'kg'),
-      reps: 5,
+      ...(isTimed ? { timeSec: 20 } : { ...weightIn(60, 'kg'), reps: 5 }),
     }));
   /** A card with its sets, the ids of all from `n`. */
   const add = (n: number, exercise: string, sets: number, workoutId: string = TEST_ID.Workout) => {
-    const isOwn = !SLUGS.some((slug) => slug === exercise);
+    const isTimed = exercise === PLANK.slug;
+    const isOwn = !isTimed && !SLUGS.some((slug) => slug === exercise);
     run(COMMAND_KIND.AddWorkoutExercise, {
       id: testUuid(n),
       workoutId,
       ...namedExerciseOf(exercise, isOwn),
-      sets: filled(n, sets),
+      sets: filled(n, sets, isTimed),
     });
   };
   const group = createDispatchGroup({ ...h, report: () => undefined });

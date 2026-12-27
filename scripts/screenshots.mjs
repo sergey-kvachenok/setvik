@@ -592,10 +592,13 @@ const openWorkoutForm = inOrder(
 );
 /** The numbers of the open set. */
 const WEIGHT_FIELD = `${WORKOUT_TEST_ID.Set}-weight`;
+const TIME_FIELD = `${WORKOUT_TEST_ID.Set}-timeSec`;
 /** What only an open set of several, the first, a middle or the last, has around it. */
-const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun } = WORKOUT_TEST_ID;
-/** Of the bar of the rest, and of an exercise that waits for it. */
-const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToRest } = WORKOUT_TEST_ID;
+const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun, TimerMode } = WORKOUT_TEST_ID;
+/** Of a set that is timed. */
+const { StartTimer, StopTimer, RunningTime } = WORKOUT_TEST_ID;
+/** Of the bar of the rest, and of what waits for a timer. */
+const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToTimer } = WORKOUT_TEST_ID;
 const INACTIVE = '[aria-disabled="true"]';
 
 /** «Сегодня» while no workout runs. */
@@ -775,7 +778,7 @@ const workoutStates = (words) => [
     state: 'workout-rest-locked',
     workout: PREVIEW_WORKOUT.Resting,
     act: tap(WORKOUT_TEST_ID.card(1)),
-    shows: [Locked, ToRest, RestEnd],
+    shows: [Locked, ToTimer, RestEnd],
     inside: [WORKOUT_TEST_ID.card(1), Locked],
     hides: [Complete, WORKOUT_TEST_ID.WeightStep],
   },
@@ -795,6 +798,88 @@ const workoutStates = (words) => [
     act: tap(PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)),
     shows: [PART_TEST_ID.action(TOAST_TEST_ID), RestLess, RestMore, RestEnd],
     hides: [Locked],
+  },
+  {
+    // The second of three sets, with its time, «Старт» and what its timer does.
+    state: 'workout-timed',
+    workout: PREVIEW_WORKOUT.Timed,
+    shows: [StartTimer, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set), TimerMode, Line],
+    chosen: `${TimerMode}-${SET_TIMER_MODE.Planned}`,
+    exists: [PagesBefore, PagesAfter],
+    hides: [Complete, `${TIME_FIELD}-field`, StopTimer],
+  },
+  {
+    // It runs: the time runs down, and «Стоп» is in place of «−», «Старт» and «+».
+    state: 'workout-timed-running',
+    workout: PREVIEW_WORKOUT.TimedRunning,
+    shows: [RunningTime],
+    text: /^(0:20|0:1\d)$/,
+    exists: [StopTimer, TimerMode, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)],
+    hides: [StartTimer, PART_TEST_ID.less(TIME_FIELD), Complete, Locked],
+  },
+  {
+    // Past its plan in «До остановки»: red, and up.
+    state: 'workout-timed-over',
+    workout: PREVIEW_WORKOUT.TimedOver,
+    shows: [RunningTime],
+    text: /^\+0:[01]\d$/,
+    exists: [StopTimer],
+    chosen: `${TimerMode}-${SET_TIMER_MODE.UntilStopped}`,
+    hides: [StartTimer],
+  },
+  {
+    // Another exercise waits for that set.
+    state: 'workout-timed-locked',
+    workout: PREVIEW_WORKOUT.TimedOver,
+    act: tap(WORKOUT_TEST_ID.card(1)),
+    shows: [Locked, ToTimer],
+    inside: [WORKOUT_TEST_ID.card(1), Locked],
+    hides: [Complete, StopTimer],
+  },
+  {
+    // So does another set of its exercise.
+    state: 'workout-timed-locked-set',
+    workout: PREVIEW_WORKOUT.TimedOver,
+    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(PART_TEST_ID.row(Rows, 2))),
+    shows: [Locked, ToTimer],
+    inside: [WORKOUT_TEST_ID.card(0), Locked],
+    hides: [StartTimer, StopTimer, TimerMode, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)],
+  },
+  {
+    // «Старт» of cardio: 5…1, with the distance still to be entered.
+    state: 'workout-timed-cardio-prepares',
+    workout: PREVIEW_WORKOUT.TimedCardio,
+    act: tap(StartTimer),
+    shows: [RunningTime],
+    text: /^[1-5]$/,
+    exists: [StopTimer, `${WORKOUT_TEST_ID.Set}-distance`],
+    hides: [StartTimer],
+  },
+  {
+    state: 'workout-timed-cardio',
+    workout: PREVIEW_WORKOUT.TimedCardio,
+    act: tap(`${TimerMode}-${SET_TIMER_MODE.UntilStopped}`),
+    shows: [TimerMode, `${WORKOUT_TEST_ID.Set}-distance`],
+    chosen: `${TimerMode}-${SET_TIMER_MODE.UntilStopped}`,
+    hides: [Complete],
+  },
+  {
+    // A done one is corrected in an ordinary row.
+    state: 'workout-timed-done',
+    workout: PREVIEW_WORKOUT.Timed,
+    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(PART_TEST_ID.row(Rows, 0))),
+    shows: [WORKOUT_TEST_ID.Set, Complete, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)],
+    exists: [`${TIME_FIELD}-field`],
+    hides: [TimerMode],
+  },
+  {
+    // Its distance was not entered yet: «Сохранить» waits for it.
+    state: 'workout-timed-cardio-done',
+    workout: PREVIEW_WORKOUT.TimedCardio,
+    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(PART_TEST_ID.row(Rows, 0))),
+    shows: [Complete],
+    inactive: Complete,
+    hides: [TimerMode],
   },
   {
     state: 'workout-cancel',
@@ -933,13 +1018,14 @@ const workoutStates = (words) => [
     hides: [WORKOUT_TEST_ID.FoldAll, WORKOUT_TEST_ID.offered('')],
   },
   {
-    // The form of the workout: no type with a time.
+    // The form of the workout has every type.
     state: 'workout-form',
     workout: PREVIEW_WORKOUT.Several,
     act: openWorkoutForm,
     chosen: formTypeId(EXERCISE_TYPE.WeightReps),
-    shows: [formTypeId(EXERCISE_TYPE.Cardio), EXERCISE_TEST_ID.Save],
-    hides: [formTypeId(EXERCISE_TYPE.Time), WORKOUT_TEST_ID.AddSheet, LIBRARY_TEST_ID.Lookalike],
+    shows: [EXERCISE_TEST_ID.Save],
+    exists: [formTypeId(EXERCISE_TYPE.Time), formTypeId(EXERCISE_TYPE.Cardio)],
+    hides: [WORKOUT_TEST_ID.AddSheet, LIBRARY_TEST_ID.Lookalike],
   },
   {
     state: 'workout-form-cardio',
@@ -947,7 +1033,8 @@ const workoutStates = (words) => [
     act: inOrder(openWorkoutForm, tap(formTypeId(EXERCISE_TYPE.Cardio))),
     chosen: formTypeId(EXERCISE_TYPE.Cardio),
     shows: [Units, `${Sets}-open-distance`],
-    hides: [`${Sets}-open-timeSec`, `${Fields}-${CARDIO_FIELD.Time}`, TIMER],
+    exists: [`${Sets}-open-timeSec`, `${Fields}-${CARDIO_FIELD.Time}`],
+    hides: [WORKOUT_TEST_ID.AddSheet],
   },
   {
     state: 'workout-form-lookalike',
@@ -955,7 +1042,7 @@ const workoutStates = (words) => [
     act: inOrder(openWorkoutForm, fill(EXERCISE_TEST_ID.Name, PREVIEW_NAME.InGroup)),
     shows: [LIBRARY_TEST_ID.Lookalike],
     text: PREVIEW_NAME.InGroup,
-    hides: [formTypeId(EXERCISE_TYPE.Time)],
+    hides: [WORKOUT_TEST_ID.AddSheet],
   },
   {
     // The exercise is the last one of the workout, open, and the message has no «Отменить».

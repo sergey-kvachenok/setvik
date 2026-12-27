@@ -30,12 +30,14 @@ export const PREVIEW_EXERCISE = {
   InArchivedGroup: '00000000-0000-4000-8000-000000000105',
 } as const;
 
-/** The exercises of the catalog a preview opens: two as the catalog has them, one the user renamed and edited, and one in the archive. */
+/** The exercises of the catalog a preview opens: two as the catalog has them, one the user renamed and edited, one in the archive, one with a time and cardio with a time. */
 export const PREVIEW_CATALOG = {
   Untouched: 'deadlift',
   Squat: 'back-squat',
   Edited: 'barbell-bench-press',
   Archived: 'leg-press',
+  Timed: 'plank',
+  TimedCardio: 'running',
 } as const;
 
 /** What the user of a preview calls the own exercise of a group, the renamed one of the catalog, and the own groups. */
@@ -50,7 +52,9 @@ export const PREVIEW_NAME = {
  * The running workout of a preview: none; one without exercises; one exercise at its first, a middle and
  * its last set, and one with nothing in its sets; the own exercise of a group (PREVIEW_EXERCISE), begun;
  * several exercises, the first finished, the second begun, the third not; one exercise after finished
- * workouts, the only ones a preview has; and two exercises, the first with a rest that runs, or is over.
+ * workouts, the only ones a preview has; two exercises, the first with a rest that runs, or is over; an
+ * exercise with a time, or cardio with one, begun; and one with a time whose set runs, or runs past its plan,
+ * before another exercise.
  */
 export const PREVIEW_WORKOUT = {
   None: 'none',
@@ -64,6 +68,10 @@ export const PREVIEW_WORKOUT = {
   Past: 'past',
   Resting: 'resting',
   RestOver: 'rest-over',
+  Timed: 'timed',
+  TimedCardio: 'timed-cardio',
+  TimedRunning: 'timed-running',
+  TimedOver: 'timed-over',
 } as const;
 export type PreviewWorkout = (typeof PREVIEW_WORKOUT)[keyof typeof PREVIEW_WORKOUT];
 

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { cardioFlagsShape } from './cardio-fields';
 import { DISTANCE_UNIT, WEIGHT_UNIT } from './constants';
 import { OWN_STEP_RULE, setNumbersShape, setPlaceSchema, weightStepSchema } from './exercise';
-import { EXERCISE_TYPE } from './exercise-constants';
+import { EXERCISE_TYPE, SET_TIMER_MODE } from './exercise-constants';
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from './named-exercise';
 import {
   localDaySchema,
@@ -76,6 +76,8 @@ const cardSettingsShape = {
   usesOwnWeightStep: z.boolean(),
   /** The planned rest after a set. */
   restSec: restSecondsSchema,
+  /** What the timer of a set does at the end of the planned time; the switch of the card changes it. */
+  timerMode: z.enum(SET_TIMER_MODE),
 };
 export type CardSettings = z.infer<z.ZodObject<typeof cardSettingsShape>>;
 

@@ -2,13 +2,14 @@ import { TABLE_NAME } from '@tally/shared/model';
 import {
   makeArchivedExercise,
   makeArchivedGroup,
-  makeCurrentRest,
+  makeEndedRest,
   makeExercise,
   makeExerciseEdits,
   makeExerciseEditSet,
   makeExerciseSet,
   makeGroupPlace,
   makeOwnGroup,
+  makeRestTimer,
   makeSettings,
   makeWorkout,
   makeWorkoutExercise,
@@ -33,5 +34,6 @@ export const EVERY_TABLE = {
   [TABLE_NAME.Workouts]: [makeWorkout()],
   [TABLE_NAME.WorkoutExercises]: [makeWorkoutExercise()],
   [TABLE_NAME.WorkoutSets]: [makeWorkoutSet({ reps: 8, doneAt: TEST_NOW })],
-  [TABLE_NAME.CurrentRest]: [makeCurrentRest()],
+  [TABLE_NAME.CurrentTimer]: [makeRestTimer()],
+  [TABLE_NAME.EndedRest]: [makeEndedRest()],
 } satisfies Required<MemorySeed>;

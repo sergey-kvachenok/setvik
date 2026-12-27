@@ -1,7 +1,7 @@
 import type {
   ArchivedExercise,
   ArchivedGroup,
-  CurrentRest,
+  CurrentTimer,
   Exercise,
   ExerciseEdits,
   ExerciseEditSet,
@@ -50,8 +50,8 @@ export type AppState = {
   readonly workoutExerciseIds: IdLists;
   readonly workoutSets: RowsById<WorkoutSet>;
   readonly workoutSetIds: IdLists;
-  /** The rest that runs, or that waits to be recorded with the next set. */
-  readonly currentRest: CurrentRest | null;
+  /** The timer that runs, of a rest or of a set. The rest that waits to be recorded no screen shows. */
+  readonly currentTimer: CurrentTimer | null;
 };
 
 export const INITIAL_APP_STATE: AppState = {
@@ -71,5 +71,5 @@ export const INITIAL_APP_STATE: AppState = {
   workoutExerciseIds: {},
   workoutSets: {},
   workoutSetIds: {},
-  currentRest: null,
+  currentTimer: null,
 };

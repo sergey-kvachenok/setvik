@@ -59,7 +59,9 @@ adds its rules here.
   passes on is the plan the set holds, never what a timer measured (step 6b). Whether a set can be
   done the screen and the applier ask one predicate (`canBeDone`, the same file). A set that is done
   is not done again; `EditWorkoutSet` corrects its numbers, and it stays done since the same time. None
-  of them is ever left empty (`editedNumbers`, the same file). Which set is next is said by `nextTurn`
+  of them is ever emptied (`editedNumbers`, the same file); one that is not there yet, as the distance of
+  cardio that its timer ended (requirements 5.4), may stay so until it is entered. Which set is next is
+  said by `nextTurn`
   (`packages/shared/src/workout/turns.ts`), and no command stores it. `AddWorkoutSet` names the card and
   the id of the set, and the applier takes the numbers from the last set of the card (`setToRepeat`,
   `packages/shared/src/exercise/set-editor.ts`, as the form does). `DeleteWorkoutSet` takes a set out, done
@@ -69,42 +71,53 @@ adds its rules here.
 - **A workout ends in one of two ways,** and one predicate says which (`hasDoneSet`,
   `packages/shared/src/workout/card-sets.ts`), for the button and for the appliers. With a done set it is
   finished: `FinishWorkout` carries the time of the tap, takes the exercises without a done set away with
-  their sets and leaves the undone sets of the others (requirements 5.5). It has no inverse. Without one it
-  is cancelled: `CancelWorkout` deletes it with its cards and their sets, and its inverse, `RestoreWorkout`,
+  their sets and leaves the undone sets of the others (requirements 5.5). A set that its timer had ended by
+  that time, though the write at 0 failed, is recorded first, by the same rows as `EndTimedSet` writes and
+  without a rest after it. It has no inverse. Without a done set it is cancelled: `CancelWorkout` deletes it
+  with its cards and their sets, and its inverse, `RestoreWorkout`,
   brings the rows back as they were. That one is refused while another workout runs, and once an own
   exercise of its cards was deleted. An end before the start is not written (`data-model.md`, "What a workout
   is stands apart from its times"): the applier says so with its changes (`APPLY_PROBLEM`), and the dispatch
   reports it.
-- **The rest is begun and recorded by «Готово»** (requirements 5.3; `packages/shared/src/workout/rest.ts`),
-  in the one transaction of `CompleteWorkoutSet`: the set takes the rest before it, and the next one takes
-  the row of the old. None begins while «Таймер отдыха» is off, for a planned rest of none and after the
+- **The rest is begun and recorded by the set that is done** (requirements 5.3;
+  `packages/shared/src/workout/rest.ts`), by «Готово» or by its timer, in the one transaction of
+  `CompleteWorkoutSet`, `EndTimedSet` or `ChangeWorkoutTimerMode` (`setDone`,
+  `packages/shared/src/commands/apply/set-done.ts`): the set takes the rest before it, and the next one takes
+  the row of the timer that ended. None begins while «Таймер отдыха» is off, for a planned rest of none and after the
   last set to do of the workout. `EditWorkoutSet` of a done set touches no rest.
   - `MoveRestEnd` («−15 с», «+15 с») and `EndRest` («Начать подход», with the time of the tap) name the set
     the rest follows, so a late tap never reaches the rest after it. Neither has an inverse: the requirements
     give them no «Отменить».
-  - The deletes that take the rest along carry its row in their inverse (`RestoreWorkoutSet`,
-    `RestoreExercise`). The restore leaves it out while another one is there, once a set was done
-    since the delete (a later set would record it), and one that ran while «Таймер отдыха» is off; the
-    rows of the workout come back all the same.
-  - While the rest of one card runs, the commands on the sets and the weight step of another refuse
-    (`refusedByRest`, `packages/shared/src/commands/apply/rest-changes.ts`), but for a restore. The
-    commands that add a card or delete an own exercise do not.
+  - What takes a set along takes the timer and the ended rest of that set, and carries their rows in its inverse
+    (`RestoreWorkoutSet`, `RestoreExercise`, `RestoreWorkout`, one shape: `storedTimersShape`,
+    `packages/shared/src/commands/payloads/timers.ts`). The restore leaves a timer out while another one
+    runs; a rest also once a set was done since the delete (a later set would record it), and one that
+    ran while «Таймер отдыха» is off. The rows of the workout come back all the same.
+  - While the timer of one card runs, the commands on the sets, the weight step and the timer mode of another
+    refuse, but for a restore (`packages/shared/src/commands/apply/changeable-of.ts`). The commands that add a
+    card or delete an own exercise do not.
   - `UpdateSettings` that switches «Таймер отдыха» off ends the rest that runs, unrecorded, and its inverse
     does not bring it back (owner, 26 Dec 2026). One that «Начать подход» ended is over already and is
     still recorded.
+- **A set with a time is done by its timer, never by «Готово»** (requirements 5.4;
+  `packages/shared/src/workout/timed-set.ts` says how it ends, `apply-timed-set.ts` beside the other appliers
+  writes it).
+  - `StartTimedSet` («Старт», with the time of the tap) puts the timer of the set in the row, and a rest that runs
+    is over, exact. The row of one timer refuses a second; the applier refuses it first.
+  - `EndTimedSet` is «Стоп» and 0 alike: it carries when that was, and the applier decides what is recorded. So the
+    planned time done at 0 is written whether the app was open or was opened an hour later. A set that is not
+    recorded stays to be done, and the rest before it waits for the next «Старт».
+  - `ChangeWorkoutTimerMode` carries the time of the tap too: «По таймеру» past the plan ends the set in the same
+    command. What happens at 0 is read from the card then, not at «Старт».
+  - None of them has an inverse: the requirements give them no «Отменить».
+  - While a set runs, its planned time cannot be edited and it cannot be deleted, its other numbers can be
+    entered, and the other sets of its card refuse every command but a restore.
 - **The weight step of a workout is of its card.** `ChangeWorkoutWeightStep` carries one choice of the row
   «Шаг веса» (`StepChange`, `packages/shared/src/exercise/step-change.ts`), which the form of an exercise
   applies to its settings (`withStepChange`) and a workout to the card; the library never follows. A card
   keeps the offered step under an own one, so an own step that is emptied returns to it.
-- **An exercise with a time enters a workout from step 6b**, with the timer of a set. Until then the
-  list does not offer it and the command refuses it, by one predicate (`entersWorkout`,
-  `packages/shared/src/workout/entry.ts`), which goes with that step, and with it all that only carries
-  its answer: `libraryWhere` (`apps/mobile/src/features/library/lib/library.ts`), `takes` of `ExercisePlace` (below) and of `Lookalike`
-  (`apps/mobile/src/features/library/components/lookalike.tsx`),
-  `apps/mobile/src/features/exercise/lib/offered-choices.ts` and the parameter `cardioFields` of
-  `switchType` (`packages/shared/src/exercise/exercise-form.ts`). By them the form of a new exercise
-  opened from the workout has no type and no field with a time, and «Возможно, это» names no such
-  exercise.
+- **What the timer of a set does is of the card too** (requirements 5.4; owner, 27 Dec 2026):
+  `ChangeWorkoutTimerMode` changes it for this workout only, and the library never follows.
 - **An exercise created from a workout is created and added by one group** (`useEnterWorkout`,
   `apps/mobile/src/features/workout/hooks/use-enter-workout.ts`): `CreateExercise`, then the same
   `AddWorkoutExercise` as of one that was in the library, made from the sets just written. The requirements

@@ -8,7 +8,6 @@ import {
   openedAsEdited,
   newExerciseSets,
   openedSets,
-  type Recording,
   recordedForm,
   savedSets,
   type SettingDefaults,
@@ -42,8 +41,6 @@ export type ExerciseDraft = PayloadOf<typeof COMMAND_KIND.CreateExercise>;
 export type ExercisePlace = {
   /** The screen the form was opened from; it is open again when the exercise is there. */
   readonly path: string;
-  /** Whether an exercise that records this may be put there. */
-  readonly takes: (exercise: Recording) => boolean;
   /** Creates the exercise in the library and puts it there. */
   readonly create: (exercise: ExerciseDraft) => boolean;
   /** Puts an exercise of the library there. */

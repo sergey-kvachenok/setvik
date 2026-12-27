@@ -36,14 +36,20 @@ export const REFUSAL_REASON = {
   WorkoutSetsFull: 'workout_sets_full',
   /** The only set of a card stays. */
   WorkoutSetOnly: 'workout_set_only',
-  /** The rest of another exercise runs, so this one is only to be looked at. */
+  /** The timer of another exercise runs, so this one is only to be looked at. */
   WorkoutCardLocked: 'workout_card_locked',
+  /** Another set of the exercise runs. */
+  WorkoutSetLocked: 'workout_set_locked',
+  /** The set runs: it is stopped before it goes, starts again or gets another planned time. */
+  WorkoutSetRuns: 'workout_set_runs',
+  /** A set with a time is done by its timer, never by «Готово». */
+  WorkoutSetTimed: 'workout_set_timed',
   /** The rest the gesture is about does not run any more. */
   RestNotFound: 'rest_not_found',
+  /** The set to end does not run any more. */
+  TimedSetNotFound: 'timed_set_not_found',
   /** The exercise records no such number, or not in these bounds; the same of a weight step. */
   ValueNotRecorded: 'value_not_recorded',
-  /** An exercise with a time does not enter a workout yet (workout/entry.ts). */
-  ExerciseTimed: 'exercise_timed',
   /** Sets the exercise does not record, or the group of an exercise that has none. */
   InvalidPayload: 'invalid_payload',
   /** A second running workout. */

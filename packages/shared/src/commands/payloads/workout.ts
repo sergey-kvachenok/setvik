@@ -16,7 +16,7 @@ import {
 } from '../../model/workout';
 import { hasNoRepeatedSet } from './exercise-form';
 import { patchPayload } from './fields';
-import { storedRestSchema } from './rest';
+import { isOfSets, storedTimersShape, WRONG_TIMER_MESSAGE } from './timers';
 
 /** StartWorkout: the id of the new workout, when it began and the day it was there (localDayOf). */
 export const startWorkoutPayloadSchema = z.strictObject(
@@ -82,13 +82,11 @@ export const completeWorkoutSetPayloadSchema = z.strictObject({
 /** DeleteWorkoutSet: which set. */
 export const deleteWorkoutSetPayloadSchema = z.strictObject(whichSet);
 
-const WRONG_REST_MESSAGE = 'rest_of_another_set';
-
-/** RestoreWorkoutSet: a set as it was stored, and the rest that followed it. */
+/** RestoreWorkoutSet: a set as it was stored, with the rest that followed it. */
 export const restoreWorkoutSetPayloadSchema = z
-  .strictObject({ ...workoutSetSchema.shape, rest: storedRestSchema })
+  .strictObject({ ...workoutSetSchema.shape, ...storedTimersShape })
   .superRefine(keepsRowRules(WORKOUT_SET_RULES))
-  .refine(({ id, rest }) => rest === null || rest.setId === id, { error: WRONG_REST_MESSAGE });
+  .refine((payload) => isOfSets(payload, [payload]), { error: WRONG_TIMER_MESSAGE });
 
 const storedCardSetSchema = workoutSetSchema.omit({ workoutExerciseId: true });
 
@@ -116,14 +114,23 @@ export const storedCardOf = (
 
 const WRONG_CARD_WORKOUT_MESSAGE = 'wrong_card_workout';
 
-/** RestoreWorkout: a running workout with its cards and their sets as they were stored. */
+/** RestoreWorkout: a running workout with its cards, their sets and the timer of one, as they were stored. */
 export const restoreWorkoutPayloadSchema = z
   .strictObject({
     ...workoutSchema.shape,
     state: z.literal(WORKOUT_STATE.Running),
     cards: storedCardsSchema,
+    ...storedTimersShape,
   })
   .superRefine(keepsRowRules(WORKOUT_RULES))
   .refine(({ id, cards }) => cards.every(({ workoutId }) => workoutId === id), {
     error: WRONG_CARD_WORKOUT_MESSAGE,
-  });
+  })
+  .refine(
+    (payload) =>
+      isOfSets(
+        payload,
+        payload.cards.flatMap(({ sets }) => sets),
+      ),
+    { error: WRONG_TIMER_MESSAGE },
+  );

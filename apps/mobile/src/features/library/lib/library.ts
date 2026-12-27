@@ -229,19 +229,6 @@ export const libraryIn = (catalog: Catalog, rows: LibraryRows, locale: Locale): 
     rows.archivedExercises,
   );
 
-/** The part of a library that is made of the exercises `keeps` says, in the same order. */
-export const libraryWhere = (
-  keeps: (exercise: LibraryExercise) => boolean,
-): ((library: Library) => Library) =>
-  madeOnce(({ lists, exercises }: Library) => ({
-    lists: lists.map((list) => ({
-      group: list.group,
-      exercises: list.exercises.filter(keeps),
-      archived: list.archived.filter(keeps),
-    })),
-    exercises: exercises.filter(keeps),
-  }));
-
 /** One exercise, in the archive or not, and a retired one of the catalog too. */
 export const exerciseIn = (
   catalog: Catalog,

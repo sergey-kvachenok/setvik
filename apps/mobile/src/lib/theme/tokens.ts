@@ -95,6 +95,8 @@ export const TYPE_SCALE = {
   number: { size: 22, line: 1.3, tracking: 0 },
   /** What is left of a rest; its line is 37 high. */
   restTime: { size: 30, line: 37 / 30, tracking: 0 },
+  /** The time of a set that is timed. */
+  timer: { size: 54, line: 1, tracking: 0 },
   /** The label of a screen's main button. */
   action: { size: 17, line: 1.3, tracking: 0 },
   /** The label of an outlined button. */
@@ -162,12 +164,20 @@ export const LAYOUT = {
   },
   /** The field a chip turns into, for a number and for a name. */
   chipField: { narrow: 72, wide: 140 },
-  /** A switch of a few short names beside a section's name. */
-  switch: { padding: 2, radius: 12, option: { height: 36, minWidth: 42, side: 8, radius: 9 } },
+  /** A switch of a few short names beside a section's name; a `small` one stands under what it is about. */
+  switch: {
+    padding: 2,
+    radius: 12,
+    option: { height: 36, minWidth: 42, side: 8, radius: 9 },
+    small: { height: 30, minWidth: 0, side: 10, radius: 9 },
+  },
   /** The chip of a folded row: the value, then the arrow. */
   foldChip: { left: 12, right: 8, gap: 4 },
-  /** `labelLeast`: the least width a label has beside the buttons. */
-  stepper: { button: 46, field: 86, gap: 8, labelLeast: 75 },
+  /**
+   * `labelLeast`: the least width a label has beside the buttons; `tallGap`: between the buttons under a big
+   * number.
+   */
+  stepper: { button: 46, field: 86, gap: 8, labelLeast: 75, tallGap: 10 },
   /**
    * An icon that acts alone, one in a box, one that ends a row, one beside a value, one that begins a line of small text, one in a chip, one in small text; `mark`:
    * the sign of a thing done, on its button; `inRow`: the same in a row. `strokes`: a stroke of its own.
@@ -266,6 +276,8 @@ export const LAYOUT = {
   listRow: { minHeight: 58, padding: 7, gap: 12, box: 38, asideGap: 8 },
   /** The one action of a row, and a filled one at the end of a header. */
   pill: { height: 40, side: 12, gap: 6, filledSide: 18 },
+  /** «Старт» and «Стоп» of a set that is timed. */
+  actionPill: { height: TOUCH.actionDp, minWidth: 150, side: 20, gap: 8 },
   /** The line under a header that says what to do on the screen. */
   screenHint: { side: 20, bottom: 10 },
   /** Why a screen is not as usual; `bottom` is under one between the parts
@@ -353,6 +365,17 @@ export const LAYOUT = {
     arrow: 24,
     /** «Свернуть» under the spread sets. */
     fold: { bottom: 8, height: 32, left: 12, right: 6, gap: 4 },
+    /**
+     * The open set that is timed, before it is done. «Удалить» lies in its corner, beside its name in the
+     * middle, on a screen `cornerFrom` wide, by the size of the font; on a narrower one, or with a larger font,
+     * they would meet.
+     */
+    timed: {
+      vertical: 14,
+      side: 12,
+      gap: 10,
+      remove: { top: 8, right: 12, cornerFrom: 360 },
+    },
     complete: { top: 8, bottom: 10, height: 56, radius: 14, gap: 8 },
     /**
      * What an exercise says of another one, before «Готово» or instead of it; `labelLeast`: with less room
@@ -367,8 +390,8 @@ export const LAYOUT = {
       before: { bottom: 2, iconTop: 0, labelLeast: 164 },
       instead: { bottom: 10, iconTop: 1, labelLeast: 130 },
     },
-    /** The edge of the exercise that rests. */
-    restEdge: 3,
+    /** The edge of the exercise whose timer runs. */
+    timerEdge: 3,
     /** The bar of the rest under what scrolls; `shares` are of the widths of its three buttons. */
     rest: {
       top: 10,
@@ -400,15 +423,15 @@ export const LAYOUT = {
  */
 export const MAX_FONT_SCALE = { tab: 1.08, picture: 1 } as const;
 /**
- * Opacity of pressed and inactive controls, of a form that is only looked at, of numbers that wait for a rest,
- * and of a muted row's sign.
+ * Opacity of pressed and inactive controls, of a form that is only looked at, of numbers that wait for a timer
+ * (they are read, so they keep MIN_TEXT_CONTRAST in every palette), and of a muted row's sign.
  */
 export const OPACITY = {
   pressed: 0.85,
   inactive: 0.4,
   chosenDetail: 0.7,
   notChosen: 0.35,
-  locked: 0.55,
+  locked: 0.62,
   mutedSign: 0.6,
 } as const;
 /** How long a thing that is new on the screen is marked. */

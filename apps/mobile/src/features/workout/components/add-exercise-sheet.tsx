@@ -28,7 +28,7 @@ import { useMessages } from '@/lib/i18n/use-messages';
 
 import { useEnterWorkout } from '../hooks/use-enter-workout';
 import { useFolds } from '../hooks/use-folds';
-import { offeredIn, offeredLists } from '../lib/offered';
+import { offeredLists } from '../lib/offered';
 import { OfferedGroup } from './offered-group';
 import { OfferedRow } from './offered-row';
 
@@ -62,7 +62,7 @@ const Offered = ({ library, workoutId, onClose }: Props & { readonly library: Li
   const lists = useMemo(() => offeredLists(library), [library]);
   const folds = useFolds(lists.map(({ group }) => group.key));
   const sections: readonly Section[] = isSearching
-    ? search(offeredIn(library), query).map(({ group, found }) => ({
+    ? search(library, query).map(({ group, found }) => ({
         group,
         count: found.length,
         data: found,

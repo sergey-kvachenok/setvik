@@ -17,6 +17,17 @@ const relativeLuminance = (hex: string): number => {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 };
 
+/** The colour that is seen when one with an opacity lies on another. */
+export const blended = (over: string, ground: string, opacity: number): string =>
+  `#${[1, 3, 5]
+    .map((at) => {
+      const [a, b] = [over, ground].map((hex) => parseInt(hex.slice(at, at + 2), 16));
+      return Math.round((a ?? 0) * opacity + (b ?? 0) * (1 - opacity))
+        .toString(16)
+        .padStart(2, '0');
+    })
+    .join('')}`;
+
 export const contrastRatio = (a: string, b: string): number => {
   const la = relativeLuminance(a);
   const lb = relativeLuminance(b);

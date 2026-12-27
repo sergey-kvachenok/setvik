@@ -3,7 +3,7 @@ import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
-  makeCurrentRest,
+  makeRestTimer,
   makeSettings,
   makeWorkout,
   PLANK,
@@ -47,7 +47,7 @@ const {
   RestMore,
   RestEnd,
   Locked,
-  ToRest,
+  ToTimer,
   Rows,
   Begun,
   WeightStep,
@@ -77,14 +77,14 @@ const tapSlowly = (id: string) => {
   pass(DOUBLE_TAP_MS);
 };
 /** The rest after the first set of the squat, which was done at TEST_NOW. */
-const seedRest = (rest: Parameters<typeof makeCurrentRest>[0] = {}) => {
+const seedRest = (rest: Parameters<typeof makeRestTimer>[0] = {}) => {
   app.seed({
-    [TABLE_NAME.CurrentRest]: [
-      makeCurrentRest({ setId: setId(0, 0), endsAt: testIsoAt(90), ...rest }),
+    [TABLE_NAME.CurrentTimer]: [
+      makeRestTimer({ setId: setId(0, 0), restEndsAt: testIsoAt(90), ...rest }),
     ],
   });
 };
-const stored = () => app.rows(TABLE_NAME.CurrentRest);
+const stored = () => app.rows(TABLE_NAME.CurrentTimer);
 const shown = () => [byTestId(RestOpen).textContent, byTestId(RestTime).textContent];
 const progress = () =>
   (byTestId(Rest).children[1]?.firstElementChild as HTMLElement | undefined)?.style.width;
@@ -126,7 +126,7 @@ describe('the bar', () => {
     expect(find(Rest)).toBeNull();
     tapSlowly(Complete);
     expect(byTestId(RestOpen).textContent).toBe('Отдых · Присед');
-    expect(stored()).toMatchObject([{ setId: setId(0, 1), endedAt: null }]);
+    expect(stored()).toMatchObject([{ setId: setId(0, 1) }]);
   });
 
   it('counts down, and past the plan counts up', () => {
@@ -168,8 +168,7 @@ describe('the bar', () => {
     open();
     tapSlowly(RestEnd);
     expect(find(Rest)).toBeNull();
-    const [ended] = stored();
-    expect(ended?.endedAt).not.toBeNull();
+    expect(app.rows(TABLE_NAME.EndedRest)).toMatchObject([{ setId: setId(0, 0) }]);
     tap(Complete);
     const next = app.rows(TABLE_NAME.WorkoutSets).find(({ id }) => id === setId(0, 1));
     expect(next).toMatchObject({ isRestApproximate: false });
@@ -199,7 +198,7 @@ describe('the bar', () => {
     tap(RestMore);
     tap(RestMore);
     tap(RestMore);
-    const moved = Date.parse(stored()[0]?.endsAt ?? '') - Date.parse(begun?.endsAt ?? '');
+    const moved = Date.parse(stored()[0]?.restEndsAt ?? '') - Date.parse(begun?.restEndsAt ?? '');
     expect(moved).toBe(45_000);
   });
 
@@ -382,7 +381,7 @@ describe('another exercise while a rest runs', () => {
   });
 
   it('«К отдыху» opens the one that rests, and «Начать подход» frees it', () => {
-    tapSlowly(ToRest);
+    tapSlowly(ToTimer);
     expect(byTestId(card(0)).contains(byTestId(SET))).toBe(true);
     act(() => {
       openCard(deadlift);

@@ -142,7 +142,12 @@ export const TABLE_FACTS = {
     references: [{ field: 'workoutExerciseId', to: 'workout_exercises', onDelete: Cascade }],
     foundBy: ['workoutExerciseId'],
   },
-  current_rest: {
+  current_timer: {
+    key: 'id',
+    ops: [Insert, Upsert, Delete],
+    references: [{ field: 'setId', to: 'workout_sets', onDelete: Cascade }],
+  },
+  ended_rest: {
     key: 'id',
     ops: [Insert, Upsert, Delete],
     references: [{ field: 'setId', to: 'workout_sets', onDelete: Cascade }],

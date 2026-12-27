@@ -74,7 +74,8 @@ export const createMemoryModel = (
         .rows(TABLE_NAME.WorkoutExercises)
         .filter((card) => card.workoutId === workoutId)
         .sort(inPlaceOrder),
-    getCurrentRest: () => store.rows(TABLE_NAME.CurrentRest)[0] ?? null,
+    getCurrentTimer: () => store.rows(TABLE_NAME.CurrentTimer)[0] ?? null,
+    getEndedRest: () => store.rows(TABLE_NAME.EndedRest)[0] ?? null,
     getWorkoutSet: (id) => store.one(TABLE_NAME.WorkoutSets, id),
     getWorkoutSets: (cardIds) =>
       store

@@ -112,7 +112,7 @@ describe('dispatch', () => {
       [`select ${TABLE_NAME.UserSettings}`]: 3,
       [`insert ${TABLE_NAME.UserSettings}`]: 1,
       // whether a rest runs, which goes with the timer
-      [`select ${TABLE_NAME.CurrentRest}`]: 1,
+      [`select ${TABLE_NAME.CurrentTimer}`]: 1,
       savepoint: 1,
       release: 1,
     });

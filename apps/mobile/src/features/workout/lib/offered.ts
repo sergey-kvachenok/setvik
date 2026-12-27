@@ -1,9 +1,5 @@
-import { type Library, libraryWhere, liveLists } from '@/features/library';
-import { entersWorkout } from '@tally/shared/workout';
+import { type Library, liveLists } from '@/features/library';
 
-/** The part of the library that can be put into a workout. */
-export const offeredIn: (library: Library) => Library = libraryWhere(entersWorkout);
-
-/** Its groups that have something to offer. */
+/** The groups of the library that have something to put into a workout. */
 export const offeredLists = (library: Library): ReturnType<typeof liveLists> =>
-  liveLists(offeredIn(library)).filter(({ exercises }) => exercises.length > 0);
+  liveLists(library).filter(({ exercises }) => exercises.length > 0);

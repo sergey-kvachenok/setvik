@@ -7,14 +7,14 @@ import type { ExerciseFields, SetValues } from '../../model/exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { NOT_DONE, WORKOUT_STATE, type WorkoutSet } from '../../model/workout';
 import { setNumbersOf } from '../../workout/card-sets';
-import { cardSettingsOf, entersWorkout } from '../../workout/entry';
+import { cardSettingsOf } from '../../workout/entry';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { newCard } from './card-changes';
+import { changeableCardOf } from './changeable-of';
 import { openExerciseOf } from './library-exercise-of';
 import { placeAtEnd } from './place-changes';
-import { refusedByRest } from './rest-changes';
 import { applied, insertRow, refuse, upsertRow } from './row-change-builders';
 import { runningWorkoutOf } from './running-workout-of';
 
@@ -57,7 +57,6 @@ export const applyAddWorkoutExercise: Applier<typeof COMMAND_KIND.AddWorkoutExer
   const found = openExerciseOf(model, card);
   if (!found.ok) return found;
   const { exercise } = found;
-  if (!entersWorkout(exercise)) return refuse(REFUSAL_REASON.ExerciseTimed);
   // A number of a field the exercise does not record is left out; one out of its bounds is never lost.
   if (!sets.every((set) => isWithinBounds(exercise, set))) {
     return refuse(REFUSAL_REASON.ValueNotRecorded);
@@ -76,12 +75,9 @@ export const applyChangeWorkoutWeightStep: Applier<typeof COMMAND_KIND.ChangeWor
   command,
 ) => {
   const { id, change } = command.payload;
-  const card = model.getWorkoutExercise(id);
-  if (card === null) return refuse(REFUSAL_REASON.WorkoutCardNotFound);
-  const running = runningWorkoutOf(model, card.workoutId);
-  if (!running.ok) return running;
-  const locked = refusedByRest(model, id);
-  if (locked !== null) return locked;
+  const found = changeableCardOf(model, id);
+  if (!found.ok) return found;
+  const { card } = found;
   if (!hasWeight(card) || !mayStepBy(change, card.weightUnit)) {
     return refuse(REFUSAL_REASON.ValueNotRecorded);
   }

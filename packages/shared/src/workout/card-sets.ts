@@ -3,6 +3,7 @@ import {
   isWeightAdded,
   mayRecord,
   type Recording,
+  type SetField,
   SET_FIELDS,
   setFieldsOf,
 } from '../exercise/exercise-type';
@@ -45,8 +46,9 @@ export const canBeDone = (card: Recording, numbers: SetNumbers): boolean => {
 };
 
 /**
- * The numbers of a set after some of them changed. A done set never gets an empty one: null when it would,
- * and an added weight that is emptied is recorded as at «Готово».
+ * The numbers of a set after some of them changed. A done set loses none it has: null when it would, and an
+ * added weight that is emptied is recorded as at «Готово». One the timer ended before its distance or its
+ * repetitions were entered keeps them empty until they are.
  */
 export const editedNumbers = (
   card: Recording,
@@ -55,7 +57,9 @@ export const editedNumbers = (
 ): SetNumbers | null => {
   const numbers = { ...setNumbersOf(set), ...changed };
   if (!isDone(set)) return numbers;
-  return canBeDone(card, numbers) ? numbersDone(card, numbers) : null;
+  const done = numbersDone(card, numbers);
+  const isLost = (field: SetField) => done[field] === null && set[field] !== null;
+  return setFieldsOf(card).some(isLost) ? null : done;
 };
 
 export const isDone = ({ doneAt }: Pick<WorkoutSet, 'doneAt'>): boolean => doneAt !== null;
@@ -78,13 +82,14 @@ export const isCardDone = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean
 /**
  * The sets that change when `set` of the card is done (requirements 5.2): that one, and the later ones that
  * are not done and have nothing where it has a number. An added weight nobody entered passes on to none.
- * `sets` are those of the card in order; `done` is what the set keeps of being done.
+ * `sets` are those of the card in order; `done` is what the set keeps of being done, with the time it took
+ * when it was timed: the planned one is what passes on.
  */
 export const setsOnDone = (
   card: Recording,
   sets: readonly WorkoutSet[],
   set: WorkoutSet,
-  done: SetDone,
+  done: SetDone & { readonly timeSec?: number },
 ): readonly WorkoutSet[] => {
   const entered = SET_FIELDS.filter((field) => set[field] !== null);
   const later = sets.slice(sets.findIndex(({ id }) => id === set.id) + 1);

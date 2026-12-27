@@ -1,4 +1,4 @@
-import { MESSAGE_KEY, setsDoneMessage } from '@tally/shared/i18n';
+import { type MessageKey, setsDoneMessage } from '@tally/shared/i18n';
 import type { ExerciseType, WorkoutSet } from '@tally/shared/model';
 import { isCardDone } from '@tally/shared/workout';
 
@@ -8,7 +8,7 @@ import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { useRestEdge } from '../hooks/use-rest-edge';
+import { useTimerEdge } from '../hooks/use-timer-edge';
 import { progressOf } from '../lib/read-workout';
 import { SetDots } from './set-dots';
 
@@ -16,24 +16,24 @@ type Props = {
   readonly name: string;
   readonly type: ExerciseType;
   readonly sets: readonly WorkoutSet[];
-  /** Its rest runs. */
-  readonly isResting: boolean;
+  /** What TalkBack says of its timer; null: none runs. */
+  readonly timerKey: MessageKey | null;
   readonly onPress: () => void;
   readonly testID: string;
 };
 
 /** An exercise that is not open, as a row without a frame: its sign, its name and how far it is; one that is finished is muted. */
-export const ClosedCard = ({ name, type, sets, isResting, onPress, testID }: Props) => {
+export const ClosedCard = ({ name, type, sets, timerKey, onPress, testID }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const { closed } = useTheme().theme.layout.workout;
   const isFinished = isCardDone(sets);
-  const edge = useRestEdge();
+  const edge = useTimerEdge();
   const said = `${name}, ${format(setsDoneMessage(progressOf(sets)))}`;
   return (
     <TapArea
       testID={testID}
-      accessibilityLabel={isResting ? `${said}, ${t(MESSAGE_KEY.WorkoutRestRuns)}` : said}
+      accessibilityLabel={timerKey === null ? said : `${said}, ${t(timerKey)}`}
       onPress={onPress}
       style={{
         flexDirection: 'row',
@@ -43,7 +43,7 @@ export const ClosedCard = ({ name, type, sets, isResting, onPress, testID }: Pro
         minHeight: closed.minHeight,
         paddingVertical: closed.vertical,
         paddingHorizontal: closed.side,
-        ...(isResting && edge),
+        ...(timerKey !== null && edge),
       }}
     >
       <SignBox sign={isFinished ? 'done' : TYPE_ICON[type]} />

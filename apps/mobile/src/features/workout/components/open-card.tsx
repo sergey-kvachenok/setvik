@@ -1,33 +1,38 @@
-import { isOnlySet, stepInUse } from '@tally/shared/exercise';
+import { hasTime, isOnlySet, stepInUse } from '@tally/shared/exercise';
 import {
   exerciseKeyOf,
   WORKOUT_TEST_ID,
   type WorkoutExercise,
   type WorkoutSet,
 } from '@tally/shared/model';
-import { isDone, isLockedByRest } from '@tally/shared/workout';
+import { isCardLocked, isDone, isSetLocked } from '@tally/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 
 import { UiText } from '@/components/ui';
 import { AddSetButton, SetList, useSetLooks } from '@/features/exercise';
 import { readLastTime } from '@/lib/store/history-reader';
+import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useOpenPage } from '../hooks/use-open-page';
 import { useStackGestures } from '../hooks/use-stack-gestures';
+import { selectRunningSetId } from '../lib/read-workout';
 import { CurrentSet } from './current-set';
 import { FoldButton } from './fold-button';
 import { LastTime } from './last-time';
+import { LockedNote } from './locked-note';
+import { LockedSetNote } from './locked-set-note';
 import { SetDots } from './set-dots';
 import { StackedSets } from './stacked-sets';
+import { TimedSet } from './timed-set';
 
 type Props = {
   readonly name: string;
   readonly card: WorkoutExercise;
   readonly sets: readonly WorkoutSet[];
-  /** The exercise whose rest runs; null: none does. */
-  readonly restingId: string | null;
+  /** The exercise whose timer runs; null: none does. */
+  readonly timedId: string | null;
   readonly onOpenCard: (id: string) => void;
   /** Of the open set. */
   readonly frame: RefObject<ComponentRef<typeof View> | null>;
@@ -38,7 +43,7 @@ type Props = {
  * set in the list the form of an exercise has. Once every set is done it is spread, until one of them is
  * opened.
  */
-export const OpenCard = ({ name, card, sets, restingId, onOpenCard, frame }: Props) => {
+export const OpenCard = ({ name, card, sets, timedId, onOpenCard, frame }: Props) => {
   const { title, top, side, bottom } = useTheme().theme.layout.workout.open;
   const { weightUnit, distanceUnit } = card;
   const looks = useSetLooks(card, { weightUnit, weightStep: stepInUse(card), distanceUnit });
@@ -46,11 +51,34 @@ export const OpenCard = ({ name, card, sets, restingId, onOpenCard, frame }: Pro
   const last = readLastTime(exerciseKeyOf(card) ?? '', card);
   const { setId, isSpread } = useOpenPage(card.workoutId, card.id);
   const { spread, fold, openAt, add } = useStackGestures(card);
-  const isLocked = isLockedByRest(card.id, restingId);
+  const runningSetId = useAppStore(selectRunningSetId);
+  const isLocked = isCardLocked(card.id, timedId);
   const at = sets.findIndex(({ id }) => id === setId);
   const set = sets[at];
+  const runningAt = sets.findIndex(({ id }) => id === runningSetId);
+  const lockedNote =
+    timedId !== null && isLocked ? (
+      <LockedNote timedId={timedId} isSet={runningSetId !== null} onOpen={onOpenCard} />
+    ) : setId !== null && isSetLocked(setId, runningSetId) ? (
+      <LockedSetNote
+        number={runningAt + 1}
+        onOpen={() => {
+          openAt(runningAt);
+        }}
+      />
+    ) : null;
   const page =
-    set === undefined ? null : (
+    set === undefined ? null : hasTime(card) && !isDone(set) && lockedNote === null ? (
+      <TimedSet
+        key={set.id}
+        card={card}
+        set={set}
+        index={at}
+        count={sets.length}
+        looks={looks}
+        frame={frame}
+      />
+    ) : (
       // Another set is another gesture: nothing typed or held goes over to it.
       <CurrentSet
         key={set.id}
@@ -59,7 +87,7 @@ export const OpenCard = ({ name, card, sets, restingId, onOpenCard, frame }: Pro
         index={at}
         looks={looks}
         isOnly={isOnlySet(sets)}
-        waitsForId={isLocked ? restingId : null}
+        lockedNote={lockedNote}
         onOpenCard={onOpenCard}
         frame={frame}
       />

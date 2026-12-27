@@ -1,9 +1,18 @@
 import { cardSettingsOf, localDayOf, restAfter } from '@tally/shared/workout';
-import { MS_PER_SECOND, namedExerciseOf, TABLE_NAME, WEIGHT_UNIT } from '@tally/shared/model';
+import {
+  EXERCISE_TYPE,
+  MS_PER_SECOND,
+  namedExerciseOf,
+  SET_TIMER_MODE,
+  TABLE_NAME,
+  WEIGHT_UNIT,
+  type WorkoutExercise,
+} from '@tally/shared/model';
 import {
   makeExercise,
   makeHistory,
   makeSettings,
+  makeSetTimer,
   makeWorkout,
   makeWorkoutExercise,
   makeWorkoutSet,
@@ -28,6 +37,8 @@ type Card = {
   readonly isOwn?: boolean;
   /** The weight and the repetitions of each set. */
   readonly sets: readonly (readonly [number | null, number | null])[];
+  /** What it records, when that is not a weight and repetitions, and the time of each of those sets. */
+  readonly timed?: { readonly recording: Partial<WorkoutExercise>; readonly timeSec: number };
   /** How many of them are done. */
   readonly done: number;
 };
@@ -58,6 +69,30 @@ const RESTS_FOR_SEC: Partial<Record<PreviewWorkout, number>> = {
   [PREVIEW_WORKOUT.RestOver]: 102,
 };
 
+/** The set of a preview that runs, the second of the first exercise: how long ago its time began, in seconds. */
+const RUNS_SET_FOR_SEC: Partial<Record<PreviewWorkout, number>> = {
+  [PREVIEW_WORKOUT.TimedRunning]: 5,
+  [PREVIEW_WORKOUT.TimedOver]: 31,
+};
+
+const NOTHING = [null, null] as const;
+
+/** Three sets of 0:25, the first of them done. */
+const PLANK: Card = {
+  exercise: PREVIEW_CATALOG.Timed,
+  timed: { recording: { type: EXERCISE_TYPE.Time }, timeSec: 25 },
+  sets: [NOTHING, NOTHING, NOTHING],
+  done: 1,
+};
+const PLANK_UNTIL_STOPPED: Card = {
+  ...PLANK,
+  timed: {
+    recording: { type: EXERCISE_TYPE.Time, timerMode: SET_TIMER_MODE.UntilStopped },
+    timeSec: 25,
+  },
+};
+const WAITING: Card = { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT], done: 0 };
+
 const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
   [PREVIEW_WORKOUT.None]: [],
   [PREVIEW_WORKOUT.Empty]: [],
@@ -75,6 +110,20 @@ const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
   ],
   [PREVIEW_WORKOUT.Resting]: WITH_REST,
   [PREVIEW_WORKOUT.RestOver]: WITH_REST,
+  [PREVIEW_WORKOUT.Timed]: [PLANK],
+  [PREVIEW_WORKOUT.TimedRunning]: [PLANK, WAITING],
+  [PREVIEW_WORKOUT.TimedOver]: [PLANK_UNTIL_STOPPED, WAITING],
+  [PREVIEW_WORKOUT.TimedCardio]: [
+    {
+      exercise: PREVIEW_CATALOG.TimedCardio,
+      timed: {
+        recording: { type: EXERCISE_TYPE.Cardio, recordsDistance: true, recordsTime: true },
+        timeSec: 600,
+      },
+      sets: [NOTHING, NOTHING],
+      done: 1,
+    },
+  ],
   [PREVIEW_WORKOUT.Several]: [
     { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT], done: 3 },
     {
@@ -159,6 +208,14 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
   const restsFor = RESTS_FOR_SEC[workout];
   const doneAt = new Date(now.getTime() - (restsFor ?? 0) * MS_PER_SECOND).toISOString();
   const rest = restsFor === undefined ? null : restAfter(setIdOf(0, 0), doneAt, SETTINGS.restSec);
+  const runsFor = RUNS_SET_FOR_SEC[workout];
+  const timer =
+    runsFor === undefined
+      ? rest
+      : makeSetTimer({
+          setId: setIdOf(0, 1),
+          setStartsAt: new Date(now.getTime() - runsFor * MS_PER_SECOND).toISOString(),
+        });
   const past = workout === PREVIEW_WORKOUT.Past ? historyBefore(now) : {};
   return {
     [TABLE_NAME.Workouts]: [
@@ -170,13 +227,19 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
     ],
     [TABLE_NAME.WorkoutExercises]: [
       ...(past.workout_exercises ?? []),
-      ...cards.map(({ id, position, exercise, isOwn = false }) =>
-        makeWorkoutExercise({ id, position, ...namedExerciseOf(exercise, isOwn), ...SETTINGS }),
+      ...cards.map(({ id, position, exercise, isOwn = false, timed }) =>
+        makeWorkoutExercise({
+          id,
+          position,
+          ...namedExerciseOf(exercise, isOwn),
+          ...SETTINGS,
+          ...timed?.recording,
+        }),
       ),
     ],
     [TABLE_NAME.WorkoutSets]: [
       ...(past.workout_sets ?? []),
-      ...cards.flatMap(({ id, position: place, sets, done }) =>
+      ...cards.flatMap(({ id, position: place, sets, done, timed }) =>
         sets.map(([weight, reps], position) =>
           makeWorkoutSet({
             id: setIdOf(place, position),
@@ -184,11 +247,12 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
             position,
             weight,
             reps,
+            timeSec: timed?.timeSec ?? null,
             doneAt: position < done ? doneAt : null,
           }),
         ),
       ),
     ],
-    [TABLE_NAME.CurrentRest]: rest === null ? [] : [rest],
+    [TABLE_NAME.CurrentTimer]: timer === null ? [] : [timer],
   };
 };

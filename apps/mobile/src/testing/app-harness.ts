@@ -1,3 +1,4 @@
+import type { Clock } from '@tally/shared/commands';
 import type { CatalogSeed, TableName } from '@tally/shared/model';
 
 import { readCatalog, storeShippedCatalog } from '@/lib/db/catalog-store';
@@ -16,8 +17,12 @@ import { toastStore } from '@/lib/store/toast-store';
 
 // Tests only: the app's own stores over the real dispatcher and an in-memory SQLite, for screens.
 
-export const startAppHarness = (catalog?: CatalogSeed, db: LocalDb = openSettingsDb()) => {
-  const h = createHarness(db, appStore, toastStore);
+export const startAppHarness = (
+  catalog?: CatalogSeed,
+  db: LocalDb = openSettingsDb(),
+  clock?: Clock,
+) => {
+  const h = createHarness(db, appStore, toastStore, clock);
   registerDispatcher(h.dispatch, h.gesture);
   registerHistory(createSqliteReadModel(h.db));
   if (catalog !== undefined) {

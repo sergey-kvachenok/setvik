@@ -1,5 +1,5 @@
 import { MESSAGE_KEY, restMessage } from '@tally/shared/i18n';
-import { APP_ROUTES, type CurrentRest } from '@tally/shared/model';
+import { APP_ROUTES, type RestTimer } from '@tally/shared/model';
 import { createURL } from 'expo-linking';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
@@ -62,7 +62,7 @@ export const useRestSignal = (): void => {
   const rest = useAppStore(selectRunningRest);
   // A line that was refused until now is shown once it is told of again.
   const isAllowed = useNotificationsAsked(rest?.setId);
-  const told = useRef<CurrentRest | null>(null);
+  const told = useRef<RestTimer | null>(null);
   useLayoutEffect(() => {
     if (timerSignal === null || !isRead) return;
     const before = told.current;
@@ -73,7 +73,7 @@ export const useRestSignal = (): void => {
         return;
       }
       timerSignal.follow({
-        endsAt: Date.parse(rest.endsAt),
+        endsAt: Date.parse(rest.restEndsAt),
         isSignalled: isEndSignalled(rest, before, systemClock().getTime()),
         withSound,
         runningText,

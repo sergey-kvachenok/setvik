@@ -1,4 +1,4 @@
-import { COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
+import { type Clock, COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
 import { TABLE_NAME } from '@tally/shared/model';
 import { makeSettings, TEST_NOW, TEST_ZONE, testUuid } from '@tally/shared/testing';
 
@@ -16,7 +16,7 @@ import { projectInto } from '../store-writes';
 import { createToastStore, type ToastStore } from '../toast-store';
 
 // A dispatcher over an in-memory database for tests: sequential ids from 1000, a clock that
-// advances one second per reading, the dispatcher's reports. The default database holds
+// advances one second per reading unless a test has its own, the dispatcher's reports. The default database holds
 // the user's settings row (the command the mechanism is proven on changes it), and the store shows it.
 
 export type Harness = {
@@ -46,6 +46,7 @@ export const createHarness = (
   db: LocalDb = openSettingsDb(),
   store: AppStore = createAppStore(),
   toasts: ToastStore = createToastStore(),
+  clock?: Clock,
 ): Harness => {
   let ids = FIRST_ID;
   let ticks = 0;
@@ -56,7 +57,7 @@ export const createHarness = (
     db,
     store,
     toasts,
-    clock: () => new Date(Date.parse(TEST_NOW) + (ticks += 1) * MS_PER_TICK),
+    clock: clock ?? (() => new Date(Date.parse(TEST_NOW) + (ticks += 1) * MS_PER_TICK)),
     zone: TEST_ZONE,
     newId: () => testUuid((ids += 1)),
     report,

@@ -195,6 +195,15 @@ export const MESSAGE_KEY = {
   WorkoutStartSet: 'workout.startSet',
   WorkoutLocked: 'workout.locked',
   WorkoutToRest: 'workout.toRest',
+  // A set that is timed (requirements 5.4), and what is said of it at the others (5.2).
+  TimerStart: 'timer.start',
+  TimerStop: 'timer.stop',
+  TimerGetReady: 'timer.getReady',
+  SetNumberOf: 'set.numberOf',
+  WorkoutSetRuns: 'workout.setRuns',
+  WorkoutLockedBySet: 'workout.lockedBySet',
+  WorkoutSetLocked: 'workout.setLocked',
+  WorkoutToSet: 'workout.toSet',
   // A day of the calendar in a line (requirements 7 «Год»).
   DayOfThisYear: 'day.ofThisYear',
   DayOfYear: 'day.ofYear',
@@ -284,6 +293,8 @@ export const MESSAGE_KEY = {
   ToastWorkoutCreated: 'toast.workoutCreated',
   ToastSetSaved: 'toast.setSaved',
   ToastSetDeleted: 'toast.setDeleted',
+  ToastSetTooShort: 'toast.setTooShort',
+  ToastStopSetFirst: 'toast.stopSetFirst',
   ToastWorkoutSaved: 'toast.workoutSaved',
   ToastWorkoutCancelled: 'toast.workoutCancelled',
 } as const;

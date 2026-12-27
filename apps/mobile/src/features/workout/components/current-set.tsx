@@ -1,7 +1,7 @@
 import { hasWeight, type SetField } from '@tally/shared/exercise';
 import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
-import { canBeDone, isDone } from '@tally/shared/workout';
-import { type ComponentRef, type RefObject, useState } from 'react';
+import { canBeDone, editedNumbers, isDone } from '@tally/shared/workout';
+import { type ComponentRef, type ReactNode, type RefObject, useState } from 'react';
 import { View } from 'react-native';
 
 import { OpenSet, type SetFieldLook } from '@/features/exercise';
@@ -12,7 +12,6 @@ import { selectBegunId } from '../lib/read-workout';
 import { BegunReminder } from './begun-reminder';
 import { CardWeightStep } from './card-weight-step';
 import { DoneButton } from './done-button';
-import { LockedNote } from './locked-note';
 
 type Props = {
   readonly card: WorkoutExercise;
@@ -21,8 +20,8 @@ type Props = {
   readonly looks: readonly SetFieldLook[];
   /** The only set of its card stays. */
   readonly isOnly: boolean;
-  /** The exercise whose rest keeps this one waiting; null: it does not wait. */
-  readonly waitsForId: string | null;
+  /** Why it waits for a timer, in place of «Готово»; null: it does not wait. */
+  readonly lockedNote: ReactNode;
   readonly onOpenCard: (id: string) => void;
   /** What the screen brings into view when another set is opened, and when the sets are spread or stacked. */
   readonly frame: RefObject<ComponentRef<typeof View> | null>;
@@ -32,8 +31,7 @@ type Typing = { readonly field: SetField; readonly value: number | null };
 
 /**
  * The open set: its numbers, the weight step of its exercise, and «Готово» once it can be done with them. A
- * done one is corrected: «Сохранить», and no number of it is left empty. While another exercise rests it is
- * only looked at.
+ * done one is corrected: «Сохранить», and no number of it is emptied. While it is locked it is only looked at.
  */
 export const CurrentSet = ({
   card,
@@ -41,7 +39,7 @@ export const CurrentSet = ({
   index,
   looks,
   isOnly,
-  waitsForId,
+  lockedNote,
   onOpenCard,
   frame,
 }: Props) => {
@@ -51,6 +49,7 @@ export const CurrentSet = ({
   const [typing, setTyping] = useState<Typing | null>(null);
   const numbers = typing === null ? set : { ...set, [typing.field]: typing.value };
   const isSaving = isDone(set);
+  const isLocked = lockedNote !== null;
   return (
     // The edges of the other sets lie in its margins, and a tap there is theirs.
     <View ref={frame} collapsable={false} pointerEvents="box-none">
@@ -63,12 +62,12 @@ export const CurrentSet = ({
         onTyping={(field, value) => {
           setTyping(value === undefined ? null : { field, value });
         }}
-        isRequired={(field) => isSaving && !canBeDone(card, { ...set, [field]: null })}
-        onRemove={isOnly || waitsForId !== null ? undefined : remove}
-        isLocked={waitsForId !== null}
+        isRequired={(field) => editedNumbers(card, set, { [field]: null }) === null}
+        onRemove={isOnly || isLocked ? undefined : remove}
+        isLocked={isLocked}
       >
-        {waitsForId !== null ? (
-          <LockedNote restingId={waitsForId} onOpen={onOpenCard} />
+        {isLocked ? (
+          lockedNote
         ) : (
           <>
             {hasWeight(card) ? <CardWeightStep card={card} /> : null}

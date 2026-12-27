@@ -1,9 +1,10 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
 import { chosenOwnStep, chosenStep } from '@tally/shared/exercise';
-import { TABLE_NAME } from '@tally/shared/model';
+import { isRestTimer, SET_TIMER_MODE, type SetTimerMode, TABLE_NAME } from '@tally/shared/model';
 import { isDone } from '@tally/shared/workout';
 import {
   DEADLIFT,
+  PLANK,
   SQUAT,
   TEST_DAY,
   TEST_ID,
@@ -19,7 +20,10 @@ import { expectProjected, seededPick } from './testing/projected';
 import { EXERCISES, runningApp, SLUGS } from './testing/running-app';
 
 describe('the workout in the store', () => {
-  it.each([1, 2, 3])('point updates give what the full projection does (seed %i)', (seed) => {
+  /** What has to come up among the random gestures of all the workouts. */
+  const seen = { locked: 0, ended: 0, recorded: 0, timed: 0, switchedOff: 0, timerBack: 0 };
+  /** A workout from its start: random gestures, and after each the store is what the database gives. */
+  const playWorkout = (seed: number): void => {
     const h = runningApp();
     const pick = seededPick(seed);
     const any = <T>(of: readonly T[]): T | undefined => of[pick(Math.max(of.length, 1))];
@@ -29,10 +33,10 @@ describe('the workout in the store', () => {
       Object.values(h.store.getState().workoutSetIds).map((ids) =>
         ids.map((id) => h.store.getState().workoutSets[id]?.position),
       );
-    const seen = { locked: 0, ended: 0, recorded: 0, switchedOff: 0, restBack: 0 };
     let undo: ReturnType<typeof h.run>['inverse'] = null;
-    for (let step = 0; step < 320; step += 1) {
+    for (let step = 0; step < 60; step += 1) {
       const n = 10_000 + step * 10;
+      const now = testIsoAt(step * 4);
       const set = any(stored());
       const toDo = any(stored().filter((one) => !isDone(one)));
       const beside = any(
@@ -40,37 +44,45 @@ describe('the workout in the store', () => {
           ({ workoutExerciseId: card }) => h.store.getState().workoutSetIds[card]?.length !== 1,
         ),
       );
-      const { exercises: own, currentRest: rest, settings } = h.store.getState();
+      const { exercises: own, currentTimer: timer, settings } = h.store.getState();
       const exercises = Object.keys(own);
       const locked = h.locked();
-      const gesture = pick(18);
+      const gesture = pick(20);
       if (undo !== null && gesture < 3) {
         expect(h.dispatch(undo, { undoable: false }).ok).toBe(true);
         undo = null;
-        if (rest === null && h.store.getState().currentRest !== null) seen.restBack += 1;
+        if (timer === null && h.store.getState().currentTimer !== null) seen.timerBack += 1;
       } else if (gesture === 0 && exercises.length > 0) {
         undo = h.run(COMMAND_KIND.DeleteExercise, { id: exercises[0] ?? '' }).inverse;
       } else if (gesture < 3 || set === undefined) {
-        const offered = [...exercises, ...SLUGS];
+        const offered = [...exercises, ...SLUGS, PLANK.slug];
         h.add(n, offered[pick(offered.length)] ?? '', 1 + pick(3));
       } else if (gesture < 5 && toDo !== undefined) {
-        h.runInCard(COMMAND_KIND.CompleteWorkoutSet, { id: toDo.id, doneAt: testIsoAt(step) });
+        const { id } = toDo;
+        if (toDo.timeSec === null)
+          h.runInCard(COMMAND_KIND.CompleteWorkoutSet, { id, doneAt: now });
+        else h.runInCard(COMMAND_KIND.StartTimedSet, { id, startedAt: now });
         const after = h.store.getState().workoutSets[toDo.id];
         if (typeof after?.restBeforeSec === 'number') seen.recorded += 1;
       } else if (gesture < 7) {
         const card = set.workoutExerciseId;
         h.runInCard(COMMAND_KIND.AddWorkoutSet, { id: testUuid(n), workoutExerciseId: card });
       } else if (gesture < 9 && beside !== undefined) {
-        const isWithRest = rest !== null && pick(2) === 0;
-        const cardOfRest = h.store.getState().workoutSets[rest?.setId ?? '']?.workoutExerciseId;
-        const mayGo = h.store.getState().workoutSetIds[cardOfRest ?? '']?.length !== 1;
-        const id = isWithRest && mayGo ? rest.setId : beside.id;
+        const isOfTimer = timer !== null && pick(2) === 0;
+        const cardOfTimer = h.store.getState().workoutSets[timer?.setId ?? '']?.workoutExerciseId;
+        const mayGo = h.store.getState().workoutSetIds[cardOfTimer ?? '']?.length !== 1;
+        const id = isOfTimer && mayGo ? timer.setId : beside.id;
         undo = h.runInCard(COMMAND_KIND.DeleteWorkoutSet, { id });
       } else if (gesture === 9) {
+        const id = set.workoutExerciseId;
         const change = pick(2) === 0 ? chosenStep(1) : chosenOwnStep(1 + pick(9));
-        h.runInCard(COMMAND_KIND.ChangeWorkoutWeightStep, { id: set.workoutExerciseId, change });
+        const timerMode = pick(2) === 0 ? SET_TIMER_MODE.Planned : SET_TIMER_MODE.UntilStopped;
+        if (set.timeSec === null) h.runInCard(COMMAND_KIND.ChangeWorkoutWeightStep, { id, change });
+        else h.runInCard(COMMAND_KIND.ChangeWorkoutTimerMode, { id, timerMode, changedAt: now });
       } else if (gesture < 12) {
-        h.runInCard(COMMAND_KIND.EditWorkoutSet, { id: set.id, weight: 5 * pick(20) });
+        const numbers =
+          set.timeSec === null ? { weight: 5 * pick(20) } : { timeSec: 5 * (1 + pick(20)) };
+        h.runInCard(COMMAND_KIND.EditWorkoutSet, { id: set.id, ...numbers });
       } else if (gesture < 14) {
         // Of a workout there is not, nothing is left of the exercise either.
         const isThere = pick(3) > 0;
@@ -80,17 +92,33 @@ describe('the workout in the store', () => {
       } else if (gesture === 14) {
         const restTimerEnabled = settings?.restTimerEnabled !== true;
         h.run(COMMAND_KIND.UpdateSettings, { restTimerEnabled });
-        if (rest !== null && h.store.getState().currentRest === null) seen.switchedOff += 1;
-      } else if (rest !== null && rest.endedAt === null) {
-        const { setId } = rest;
+        if (timer !== null && h.store.getState().currentTimer === null) seen.switchedOff += 1;
+      } else if (isRestTimer(timer)) {
+        const { setId } = timer;
         if (gesture === 15) h.run(COMMAND_KIND.MoveRestEnd, { setId, bySec: 15 });
-        else h.run(COMMAND_KIND.EndRest, { setId, endedAt: testIsoAt(step) });
+        else h.run(COMMAND_KIND.EndRest, { setId, endedAt: now });
         seen.ended += gesture === 15 ? 0 : 1;
+      } else if (timer !== null) {
+        const { setId: id } = timer;
+        h.run(COMMAND_KIND.EndTimedSet, { id, endedAt: now });
+        const after = h.store.getState().workoutSets[id];
+        if (after !== undefined && isDone(after)) seen.timed += 1;
       }
       seen.locked += h.locked() - locked;
       expectProjected(h);
       for (const card of places()) expect(card).toEqual([...card.keys()]);
     }
+  };
+
+  // Many short workouts, not a few long ones: what a comparison costs grows with the workout.
+  it.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])(
+    'point updates give what the full projection does (seed %i)',
+    (seed) => {
+      for (const run of [1, 2, 3, 4]) playWorkout(seed * 1_000 + run);
+    },
+  );
+
+  it('and every kind of gesture came up between them', () => {
     expect(Math.min(...Object.values(seen))).toBeGreaterThan(0);
   });
 
@@ -153,21 +181,76 @@ describe('the workout in the store', () => {
     };
     const few = statementsWith(1);
     expect(statementsWith(20)).toEqual(few);
-    const { CurrentRest, WorkoutExercises, WorkoutSets } = TABLE_NAME;
+    const { CurrentTimer, EndedRest, WorkoutExercises, WorkoutSets } = TABLE_NAME;
     expect(few).toMatchObject({
       add: { [`insert ${WorkoutExercises}`]: 1, [`insert ${WorkoutSets}`]: 1 },
       edit: { [`insert ${WorkoutSets}`]: 1 },
-      complete: { [`insert ${WorkoutSets}`]: 1, [`insert ${CurrentRest}`]: 1 },
+      complete: { [`insert ${WorkoutSets}`]: 1, [`insert ${CurrentTimer}`]: 1 },
       correct: { [`insert ${WorkoutSets}`]: 1 },
       addSet: { [`insert ${WorkoutSets}`]: 1 },
       step: { [`insert ${WorkoutExercises}`]: 1 },
-      moveRest: { [`insert ${CurrentRest}`]: 1 },
-      endRest: { [`insert ${CurrentRest}`]: 1 },
-      next: { [`insert ${WorkoutSets}`]: 1, [`insert ${CurrentRest}`]: 1 },
+      moveRest: { [`insert ${CurrentTimer}`]: 1 },
+      endRest: { [`delete ${CurrentTimer}`]: 1, [`insert ${EndedRest}`]: 1 },
+      next: { [`insert ${WorkoutSets}`]: 1, [`insert ${CurrentTimer}`]: 1 },
     });
     expect(few.moveRest).not.toHaveProperty(`select ${WorkoutSets}`);
     expect(few.addSet).not.toHaveProperty(`insert ${WorkoutExercises}`);
     expect(few.edit).not.toHaveProperty(`insert ${WorkoutExercises}`);
+  });
+
+  it('so do «Старт», the end of a set and the switch past the plan', () => {
+    const statementsWith = (cards: number, sets: number) => {
+      const db = countingDb(openSettingsDb());
+      const h = runningApp(db);
+      for (let card = 0; card < cards; card += 1) h.add(1_000 + card * 10, SQUAT.slug, 3);
+      h.add(5_000, PLANK.slug, sets);
+      const [first, second] = [testUuid(5_001), testUuid(5_002)];
+      const counted = (gesture: () => void) => {
+        db.reset();
+        gesture();
+        return db.byOp();
+      };
+      const switchTo = (timerMode: SetTimerMode, at: number) =>
+        h.run(COMMAND_KIND.ChangeWorkoutTimerMode, {
+          id: testUuid(5_000),
+          timerMode,
+          changedAt: testIsoAt(at),
+        });
+      const start = (id: string, at: number) =>
+        h.run(COMMAND_KIND.StartTimedSet, { id, startedAt: testIsoAt(at) });
+      const few = {
+        start: counted(() => start(first, 0)),
+        end: counted(() => h.run(COMMAND_KIND.EndTimedSet, { id: first, endedAt: testIsoAt(25) })),
+        // The rest that runs ends by it: its row becomes the timer of the set.
+        startAfterRest: counted(() => start(second, 60)),
+        switchBefore: counted(() => switchTo(SET_TIMER_MODE.UntilStopped, 70)),
+        switchPast: counted(() => switchTo(SET_TIMER_MODE.Planned, 100)),
+      };
+      const done = [first, second].map((id) => h.store.getState().workoutSets[id]?.timeSec);
+      expect(done).toEqual([20, 35]);
+      return few;
+    };
+    const few = statementsWith(1, 3);
+    expect(statementsWith(20, 50)).toEqual(few);
+    const { CurrentTimer, EndedRest, WorkoutExercises, WorkoutSets } = TABLE_NAME;
+    const written = (of: Record<string, number>) =>
+      Object.fromEntries(Object.entries(of).filter(([op]) => /^(insert|delete)/.test(op)));
+    expect(written(few.start)).toEqual({ [`insert ${CurrentTimer}`]: 1 });
+    expect(written(few.end)).toEqual({
+      [`insert ${WorkoutSets}`]: 1,
+      [`insert ${CurrentTimer}`]: 1,
+    });
+    expect(written(few.startAfterRest)).toEqual({
+      [`insert ${EndedRest}`]: 1,
+      [`insert ${CurrentTimer}`]: 1,
+    });
+    expect(written(few.switchBefore)).toEqual({ [`insert ${WorkoutExercises}`]: 1 });
+    expect(written(few.switchPast)).toEqual({
+      [`insert ${WorkoutExercises}`]: 1,
+      [`insert ${WorkoutSets}`]: 1,
+      [`insert ${CurrentTimer}`]: 1,
+      [`delete ${EndedRest}`]: 1,
+    });
   });
 
   it.each([

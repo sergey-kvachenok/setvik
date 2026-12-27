@@ -1,5 +1,5 @@
 import { MESSAGE_KEY, restMessage } from '@tally/shared/i18n';
-import { type CurrentRest, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { type RestTimer, WORKOUT_TEST_ID } from '@tally/shared/model';
 import type { ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,7 +14,7 @@ import { useNow } from '../hooks/use-now';
 import { restView } from '../lib/rest-view';
 
 type Props = {
-  readonly rest: CurrentRest;
+  readonly rest: RestTimer;
   readonly beganAt: string;
   /** Of the exercise that rests. */
   readonly name: string;
@@ -31,7 +31,7 @@ export const RunningRest = ({ rest, beganAt, name, onOpen, children }: Props) =>
   const { theme } = useTheme();
   const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { isOver, time, passed } = restView(rest, beganAt, useNow(rest.endsAt));
+  const { isOver, time, passed } = restView(rest, beganAt, useNow(rest.restEndsAt));
   const { colors, layout, type } = theme;
   const bar = layout.workout.rest;
   const label = isOver ? t(MESSAGE_KEY.WorkoutRestOver) : format(restMessage(name));
