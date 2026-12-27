@@ -133,7 +133,7 @@ const seedPlank = (
 };
 const mode = (value: SetTimerMode) => `${TimerMode}-${value}`;
 
-const PHONE = { width: 360, height: 800, scale: 2, fontScale: 1 };
+const PHONE = { width: 390, height: 800, scale: 2, fontScale: 1 };
 
 beforeEach(() => {
   vi.spyOn(Dimensions, 'get').mockReturnValue(PHONE);
@@ -509,15 +509,19 @@ describe('«Удалить» of a set with a time', () => {
     expect([planks().length, timer().length]).toEqual([3, 1]);
   });
 
-  it('lies in the corner, and with a font of 200% in the line of the name', () => {
-    const isInCorner = () => byTestId(DELETE).style.position === 'absolute';
+  it.each([
+    ['lies in the corner', {}, true],
+    ['with a font of 200% is in the line of the name', { fontScale: 2 }, false],
+    [
+      'on a narrow phone is there too, where «Подход 10 из 12» would run into it',
+      { width: 360 },
+      false,
+    ],
+  ])('%s', (_name, phone, isInCorner) => {
+    vi.spyOn(Dimensions, 'get').mockReturnValue({ ...PHONE, ...phone });
     seedPlank();
     open();
-    expect(isInCorner()).toBe(true);
-    m.unmount();
-    vi.spyOn(Dimensions, 'get').mockReturnValue({ ...PHONE, fontScale: 2 });
-    open();
-    expect(isInCorner()).toBe(false);
+    expect(byTestId(DELETE).style.position === 'absolute').toBe(isInCorner);
   });
 });
 

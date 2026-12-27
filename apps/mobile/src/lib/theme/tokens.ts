@@ -389,14 +389,14 @@ export const LAYOUT = {
     fold: { bottom: 8, height: 32, left: 12, right: 6, gap: 4 },
     /**
      * The open set that is timed, before it is done. «Удалить» lies in its corner, beside its name in the
-     * middle, on a screen `cornerFrom` wide, by the size of the font; on a narrower one, or with a larger font,
-     * they would meet.
+     * middle, on a screen `cornerFrom` wide, by the size of the font: there the longest name, «Подход 10 из 12»,
+     * is 8 from it. On a narrower one, or with a larger font, the two are a line, before the start as after it.
      */
     timed: {
       vertical: 14,
       side: 12,
       gap: 10,
-      remove: { top: 8, right: 12, cornerFrom: 360 },
+      remove: { top: 8, right: 12, cornerFrom: 388 },
     },
     complete: { top: 8, bottom: 10, height: 56, radius: 14, gap: 8 },
     /**
