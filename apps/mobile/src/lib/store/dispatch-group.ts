@@ -16,8 +16,8 @@ import { showToast, TOAST_KIND, type ToastRequest, type ToastStore } from './toa
 
 // One gesture that is several commands, and the toast's "Undo" of such a gesture. All or
 // nothing on the phone: they run inside one savepoint; a refusal, or a command without an
-// inverse in a group that has an "Undo" and does not name it, rolls the savepoint back (SQLite and the store) and shows
-// why.
+// inverse in a group that has an "Undo" and does not name it, rolls the savepoint back (SQLite and the
+// store) and shows why.
 
 /** What the toast of an applied group says beside its "Undo"; or that it has neither. */
 type GroupOptions =
