@@ -109,20 +109,30 @@ const setsToGiveUp = (
   return hasDoneSet(sets) ? refuse(REFUSAL_REASON.WorkoutSetDone) : { ok: true, sets };
 };
 
-/** The rows of the card that comes back; what it kept in the workout stays as it is now. */
-const backAsStored = (
-  model: ReadModel,
-  { sets, ...card }: StoredCard,
-): { readonly card: WorkoutExercise; readonly rows: readonly RowChange[] } => {
+type Back = {
+  readonly card: WorkoutExercise;
+  /** Its sets as they are then. */
+  readonly sets: readonly Pick<WorkoutSet, 'id' | 'doneAt'>[];
+  readonly rows: readonly RowChange[];
+};
+
+/**
+ * The card that comes back. What it kept in the workout stays as it is now: a done set was left to it, so one
+ * that is there no more was deleted since, and stays so.
+ */
+const backAsStored = (model: ReadModel, { sets, ...card }: StoredCard): Back => {
   const kept = model.getWorkoutExercise(card.id);
-  if (kept === null) return { card, rows: newCard(card, sets) };
+  if (kept === null) return { card, sets, rows: newCard(card, sets) };
   const back = { ...kept, position: card.position };
   const now = model.getWorkoutSets([card.id]);
+  const isThere = ({ id }: { readonly id: string }) => now.some((set) => set.id === id);
   const missing = sets
-    .filter(({ id }) => !now.some((set) => set.id === id))
-    .map((set) => ({ ...set, workoutExerciseId: card.id }));
+    .filter((set) => !isDone(set) || isThere(set))
+    .map((set, position) => ({ ...set, position, workoutExerciseId: card.id }))
+    .filter((set) => !isThere(set));
   return {
     card: back,
+    sets: [...now, ...missing],
     rows: [
       upsertRow(TABLE_NAME.WorkoutExercises, back),
       ...missing.map((set) => insertRow(TABLE_NAME.WorkoutSets, set)),
@@ -144,7 +154,7 @@ export const applyRestoreWorkoutExercise: Applier<typeof COMMAND_KIND.RestoreWor
   if (!known.ok) return known;
   const leaving = setsToGiveUp(model, replacedById);
   if (!leaving.ok) return leaving;
-  const { card, rows } = backAsStored(model, stored);
+  const { card, sets, rows } = backAsStored(model, stored);
   const others = standingIn(model, stored.workoutId).filter(
     ({ id }) => id !== replacedById && id !== stored.id,
   );
@@ -154,6 +164,6 @@ export const applyRestoreWorkoutExercise: Applier<typeof COMMAND_KIND.RestoreWor
     ...(replacedById === null ? [] : [deleteRow(TABLE_NAME.WorkoutExercises, replacedById)]),
     ...rows,
     ...movedCards(withRowsBack(others, [card].filter(isStanding))),
-    ...timersRestored(model, { timer, endedRest: null }, stored.sets, leaving.sets),
+    ...timersRestored(model, { timer, endedRest: null }, sets, leaving.sets),
   ]);
 };

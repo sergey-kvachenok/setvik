@@ -227,7 +227,8 @@ adds its rules here.
   - One inverse for both, `RestoreWorkoutExercise`: the card with its sets and its timer as they were, and the
     one that came instead goes. The timer comes back by the rule of every restore (above). It is refused once a
     set of the one that came instead is done, once an own exercise it names was deleted, and once the workout runs
-    no more. What was done or changed since in the sets that stayed is kept.
+    no more. The done sets that stayed are left as they are now: a changed one is not changed back, and one deleted
+    since does not return, nor does the rest that followed it.
 - **Order ties break by id.** Cards on one position are ordered by id in binary order, in SQL and in
   TypeScript alike.
 - **Storable text.** Text a payload carries is storable (`isStorableText`: no NUL, no lone

@@ -326,6 +326,30 @@ describe('«Заменить упражнение»', () => {
     expect(setsOf(model, PRESS)).toEqual(['0 ✓ 100×4', '1 101×5']);
   });
 
+  it('is undone without a done set that was deleted since, and the others stand as they did', () => {
+    const model = workoutOf(DONE, testIsoAt(5), PLANNED);
+    const undo = undoOf(run(model, replace(PRESS)));
+    run(model, makeCommand(COMMAND_KIND.DeleteWorkoutSet, { id: setId(0, 0) }));
+    run(model, undo);
+    expect(setsOf(model, PRESS)).toEqual(['0 ✓ 101×5', '1 102×5']);
+
+    const between = workoutOf(DONE, PLANNED, testIsoAt(5));
+    const back = undoOf(run(between, replace(PRESS)));
+    run(between, makeCommand(COMMAND_KIND.DeleteWorkoutSet, { id: setId(0, 0) }));
+    run(between, back);
+    expect(setsOf(between, PRESS)).toEqual(['0 101×5', '1 ✓ 102×5']);
+  });
+
+  it('is undone without the rest of a done set that was deleted since', () => {
+    const model = workoutOf(DONE, PLANNED, PLANNED);
+    run(model, complete(setId(0, 1), 10));
+    const undo = undoOf(run(model, replace(PRESS)));
+    run(model, makeCommand(COMMAND_KIND.DeleteWorkoutSet, { id: setId(0, 1) }));
+    run(model, undo);
+    expect(setsOf(model, PRESS)).toEqual(['0 ✓ 100×5', '1 102×5']);
+    expect(model.getCurrentTimer()).toBeNull();
+  });
+
   it('is refused for an exercise there is not, and changes nothing', () => {
     const model = workoutOf(DONE, PLANNED);
     const before = model.domainState();
