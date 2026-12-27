@@ -1,9 +1,10 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useWindowDimensions, View, type ViewStyle } from 'react-native';
 
 import type { Measured, Size } from './frames-in-lines';
 import { useIsMotionReduced } from './reduced-motion';
 import { SortableCell } from './sortable-cell';
+import { SortableGrip } from './sortable-grip';
 import { useSorting } from './use-sorting';
 
 type Look = {
@@ -34,7 +35,15 @@ const Sorted = ({
 }: Props & { readonly measured: Measured }) => {
   // Nothing moves by itself before the phone has answered.
   const isMotionReduced = useIsMotionReduced() ?? true;
-  const { frames, height, liftedId, touch } = useSorting(ids, measured, onReorder);
+  const { frames, height, liftedId, touch } = useSorting({ ids, measured, onReorder });
+  const style = useMemo(() => ({ ...cell, ...AT_START }), [cell]);
+  // The element only: the gap around it is left to the list, which scrolls by it.
+  const renderGrip = useCallback(
+    (id: string, isLifted: boolean) => (
+      <SortableGrip style={FILL}>{renderItem(id, isLifted)}</SortableGrip>
+    ),
+    [renderItem],
+  );
   return (
     <View style={[line, { height }]}>
       {ids.map((id) => {
@@ -43,18 +52,21 @@ const Sorted = ({
           <SortableCell
             key={id}
             id={id}
-            style={cell}
+            style={style}
             {...frame}
             isLifted={id === liftedId}
             isMotionReduced={isMotionReduced}
             touch={touch}
-            renderItem={renderItem}
+            renderItem={renderGrip}
           />
         );
       })}
     </View>
   );
 };
+
+const AT_START: ViewStyle = { position: 'absolute', top: 0, left: 0 };
+const FILL: ViewStyle = { flexGrow: 1 };
 
 /**
  * Only a device shows why: in a cell that is a column, an element that grows is measured on Android as high
@@ -98,9 +110,10 @@ const MeasuredList = (props: Props) => {
 };
 
 /**
- * Elements the user puts in another order by dragging them: a touch lifts one, it follows the finger, the
- * others make room, and the finger going up ends it. Their sizes are measured once, so an element keeps
- * its height while the list is there; another width of the window or size of the font measures anew.
+ * Elements side by side that the user puts in another order by dragging them: a touch lifts one, it follows
+ * the finger, the others make room, and the finger going up ends it. Their sizes are measured once, so an
+ * element keeps its height while the list is there; another width of the window or size of the font
+ * measures anew. One under another, of heights that change, they stand in a SortableColumn.
  */
 export const SortableList = (props: Props) => {
   const { width, fontScale } = useWindowDimensions();

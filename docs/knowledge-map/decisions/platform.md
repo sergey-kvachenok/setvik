@@ -94,9 +94,24 @@
   drags. The pan of an element is decided on the native side at the first move, so a finger on an element
   never scrolls the list and a finger beside the elements does. Its callbacks run in JavaScript: the drag
   needs no worklets. It needs the root view of the library, in `app/_layout.tsx`. Near the top or the
-  bottom edge the list (`drag-scroll.tsx`) scrolls by itself; the place of the element is the way of the
+  bottom edge the list (`use-drag-scroller.ts`) scrolls by itself; the place of the element is the way of the
   finger plus the way of the list. Every list the user orders is this one; the order it ends in is one
   command.
+- **One drag, two ways to lay the elements out** (`components/ui/use-sorting.ts` is the drag of both).
+  `SortableList` measures each element once and puts it at its place itself: tiles beside one another that
+  keep their size, each lifted by the whole of it. `SortableColumn` leaves the elements where the layout of
+  the phone puts them, one under another, and only a drag moves them from there: they may be of any height,
+  and one that changes at rest needs no JavaScript. A height that changes during a drag moves the others, and
+  the drag goes on. Its elements are lifted by ⠿ alone (`DragHandle`), so a finger beside it scrolls and taps
+  as in any list. A handle that goes away under the finger, since its element is drawn another way, ends the
+  drag with the order as it was: the phone says nothing more of such a finger.
+- **What the phone asked of a drag in a list it lays out itself** (Android emulator, 27 Dec 2026). A view
+  around the handle that looks otherwise once lifted has `collapsable={false}`: else its children live in the
+  view outside it until it gets a scale or a shadow, are moved into it then, and the touch ends. Such a view
+  with a `testID` is one stop of TalkBack in place of what is in it, unless it is not important for
+  accessibility. A view moved out of the one around it takes no touch, so what moves an element is the
+  transform of one view, and nothing is left of it at rest. The order of a layout and the end of an animation
+  come in different frames, so the first is balanced in the same drawing (`shift`, `sortable-cell.tsx`).
 - **Web is a preview target only.** `react-native-web`, `react-dom` and `@expo/metro-runtime` exist
   for screenshots of the screens (`pnpm screenshots`, `web.output: 'single'`); no user runs the web
   build. On web there is no SQLite: `src/lib/runtime/use-app-runtime.web.ts` fills the store from

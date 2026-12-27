@@ -228,13 +228,16 @@ export const LAYOUT = {
     cornerTop: 8,
     cornerRight: 10,
     pressedScale: 0.97,
-    /** The sign that it can be dragged, in its left top corner, and its look while a finger holds it. */
+    /** The sign that it can be dragged, in its left top corner. */
     gripTop: 8,
     gripLeft: 8,
-    lifted: { scale: 1.03, shadowTop: 14, shadowBlur: 30 },
     /** Around the sign of a tile that adds one more. */
     addBox: 44,
   },
+  /** What a finger holds to put it in another place of its list. */
+  lifted: { scale: 1.03, shadowTop: 14, shadowBlur: 30 },
+  /** ⠿: it begins `outdent` before what stands under it. */
+  dragHandle: { width: 28, height: 44, outdent: 8 },
   /** A dashed button that adds one more: across a screen's list, and in a card. */
   addButton: {
     /** The reason under an inactive one. */

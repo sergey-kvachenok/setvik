@@ -3,7 +3,12 @@ export type Point = { readonly x: number; readonly y: number };
 export type Frame = Point & Size;
 
 /** What a list knows of its elements: the size each has by itself, and the width of the list. */
-export type Measured = { readonly sizes: ReadonlyMap<string, Size>; readonly width: number };
+export type Measured = {
+  readonly sizes: ReadonlyMap<string, Size>;
+  readonly width: number;
+  /** The room between an element and the one it stands under, in a list of one a line; without it there is none. */
+  readonly between?: (over: string, under: string) => number;
+};
 
 type Laid = {
   /** Where each element is; it is as high as its line. */
@@ -20,7 +25,10 @@ const NO_SIZE: Size = { width: 0, height: 0 };
  * Where the elements stand in an order: side by side while they fit, then on the next line. An element as
  * wide as the list has a line of its own, so a vertical list is the same.
  */
-export const framesInLines = (order: readonly string[], { sizes, width }: Measured): Laid => {
+export const framesInLines = (
+  order: readonly string[],
+  { sizes, width, between }: Measured,
+): Laid => {
   const frames = new Map<string, Frame>();
   let line: Frame[] = [];
   let ids: string[] = [];
@@ -33,7 +41,11 @@ export const framesInLines = (order: readonly string[], { sizes, width }: Measur
   };
   for (const id of order) {
     const size = sizes.get(id) ?? NO_SIZE;
-    if (line.length > 0 && x + size.width > width + ROUNDING) endLine();
+    if (line.length > 0 && x + size.width > width + ROUNDING) {
+      const over = ids[0] ?? '';
+      endLine();
+      y += between?.(over, id) ?? 0;
+    }
     line.push({ x, y, ...size });
     ids.push(id);
     x += size.width;
