@@ -138,6 +138,16 @@ database is opened, checked and migrated: `local-data.md`.
     not done of an exercise that was begun, as rows like the done ones, so «не сделано: 3» is counted from
     them; an exercise without a done set is not kept (requirements 5.5). The hint of requirements 5.2
     «Подсказка прогрессии» compares the last time with the program.
+  - **A card without a place** is an exercise taken out of the running workout with done sets (requirements 5.5;
+    owner, 27 Dec 2026). It is not shown, its turn never comes and nothing changes it, and its done sets count for
+    the workout as any others. The empty place says all of it, so there is no column for it; one predicate reads
+    it (`isStanding`, `packages/shared/src/model/workout.ts`). The finish gives it a place, so no finished workout
+    has such a card: that is the rule of the finish, as the places are, and not of the tables. That one exercise
+    came in place of another is not stored.
+  - **A card says which time in the history its numbers were taken from** (`numbersFrom`; owner, 27 Dec 2026):
+    the best, the last, or none. It says where they began and not that they are still those: a number changed
+    since leaves it. The menu marks the choice by it (requirements 5.5), and nothing else reads it. A finished
+    workout keeps it as it was.
   - The places of the cards and of the sets are not unique in the tables: they are the commands' rule
     (`commands.md`, "Cards stay at positions 0..n-1").
 - **Programs store differences only.** A program workout names the exercise as "A catalog

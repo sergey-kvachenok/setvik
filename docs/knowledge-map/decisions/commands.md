@@ -28,8 +28,9 @@ adds its rules here.
 - **Voice flag:** `voice.md`.
 - **Cards stay at positions 0..n-1.** A card entering at p moves the cards at or after p down
   by one, a card leaving p moves the cards after it up by one; a reorder names every
-  card once. So adding and removing a card are exact inverses. The sets of a card keep their places
-  the same way (`packages/shared/src/commands/apply/place-changes.ts`).
+  card once. The sets of a card keep their places the same way
+  (`packages/shared/src/commands/apply/place-changes.ts`). A card taken out of the running workout with
+  done sets has no place (`data-model.md`, "A card without a place"): the others close up as if it were gone.
 - **Restore = the same create command.** A create carries the whole entity (a card with its
   sets as rows), so the inverse of its delete restores it exactly, with its own ids and place.
   A create that is not destructive (a new own exercise) has no inverse. The delete of an own
@@ -66,12 +67,13 @@ adds its rules here.
   the id of the set, and the applier takes the numbers from the last set of the card (`setToRepeat`,
   `packages/shared/src/exercise/set-editor.ts`, as the form does). `DeleteWorkoutSet` takes a set out, done
   or not, but never the only one; its inverse carries the whole row, and is refused once the card is gone,
-  is full or its workout runs no more. No other of these gestures has an inverse: the requirements give
-  them no «Отменить».
+  is full or its workout runs no more. Of the gestures of this item no other has an inverse: the
+  requirements give them no «Отменить».
 - **A workout ends in one of two ways,** and one predicate says which (`hasDoneSet`,
   `packages/shared/src/workout/card-sets.ts`), for the button and for the appliers. With a done set it is
   finished: `FinishWorkout` carries the time of the tap, takes the exercises without a done set away with
-  their sets and leaves the undone sets of the others (requirements 5.5). A set that its timer had ended by
+  their sets and leaves the undone sets of the others (requirements 5.5). It gives those taken out with done
+  sets their places again, after the others (`inPlaceOrder`, `packages/shared/src/exercise/place-order.ts`). A set that its timer had ended by
   that time, though the write at 0 failed, is recorded first, by the same rows as `EndTimedSet` writes and
   without a rest after it. It has no inverse. Without a done set it is cancelled: `CancelWorkout` deletes it
   with its cards and their sets, and its inverse, `RestoreWorkout`,
@@ -93,9 +95,10 @@ adds its rules here.
     `packages/shared/src/commands/payloads/timers.ts`). The restore leaves a timer out while another one
     runs; a rest also once a set was done since the delete (a later set would record it), and one that
     ran while «Таймер отдыха» is off. The rows of the workout come back all the same.
-  - While the timer of one card runs, the commands on the sets, the weight step and the timer mode of another
-    refuse, but for a restore (`packages/shared/src/commands/apply/changeable-of.ts`). The commands that add a
-    card or delete an own exercise do not.
+  - While the timer of one card runs, the commands on the sets, the weight step, the timer mode and the source
+    of the numbers of another refuse, but for a restore
+    (`packages/shared/src/commands/apply/changeable-of.ts`). The commands that add, replace or take out a card or
+    delete an own exercise do not.
   - `UpdateSettings` that switches «Таймер отдыха» off ends the rest that runs, unrecorded, and its inverse
     does not bring it back (owner, 26 Dec 2026). One that «Начать подход» ended is over already and is
     still recorded.
@@ -131,10 +134,18 @@ adds its rules here.
   keeps the offered step under an own one, so an own step that is emptied returns to it.
 - **What the timer of a set does is of the card too** (requirements 5.4; owner, 27 Dec 2026):
   `ChangeWorkoutTimerMode` changes it for this workout only, and the library never follows.
+- **The numbers of a time are taken by one command** (requirements 3.2 «Откуда брать значения», 5.5; owner,
+  27 Dec 2026). `TakeWorkoutNumbers` carries the source and its numbers, as `AddWorkoutExercise` does and for
+  the same reason, with an id for each set that may be added. What it makes of the sets one function says
+  (`setsTaking`, `packages/shared/src/workout/taken-numbers.ts`). It refuses while the timer of another
+  exercise runs and while a set of this one does, as the screen shows it (`useNumbersLock`,
+  `apps/mobile/src/features/workout/hooks/use-numbers-lock.ts`). It has no inverse: another choice undoes it.
 - **An exercise created from a workout is created and added by one group** (`useEnterWorkout`,
   `apps/mobile/src/features/workout/hooks/use-enter-workout.ts`): `CreateExercise`, then the same
   `AddWorkoutExercise` as of one that was in the library, made from the sets just written. The requirements
-  give it no «Отменить» (5.5), and when one of the two fails neither is left. The form knows no workout:
+  give it no «Отменить» (5.5), and when one of the two fails neither is left. One created in place of
+  another is the same group with `ReplaceWorkoutExercise`: its «Отменить» takes the replacement back and the
+  new exercise stays in the library (`GroupOptions.stays`, `apps/mobile/src/lib/store/dispatch-group.ts`). The form knows no workout:
   what differs by where it was opened from is one value (`ExercisePlace`,
   `apps/mobile/src/features/exercise/lib/exercise-draft.ts`).
 - **A gesture that names a workout which ended or went says so** (`failureMessageOf`,
@@ -206,8 +217,17 @@ adds its rules here.
   that are back, and what was typed in it is given up, or its save would write them away
   (`apps/mobile/src/features/exercise/components/stored-exercise.tsx`).
 - **Replace and remove keep done sets.** A card with done sets is never deleted by replace or
-  remove: its done sets go to history as that exercise's (requirements 5.5). The gesture is one
-  command or one gesture group with one "Undo".
+  remove: its done sets go to history as that exercise's (requirements 5.5).
+  - `RemoveWorkoutExercise` and `ReplaceWorkoutExercise` take the undone sets away, and the card too when no
+    set of it was done. Replaced with done sets it keeps its place and the new one is right after it; removed
+    with done sets it has no place. The numbers of the new card are chosen by the gesture (`startSets`), as of
+    one that is added. No timer refuses either of them (requirements 5.5).
+  - The timer of the card goes with it, a set that runs too. The rest that «Начать подход» ended stays: the done
+    set it followed does, and the next set done records it.
+  - One inverse for both, `RestoreWorkoutExercise`: the card with its sets and its timer as they were, and the
+    one that came instead goes. The timer comes back by the rule of every restore (above). It is refused once a
+    set of the one that came instead is done, once an own exercise it names was deleted, and once the workout runs
+    no more. What was done or changed since in the sets that stayed is kept.
 - **Order ties break by id.** Cards on one position are ordered by id in binary order, in SQL and in
   TypeScript alike.
 - **Storable text.** Text a payload carries is storable (`isStorableText`: no NUL, no lone

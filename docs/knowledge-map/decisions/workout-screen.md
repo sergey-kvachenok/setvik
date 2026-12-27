@@ -83,6 +83,17 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
 - **Start values are written when the exercise enters the workout** (requirements 3.2; which source
   comes first is said there): from the program, «Прошлый раз», «Лучший раз» or the library, all read
   on the phone. A source without data is an inactive choice of the menu (requirements 5.5).
+- **The menu «⋯» of the open exercise reads both times when it opens** (requirements 5.5; `NumberChoice`,
+  `apps/mobile/src/features/workout/components/number-choice.tsx`), through the cache the entry of the exercise
+  filled. A choice is inactive with its reason under its name, or, while a timer stands in its way, with the
+  reason under the list. An inactive one keeps what it says at full contrast, only its name and its mark are
+  faint. «Как в программе» comes with step 10 and the two items of supersets with step 7v; until then they are absent.
+- **After «Убрать из тренировки» the exercise whose turn it is opens**, the one that came instead after
+  «Заменить упражнение», and the one that is back after either «Отменить».
+- **«Изменить в библиотеке» is the form of the library opened over the workout** (`StoredExercise` with
+  `returnTo`, `apps/mobile/src/features/exercise/components/stored-exercise.tsx`). «Сохранить» and leaving it
+  return to the workout, which shows the new name at once. What would take the exercise away from under the
+  workout is not in it: «Убрать в архив» and «Удалить».
 - **«Прошлый раз» stands over the spread sets**, in the units and by the step the card has now, under the
   day the workout stands in and not the moment it began (`LastTime`,
   `apps/mobile/src/features/workout/components/last-time.tsx`); a set that was not done is a dash in its
