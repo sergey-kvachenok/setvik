@@ -13,20 +13,25 @@ import { useMessages } from '@/lib/i18n/use-messages';
 import { useBackTo } from '@/lib/navigation/use-back-to';
 import { useGuardOnReturn } from '@/lib/navigation/use-guard-on-return';
 import { selectIsRead, selectRunningWorkout } from '@/lib/store/selectors';
-import { useAppStore } from '@/lib/store/use-app-store';
+import { readAppState, useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { readPartners } from '../hooks/use-partners';
+import { AT_THE_END, type EntryPlace, inSupersetWith, insteadOf } from '../lib/entry-place';
 import { AddExerciseSheet } from './add-exercise-sheet';
 import { ExerciseMenu } from './exercise-menu';
 import { RestBar } from './rest-bar';
+import { SupersetSheet } from './superset-sheet';
 import { WorkoutClock } from './workout-clock';
 import { WorkoutEnd } from './workout-end';
 import { WorkoutFeed } from './workout-feed';
 import { WorkoutOver } from './workout-over';
 
-/** What is over the workout: «+ Упражнение», «⋯» of an exercise, or what may come instead of it. */
+/** What is over the workout: «⋯» of an exercise, «Суперсет с…» of it, or the library for one of its places. */
 type OpenSheet =
-  { readonly kind: 'add' } | { readonly kind: 'menu' | 'replace'; readonly cardId: string } | null;
+  | { readonly kind: 'menu' | 'superset'; readonly cardId: string }
+  | { readonly kind: 'library'; readonly entry: EntryPlace }
+  | null;
 
 const TODAY = APP_ROUTES.tab(TAB.Today);
 
@@ -41,7 +46,7 @@ export const WorkoutScreen = () => {
   useGuardOnReturn(oneAtATime);
   const [sheet, setSheet] = useState<OpenSheet>(null);
   const add = useCallback(() => {
-    setSheet({ kind: 'add' });
+    setSheet({ kind: 'library', entry: AT_THE_END });
   }, []);
   const openMenu = useCallback(
     (cardId: string) => {
@@ -51,10 +56,21 @@ export const WorkoutScreen = () => {
     },
     [oneAtATime],
   );
-  const openReplace = useCallback(
+  const openLibrary = useCallback(
+    (entry: EntryPlace) => {
+      oneAtATime(() => {
+        setSheet({ kind: 'library', entry });
+      });
+    },
+    [oneAtATime],
+  );
+  const openSuperset = useCallback(
     (cardId: string) => {
       oneAtATime(() => {
-        setSheet({ kind: 'replace', cardId });
+        // With nothing else in the workout to join, only the library has something (requirements 5.6).
+        const isAlone = readAppState((state) => readPartners(state, cardId)).length === 0;
+        if (isAlone) setSheet({ kind: 'library', entry: inSupersetWith(cardId) });
+        else setSheet({ kind: 'superset', cardId });
       });
     },
     [oneAtATime],
@@ -84,15 +100,29 @@ export const WorkoutScreen = () => {
         </FormScroll>
         <RestBar workoutId={workout.id} />
       </Screen>
-      {sheet === null ? null : sheet.kind === 'menu' ? (
-        <ExerciseMenu cardId={sheet.cardId} onClose={closeSheet} onReplace={openReplace} />
-      ) : (
-        <AddExerciseSheet
-          workoutId={workout.id}
-          replacedId={sheet.kind === 'replace' ? sheet.cardId : null}
+      {sheet?.kind === 'menu' ? (
+        <ExerciseMenu
+          cardId={sheet.cardId}
           onClose={closeSheet}
+          onReplace={(cardId) => {
+            openLibrary(insteadOf(cardId));
+          }}
+          onSuperset={openSuperset}
         />
-      )}
+      ) : null}
+      {sheet?.kind === 'superset' ? (
+        <SupersetSheet
+          workoutId={workout.id}
+          cardId={sheet.cardId}
+          onClose={closeSheet}
+          onLibrary={(cardId) => {
+            openLibrary(inSupersetWith(cardId));
+          }}
+        />
+      ) : null}
+      {sheet?.kind === 'library' ? (
+        <AddExerciseSheet workoutId={workout.id} entry={sheet.entry} onClose={closeSheet} />
+      ) : null}
     </OneAtATimeContext>
   );
 };

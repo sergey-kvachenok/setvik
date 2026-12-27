@@ -17,6 +17,8 @@ type Props = {
   readonly card: WorkoutExercise;
   readonly set: WorkoutSet;
   readonly index: number;
+  /** As the head of it says. */
+  readonly title: string;
   readonly looks: readonly SetFieldLook[];
   /** The only set of its card stays. */
   readonly isOnly: boolean;
@@ -40,6 +42,7 @@ export const CurrentSet = ({
   card,
   set,
   index,
+  title,
   looks,
   isOnly,
   waitingNote,
@@ -60,6 +63,7 @@ export const CurrentSet = ({
         testID={WORKOUT_TEST_ID.Set}
         set={set}
         index={index}
+        title={title}
         looks={looks}
         onChange={({ field }, value) => change(field, value)}
         onTyping={(field, value) => {

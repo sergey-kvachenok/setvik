@@ -65,6 +65,18 @@ export const KEPT_DONE_SETS: CountedWord = {
   many: MESSAGE_KEY.KeptDoneSetsMany,
 };
 
+/** Of the rounds of a superset: «остался 1 круг», «осталось 3 круга». */
+export const STAYS: CountedWord = {
+  one: MESSAGE_KEY.StaysOne,
+  few: MESSAGE_KEY.StaysFew,
+  many: MESSAGE_KEY.StaysMany,
+};
+export const ROUNDS: CountedWord = {
+  one: MESSAGE_KEY.RoundsOne,
+  few: MESSAGE_KEY.RoundsFew,
+  many: MESSAGE_KEY.RoundsMany,
+};
+
 /** 2–4, 22–24, …, but not 12–14: the same in Russian and Polish. */
 const isFew = (count: number): boolean => {
   const units = count % 10;

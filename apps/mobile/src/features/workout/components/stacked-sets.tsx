@@ -1,14 +1,13 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID, type WorkoutSet } from '@tally/shared/model';
-import { isDone } from '@tally/shared/workout';
 import type { ReactNode } from 'react';
 
 import { PART_TEST_ID, TapArea, touchGrowth } from '@/components/ui';
-import { type SetFieldLook, useSetTitle } from '@/features/exercise';
-import { useLocale, useMessages } from '@/lib/i18n/use-messages';
+import type { SetFieldLook } from '@/features/exercise';
+import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { setText } from '../lib/set-text';
+import { useSetsSaid } from '../hooks/use-sets-said';
 import { SetPages } from './set-pages';
 import { SetsLine } from './sets-line';
 
@@ -18,6 +17,8 @@ type Props = {
   readonly at: number;
   readonly looks: readonly SetFieldLook[];
   readonly onSpread: () => void;
+  /** The empty end of what they are in, under them. */
+  readonly roomUnder: number;
   /** The open set. */
   readonly children: ReactNode;
 };
@@ -26,17 +27,13 @@ type Props = {
  * The open set as the top page of a stack: the edges of the others around it, and all of them in one line.
  * A tap on the edges or on the line spreads them out.
  */
-export const StackedSets = ({ sets, at, looks, onSpread, children }: Props) => {
+export const StackedSets = ({ sets, at, looks, onSpread, roomUnder, children }: Props) => {
   const t = useMessages();
-  const locale = useLocale();
-  const titleOf = useSetTitle();
+  const said = useSetsSaid();
   const { layout, touch } = useTheme().theme;
   const { iconButton, dragHandle, setList, workout } = layout;
   const { pages, line, open } = workout;
   const all = t(MESSAGE_KEY.SetsAll);
-  const said = sets
-    .map((set, index) => `${titleOf(index, isDone(set))}: ${setText(looks, set, locale)}`)
-    .join('; ');
   const { outside, vertical } = setList.open;
   // They come right out of the open set: its margin goes to the far side of them. Each says its place
   // over or under what is beside it, so that the order of its own pages stays inside it.
@@ -71,12 +68,12 @@ export const StackedSets = ({ sets, at, looks, onSpread, children }: Props) => {
       {sets.length === 1 ? null : (
         <TapArea
           testID={PART_TEST_ID.toggle(WORKOUT_TEST_ID.Line)}
-          accessibilityLabel={`${all}: ${said}`}
+          accessibilityLabel={said(sets, looks)}
           accessibilityState={{ expanded: false }}
           onPress={onSpread}
           drawnHeight={seenOf(sets.length - 1 - at) + line.minHeight}
-          // Over it the open set takes the tap; under it is the empty end of the card.
-          room={{ top: 0, bottom: line.bottom + open.bottom }}
+          // Over it the open set takes the tap; under it is the empty end of what they are in.
+          room={{ top: 0, bottom: line.bottom + roomUnder }}
           style={[sides, { marginTop: -vertical, marginBottom: line.bottom, zIndex: -1 }]}
         >
           {at === sets.length - 1 ? null : (

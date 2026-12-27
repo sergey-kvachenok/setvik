@@ -1,5 +1,4 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
 
 import { PART_TEST_ID, TapArea, UiText } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
@@ -7,16 +6,20 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 import { FoldArrow } from './fold-arrow';
 
-type Props = { readonly onPress: () => void };
+type Props = {
+  /** Of the spread sets. */
+  readonly testID: string;
+  readonly onPress: () => void;
+};
 
 /** «Свернуть» under the spread sets. */
-export const FoldButton = ({ onPress }: Props) => {
+export const FoldButton = ({ testID, onPress }: Props) => {
   const t = useMessages();
   const { fold } = useTheme().theme.layout.workout;
   const label = t(MESSAGE_KEY.Fold);
   return (
     <TapArea
-      testID={PART_TEST_ID.toggle(WORKOUT_TEST_ID.Rows)}
+      testID={PART_TEST_ID.toggle(testID)}
       accessibilityLabel={label}
       accessibilityState={{ expanded: true }}
       onPress={onPress}

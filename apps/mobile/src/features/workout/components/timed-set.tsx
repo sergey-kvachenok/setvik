@@ -7,13 +7,7 @@ import { View } from 'react-native';
 import { NumberStepper } from '@/components/number-stepper';
 import { TallNumberStepper } from '@/components/tall-number-stepper';
 import { ActionPill, ICON } from '@/components/ui';
-import {
-  DeleteSet,
-  OpenFrame,
-  type SetFieldLook,
-  useNameInUnit,
-  useSetTitle,
-} from '@/features/exercise';
+import { DeleteSet, OpenFrame, type SetFieldLook, useNameInUnit } from '@/features/exercise';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
@@ -30,6 +24,8 @@ type Props = {
   readonly card: WorkoutExercise;
   readonly set: WorkoutSet;
   readonly index: number;
+  /** As that of CurrentSet. */
+  readonly title: string;
   /** How many sets the card has; the only one stays. */
   readonly count: number;
   readonly looks: readonly SetFieldLook[];
@@ -42,9 +38,8 @@ type Props = {
  * while it runs with «Стоп»; what the timer does at 0; and the other numbers of cardio as rows. Once done it is
  * an ordinary one (CurrentSet).
  */
-export const TimedSet = ({ card, set, index, count, looks, frame }: Props) => {
+export const TimedSet = ({ card, set, index, title, count, looks, frame }: Props) => {
   const t = useMessages();
-  const titleOf = useSetTitle();
   const nameIn = useNameInUnit();
   const { change, remove } = useSetGestures(card, set.id);
   const { start, stop } = useRunGestures(card.id, set.id);
@@ -55,7 +50,6 @@ export const TimedSet = ({ card, set, index, count, looks, frame }: Props) => {
   );
   const isInCorner = useIsDeleteInCorner();
   const { timed } = useTheme().theme.layout.workout;
-  const title = titleOf(index, false);
   const { top, right } = timed.remove;
   // It stays while the set runs: a tap then says to stop the set first.
   const deletes =

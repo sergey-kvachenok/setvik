@@ -224,6 +224,24 @@ export const MESSAGE_KEY = {
   WorkoutEditInLibrary: 'workout.editInLibrary',
   WorkoutEditInLibraryHint: 'workout.editInLibraryHint',
   WorkoutRemove: 'workout.remove',
+  // Exercises done in turns (requirements 5.6).
+  Superset: 'superset.name',
+  /** What its exercises are marked with, in their order, letter by letter. */
+  SupersetLetters: 'superset.letters',
+  SupersetRoundsLeft: 'superset.roundsLeft',
+  StaysOne: 'plural.stays.one',
+  StaysFew: 'plural.stays.few',
+  StaysMany: 'plural.stays.many',
+  RoundsOne: 'plural.rounds.one',
+  RoundsFew: 'plural.rounds.few',
+  RoundsMany: 'plural.rounds.many',
+  SupersetWith: 'superset.with',
+  SupersetWithTitle: 'superset.withTitle',
+  SupersetHint: 'superset.hint',
+  SupersetMember: 'superset.member',
+  SupersetFromLibrary: 'superset.fromLibrary',
+  SupersetLeave: 'superset.leave',
+  WorkoutRestAfterRound: 'workout.restAfterRound',
   // A day of the calendar in a line (requirements 7 «Год»).
   DayOfThisYear: 'day.ofThisYear',
   DayOfYear: 'day.ofYear',
@@ -319,6 +337,7 @@ export const MESSAGE_KEY = {
   ToastWorkoutReplaced: 'toast.workoutReplaced',
   /** Two or more exercises are done in turns now. */
   ToastSuperset: 'toast.superset',
+  ToastSupersetLeft: 'toast.supersetLeft',
   ToastSetSaved: 'toast.setSaved',
   ToastSetDeleted: 'toast.setDeleted',
   ToastSetTooShort: 'toast.setTooShort',

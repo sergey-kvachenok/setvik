@@ -8,7 +8,16 @@ import {
 import { dayMessage } from './day-messages';
 import type { MessageRef } from './format';
 import { MESSAGE_KEY, type MessageKey } from './keys';
-import { DID, KEPT_DONE_SETS, NOT_DONE, OF_SETS, WITH_DONE_SETS, WORKOUTS } from './plural';
+import {
+  DID,
+  KEPT_DONE_SETS,
+  NOT_DONE,
+  OF_SETS,
+  ROUNDS,
+  STAYS,
+  WITH_DONE_SETS,
+  WORKOUTS,
+} from './plural';
 
 /** What a time in the history is called where the numbers may be taken from it. */
 const NUMBERS_FROM_TEXT: Readonly<Record<NumbersFrom, MessageKey>> = {
@@ -80,6 +89,32 @@ export const supersetMessage = (names: readonly string[]): MessageRef => ({
   params: { names: names.join(' + ') },
 });
 
+/** «остался 1 круг», «осталось 3 круга»; null: every set of the superset is done. */
+export const roundsLeftMessage = (rounds: number): MessageRef | null =>
+  rounds === 0
+    ? null
+    : {
+        key: MESSAGE_KEY.SupersetRoundsLeft,
+        params: {
+          stays: { count: rounds, word: STAYS },
+          count: rounds,
+          rounds: { count: rounds, word: ROUNDS },
+        },
+      };
+
+/**
+ * What an exercise of a superset is marked with, by its place there: a letter of MESSAGE_KEY.SupersetLetters
+ * in the language of the app. After the last of them its number, so that no two are marked alike.
+ */
+export const supersetLetter = (letters: string, place: number): string =>
+  Array.from(letters)[place] ?? String(place + 1);
+
+/** «Подходы пойдут по очереди: А1, Б1, А2, Б2…». */
+export const supersetHintMessage = (letters: string): MessageRef => ({
+  key: MESSAGE_KEY.SupersetHint,
+  params: { first: supersetLetter(letters, 0), second: supersetLetter(letters, 1) },
+});
+
 /** The reminder of a begun exercise: «Приседания со штангой · сделан 1 из 5 подходов.» */
 export const begunMessage = (name: string, progress: SetsProgress): MessageRef => ({
   key: MESSAGE_KEY.WorkoutBegun,
@@ -118,6 +153,10 @@ export const restMessage = (name: string): MessageRef => ({
   key: MESSAGE_KEY.WorkoutRestOf,
   params: { rest: { key: MESSAGE_KEY.Rest }, name },
 });
+
+/** What the rest that runs is called where it is counted: of a superset it is the one after a round. */
+export const runningRestMessage = (name: string, isAfterRound: boolean): MessageRef =>
+  isAfterRound ? { key: MESSAGE_KEY.WorkoutRestAfterRound } : restMessage(name);
 
 /** Why a set of another exercise cannot be done now, and what the button of the rest is called. */
 export const lockedMessage = (restingName: string): MessageRef => ({

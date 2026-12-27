@@ -4,10 +4,12 @@ import { View } from 'react-native';
 
 import { ICON, NoteBox, OutlinedButton, Sheet, UiText } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
+import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useCard, useCardName, useCardNote } from '../hooks/use-card';
 import { useMenuGestures } from '../hooks/use-menu-gestures';
+import { readSuperset } from '../lib/read-workout';
 import { NumberChoice } from './number-choice';
 
 type Props = {
@@ -15,18 +17,22 @@ type Props = {
   readonly onClose: () => void;
   /** «Заменить упражнение»: the sheet of the library comes in the place of this one. */
   readonly onReplace: (cardId: string) => void;
+  /** «Суперсет с…»: the exercises it may be done in turns with, in the place of this one. */
+  readonly onSuperset: (cardId: string) => void;
 };
 
 const Menu = ({
   card,
   onClose,
   onReplace,
+  onSuperset,
 }: Omit<Props, 'cardId'> & { readonly card: WorkoutExercise }) => {
   const t = useMessages();
   const { menu } = useTheme().theme.layout.workout;
   const name = useCardName(card.id);
   const note = useCardNote(card.id);
-  const { take, editInLibrary, remove } = useMenuGestures(card, onClose);
+  const { take, editInLibrary, leave, remove } = useMenuGestures(card, onClose);
+  const isInSuperset = useAppStore((state) => readSuperset(state, card.id).length > 0);
   return (
     <Sheet testID={WORKOUT_TEST_ID.MenuSheet} closeLabel={t(MESSAGE_KEY.Close)} onClose={onClose}>
       <UiText size="sheetTitle" weight="heading" heading>
@@ -39,6 +45,22 @@ const Menu = ({
       )}
       <NumberChoice card={card} onTake={take} />
       <View style={{ gap: menu.actions.gap }}>
+        <OutlinedButton
+          testID={WORKOUT_TEST_ID.SupersetWith}
+          label={t(MESSAGE_KEY.SupersetWith)}
+          icon={ICON.Link}
+          onPress={() => {
+            onSuperset(card.id);
+          }}
+        />
+        {isInSuperset ? (
+          <OutlinedButton
+            testID={WORKOUT_TEST_ID.SupersetLeave}
+            label={t(MESSAGE_KEY.SupersetLeave)}
+            icon={ICON.Unlink}
+            onPress={leave}
+          />
+        ) : null}
         <OutlinedButton
           testID={WORKOUT_TEST_ID.Replace}
           label={t(MESSAGE_KEY.WorkoutReplace)}

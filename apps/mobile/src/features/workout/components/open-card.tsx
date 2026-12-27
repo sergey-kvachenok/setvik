@@ -1,4 +1,3 @@
-import { hasTime, isOnlySet } from '@tally/shared/exercise';
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import {
   exerciseKeyOf,
@@ -6,11 +5,11 @@ import {
   type WorkoutExercise,
   type WorkoutSet,
 } from '@tally/shared/model';
-import { isDone, isSetHeldUp, isSetLocked, unitsOfCard } from '@tally/shared/workout';
+import { isDone, unitsOfCard } from '@tally/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 
-import { DragHandle, ICON, IconButton, UiText } from '@/components/ui';
+import { DragHandle } from '@/components/ui';
 import { AddSetButton, SetList, useSetLooks } from '@/features/exercise';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { readLastTime } from '@/lib/store/history-reader';
@@ -19,22 +18,25 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 import { useOpenPage } from '../hooks/use-open-page';
 import { useStackGestures } from '../hooks/use-stack-gestures';
-import { selectIsLocked, selectRunningSet } from '../lib/read-workout';
-import { CurrentSet } from './current-set';
+import { selectIsLocked } from '../lib/read-workout';
 import { FoldButton } from './fold-button';
 import { LastTime } from './last-time';
-import { LockedNote } from './locked-note';
-import { LockedSetNote } from './locked-set-note';
-import { SetDots } from './set-dots';
+import { LetterBox } from './letter-box';
+import { OpenCardTitle } from './open-card-title';
+import { OpenPage } from './open-page';
 import { StackedSets } from './stacked-sets';
-import { TimedSet } from './timed-set';
 
 type Props = {
-  /** Its place in the workout, for the testID of its handle. */
+  /** Its place in the workout, for its testIDs. */
   readonly place: number;
   readonly name: string;
   readonly card: WorkoutExercise;
   readonly sets: readonly WorkoutSet[];
+  /**
+   * One of a superset: its letter, and whether it is the open exercise. The others that are spread show their
+   * sets as rows, and none of them open. Without it the exercise stands alone.
+   */
+  readonly member?: { readonly letter: string; readonly isOpen: boolean };
   /** The exercise whose timer runs; null: none does. */
   readonly timedId: string | null;
   readonly onOpenCard: (id: string) => void;
@@ -44,8 +46,8 @@ type Props = {
 };
 
 /**
- * The open exercise (requirements 5.2): its open set as the top page of a stack, or spread out, a row per
- * set in the list the form of an exercise has. Once every set is done it is spread, until one of them is
+ * An exercise with its sets (requirements 5.2): its open set as the top page of a stack, or spread out, a row
+ * per set in the list the form of an exercise has. Once every set is done it is spread, until one of them is
  * opened.
  */
 export const OpenCard = ({
@@ -53,109 +55,80 @@ export const OpenCard = ({
   name,
   card,
   sets,
+  member,
   timedId,
   onOpenCard,
   onMenu,
   frame,
 }: Props) => {
   const t = useMessages();
-  const { title, top, side, bottom } = useTheme().theme.layout.workout.open;
+  const { open, superset } = useTheme().theme.layout.workout;
   const looks = useSetLooks(card, unitsOfCard(card));
   // As the card opens, so that spreading its sets out reads nothing; it is known when the exercise just entered.
   const last = readLastTime(exerciseKeyOf(card) ?? '', card);
+  const isOpen = member?.isOpen ?? true;
   const { setId, isSpread } = useOpenPage(card.workoutId, card.id);
   const { spread, fold, openAt, add } = useStackGestures(card);
-  const running = useAppStore(selectRunningSet);
   const isLocked = useAppStore((state) => selectIsLocked(state, card.id));
-  const at = sets.findIndex(({ id }) => id === setId);
+  const at = isOpen ? sets.findIndex(({ id }) => id === setId) : -1;
   const set = sets[at];
-  const runningAt = sets.findIndex(({ id }) => id === running?.id);
-  const isReadOnly = isLocked || (set !== undefined && isSetLocked(set, running));
-  // One of the same superset may be prepared while another one runs, and done once that is over.
-  const isWaiting =
-    isReadOnly || (set !== undefined && !isDone(set) && isSetHeldUp(set.id, running?.id ?? null));
-  const waitingNote =
-    !isWaiting || timedId === null ? null : timedId !== card.id ? (
-      <LockedNote timedId={timedId} isSet={running !== undefined} onOpen={onOpenCard} />
-    ) : (
-      <LockedSetNote
-        number={runningAt + 1}
-        onOpen={() => {
-          openAt(runningAt);
-        }}
-      />
-    );
   const page =
-    set === undefined ? null : hasTime(card) && !isDone(set) && waitingNote === null ? (
-      <TimedSet
-        key={set.id}
+    set === undefined ? null : (
+      <OpenPage
         card={card}
+        sets={sets}
         set={set}
-        index={at}
-        count={sets.length}
+        at={at}
         looks={looks}
-        frame={frame}
-      />
-    ) : (
-      // Another set is another gesture: nothing typed or held goes over to it.
-      <CurrentSet
-        key={set.id}
-        card={card}
-        set={set}
-        index={at}
-        looks={looks}
-        isOnly={isOnlySet(sets)}
-        waitingNote={waitingNote}
-        isReadOnly={isReadOnly}
+        isInSuperset={member !== undefined}
+        timedId={timedId}
         onOpenCard={onOpenCard}
+        onOpenSet={openAt}
         frame={frame}
       />
     );
+  // More than one exercise of a superset may be spread, and only one is open.
+  const testIdOf = (part: string) => (isOpen ? part : WORKOUT_TEST_ID.within(place, part));
+  const rows = testIdOf(WORKOUT_TEST_ID.Rows);
+  const { top, right, bottom, left } =
+    member === undefined ? { ...open, left: open.side, right: open.side } : superset.body;
   return (
     <View
       style={{
         paddingTop: top,
-        paddingHorizontal: side,
+        paddingRight: right,
         paddingBottom: bottom,
+        paddingLeft: left,
         // Without it a phone draws the sheets under the ground of the card: there a view with a ground
         // does not keep the order of its children to itself. The web does, so only a phone shows it.
         isolation: 'isolate',
       }}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: title.gap,
-          minHeight: title.top + title.minHeight + title.bottom,
-          paddingTop: title.top,
-          paddingBottom: title.bottom,
-          paddingLeft: title.left,
+      <OpenCardTitle
+        lead={
+          member === undefined ? (
+            <DragHandle
+              testID={WORKOUT_TEST_ID.handle(place)}
+              label={t(MESSAGE_KEY.Drag)}
+              gap={open.title.gap}
+            />
+          ) : (
+            <LetterBox letter={member.letter} />
+          )
+        }
+        name={name}
+        sets={sets}
+        areDotsUnder={member !== undefined}
+        testIdOf={testIdOf}
+        onMenu={() => {
+          onMenu(card.id);
         }}
-      >
-        <DragHandle
-          testID={WORKOUT_TEST_ID.handle(place)}
-          label={t(MESSAGE_KEY.Drag)}
-          gap={title.gap}
-        />
-        <UiText size="openCard" weight="heading" heading style={{ flex: 1, minWidth: 0 }}>
-          {name}
-        </UiText>
-        <SetDots sets={sets} />
-        <IconButton
-          testID={WORKOUT_TEST_ID.Menu}
-          icon={ICON.More}
-          label={t(MESSAGE_KEY.MenuOpen)}
-          onPress={() => {
-            onMenu(card.id);
-          }}
-        />
-      </View>
-      {isSpread ? (
+      />
+      {isSpread || !isOpen ? (
         <>
           {last === null ? null : <LastTime card={card} last={last} looks={looks} />}
           <SetList
-            testID={WORKOUT_TEST_ID.Rows}
+            testID={rows}
             sets={sets}
             looks={looks}
             open={at}
@@ -164,13 +137,11 @@ export const OpenCard = ({
           >
             {page}
           </SetList>
-          {isLocked ? null : (
-            <AddSetButton testID={WORKOUT_TEST_ID.Rows} sets={sets} open={at} onPress={add} />
-          )}
-          {page === null ? null : <FoldButton onPress={fold} />}
+          {isLocked ? null : <AddSetButton testID={rows} sets={sets} open={at} onPress={add} />}
+          {page === null && isOpen ? null : <FoldButton testID={rows} onPress={fold} />}
         </>
       ) : (
-        <StackedSets sets={sets} at={at} looks={looks} onSpread={spread}>
+        <StackedSets sets={sets} at={at} looks={looks} onSpread={spread} roomUnder={bottom}>
           {page}
         </StackedSets>
       )}

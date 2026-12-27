@@ -2,7 +2,7 @@ import { useCallback, useContext } from 'react';
 
 import { OneAtATimeContext, takeFocusedField } from '@/components/ui';
 
-import { openOtherCard } from './open-other-card';
+import { openExercise } from './open-other-card';
 
 /** The tap that opens an exercise of the workout: what is being typed is taken first. */
 export const useOpenCard = (workoutId: string): ((id: string) => void) => {
@@ -10,7 +10,7 @@ export const useOpenCard = (workoutId: string): ((id: string) => void) => {
   return useCallback(
     (id) => {
       oneAtATime(() => {
-        if (takeFocusedField()) openOtherCard(workoutId, id);
+        if (takeFocusedField()) openExercise(workoutId, id);
       });
     },
     [oneAtATime, workoutId],

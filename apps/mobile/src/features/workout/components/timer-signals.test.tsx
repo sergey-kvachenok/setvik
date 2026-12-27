@@ -20,7 +20,7 @@ import { failingDb } from '@/lib/db/testing/failing-db';
 import type { FollowedTimer, TimerSignal } from '@/lib/timer-signal/timer-signal';
 import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { mount, type Mounted } from '@/testing/render-harness';
-import { seedCard, seedTimedCard, setId } from '@/testing/workout-cards';
+import { seedCard, seedSuperset, seedTimedCard, setId } from '@/testing/workout-cards';
 
 import { TimerSignals } from './timer-signals';
 
@@ -163,6 +163,20 @@ describe('the phone is told of the rest', () => {
       { lines: [{ text: 'Rest · Squat' }, { text: 'Rest is over' }], channelName: 'Timer' },
     ]);
     expect(toldBy(settings({ timerSignal: 'sound' }))).toMatchObject([{ withSound: true }]);
+  });
+
+  it('of a superset after a round only, and by the name of the exercise once it stands alone', () => {
+    const ids = app.rows(TABLE_NAME.WorkoutExercises).map(({ id }) => id);
+    seedSuperset(app, ids);
+    launch();
+    expect(toldBy(complete(FIRST, 0))).toEqual([]);
+    expect(toldBy(complete(setId(1, 0), 10))).toMatchObject([
+      { lines: [{ text: 'Отдых после круга', zeroAt: ms(100) }, { text: 'Отдых окончен' }] },
+    ]);
+    const leave = { kind: COMMAND_KIND.LeaveSuperset, payload: { id: ids[0] ?? '' } } as const;
+    expect(toldBy(leave)).toMatchObject([
+      { lines: [{ text: 'Отдых · Становая тяга', zeroAt: ms(100) }, { text: 'Отдых окончен' }] },
+    ]);
   });
 
   it('by no gesture that rolled back', () => {

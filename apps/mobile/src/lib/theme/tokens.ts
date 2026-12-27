@@ -138,6 +138,11 @@ export const TYPE_SCALE = {
   lettersChoice: { size: 12, line: 1.25, tracking: 0 },
   lettersTile: { size: 17, line: 1.25, tracking: 0 },
   lettersHead: { size: 20, line: 1.25, tracking: 0 },
+  /** «СУПЕРСЕТ», how many rounds are left of it, and what a held exercise would become. */
+  superset: { size: 12, line: 1.3, tracking: 0 },
+  supersetName: { size: 12, line: 1.3, tracking: 0.08 },
+  /** Of an exercise in it. */
+  supersetLetter: { size: 13, line: 1.25, tracking: 0 },
 } as const satisfies Readonly<Record<string, TextStyleToken>>;
 /** Fixed sizes of layout pieces (dp), measured on the prototype. */
 export const LAYOUT = {
@@ -349,7 +354,7 @@ export const LAYOUT = {
       top: 2,
       side: 14,
       bottom: 14,
-      title: { top: 10, bottom: 4, left: 2, gap: 8, minHeight: 44 },
+      title: { top: 10, bottom: 4, left: 2, gap: 8, minHeight: 44, dotsTop: 5 },
     },
     /** «Прошлый раз» between the title and the spread sets. */
     lastTime: { side: 2, bottom: 8, gap: 6 },
@@ -408,8 +413,22 @@ export const LAYOUT = {
       numbers: { top: 12, titleBottom: 8, gap: 6, hintBottom: 14 },
       actions: { gap: 10, hintBottom: 14 },
     },
-    /** The edge of the exercise whose timer runs. */
-    timerEdge: 3,
+    /** The lime edge at the left: of the exercise whose timer runs, and of a superset. */
+    edge: { timer: 3, superset: 7 },
+    /**
+     * Exercises done in turns, in one card. `line`: one that is not open, as a row; `body`: one with its sets.
+     * The prototype has 6 under a body: with 8 the line of its sets has the least touch zone.
+     */
+    superset: {
+      head: { top: 8, right: 12, bottom: 2, left: 16, gap: 8 },
+      line: { minHeight: 50, vertical: 4, right: 14, left: 18, gap: 10 },
+      body: { top: 0, right: 14, bottom: 8, left: 20 },
+      letter: { side: 26, radius: 8 },
+      /** «Суперсет с…»: under its hint, and over «+ Из библиотеки». */
+      sheet: { hintBottom: 14, libraryTop: 6 },
+    },
+    /** What stands around the exercise that a held one is joined with, and its name over the border. */
+    dropTarget: { border: 3, away: 3, label: { top: 12, right: 12, vertical: 2, side: 10 } },
     /** The bar of the rest under what scrolls; `shares` are of the widths of its three buttons. */
     rest: {
       top: 10,

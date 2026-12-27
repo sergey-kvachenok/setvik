@@ -17,6 +17,7 @@ import { timerSignal } from '@/lib/timer-signal/timer-signal-module';
 import {
   readTimerPlan,
   selectCountOfTimed,
+  selectIsTimedInSuperset,
   selectTimedId,
   selectZeroAt,
 } from '../lib/read-workout';
@@ -63,11 +64,12 @@ const useWords = () => {
   const format = useFormatMessage();
   const name = useCardName(useAppStore(selectTimedId) ?? '');
   const count = useAppStore(selectCountOfTimed);
+  const isAfterRound = useAppStore(selectIsTimedInSuperset);
   const withSound = isBySound(useAppStore(selectSettings)?.timerSignal);
   const channelName = t(MESSAGE_KEY.TimerChannel);
   return useMemo(
-    () => ({ texts: { format, name, count }, withSound, channelName }),
-    [format, name, count, withSound, channelName],
+    () => ({ texts: { format, name, count, isAfterRound }, withSound, channelName }),
+    [format, name, count, isAfterRound, withSound, channelName],
   );
 };
 

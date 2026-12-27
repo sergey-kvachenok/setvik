@@ -6,12 +6,14 @@ import { OneAtATimeContext, takeFocusedField } from '@/components/ui';
 import { readAppState } from '@/lib/store/use-app-store';
 
 import { readSets, readSetToDo } from '../lib/read-workout';
+import { openOtherCard } from './open-other-card';
 import { useCardGesture } from './use-card-gesture';
 import { openSet, readWorkoutUi, spreadCard } from './workout-ui-store';
 
 /**
  * What the user does to the pages of an open card. What is being typed is taken first, and a refused
- * text keeps the page; other things come under the finger, so a second fast tap is not for them.
+ * text keeps the page; other things come under the finger, so a second fast tap is not for them. A set that
+ * is opened or added opens its exercise too: in a superset the spread one is not always the open one.
  */
 export const useStackGestures = ({
   id: cardId,
@@ -51,11 +53,12 @@ export const useStackGestures = ({
       turnPage(() => {
         const set = readAppState((state) => readSets(state, cardId)[index]);
         if (set === undefined) return;
+        openOtherCard(workoutId, cardId);
         openSet({ cardId, setId: set.id });
         spreadCard(cardId, false);
       });
     },
-    [cardId, turnPage],
+    [cardId, turnPage, workoutId],
   );
   const add = useCallback(() => {
     turnPage(() => {
@@ -70,9 +73,10 @@ export const useStackGestures = ({
         },
       });
       if (!isAdded) return;
+      openOtherCard(workoutId, cardId);
       openSet({ cardId, setId: waiting ?? added });
       spreadCard(cardId, true);
     });
-  }, [cardId, gesture, setToDo, turnPage]);
+  }, [cardId, gesture, setToDo, turnPage, workoutId]);
   return { spread, fold, openAt, add };
 };
