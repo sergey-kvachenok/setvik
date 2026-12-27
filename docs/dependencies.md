@@ -84,6 +84,17 @@ date.
 | `zod`                               | Boundary schemas: commands, rows, env; types via z.infer                                                                                                                               | MIT        | 4.6.7 (2026-10-12)   | 2026-12-06 |
 | `zustand`                           | The store screens read (projection of SQLite, toast); written only by dispatch and the start                                                                                           | MIT        | 5.1.0 (2026-11-06)   | 2026-12-06 |
 
+## Gradle dependencies of our own modules
+
+What a `build.gradle` in `apps/mobile/modules` names has a row here, written and checked by hand, once a
+quarter too: `pnpm deps:check` reads the `package.json` files and the vulnerability scan `pnpm-lock.yaml`, so
+neither sees it. The version is the one that Expo brings, which its own `build.gradle` names; it moves with the
+SDK of Expo and not by its latest release. What the packages of npm bring for Gradle comes with their rows.
+
+| Dependency               | Why                                                                                                                          | License    | Version                                                       | Latest release      | Checked    |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------- | ------------------- | ---------- |
+| `androidx.core:core-ktx` | `timer-signal`: one call for every supported version of Android for the notification, the service and the data of its intent | Apache-2.0 | that of `node_modules/expo-modules-core/android/build.gradle` | 1.20.0 (2026-12-16) | 2026-12-27 |
+
 ## Vendored assets (not npm dependencies)
 
 | Asset                                        | Where                                                       | Why                                                                                                                                        | License                                                                      |
