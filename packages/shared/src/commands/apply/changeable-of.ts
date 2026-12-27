@@ -9,9 +9,10 @@ import type { Found } from './apply-result';
 import type { ReadModel } from './read-model';
 import { refuse } from './row-change-builders';
 import { runningWorkoutOf } from './running-workout-of';
-import { refusedByOtherCard, refusedByOtherSet } from './timer-changes';
+import { refusedByOtherCard, refusedByOtherSet, refusedWhileOtherRuns } from './timer-changes';
 
-// What of the running workout a gesture may change: while a timer runs, nothing but what it is of.
+// What of the running workout a gesture may change: while a timer runs, nothing but the exercise it is of and
+// those of its superset.
 
 /** A card that stands in the running workout; one that was taken out of it is as good as gone. */
 export const standingCardOf = (
@@ -30,7 +31,7 @@ export const changeableCardOf = (
   id: string,
 ): Found<{ readonly card: WorkoutExercise }> => {
   const found = standingCardOf(model, id);
-  return found.ok ? (refusedByOtherCard(model, id) ?? found) : found;
+  return found.ok ? (refusedByOtherCard(model, found.card) ?? found) : found;
 };
 
 export type SetOfCard = { readonly set: WorkoutSet; readonly card: WorkoutExercise };
@@ -41,5 +42,11 @@ export const changeableSetOf = (model: ReadModel, id: string): Found<SetOfCard> 
   if (set === null) return refuse(REFUSAL_REASON.WorkoutSetNotFound);
   const found = changeableCardOf(model, set.workoutExerciseId);
   if (!found.ok) return found;
-  return refusedByOtherSet(model, id) ?? { ok: true, set, card: found.card };
+  return refusedByOtherSet(model, set) ?? { ok: true, set, card: found.card };
+};
+
+/** One that may be done or started now. */
+export const doableSetOf = (model: ReadModel, id: string): Found<SetOfCard> => {
+  const found = changeableSetOf(model, id);
+  return found.ok ? (refusedWhileOtherRuns(model, id) ?? found) : found;
 };

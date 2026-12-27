@@ -6,7 +6,7 @@ import {
   type WorkoutExercise,
   type WorkoutSet,
 } from '@tally/shared/model';
-import { isCardLocked, isDone, isSetLocked, unitsOfCard } from '@tally/shared/workout';
+import { isDone, isSetHeldUp, isSetLocked, unitsOfCard } from '@tally/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 
@@ -19,7 +19,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 import { useOpenPage } from '../hooks/use-open-page';
 import { useStackGestures } from '../hooks/use-stack-gestures';
-import { selectRunningSetId } from '../lib/read-workout';
+import { selectIsLocked, selectRunningSet } from '../lib/read-workout';
 import { CurrentSet } from './current-set';
 import { FoldButton } from './fold-button';
 import { LastTime } from './last-time';
@@ -65,24 +65,28 @@ export const OpenCard = ({
   const last = readLastTime(exerciseKeyOf(card) ?? '', card);
   const { setId, isSpread } = useOpenPage(card.workoutId, card.id);
   const { spread, fold, openAt, add } = useStackGestures(card);
-  const runningSetId = useAppStore(selectRunningSetId);
-  const isLocked = isCardLocked(card.id, timedId);
+  const running = useAppStore(selectRunningSet);
+  const isLocked = useAppStore((state) => selectIsLocked(state, card.id));
   const at = sets.findIndex(({ id }) => id === setId);
   const set = sets[at];
-  const runningAt = sets.findIndex(({ id }) => id === runningSetId);
-  const lockedNote =
-    timedId !== null && isLocked ? (
-      <LockedNote timedId={timedId} isSet={runningSetId !== null} onOpen={onOpenCard} />
-    ) : setId !== null && isSetLocked(setId, runningSetId) ? (
+  const runningAt = sets.findIndex(({ id }) => id === running?.id);
+  const isReadOnly = isLocked || (set !== undefined && isSetLocked(set, running));
+  // One of the same superset may be prepared while another one runs, and done once that is over.
+  const isWaiting =
+    isReadOnly || (set !== undefined && !isDone(set) && isSetHeldUp(set.id, running?.id ?? null));
+  const waitingNote =
+    !isWaiting || timedId === null ? null : timedId !== card.id ? (
+      <LockedNote timedId={timedId} isSet={running !== undefined} onOpen={onOpenCard} />
+    ) : (
       <LockedSetNote
         number={runningAt + 1}
         onOpen={() => {
           openAt(runningAt);
         }}
       />
-    ) : null;
+    );
   const page =
-    set === undefined ? null : hasTime(card) && !isDone(set) && lockedNote === null ? (
+    set === undefined ? null : hasTime(card) && !isDone(set) && waitingNote === null ? (
       <TimedSet
         key={set.id}
         card={card}
@@ -101,7 +105,8 @@ export const OpenCard = ({
         index={at}
         looks={looks}
         isOnly={isOnlySet(sets)}
-        lockedNote={lockedNote}
+        waitingNote={waitingNote}
+        isReadOnly={isReadOnly}
         onOpenCard={onOpenCard}
         frame={frame}
       />

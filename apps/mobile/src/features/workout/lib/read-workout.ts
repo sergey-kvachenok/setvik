@@ -10,10 +10,14 @@ import {
 } from '@tally/shared/model';
 import {
   begunCard,
+  type Block,
+  blocksOf,
+  blockWith,
   cardOfTimer,
   doneCount,
   hasDoneSet,
   hasOtherToDo,
+  isCardLocked,
   isDone,
   nextZeroAt,
   openingCard,
@@ -44,6 +48,16 @@ export const selectCardIds = (state: AppState, workoutId: string): readonly stri
 export const selectCard = (state: AppState, id: string): WorkoutExercise | undefined =>
   state.workoutExercises[id];
 
+/** The cards themselves; a new list each time. */
+const readCards = (state: AppState, workoutId: string): readonly WorkoutExercise[] =>
+  selectCardIds(state, workoutId).flatMap((id) => selectCard(state, id) ?? []);
+
+/** The exercises a card is done in turns with, itself too (requirements 5.6); a new list each time. */
+const readBlock = (
+  state: AppState,
+  { id, workoutId }: Pick<WorkoutExercise, 'id' | 'workoutId'>,
+): Block<WorkoutExercise> => blockWith(blocksOf(readCards(state, workoutId)), id);
+
 /** The sets of a card in their order; a new list each time. */
 export const readSets = (state: AppState, cardId: string): readonly WorkoutSet[] =>
   (state.workoutSetIds[cardId] ?? NO_IDS).flatMap((id) => state.workoutSets[id] ?? []);
@@ -63,15 +77,30 @@ export const selectCanFinish = (state: AppState): boolean => hasDoneSet(allSets(
 
 /** The cards of a workout as their turns are counted; a new list each time. */
 export const readTurnCards = (state: AppState, workoutId: string): readonly TurnCard[] =>
-  selectCardIds(state, workoutId).map((id) => ({ id, sets: readSets(state, id) }));
+  readCards(state, workoutId).map(({ id, isWithPrevious }) => ({
+    id,
+    isWithPrevious,
+    sets: readSets(state, id),
+  }));
 
 /** The card whose timer runs, of its rest or of its set. */
 export const selectTimedId = ({ currentTimer, workoutSets }: AppState): string | null =>
   cardOfTimer(currentTimer, (id) => workoutSets[id]);
 
+/** Whether a card is only to be looked at while the timer runs. */
+export const selectIsLocked = (state: AppState, cardId: string): boolean => {
+  const card = selectCard(state, cardId);
+  if (card === undefined) return false;
+  return isCardLocked(readCards(state, card.workoutId), cardId, selectTimedId(state));
+};
+
 /** The set that runs. */
 export const selectRunningSetId = ({ currentTimer }: AppState): string | null =>
   runningSetIdOf(currentTimer);
+
+/** The row of it. */
+export const selectRunningSet = (state: AppState): WorkoutSet | undefined =>
+  state.workoutSets[selectRunningSetId(state) ?? ''];
 
 /** The timer of that set; null: the set does not run. */
 export const selectTimerOfSet = ({ currentTimer }: AppState, setId: string): SetTimer | null =>
@@ -85,7 +114,7 @@ export type RunningSet = {
 
 /** The set that runs with its card, for a gesture; null: none does. */
 export const readRunningSet = (state: AppState): RunningSet | null => {
-  const set = state.workoutSets[selectRunningSetId(state) ?? ''];
+  const set = selectRunningSet(state);
   const card = state.workoutExercises[set?.workoutExerciseId ?? ''];
   if (set === undefined || card === undefined) return null;
   const run = timedRunOf(state.currentTimer, set, card);
@@ -106,6 +135,7 @@ export const readRunningTimer = (state: AppState): RunningTimer | null => {
     timer,
     card,
     sets: readSets(state, card.id),
+    block: readBlock(state, card).map((one) => ({ ...one, sets: readSets(state, one.id) })),
     rules: {
       isRestOn: settings?.restTimerEnabled === true,
       hasOtherToDo: () => hasOtherToDo(allSets(state), card.id),

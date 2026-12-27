@@ -1,0 +1,47 @@
+import type { WorkoutExercise, WorkoutSet } from '../model/workout';
+import { hasSetToDo, isDone } from './card-sets';
+
+// Supersets of a workout (requirements 5.6): which of its exercises are done in turns, and what follows from
+// it. A card stores only that it goes with the one before it; everything else is counted here. The rules of an
+// exercise that stands alone are those of a block of one.
+
+type Marked = Pick<WorkoutExercise, 'isWithPrevious'>;
+type WithId = { readonly id: string };
+type WithSets = { readonly sets: readonly Pick<WorkoutSet, 'doneAt'>[] };
+
+/** The exercises done in turns, in the order of a round; one that stands alone is a block of its own. */
+export type Block<C> = readonly C[];
+
+/** The cards that stand in a workout, given in their order, as blocks. */
+export const blocksOf = <C extends Marked>(cards: readonly C[]): readonly Block<C>[] => {
+  const blocks: C[][] = [];
+  for (const card of cards) {
+    const last = blocks.at(-1);
+    if (card.isWithPrevious && last !== undefined) last.push(card);
+    else blocks.push([card]);
+  }
+  return blocks;
+};
+
+/** The block a card is in; empty when it is not among them. */
+export const blockWith = <C extends WithId>(blocks: readonly Block<C>[], id: string): Block<C> =>
+  blocks.find((block) => block.some((card) => card.id === id)) ?? [];
+
+/** One exercise is no superset. */
+export const isSuperset = (block: Block<unknown>): boolean => block.length > 1;
+
+/** How many rounds are left: the most sets to do that an exercise of the block has. */
+export const roundsLeft = (block: Block<WithSets>): number =>
+  Math.max(0, ...block.map(({ sets }) => sets.filter((set) => !isDone(set)).length));
+
+/** The block from the exercise after `id` on, and round to that one again. */
+export const roundAfter = <C extends WithId>(block: Block<C>, id: string): Block<C> => {
+  const next = block.findIndex((card) => card.id === id) + 1;
+  return [...block.slice(next), ...block.slice(0, next)];
+};
+
+/** Whether a round is over once a set of the exercise was done: none after it in the block has one to do. */
+export const isRoundOver = (block: Block<WithId & WithSets>, id: string): boolean => {
+  const at = block.findIndex((card) => card.id === id);
+  return !block.slice(at + 1).some(({ sets }) => hasSetToDo(sets));
+};

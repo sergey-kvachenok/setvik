@@ -1,10 +1,13 @@
-import type { WorkoutSet } from '../model/workout';
+import type { WorkoutExercise, WorkoutSet } from '../model/workout';
 import { isCardDone, isDone } from './card-sets';
+import { type Block, blocksOf, blockWith, roundAfter } from './superset';
 
-// Whose turn it is in a workout (requirements 5.2). The cards and their sets are in their order.
+// Whose turn it is in a workout (requirements 5.2, 5.6). The cards and their sets are in their order.
 
 type TurnSet = Pick<WorkoutSet, 'id' | 'doneAt'>;
-export type TurnCard = { readonly id: string; readonly sets: readonly TurnSet[] };
+export type TurnCard = Pick<WorkoutExercise, 'id' | 'isWithPrevious'> & {
+  readonly sets: readonly TurnSet[];
+};
 export type Turn = { readonly cardId: string; readonly setId: string };
 
 /** The set done last, and of two done at one time the later in the order; null: none is done. */
@@ -32,27 +35,64 @@ export const openingSet = (cards: readonly TurnCard[], cardId: string): string |
   return [...sets.slice(after), ...sets.slice(0, after)].find((set) => !isDone(set))?.id ?? null;
 };
 
-/** The turn after a set of the card was done: in that card, then in those after it, then in those before it. */
-export const nextTurn = (cards: readonly TurnCard[], cardId: string): Turn | null => {
-  const at = cards.findIndex(({ id }) => id === cardId);
-  for (const { id } of [...cards.slice(at), ...cards.slice(0, at)]) {
-    const setId = openingSet(cards, id);
-    if (setId !== null) return { cardId: id, setId };
+/** The first of `asked`, in their order, that has a set to do. */
+const firstTurn = (cards: readonly TurnCard[], asked: readonly TurnCard[]): Turn | null => {
+  for (const { id: cardId } of asked) {
+    const setId = openingSet(cards, cardId);
+    if (setId !== null) return { cardId, setId };
   }
   return null;
 };
 
+/** A block as its turns come now: after the exercise done last in it, and in a new one from the first. */
+const inTurn = (block: Block<TurnCard>): Block<TurnCard> => {
+  const last = doneLast(block);
+  return last === null ? block : roundAfter(block, last.cardId);
+};
+
+/** The blocks after one, and then those before it. */
+const blocksAfter = (
+  blocks: readonly Block<TurnCard>[],
+  own: Block<TurnCard>,
+): readonly Block<TurnCard>[] => {
+  const at = blocks.indexOf(own);
+  return [...blocks.slice(at + 1), ...blocks.slice(0, Math.max(at, 0))];
+};
+
+/** The turn after a set of the card was done: in its block, then in the blocks after it, then in those before it. */
+export const nextTurn = (cards: readonly TurnCard[], cardId: string): Turn | null => {
+  const blocks = blocksOf(cards);
+  const own = blockWith(blocks, cardId);
+  const others = blocksAfter(blocks, own);
+  return firstTurn(cards, [...roundAfter(own, cardId), ...others.flatMap(inTurn)]);
+};
+
+/** Whose turn it is in the block of a card, as it opens (requirements 5.6); null: every set of it is done. */
+export const turnInBlock = (cards: readonly TurnCard[], cardId: string): Turn | null =>
+  firstTurn(cards, inTurn(blockWith(blocksOf(cards), cardId)));
+
+/** Where a superset opens that was just made: at the first in its order that has a set to do. */
+export const firstTurnInBlock = (cards: readonly TurnCard[], cardId: string): Turn | null =>
+  firstTurn(cards, blockWith(blocksOf(cards), cardId));
+
 /** Whose turn it is in a workout just opened: after the set done last, and in a new one the first. */
 export const turnNow = (cards: readonly TurnCard[]): Turn | null => {
-  const from = doneLast(cards)?.cardId ?? cards[0]?.id;
-  return from === undefined ? null : nextTurn(cards, from);
+  const last = doneLast(cards);
+  return last === null ? firstTurn(cards, cards) : nextTurn(cards, last.cardId);
 };
 
 /** The card such a workout opens at: the one whose turn it is, and with every set done the one done last. */
 export const openingCard = (cards: readonly TurnCard[]): string | null =>
   (turnNow(cards) ?? doneLast(cards))?.cardId ?? null;
 
-/** Another exercise that is begun and not finished, to be reminded of before the open one is done. */
-export const begunCard = (cards: readonly TurnCard[], openCardId: string): string | null =>
-  cards.find(({ id, sets }) => id !== openCardId && sets.some(isDone) && !isCardDone(sets))?.id ??
-  null;
+/**
+ * Another exercise that is begun and not finished, to be reminded of before the open one is done. One of the
+ * same superset waits for its turn and is none.
+ */
+export const begunCard = (cards: readonly TurnCard[], openCardId: string): string | null => {
+  const own = blockWith(blocksOf(cards), openCardId);
+  return (
+    cards.find((card) => !own.includes(card) && card.sets.some(isDone) && !isCardDone(card.sets))
+      ?.id ?? null
+  );
+};

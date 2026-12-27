@@ -8,28 +8,44 @@ import { SET_TIMER_MODE } from '../model/exercise-constants';
 import { NO_REST_BEFORE, type WorkoutExercise, type WorkoutSet } from '../model/workout';
 import { hasSetToDo, setsOnDone, withChangedSets } from './card-sets';
 import { restAfter } from './rest';
+import { type Block, isRoundOver, isSuperset } from './superset';
 import { canBeStarted, endsByTimerAt, setBegun, timedRunOf } from './timed-set';
 import { openingSet } from './turns';
 
 // How «По таймеру» goes on by itself (requirements 5.4): what follows the end of a set and of a rest. The
 // commands write one step of it, and the signals are told of all the steps to come (timer-signals.ts).
 
+/** What the end of a round asks of an exercise in it. */
+export type RoundCard = Pick<WorkoutExercise, 'id' | 'restSec'> & {
+  readonly sets: readonly Pick<WorkoutSet, 'doneAt'>[];
+};
+
 /** A card with its sets in their order. */
 export type TimedCard = {
   readonly card: WorkoutExercise;
   readonly sets: readonly WorkoutSet[];
+  /** The exercises it is done in turns with, itself too; how far it is itself is not asked of it here. */
+  readonly block: Block<RoundCard>;
 };
 
 /**
+ * Whether what is timed in the block may go on by itself: through rests only, so not while «Таймер отдыха» is
+ * off, and in a superset never (requirements 5.6), since the place is changed between its exercises.
+ */
+export const mayGoOn = (block: Block<unknown>, isRestOn: boolean): boolean =>
+  isRestOn && !isSuperset(block);
+
+/**
  * The set that begins by itself at the end of a rest of the card; null: the rest is an ordinary one, and the
- * set waits for «Старт». Asked now and not when the rest began: the mode is switched, sets come and go.
+ * set waits for «Старт», as each one of a superset does (requirements 5.6). Asked now and not when the rest
+ * began: the mode is switched, sets come and go, and so do supersets.
  */
 export const setLedTo = (
   { goesOn }: Pick<RestTimer, 'goesOn'>,
-  { card, sets }: TimedCard,
+  { card, sets, block }: TimedCard,
 ): WorkoutSet | null => {
-  if (!goesOn || card.timerMode !== SET_TIMER_MODE.Planned) return null;
-  const nextId = openingSet([{ id: card.id, sets }], card.id);
+  if (!goesOn || isSuperset(block) || card.timerMode !== SET_TIMER_MODE.Planned) return null;
+  const nextId = openingSet([{ ...card, sets }], card.id);
   return sets.find((set) => set.id === nextId && canBeStarted(set)) ?? null;
 };
 
@@ -53,20 +69,21 @@ type SetOver = { readonly setId: string; readonly doneAt: string; readonly goesO
 
 /**
  * The timer after a set that was done, which the sets say already: a rest, while «Таймер отдыха» is on and a
- * set of the workout is to be done. With a planned rest of none «По таймеру» begins the next set at once.
+ * set of the workout is to be done. In a superset it is the one of its first exercise, after a round. With a planned rest of none «По таймеру» begins the next set at once.
  */
 export const timerAfterSet = (
   { setId, doneAt, goesOn }: SetOver,
   of: TimedCard,
   rules: RestRules,
 ): CurrentTimer | null => {
-  if (!rules.isRestOn) return null;
-  const rest = restAfter(setId, doneAt, of.card.restSec);
+  const { card, block } = of;
+  if (!rules.isRestOn || !isRoundOver(block, card.id)) return null;
+  const rest = restAfter(setId, doneAt, (block[0] ?? card).restSec);
   if (rest === null) {
     const next = setLedTo({ goesOn }, of);
     return next && setInChain(next.id, doneAt);
   }
-  if (hasSetToDo(of.sets)) return { ...rest, goesOn };
+  if (hasSetToDo(of.sets)) return { ...rest, goesOn: goesOn && mayGoOn(block, rules.isRestOn) };
   return rules.hasOtherToDo() ? rest : null;
 };
 

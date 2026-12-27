@@ -6,6 +6,7 @@ import { setInChain, setLedTo } from '../../workout/timer-chain';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
 import type { Applier, ApplySuccess, Found } from './apply-result';
+import { timedCardOf } from './cards-of-workout';
 import type { ReadModel } from './read-model';
 import { applied, refuse, upsertRow } from './row-change-builders';
 import { restEndedAt } from './timer-changes';
@@ -24,7 +25,7 @@ const runningRestOf = (model: ReadModel, setId: string): Found<{ readonly rest: 
 const ledToBy = (model: ReadModel, rest: RestTimer): WorkoutSet | null => {
   const after = rest.goesOn ? model.getWorkoutSet(rest.setId) : null;
   const card = after && model.getWorkoutExercise(after.workoutExerciseId);
-  return card && setLedTo(rest, { card, sets: model.getWorkoutSets([card.id]) });
+  return card && setLedTo(rest, timedCardOf(model, card));
 };
 
 /**

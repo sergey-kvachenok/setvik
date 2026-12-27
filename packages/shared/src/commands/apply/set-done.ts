@@ -6,6 +6,7 @@ import { restBefore, restBeganAt } from '../../workout/rest';
 import { hasOtherToDo, timerAfterSet } from '../../workout/timer-chain';
 import { REFUSAL_REASON } from '../refusal';
 import type { ApplyResult } from './apply-result';
+import { timedCardOf } from './cards-of-workout';
 import type { SetOfCard } from './changeable-of';
 import type { ReadModel } from './read-model';
 import { applied, refuse, upsertRow } from './row-change-builders';
@@ -39,7 +40,7 @@ export const rowsDone = (
   setsOnDone(card, sets, set, { ...done, ...restTaken(model, done.doneAt) });
 
 /**
- * Those rows, and what begins after the set: its rest, or, without one in «По таймеру», the next set. `goesOn`:
+ * Those rows, and what begins after the set: a rest once its round is over, or, without one in «По таймеру», the next set. `goesOn`:
  * the set was ended by its timer, and that goes on by itself.
  */
 export const setDone = (
@@ -49,11 +50,12 @@ export const setDone = (
 ): ApplyResult => {
   const settings = model.getSettings();
   if (settings === null) return refuse(REFUSAL_REASON.SettingsNotFound);
-  const sets = model.getWorkoutSets([card.id]);
+  const timed = timedCardOf(model, card);
+  const { sets } = timed;
   const rows = rowsDone(model, { card, set, sets }, done);
   const next = timerAfterSet(
     { setId: set.id, doneAt: done.doneAt, goesOn },
-    { card, sets: withChangedSets(sets, rows) },
+    { ...timed, sets: withChangedSets(sets, rows) },
     {
       isRestOn: settings.restTimerEnabled,
       hasOtherToDo: () => hasOtherToDo(setsOfWorkout(model, card.workoutId), card.id),

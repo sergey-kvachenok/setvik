@@ -12,6 +12,7 @@ import { begunCard, nextTurn, openingCard, openingSet, type TurnCard, turnNow } 
 const cardsOf = (...sets: (string | null)[][]): TurnCard[] =>
   sets.map((doneAt, card) => ({
     id: `card${String(card)}`,
+    isWithPrevious: false,
     sets: doneAt.map((done, at) => ({ id: `${String(card)}.${String(at)}`, doneAt: done })),
   }));
 const D = TEST_NOW;

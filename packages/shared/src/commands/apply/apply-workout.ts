@@ -46,13 +46,12 @@ export const applyTakeWorkoutNumbers: Applier<typeof COMMAND_KIND.TakeWorkoutNum
   const found = changeableCardOf(model, id);
   if (!found.ok) return found;
   const { card } = found;
-  // The timer of another card was refused above, so a set that runs is of this one.
-  if (runningSetIdOf(model.getCurrentTimer()) !== null)
-    return refuse(REFUSAL_REASON.WorkoutSetRuns);
+  const sets = model.getWorkoutSets([id]);
+  const runningId = runningSetIdOf(model.getCurrentTimer());
+  if (sets.some((set) => set.id === runningId)) return refuse(REFUSAL_REASON.WorkoutSetRuns);
   if (!given.every((set) => isWithinBounds(card, set))) {
     return refuse(REFUSAL_REASON.ValueNotRecorded);
   }
-  const sets = model.getWorkoutSets([id]);
   const next = setsTaking(card, sets, given);
   const isThere = ({ id: setId }: WorkoutSet) => sets.some((set) => set.id === setId);
   return applied([

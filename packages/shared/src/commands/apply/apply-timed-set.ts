@@ -13,10 +13,12 @@ import {
   type TimedEnd,
   timedRunOf,
 } from '../../workout/timed-set';
+import { mayGoOn } from '../../workout/timer-chain';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
 import type { Applier, ApplyResult } from './apply-result';
-import { changeableCardOf, changeableSetOf, type SetOfCard } from './changeable-of';
+import { timedCardOf } from './cards-of-workout';
+import { changeableCardOf, changeableSetOf, doableSetOf, type SetOfCard } from './changeable-of';
 import type { ReadModel } from './read-model';
 import { applied, refuse, upsertRow } from './row-change-builders';
 import { runningSetOf } from './running-set-of';
@@ -28,7 +30,7 @@ import { currentTimerRemoved, restEndedAt } from './timer-changes';
 /** «Старт»: the preparation begins, and the rest that runs is over, exact; the set records it once it is done. */
 export const applyStartTimedSet: Applier<typeof COMMAND_KIND.StartTimedSet> = (model, command) => {
   const { id, startedAt } = command.payload;
-  const found = changeableSetOf(model, id);
+  const found = doableSetOf(model, id);
   if (!found.ok) return found;
   const { card, set } = found;
   const timer = model.getCurrentTimer();
@@ -38,9 +40,13 @@ export const applyStartTimedSet: Applier<typeof COMMAND_KIND.StartTimedSet> = (m
   if (!canBeStarted(set)) return refuse(REFUSAL_REASON.WorkoutSetIncomplete);
   const settings = model.getSettings();
   if (settings === null) return refuse(REFUSAL_REASON.SettingsNotFound);
+  const { block } = timedCardOf(model, card);
   return applied([
     ...(isRestTimer(timer) ? restEndedAt(timer, startedAt) : []),
-    upsertRow(TABLE_NAME.CurrentTimer, setStarted(id, startedAt, settings.restTimerEnabled)),
+    upsertRow(
+      TABLE_NAME.CurrentTimer,
+      setStarted(id, startedAt, mayGoOn(block, settings.restTimerEnabled)),
+    ),
   ]);
 };
 

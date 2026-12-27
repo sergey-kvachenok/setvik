@@ -25,20 +25,23 @@ type Given = {
   readonly done?: number;
   readonly isRestOn?: boolean;
   readonly hasOtherToDo?: boolean;
+  /** The exercises after it in its superset. */
+  readonly others?: TimedCard['block'];
 };
 
 /** 3 × 0:20 with a rest of 0:15, unless said otherwise. */
-const cardOf = ({ card = {}, times = [20, 20, 20], done = 0 }: Given): TimedCard => ({
-  card: makeWorkoutExercise({ type: 'time', restSec: 15, ...card }),
-  sets: times.map((timeSec, position) =>
+const cardOf = ({ card = {}, times = [20, 20, 20], done = 0, others = [] }: Given): TimedCard => {
+  const row = makeWorkoutExercise({ type: 'time', restSec: 15, ...card });
+  const sets = times.map((timeSec, position) =>
     makeWorkoutSet({
       id: testUuid(300 + position),
       position,
       timeSec,
       doneAt: position < done ? testIsoAt(position - 10) : null,
     }),
-  ),
-});
+  );
+  return { card: row, sets, block: [{ ...row, sets }, ...others] };
+};
 const rulesOf = ({ isRestOn = true, hasOtherToDo = false }: Given) => ({
   isRestOn,
   hasOtherToDo: () => hasOtherToDo,
@@ -112,6 +115,25 @@ describe('«По таймеру»', () => {
 
   it('a set without a time takes that of the one before, and goes on', () => {
     expect(signalsOf(STARTED, { times: [20, null, null] })).toEqual(CHAIN);
+  });
+});
+
+describe('in a superset', () => {
+  /** The other exercise, with a set to do or without. */
+  const other = (doneAt: string | null) => [
+    { ...makeWorkoutExercise({ id: testUuid(299), restSec: 60 }), sets: [{ doneAt }] },
+  ];
+  it('the end of a set leads to no rest while the round is not over', () => {
+    const given = { others: other(null), hasOtherToDo: true };
+    expect(signalsOf(STARTED, given)).toEqual(CHAIN.slice(0, 5));
+    expect(phasesOf(STARTED, given).at(-1)).toEqual([25, null]);
+  });
+
+  it('nothing begins by itself after a round, though a chain ran before it became one', () => {
+    const given = { others: other(TEST_NOW) };
+    expect(signalsOf(STARTED, given)).toEqual([...CHAIN.slice(0, 5), 'end 40']);
+    const rest = makeRestTimer({ setId: FIRST, restEndsAt: testIsoAt(40), goesOn: true });
+    expect(signalsOf(rest, { ...given, done: 1 })).toEqual(['end 40']);
   });
 });
 

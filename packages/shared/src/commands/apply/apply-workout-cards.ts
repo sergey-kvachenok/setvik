@@ -11,6 +11,7 @@ import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier, ApplySuccess, Found } from './apply-result';
 import { movedCards, movedSets, newCard } from './card-changes';
+import { standingIn } from './cards-of-workout';
 import { standingCardOf } from './changeable-of';
 import { libraryExerciseOf } from './library-exercise-of';
 import { newCardOf } from './new-card-of';
@@ -54,9 +55,6 @@ const leftOf = (model: ReadModel, card: StandingCard): Left => {
     }),
   };
 };
-
-const standingIn = (model: ReadModel, workoutId: string): readonly StandingCard[] =>
-  model.getWorkoutExercises(workoutId).filter(isStanding);
 
 /** «Убрать из тренировки»: a card with done sets stands nowhere until the finish, and keeps only those. */
 export const applyRemoveWorkoutExercise: Applier<typeof COMMAND_KIND.RemoveWorkoutExercise> = (
