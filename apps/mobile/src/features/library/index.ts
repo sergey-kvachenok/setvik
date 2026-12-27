@@ -18,7 +18,6 @@ export {
   groupsOf,
   type InArchive,
   type Library,
-  libraryWhere,
   listKeyIn,
   liveLists,
 } from './lib/library';

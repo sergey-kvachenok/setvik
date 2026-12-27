@@ -9,7 +9,6 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 import { TYPE_ICON } from '../constants';
 import { useLibrary } from '../hooks/use-library';
-import type { LibraryExercise } from '../lib/library';
 import { lookalikeOf } from '../lib/lookalike';
 
 type OnPick = (id: string, name: string) => void;
@@ -58,15 +57,13 @@ const FoundExercise = memo(function FoundExercise({ id, name, type, onPick }: Fo
 
 type Props = {
   readonly name: string;
-  /** Which exercises may be offered. */
-  readonly takes: (exercise: LibraryExercise) => boolean;
   /** A stable function. */
   readonly onPick: OnPick;
 };
 
 /** «Возможно, это: … ›»: the exercise of the library a new name looks like (requirements 4.6). */
-export const Lookalike = ({ name, takes, onPick }: Props) => {
-  const found = lookalikeOf((useLibrary()?.exercises ?? []).filter(takes), name);
+export const Lookalike = ({ name, onPick }: Props) => {
+  const found = lookalikeOf(useLibrary()?.exercises ?? [], name);
   return found === undefined ? null : (
     <FoundExercise id={found.id} name={found.name} type={found.type} onPick={onPick} />
   );

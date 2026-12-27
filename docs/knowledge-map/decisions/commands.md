@@ -98,15 +98,6 @@ adds its rules here.
   keeps the offered step under an own one, so an own step that is emptied returns to it.
 - **What the timer of a set does is of the card too** (requirements 5.4; owner, 27 Dec 2026):
   `ChangeWorkoutTimerMode` changes it for this workout only, and the library never follows.
-- **An exercise with a time enters a workout from step 6b**, with the timer of a set. Until then the
-  list does not offer it and the command refuses it, by one predicate (`entersWorkout`,
-  `packages/shared/src/workout/entry.ts`), which goes with that step, and with it all that only carries
-  its answer: `libraryWhere` (`apps/mobile/src/features/library/lib/library.ts`), `takes` of `ExercisePlace` (below) and of `Lookalike`
-  (`apps/mobile/src/features/library/components/lookalike.tsx`),
-  `apps/mobile/src/features/exercise/lib/offered-choices.ts` and the parameter `cardioFields` of
-  `switchType` (`packages/shared/src/exercise/exercise-form.ts`). By them the form of a new exercise
-  opened from the workout has no type and no field with a time, and «Возможно, это» names no such
-  exercise.
 - **An exercise created from a workout is created and added by one group** (`useEnterWorkout`,
   `apps/mobile/src/features/workout/hooks/use-enter-workout.ts`): `CreateExercise`, then the same
   `AddWorkoutExercise` as of one that was in the library, made from the sets just written. The requirements

@@ -192,6 +192,27 @@ describe('AddWorkoutExercise', () => {
     expect(model.rows(WorkoutSets)).toMatchObject([{ distance: 3.1, weight: null }]);
   });
 
+  it('puts exercises with a time in, with the time of each set and what their timer does', () => {
+    const plank = added(
+      add(testUuid(200), { exerciseSlug: PLANK.slug, sets: [startSet(300, { timeSec: 45 })] }),
+    ).model;
+    expect(plank.rows(WorkoutExercises)).toMatchObject([{ type: 'time', timerMode: 'planned' }]);
+    expect(plank.rows(WorkoutSets)).toMatchObject([{ timeSec: 45, reps: null, doneAt: null }]);
+    const edits = makeExerciseEdits({
+      exerciseSlug: JUMP_ROPE.slug,
+      type: null,
+      timerMode: 'until_stopped',
+    });
+    const sets = [startSet(300, { timeSec: 600, reps: 80 })];
+    const rope = added(add(testUuid(200), { exerciseSlug: JUMP_ROPE.slug, sets }), {
+      [TABLE_NAME.ExerciseEdits]: [edits],
+    }).model;
+    expect(rope.rows(WorkoutExercises)).toMatchObject([
+      { type: 'cardio', recordsTime: true, recordsReps: true, timerMode: 'until_stopped' },
+    ]);
+    expect(rope.rows(WorkoutSets)).toMatchObject([{ timeSec: 600, reps: 80 }]);
+  });
+
   it('refuses a start number out of its bounds, and leaves out one the exercise does not record', () => {
     const own = makeExercise();
     const addSet = (values: Parameters<typeof startSet>[1]) =>
@@ -292,8 +313,6 @@ describe('AddWorkoutExercise', () => {
       },
       'group_archived',
     ],
-    ['with a time', { exerciseSlug: 'plank' }, {}, 'exercise_timed'],
-    ['with a time among others', { exerciseSlug: 'jump-rope' }, {}, 'exercise_timed'],
   ])('is refused %s', (_name, card, seed, reason) => {
     const { model, result } = added(add(testUuid(200), card), seed);
     expect(result).toEqual(refused(reason));

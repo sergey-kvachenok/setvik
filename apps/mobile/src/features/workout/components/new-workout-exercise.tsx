@@ -1,5 +1,4 @@
 import { APP_ROUTES } from '@tally/shared/model';
-import { entersWorkout } from '@tally/shared/workout';
 import { useMemo } from 'react';
 
 import { type ExercisePlace, NewExercise } from '@/features/exercise';
@@ -16,7 +15,7 @@ type Props = {
 export const NewWorkoutExercise = ({ workoutId, name }: Props) => {
   const { add, create } = useEnterWorkout(workoutId);
   const place = useMemo<ExercisePlace>(
-    () => ({ path: APP_ROUTES.workout(), takes: entersWorkout, create, put: add }),
+    () => ({ path: APP_ROUTES.workout(), create, put: add }),
     [add, create],
   );
   return <NewExercise name={name} group={null} place={place} />;

@@ -163,18 +163,10 @@ export const ExerciseForm = ({ opened, inArchive }: Props) => {
               }}
               autoFocus={opened.draft.name === ''}
             />
-            {isNew ? (
-              <Lookalike name={draft.name} takes={form.offered.takes} onPick={form.pickFound} />
-            ) : null}
+            {isNew ? <Lookalike name={draft.name} onPick={form.pickFound} /> : null}
           </View>
-          <TypeSection types={form.offered.types} selected={draft.type} onChoose={chooseType} />
-          {isCardio(draft) ? (
-            <FieldsSection
-              fields={form.offered.cardioFields}
-              recorded={draft}
-              onToggle={toggleField}
-            />
-          ) : null}
+          <TypeSection selected={draft.type} onChoose={chooseType} />
+          {isCardio(draft) ? <FieldsSection recorded={draft} onToggle={toggleField} /> : null}
           <DefaultsSection form={form} fold={fold} onToggle={toggle} />
           {hasTime(draft) ? (
             <TimerSection

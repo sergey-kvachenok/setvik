@@ -239,34 +239,37 @@ describe('«Возможно, это»', () => {
     expect(message()).toBe('Добавлено: Присед');
   });
 
-  it('offers nothing of the archive, and nothing that has a time', () => {
+  it('offers what has a time too, and nothing of the archive', () => {
     openForm('Присед');
     expect(find(Lookalike)).not.toBeNull();
-    for (const name of [ARCHIVED.names.ru, HANG.name, PLANK.names.ru]) {
+    typeIn(Name, ARCHIVED.names.ru);
+    expect(find(Lookalike)).toBeNull();
+    for (const name of [HANG.name, PLANK.names.ru]) {
       typeIn(Name, name);
-      expect(find(Lookalike)).toBeNull();
+      expect(byTestId(Lookalike).getAttribute('aria-label')).toBe(`Возможно, это: ${name}`);
     }
   });
 });
 
 describe('the form', () => {
   const typeId = EXERCISE_TEST_ID.type;
-  it('has no type with a time, and cardio of it begins with the distance', () => {
+  it('has every type, and cardio of it records a distance and a time at first', () => {
     openForm('Гребля');
     expect(all(typeId('' as never)).map(({ dataset }) => dataset.testid)).toEqual(
-      [EXERCISE_TYPE.WeightReps, EXERCISE_TYPE.Bodyweight, EXERCISE_TYPE.Cardio].map(typeId),
+      Object.values(EXERCISE_TYPE).map(typeId),
     );
     tap(typeId(EXERCISE_TYPE.Cardio));
     expect(all(`${Fields}-`).map(({ dataset }) => dataset.testid)).toEqual([
       `${Fields}-${CARDIO_FIELD.Distance}`,
+      `${Fields}-${CARDIO_FIELD.Time}`,
       `${Fields}-${CARDIO_FIELD.Reps}`,
     ]);
     enter(`${OPEN}-distance-field`, '2');
     tap(Save);
     expect(created()).toMatchObject([
-      { type: 'cardio', recordsDistance: true, recordsTime: false, recordsReps: false },
+      { type: 'cardio', recordsDistance: true, recordsTime: true, recordsReps: false },
     ]);
-    expect(added()).toMatchObject([{ type: 'cardio', recordsDistance: true, recordsTime: false }]);
+    expect(added()).toMatchObject([{ type: 'cardio', recordsDistance: true, recordsTime: true }]);
   });
 
   it('follows the unit chosen in it', () => {

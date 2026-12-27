@@ -1,18 +1,12 @@
 import { newExerciseSets } from '../exercise/exercise-form';
 import { type SettingDefaults, resolveSettings, resolveSteps } from '../exercise/exercise-settings';
-import { hasTime, type Recording, recordingOf } from '../exercise/exercise-type';
+import { type Recording, recordingOf } from '../exercise/exercise-type';
 import { type ExerciseSettings, type SetValues, setValuesSchema } from '../model/exercise';
 import type { NamedExercise } from '../model/named-exercise';
 import type { CardSettings } from '../model/workout';
 import type { PastTimes } from './past-times';
 
 // How an exercise enters a workout (requirements 3.2 «С чего начинается тренировка»).
-
-/**
- * Whether an exercise can be put into a workout: one with a time comes with the timer of a set (step
- * 6b), and until then the list does not offer it and the command refuses it.
- */
-export const entersWorkout = (exercise: Recording): boolean => !hasTime(exercise);
 
 /** Whether a card is of the user's own exercise, and so goes when that one is deleted (requirements 4.7). */
 export const isCardOfOwn =

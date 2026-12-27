@@ -12,7 +12,7 @@ import {
   type WorkoutSet,
 } from '../../model/workout';
 import { setNumbersOf } from '../../workout/card-sets';
-import { cardSettingsOf, entersWorkout } from '../../workout/entry';
+import { cardSettingsOf } from '../../workout/entry';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
 import type { Applier, Found } from './apply-result';
@@ -63,7 +63,6 @@ export const applyAddWorkoutExercise: Applier<typeof COMMAND_KIND.AddWorkoutExer
   const found = openExerciseOf(model, card);
   if (!found.ok) return found;
   const { exercise } = found;
-  if (!entersWorkout(exercise)) return refuse(REFUSAL_REASON.ExerciseTimed);
   // A number of a field the exercise does not record is left out; one out of its bounds is never lost.
   if (!sets.every((set) => isWithinBounds(exercise, set))) {
     return refuse(REFUSAL_REASON.ValueNotRecorded);

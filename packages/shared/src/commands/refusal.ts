@@ -42,8 +42,6 @@ export const REFUSAL_REASON = {
   RestNotFound: 'rest_not_found',
   /** The exercise records no such number, or not in these bounds; the same of a weight step. */
   ValueNotRecorded: 'value_not_recorded',
-  /** An exercise with a time does not enter a workout yet (workout/entry.ts). */
-  ExerciseTimed: 'exercise_timed',
   /** Sets the exercise does not record, or the group of an exercise that has none. */
   InvalidPayload: 'invalid_payload',
   /** A second running workout. */
