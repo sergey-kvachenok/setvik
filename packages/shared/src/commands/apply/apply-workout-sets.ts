@@ -170,6 +170,6 @@ export const applyRestoreWorkoutSet: Applier<typeof COMMAND_KIND.RestoreWorkoutS
   return applied([
     insertRow(TABLE_NAME.WorkoutSets, set),
     ...movedSets(withRowsBack(found.sets, [set])),
-    ...restRestored(model, rest),
+    ...restRestored(model, rest, [set]),
   ]);
 };

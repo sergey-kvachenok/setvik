@@ -76,7 +76,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
     unrecorded: how long it was is not known.
   - What deletes the set takes the rest that follows it along, and the finish of the workout ends it.
     «Отменить» of the delete brings both back as if the rest had never stopped (owner, 26 Dec 2026), unless
-    a newer rest runs by then: that one stays. How each command treats it: `commands.md`, "The rest is
+    a set was done by then: a newer rest stays, and without one none runs. How each command treats it: `commands.md`, "The rest is
     begun and recorded by «Готово»".
 - **While the rest of one exercise runs, another is only looked at** (requirements 5.2
   «Пока идёт отдых»). One predicate says so to the screen and to the commands (`isLockedByRest`,

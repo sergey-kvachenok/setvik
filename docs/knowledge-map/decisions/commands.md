@@ -83,8 +83,9 @@ adds its rules here.
     the rest follows, so a late tap never reaches the rest after it. Neither has an inverse: the requirements
     give them no «Отменить».
   - The deletes that take the rest along carry its row in their inverse (`RestoreWorkoutSet`,
-    `RestoreExercise`). The restore leaves it out while another one is there, and one that ran while
-    «Таймер отдыха» is off; the rows of the workout come back all the same.
+    `RestoreExercise`). The restore leaves it out while another one is there, once a set was done
+    since the delete (a later set would record it), and one that ran while «Таймер отдыха» is off; the
+    rows of the workout come back all the same.
   - While the rest of one card runs, the commands on the sets and the weight step of another refuse
     (`refusedByRest`, `packages/shared/src/commands/apply/rest-changes.ts`), but for a restore. The
     commands that add a card or delete an own exercise do not.
