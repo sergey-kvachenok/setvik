@@ -1,10 +1,13 @@
 import { cardSettingsOf, localDayOf, restAfter } from '@tally/shared/workout';
 import {
+  EXERCISE_SETS_MAX,
   EXERCISE_TYPE,
   MS_PER_SECOND,
   namedExerciseOf,
+  REPS_MAX,
   SET_TIMER_MODE,
   TABLE_NAME,
+  WEIGHT_MAX,
   WEIGHT_UNIT,
   type WorkoutExercise,
 } from '@tally/shared/model';
@@ -37,10 +40,14 @@ type Card = {
   readonly isOwn?: boolean;
   /** The weight and the repetitions of each set. */
   readonly sets: readonly (readonly [number | null, number | null])[];
-  /** What it records, when that is not a weight and repetitions, and the time of each of those sets. */
+  /** What it records, when the library says something else or it has a time. */
+  readonly recording?: Partial<WorkoutExercise>;
+  /** What it records and the time of each of its sets, of an exercise with a time. */
   readonly timed?: { readonly recording: Partial<WorkoutExercise>; readonly timeSec: number };
   /** How many of them are done. */
   readonly done: number;
+  /** In one superset with the exercise before it. */
+  readonly isWithPrevious?: boolean;
 };
 
 const SQUAT = PREVIEW_CATALOG.Squat;
@@ -92,6 +99,16 @@ const PLANK_UNTIL_STOPPED: Card = {
     timeSec: 25,
   },
 };
+/** As many sets as an exercise may have, each with the largest numbers it may have. */
+const LONGEST: Card = {
+  exercise: PREVIEW_CATALOG.LongName,
+  recording: { type: EXERCISE_TYPE.WeightReps },
+  sets: Array.from(
+    { length: EXERCISE_SETS_MAX },
+    () => [WEIGHT_MAX[WEIGHT_UNIT.Kg], REPS_MAX] as const,
+  ),
+  done: 20,
+};
 const WAITING: Card = { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT], done: 0 };
 
 const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
@@ -126,6 +143,18 @@ const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
       done: 1,
     },
   ],
+  // «А3 Б2» are done next, with a rest after them.
+  [PREVIEW_WORKOUT.Superset]: [
+    { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT, EIGHT, EIGHT], done: 1 },
+    {
+      exercise: DEADLIFT,
+      sets: [LIGHT, LIGHT, LIGHT, LIGHT, LIGHT],
+      done: 1,
+      isWithPrevious: true,
+    },
+    { exercise: PREVIEW_CATALOG.Edited, sets: [EIGHT, EIGHT, EIGHT], done: 0 },
+  ],
+  [PREVIEW_WORKOUT.Limits]: [LONGEST, LONGEST, { ...LONGEST, isWithPrevious: true }],
   [PREVIEW_WORKOUT.Several]: [
     { exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT], done: 3 },
     {
@@ -193,10 +222,8 @@ const historyBefore = (now: Date): MemorySeed =>
 
 const FIRST_CARD_ID = 300;
 const FIRST_SET_ID = 320;
-/** The sets of a card have ids of their own ten. */
-const SET_IDS_PER_CARD = 10;
 const setIdOf = (place: number, position: number): string =>
-  testUuid(FIRST_SET_ID + place * SET_IDS_PER_CARD + position);
+  testUuid(FIRST_SET_ID + place * EXERCISE_SETS_MAX + position);
 
 /** The rows of the running workout of a preview, which began a while before `now`, and of those before it. */
 export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySeed => {
@@ -231,14 +258,16 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
     ],
     [TABLE_NAME.WorkoutExercises]: [
       ...(past.workout_exercises ?? []),
-      ...cards.map(({ id, position, exercise, isOwn = false, timed }) =>
-        makeWorkoutExercise({
-          id,
-          position,
-          ...namedExerciseOf(exercise, isOwn),
-          ...SETTINGS,
-          ...timed?.recording,
-        }),
+      ...cards.map(
+        ({ id, position, exercise, isOwn = false, isWithPrevious = false, recording, timed }) =>
+          makeWorkoutExercise({
+            id,
+            position,
+            isWithPrevious,
+            ...namedExerciseOf(exercise, isOwn),
+            ...SETTINGS,
+            ...(timed?.recording ?? recording),
+          }),
       ),
     ],
     [TABLE_NAME.WorkoutSets]: [

@@ -30,9 +30,10 @@ export const PREVIEW_EXERCISE = {
   InArchivedGroup: '00000000-0000-4000-8000-000000000105',
 } as const;
 
-/** The exercises of the catalog a preview opens: two as the catalog has them, one the user renamed and edited, one in the archive, one with a time and cardio with a time. */
+/** The exercises of the catalog a preview opens: two as the catalog has them, one the user renamed and edited, one in the archive, one with a time and cardio with a time, and one of a long name. */
 export const PREVIEW_CATALOG = {
   Untouched: 'deadlift',
+  LongName: 'chin-up',
   Squat: 'back-squat',
   Edited: 'barbell-bench-press',
   Archived: 'leg-press',
@@ -54,7 +55,8 @@ export const PREVIEW_NAME = {
  * several exercises, the first finished, the second begun, the third not; one exercise after finished
  * workouts, the only ones a preview has; two exercises, the first with a rest that runs, or is over; an
  * exercise with a time, or cardio with one, begun; and one with a time whose set runs, or runs past its plan,
- * before another exercise.
+ * before another exercise; a superset of two in its second round, before another exercise; and the most sets
+ * with the largest numbers, in an exercise and in a superset.
  */
 export const PREVIEW_WORKOUT = {
   None: 'none',
@@ -73,6 +75,8 @@ export const PREVIEW_WORKOUT = {
   TimedRunning: 'timed-running',
   TimedOver: 'timed-over',
   TimedResting: 'timed-resting',
+  Superset: 'superset',
+  Limits: 'limits',
 } as const;
 export type PreviewWorkout = (typeof PREVIEW_WORKOUT)[keyof typeof PREVIEW_WORKOUT];
 

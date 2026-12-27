@@ -603,6 +603,8 @@ const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToTimer } = WOR
 /** «⋯» of the open exercise. */
 const { MenuSheet, MenuNote, MenuLocked, Replace, EditInLibrary, Remove, numbers } =
   WORKOUT_TEST_ID;
+/** Of a superset. */
+const { SupersetHead, partner, card } = WORKOUT_TEST_ID;
 const openMenu = tap(WORKOUT_TEST_ID.Menu);
 const INACTIVE = '[aria-disabled="true"]';
 
@@ -748,6 +750,59 @@ const workoutStates = (words) => [
     shows: [Begun],
     text: words.untouched,
     hides: [PagesBefore],
+  },
+  {
+    // Its turn is in the first exercise; the other one is a line under it.
+    state: 'workout-superset',
+    workout: PREVIEW_WORKOUT.Superset,
+    shows: [SupersetHead, card(1), card(2)],
+    labels: { [SupersetHead]: /4/, [card(1)]: /\b1\D+5\b/ },
+    inside: [card(0), WORKOUT_TEST_ID.Set],
+    hides: [Begun],
+  },
+  {
+    state: 'workout-superset-spread',
+    workout: PREVIEW_WORKOUT.Superset,
+    act: tap(card(1)),
+    shows: [PART_TEST_ID.row(WORKOUT_TEST_ID.within(1, Rows), 4)],
+    inside: [card(0), WORKOUT_TEST_ID.Set],
+    hides: [PART_TEST_ID.toggle(Rows)],
+  },
+  {
+    // Both sets of the second round are done: the rest is of the round.
+    state: 'workout-superset-rest',
+    workout: PREVIEW_WORKOUT.Superset,
+    act: inOrder(tap(Complete), apart, tap(Complete)),
+    shows: [RestOpen, RestTime],
+    labels: { [SupersetHead]: /3/, [card(1)]: /\b2\D+5\b/ },
+    inside: [card(0), WORKOUT_TEST_ID.Set],
+    hides: [Locked],
+  },
+  {
+    state: 'workout-superset-closed',
+    workout: PREVIEW_WORKOUT.Superset,
+    act: tap(card(2)),
+    shows: [SupersetHead, card(0), card(1), Begun],
+    inside: [card(2), WORKOUT_TEST_ID.Set],
+    hides: [WORKOUT_TEST_ID.SupersetSheet],
+  },
+  {
+    // An exercise that stands alone may join the superset by either of its own.
+    state: 'workout-superset-sheet',
+    workout: PREVIEW_WORKOUT.Superset,
+    act: inOrder(tap(card(2)), apart, openMenu, apart, tap(WORKOUT_TEST_ID.SupersetWith)),
+    shows: [partner(0), partner(1), WORKOUT_TEST_ID.SupersetFromLibrary],
+    hides: [MenuSheet, partner(2)],
+  },
+  {
+    // The most sets with the largest numbers, and a name of three words.
+    state: 'workout-limits',
+    workout: PREVIEW_WORKOUT.Limits,
+    act: tap(card(0)),
+    shows: [Line],
+    text: /1000×9999$/,
+    inside: [card(0), WORKOUT_TEST_ID.Set],
+    hides: [Rows],
   },
   {
     // The second number is still being typed, and «Готово» is ready to take it.
