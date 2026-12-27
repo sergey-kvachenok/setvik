@@ -16,7 +16,7 @@ import { timerPlan } from './timer-signals';
 
 // The moments the phone signals at (requirements 5.4 «Сигналы»), written out in seconds since TEST_NOW.
 
-const [FIRST, SECOND] = [testUuid(300), testUuid(301)];
+const FIRST = testUuid(300);
 
 type Given = {
   readonly card?: Partial<WorkoutExercise>;
@@ -54,7 +54,7 @@ const phasesOf = (timer: Timer, given: Given = {}): unknown[] =>
   timerPlan(timer, cardOf(given), rulesOf(given)).phases.map((phase) =>
     phase.kind === null
       ? [seconds(phase.from), null]
-      : [Math.max(seconds(phase.from), 0), phase.kind, seconds(phase.zeroAt), phase.setId],
+      : [Math.max(seconds(phase.from), 0), phase.kind, seconds(phase.zeroAt), phase.setNumber],
   );
 
 /** «Старт» of the first set at 0. */
@@ -76,16 +76,16 @@ describe('«По таймеру»', () => {
 
   it('says what runs, and to which 0', () => {
     expect(phasesOf(STARTED, { times: [20, 20], hasOtherToDo: true })).toEqual([
-      [0, 'preparation', 5, FIRST],
-      [5, 'set', 25, FIRST],
-      [25, 'rest_leading_on', 40, FIRST],
-      [40, 'set', 60, SECOND],
-      [60, 'rest', 75, SECOND],
-      [75, 'rest_over', 75, SECOND],
+      [0, 'preparation', 5, 1],
+      [5, 'set', 25, 1],
+      [25, 'rest_leading_on', 40, 1],
+      [40, 'set', 60, 2],
+      [60, 'rest', 75, 2],
+      [75, 'rest_over', 75, 2],
     ]);
     expect(phasesOf(STARTED, { times: [20] })).toEqual([
-      [0, 'preparation', 5, FIRST],
-      [5, 'set', 25, FIRST],
+      [0, 'preparation', 5, 1],
+      [5, 'set', 25, 1],
       [25, null],
     ]);
   });
@@ -119,8 +119,8 @@ it('«До остановки» signals once at the plan, and its time goes on',
   const card = { timerMode: 'until_stopped' } as const;
   expect(signalsOf(STARTED, { card, hasOtherToDo: true })).toEqual(CHAIN.slice(0, 5));
   expect(phasesOf(STARTED, { card }).slice(1)).toEqual([
-    [5, 'set', 25, FIRST],
-    [25, 'over_plan', 25, FIRST],
+    [5, 'set', 25, 1],
+    [25, 'over_plan', 25, 1],
   ]);
 });
 
@@ -130,8 +130,8 @@ describe('a rest', () => {
   it('of a chain has the short signals and the long one of the next set', () => {
     expect(signalsOf(rest, { done: 1 })).toEqual(CHAIN.slice(5));
     expect(phasesOf(rest, { done: 1 }).slice(0, 2)).toEqual([
-      [0, 'rest_leading_on', 40, FIRST],
-      [40, 'set', 60, SECOND],
+      [0, 'rest_leading_on', 40, 1],
+      [40, 'set', 60, 2],
     ]);
   });
 
@@ -143,8 +143,8 @@ describe('a rest', () => {
   ])('%s has its end only', (_name, timer, given) => {
     expect(signalsOf(timer, { done: 1, ...given })).toEqual(['end 40']);
     expect(phasesOf(timer, { done: 1, ...given })).toEqual([
-      [0, 'rest', 40, FIRST],
-      [40, 'rest_over', 40, FIRST],
+      [0, 'rest', 40, 1],
+      [40, 'rest_over', 40, 1],
     ]);
   });
 });

@@ -4,6 +4,9 @@ import { useContext, useMemo } from 'react';
 import { OneAtATimeContext, takeFocusedField } from '@/components/ui';
 import { useGesture } from '@/lib/store/use-gesture';
 
+import { endRest } from './end-rest';
+import { openRunningSet } from './open-running-set';
+
 /** What the user does to the rest that runs after the set `setId`. */
 export const useRestGestures = (setId: string) => {
   const gesture = useGesture();
@@ -14,10 +17,12 @@ export const useRestGestures = (setId: string) => {
       move: (bySec: PayloadOf<typeof COMMAND_KIND.MoveRestEnd>['bySec']) => {
         oneAtATime(
           () => {
-            gesture({
+            const isMoved = gesture({
               kind: COMMAND_KIND.MoveRestEnd,
               payload: ({ now }) => ({ setId, bySec, movedAt: now }),
             });
+            // «−15 с» past the end of a rest that leads on begins the next set.
+            if (isMoved) openRunningSet();
           },
           { isRepeated: true },
         );
@@ -25,11 +30,7 @@ export const useRestGestures = (setId: string) => {
       /** «Начать подход». What stands under the bar comes under the finger: a second fast tap is not for it. */
       end: () => {
         oneAtATime(() => {
-          if (!takeFocusedField()) return;
-          gesture({
-            kind: COMMAND_KIND.EndRest,
-            payload: ({ now }) => ({ setId, endedAt: now }),
-          });
+          if (takeFocusedField()) endRest(gesture, setId);
         });
       },
     }),

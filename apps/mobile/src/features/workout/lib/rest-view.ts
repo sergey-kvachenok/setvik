@@ -12,15 +12,20 @@ type RestView = {
   readonly passed: number;
 };
 
+type ShownRest = Pick<RestTimer, 'restEndsAt'> & {
+  /** The next set begins by itself at its end; until that is written the rest stays at 0. */
+  readonly leadsOn: boolean;
+};
+
 /** What the bar of a rest shows at `now`, in ms. The rest began at `beganAt`, the time of the set before it. */
 export const restView = (
-  rest: Pick<RestTimer, 'restEndsAt'>,
+  { restEndsAt, leadsOn }: ShownRest,
   beganAt: string,
   now: number,
 ): RestView => {
-  const end = Date.parse(rest.restEndsAt);
-  const left = end - now;
-  const isOver = isRestOver(rest, now);
+  const end = Date.parse(restEndsAt);
+  const left = leadsOn ? Math.max(end - now, 0) : end - now;
+  const isOver = !leadsOn && isRestOver({ restEndsAt }, now);
   // «−15 с» may have moved the end to before the start.
   const planned = Math.max(end - Date.parse(beganAt), MS_PER_SECOND);
   return {

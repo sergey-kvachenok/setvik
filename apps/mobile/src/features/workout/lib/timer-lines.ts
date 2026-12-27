@@ -1,0 +1,49 @@
+import { MESSAGE_KEY, type MessageRef, restMessage, runningSetMessage } from '@tally/shared/i18n';
+import { PHASE, type TimerPhase } from '@tally/shared/workout';
+
+import type { FollowedLine } from '@/lib/timer-signal/timer-signal';
+
+type Texts = {
+  readonly format: (message: MessageRef) => string;
+  /** Of the exercise. */
+  readonly name: string;
+  /** How many sets it has. */
+  readonly count: number;
+};
+
+const messageOf = (
+  phase: Exclude<TimerPhase, { kind: null }>,
+  { name, count }: Texts,
+): MessageRef => {
+  switch (phase.kind) {
+    case PHASE.Preparation:
+      return { key: MESSAGE_KEY.TimerGetReady };
+    case PHASE.Set:
+    case PHASE.OverPlan:
+      return runningSetMessage(phase.setNumber, count);
+    case PHASE.Rest:
+      return restMessage(name);
+    case PHASE.RestLeadingOn:
+      return { key: MESSAGE_KEY.WorkoutNextSetIn };
+    case PHASE.RestOver:
+      return { key: MESSAGE_KEY.WorkoutRestOver };
+  }
+};
+
+/** What the line among the notifications says from `now` on, in the words of the screen. */
+export const timerLines = (
+  phases: readonly TimerPhase[],
+  now: number,
+  texts: Texts,
+): readonly FollowedLine[] => {
+  const begun = phases.filter(({ from }) => from <= now).length;
+  return phases.slice(Math.max(begun - 1, 0)).map((phase) =>
+    phase.kind === null
+      ? { from: phase.from, text: null, zeroAt: null }
+      : {
+          from: phase.from,
+          text: texts.format(messageOf(phase, texts)),
+          zeroAt: phase.kind === PHASE.RestOver ? null : phase.zeroAt,
+        },
+  );
+};

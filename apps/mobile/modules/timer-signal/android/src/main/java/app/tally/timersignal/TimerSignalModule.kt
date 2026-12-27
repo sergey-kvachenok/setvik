@@ -33,8 +33,9 @@ class TimerSignalModule : Module() {
       SignalFailures.listener = null
     }
 
-    Function("follow") { line: RestLine -> RestSignalService.follow(context, line) }
-    Function("stop") { RestSignalService.stop(context) }
+    Function("follow") { timer: FollowedTimer -> TimerSignalService.follow(context, timer) }
+    Function("stop") { TimerSignalService.stop(context) }
+    Function("hasSounded") { at: Long -> TimerSignalService.hasSounded(context, at) }
     Function("playExample") { withSound: Boolean ->
       Handler(Looper.getMainLooper()).post { example.play(Signal.START, withSound) }
       Unit

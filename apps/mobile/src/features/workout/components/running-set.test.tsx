@@ -35,7 +35,7 @@ import { gesturesOn, labelOf } from '@/testing/screen-gestures';
 import { seedCard, seedTimedCard, setId, type TimedRow } from '@/testing/workout-cards';
 
 import { forgetWorkoutUi, openCard, openSet } from '../hooks/workout-ui-store';
-import { TimedSetEnd } from './timed-set-end';
+import { TimerZero } from './timer-zero';
 import { WorkoutScreen } from './workout-screen';
 
 // A set that runs, on the screen (requirements 5.4, and 5.2 «Пока идёт таймер подхода»), over the real
@@ -80,7 +80,7 @@ const open = () => {
   m = mountWithToasts(
     <>
       <WorkoutScreen />
-      <TimedSetEnd />
+      <TimerZero />
     </>,
   );
 };
@@ -543,8 +543,8 @@ describe('the ticking', () => {
     expect(vi.getTimerCount()).toBe(3);
     pass(20);
     pass(1);
-    // The clock and the rest.
-    expect(vi.getTimerCount()).toBe(2);
+    // The clock, the rest, and its end, which begins the next set.
+    expect(vi.getTimerCount()).toBe(3);
     m.unmount();
     expect([vi.getTimerCount(), listeners.size]).toEqual([0, 0]);
   });

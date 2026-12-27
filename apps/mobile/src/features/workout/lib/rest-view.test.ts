@@ -4,8 +4,8 @@ import { expect, it } from 'vitest';
 import { restView } from './rest-view';
 
 const at = (seconds: number) => Date.parse(testIsoAt(seconds));
-const of = (endsAt: number, now: number) =>
-  restView({ restEndsAt: testIsoAt(endsAt) }, TEST_NOW, at(now));
+const of = (endsAt: number, now: number, leadsOn = false) =>
+  restView({ restEndsAt: testIsoAt(endsAt), leadsOn }, TEST_NOW, at(now));
 
 it.each([
   ['at «Готово»', 90, 0, '1:30', 0],
@@ -30,6 +30,11 @@ it.each([
 it('counts down again after «+15 с» at +0:05, with 0:10 left', () => {
   expect(of(90, 95).isOver).toBe(true);
   expect(of(105, 95)).toMatchObject({ isOver: false, time: '0:10' });
+});
+
+it('one that leads on is never over: it stays at 0 until the next set runs', () => {
+  expect(of(15, 5, true)).toMatchObject({ isOver: false, time: '0:10' });
+  expect(of(15, 18, true)).toEqual({ isOver: false, time: '0:00', passed: 1 });
 });
 
 it('a clock set back shows a longer rest that has not begun', () => {

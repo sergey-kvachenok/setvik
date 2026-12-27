@@ -12,15 +12,20 @@ import androidx.core.content.ContextCompat
 
 /** The one owner of how a signal of the timer feels and sounds (requirements 5.4). */
 internal enum class Signal(
+  /** Its name in what JavaScript tells: `SIGNAL` in packages/shared/src/model/constants.ts. */
+  val told: String,
   /** In ms: a pause, a vibration, a pause, a vibration… */
   val vibration: LongArray,
   @param:RawRes val sound: Int
 ) {
-  /** The long one, when a set starts. */
-  START(longArrayOf(0, 300), R.raw.signal_start),
+  /** One of the three before a set starts. */
+  SHORT("short", longArrayOf(0, 80), R.raw.signal_short),
 
-  /** The one at the end of a rest. */
-  END(longArrayOf(0, 200, 100, 300), R.raw.signal_end)
+  /** The long one, when a set starts. */
+  START("start", longArrayOf(0, 300), R.raw.signal_start),
+
+  /** The one at the end of a set and of a rest. */
+  END("end", longArrayOf(0, 200, 100, 300), R.raw.signal_end)
 }
 
 /** What plays may leave the phone a little after its length has passed: nothing is cut off. */
@@ -43,20 +48,24 @@ internal class SignalPlayer(private val context: Context) {
   var isPlaying = false
     private set
 
-  /** `onEnd` hears of a signal that ran out or failed, not of one that was stopped. */
-  fun play(signal: Signal, withSound: Boolean, onEnd: () -> Unit = {}) {
+  /**
+   * Whether it began. `onEnd` hears of a signal that ran out or failed, not of one that was stopped or had to
+   * make room for another.
+   */
+  fun play(signal: Signal, withSound: Boolean, onEnd: () -> Unit = {}): Boolean {
     stop()
     isPlaying = true
     val lengthMs = try {
       if (withSound) sound(signal) else vibrate(signal)
     } catch (error: Exception) {
       SignalFailures.tell("a signal did not play", error)
-      0L
+      null
     }
     handler.postDelayed({
       stop()
       onEnd()
-    }, lengthMs + TAIL_MS)
+    }, (lengthMs ?: 0) + TAIL_MS)
+    return lengthMs != null
   }
 
   fun stop() {

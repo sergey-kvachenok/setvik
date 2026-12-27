@@ -6,14 +6,14 @@
   <uses-permission android:name="android.permission.WAKE_LOCK" />
 
   <application>
-    <!-- Why this type and no other: docs/knowledge-map/decisions/workout-screen.md, "How the end of a rest is signalled". -->
+    <!-- Why this type and no other: docs/knowledge-map/decisions/workout-screen.md, "How the signals of a timer are played". -->
     <service
-      android:name=".RestSignalService"
+      android:name=".TimerSignalService"
       android:exported="false"
       android:foregroundServiceType="specialUse">
       <property
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-        android:value="Workout rest timer. The user starts it by marking a set as done; it counts the planned rest down, usually one to five minutes, and signals its end by vibration or a short sound with the screen off. It must not be deferred or interrupted: a late signal is useless. It ends with the signal, or when the user begins the next set." />
+        android:value="Workout timer. The user starts it by marking a set as done or by tapping Start on a timed set, such as a plank. It counts down the rest between two sets, usually one to five minutes, or the timed set itself, and signals each start and end by vibration or a short sound with the screen off. When the user chose sets that follow one another by the timer, it goes on through the rests and the remaining sets of that exercise. It must not be deferred or interrupted: a late signal is useless, and a missed one leaves the user holding an exercise too long. A notification shows what runs and the time. It ends with the last signal, or when the user stops the timer." />
     </service>
   </application>
 </manifest>

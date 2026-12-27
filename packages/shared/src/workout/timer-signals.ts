@@ -32,8 +32,8 @@ type RunningPhase = {
   readonly kind: (typeof PHASE)[keyof typeof PHASE];
   /** The 0 its time is counted to, or since. */
   readonly zeroAt: number;
-  /** The set that runs, or the one the rest follows. */
-  readonly setId: string;
+  /** Of the set that runs, or of the one the rest follows, in its exercise. */
+  readonly setNumber: number;
 };
 /** From `from` on; one without a kind: no timer runs. */
 export type TimerPhase = RunningPhase | { readonly from: number; readonly kind: null };
@@ -42,6 +42,9 @@ export type TimerPlan = {
   readonly signals: readonly TimedSignal[];
   readonly phases: readonly TimerPhase[];
 };
+
+const numberOf = ({ sets }: Pick<TimedCard, 'sets'>, setId: string): number =>
+  sets.findIndex(({ id }) => id === setId) + 1;
 
 /** What one timer tells, up to its own 0. */
 type OwnPlan = TimerPlan & { readonly zeroAt: number };
@@ -55,9 +58,12 @@ const signalsOfStart = (startsAt: number): readonly TimedSignal[] => [
   { at: startsAt, signal: SIGNAL.Start },
 ];
 
-const planOfRest = ({ setId, restEndsAt }: RestTimer, from: number, leadsOn: boolean): OwnPlan => {
+const planOfRest = (
+  { restEndsAt }: RestTimer,
+  { from, setNumber, leadsOn }: { from: number; setNumber: number; leadsOn: boolean },
+): OwnPlan => {
   const zeroAt = Date.parse(restEndsAt);
-  const of = { zeroAt, setId };
+  const of = { zeroAt, setNumber };
   return leadsOn
     ? {
         zeroAt,
@@ -76,15 +82,14 @@ const planOfRest = ({ setId, restEndsAt }: RestTimer, from: number, leadsOn: boo
 
 /** Its start is told by what is before it: a rest, or the preparation (timerPlan). */
 const planOfSet = (timer: CurrentTimer, of: TimedCard, next: ChainStep | null): OwnPlan | null => {
-  const { setId } = timer;
-  const set = of.sets.find(({ id }) => id === setId);
+  const set = of.sets.find(({ id }) => id === timer.setId);
   const run = set && timedRunOf(timer, set, of.card);
   if (!run) return null;
   const from = Date.parse(run.startsAt);
   const zeroAt = from + run.plannedSec * MS_PER_SECOND;
   // Without a rest between them the end of a set is the start of the next one, and has its long signal.
   const signal = next?.timer?.setStartsAt ? SIGNAL.Start : SIGNAL.End;
-  const phase = { from, kind: PHASE.Set, zeroAt, setId };
+  const phase = { from, kind: PHASE.Set, zeroAt, setNumber: numberOf(of, timer.setId) };
   return {
     zeroAt,
     signals: [{ at: zeroAt, signal }],
@@ -103,7 +108,11 @@ const planFrom = (
   const of = { card, sets };
   const next = stepOfChain(timer, of, rules);
   const own = isRestTimer(timer)
-    ? planOfRest(timer, from, next !== null)
+    ? planOfRest(timer, {
+        from,
+        setNumber: numberOf(of, timer.setId),
+        leadsOn: next !== null,
+      })
     : planOfSet(timer, of, next);
   if (own === null) return none;
   if (next === null) return own;
@@ -115,17 +124,17 @@ const planFrom = (
 };
 
 /** Every signal and every phase of the timer that runs, those that have passed too, in their order. */
-export const timerPlan = (
-  timer: CurrentTimer,
-  { card, sets }: TimedCard,
-  rules: RestRules,
-): TimerPlan => {
-  const { signals, phases } = planFrom({ timer, sets }, 0, { card, rules });
+export const timerPlan = (timer: CurrentTimer, of: TimedCard, rules: RestRules): TimerPlan => {
+  const { signals, phases } = planFrom({ timer, sets: of.sets }, 0, {
+    card: of.card,
+    rules,
+  });
   if (timer.setStartsAt === null) return { signals, phases };
   const zeroAt = Date.parse(timer.setStartsAt);
   const from = zeroAt - SET_PREPARATION_SEC * MS_PER_SECOND;
+  const setNumber = numberOf(of, timer.setId);
   return {
     signals: [...signalsOfStart(zeroAt), ...signals],
-    phases: [{ from, kind: PHASE.Preparation, zeroAt, setId: timer.setId }, ...phases],
+    phases: [{ from, kind: PHASE.Preparation, zeroAt, setNumber }, ...phases],
   };
 };

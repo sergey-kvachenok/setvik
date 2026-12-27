@@ -8,7 +8,7 @@ import type { SignalFailure, TimerSignal } from '@/lib/timer-signal/timer-signal
 import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { mount, type Mounted } from '@/testing/render-harness';
 
-import { RestSignal } from './rest-signal';
+import { TimerSignals } from './timer-signals';
 
 // What reaches Sentry of a failure in the phone's own code, over the real sink and its filter
 // (decisions/local-data.md, "Errors").
@@ -32,7 +32,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   startErrorReporting({ kind: 'on', dsn: 'https://key@example.com/1' });
   app = startAppHarness(makeCatalog(1, SQUAT));
-  m = mount(<RestSignal />);
+  m = mount(<TimerSignals />);
 });
 afterEach(() => {
   m.unmount();

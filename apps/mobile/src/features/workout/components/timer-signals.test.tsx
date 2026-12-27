@@ -6,6 +6,7 @@ import {
   makeRestTimer,
   makeSettings,
   makeWorkout,
+  PLANK,
   SQUAT,
   TEST_ID,
   TEST_NOW,
@@ -16,12 +17,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { openSettingsDb } from '@/lib/store/testing/harness';
 import { failingDb } from '@/lib/db/testing/failing-db';
-import type { FollowedRest, TimerSignal } from '@/lib/timer-signal/timer-signal';
+import type { FollowedTimer, TimerSignal } from '@/lib/timer-signal/timer-signal';
 import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { mount, type Mounted } from '@/testing/render-harness';
-import { seedCard, setId } from '@/testing/workout-cards';
+import { seedCard, seedTimedCard, setId } from '@/testing/workout-cards';
 
-import { RestSignal } from './rest-signal';
+import { TimerSignals } from './timer-signals';
 
 // What the phone's own code is told of the rest (requirements 5.3, 5.4), over the real dispatcher and
 // SQLite: each gesture as it is written, a start of the app, and a change of the signal or the language.
@@ -29,6 +30,7 @@ import { RestSignal } from './rest-signal';
 const phone = vi.hoisted(() => ({
   follow: vi.fn(),
   stop: vi.fn(),
+  hasSounded: vi.fn(() => true),
   playExample: vi.fn(),
   askForNotificationsOnce: vi.fn(() => Promise.resolve(false)),
   addListener: vi.fn<TimerSignal['addListener']>(() => ({ remove: () => undefined })),
@@ -44,7 +46,7 @@ let app: AppHarness;
 let m: Mounted;
 
 const launch = () => {
-  m = mount(<RestSignal />);
+  m = mount(<TimerSignals />);
 };
 const dispatch = (command: Command) => app.dispatch(command, { undoable: false });
 /** What brings back what the command takes along. */
@@ -68,14 +70,23 @@ const toldBy = (command: Command): unknown[] => {
   return told();
 };
 const told = (): unknown[] => [
-  ...phone.follow.mock.calls.map(([rest]) => rest as FollowedRest),
+  ...phone.follow.mock.calls.map(([timer]) => timer as FollowedTimer),
   ...phone.stop.mock.calls.map(() => 'stop'),
 ];
 const at = (seconds: number) => {
   vi.setSystemTime(Date.parse(testIsoAt(seconds)));
 };
-const ends = (seconds: number, isSignalled = true) =>
-  expect.objectContaining({ endsAt: Date.parse(testIsoAt(seconds)), isSignalled }) as unknown;
+const ms = (seconds: number): number => Date.parse(testIsoAt(seconds));
+/** Of a timer: its signals, as «end 90». */
+const plays = (...signals: readonly string[]) =>
+  expect.objectContaining({
+    signals: signals.map((one) => {
+      const [signal, seconds] = one.split(' ');
+      return { at: ms(Number(seconds)), signal };
+    }),
+  }) as unknown;
+/** A rest that ends then, and is signalled. */
+const ends = (seconds: number) => plays(`end ${String(seconds)}`);
 
 const [FIRST, SECOND] = [setId(0, 0), setId(0, 1)];
 const complete = (id: string, seconds: number): Command => ({
@@ -95,7 +106,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: Date.parse(TEST_NOW), toFake: ['Date'] });
   vi.clearAllMocks();
   db.current = failingDb(openSettingsDb());
-  app = startAppHarness(makeCatalog(1, SQUAT, DEADLIFT), db.current);
+  app = startAppHarness(makeCatalog(1, SQUAT, DEADLIFT, PLANK), db.current);
   app.seed({ [TABLE_NAME.Workouts]: [makeWorkout()] });
   const two = [
     [80, 8],
@@ -116,12 +127,13 @@ describe('the phone is told of the rest', () => {
     launch();
     expect(toldBy(complete(FIRST, 0))).toEqual([
       {
-        endsAt: Date.parse(testIsoAt(90)),
-        isSignalled: true,
+        signals: [{ at: ms(90), signal: 'end' }],
+        lines: [
+          { from: 0, text: 'Отдых · Присед', zeroAt: ms(90) },
+          { from: ms(90), text: 'Отдых окончен', zeroAt: null },
+        ],
         withSound: false,
-        runningText: 'Отдых · Присед',
-        overText: 'Отдых окончен',
-        channelName: 'Отдых',
+        channelName: 'Таймер',
         url: 'tally-test://workout',
       },
     ]);
@@ -148,7 +160,7 @@ describe('the phone is told of the rest', () => {
     launch();
     toldBy(complete(FIRST, 0));
     expect(toldBy(settings({ locale: 'en' }))).toMatchObject([
-      { runningText: 'Rest · Squat', overText: 'Rest is over', channelName: 'Rest' },
+      { lines: [{ text: 'Rest · Squat' }, { text: 'Rest is over' }], channelName: 'Timer' },
     ]);
     expect(toldBy(settings({ timerSignal: 'sound' }))).toMatchObject([{ withSound: true }]);
   });
@@ -190,6 +202,76 @@ describe('the phone is told of the rest', () => {
   });
 });
 
+describe('the phone is told of a set with a time', () => {
+  const [PLANKED, NEXT] = [setId(2, 0), setId(2, 1)];
+  const CHAIN = ['short 37', 'short 38', 'short 39', 'start 40', 'end 60', 'end 75'] as const;
+  const start: Command = {
+    kind: COMMAND_KIND.StartTimedSet,
+    payload: { id: PLANKED, startedAt: testIsoAt(0) },
+  };
+  const end = (seconds: number): Command => ({
+    kind: COMMAND_KIND.EndTimedSet,
+    payload: { id: PLANKED, endedAt: testIsoAt(seconds) },
+  });
+  let card: string;
+  beforeEach(() => {
+    card = seedTimedCard(app, 2, [{ timeSec: 20 }, { timeSec: 20 }], { restSec: 15 });
+    launch();
+  });
+
+  it('with all that comes by itself, to the end of the exercise', () => {
+    const [timer] = toldBy(start) as [FollowedTimer];
+    expect(timer).toEqual(plays('short 2', 'short 3', 'short 4', 'start 5', 'end 25', ...CHAIN));
+    expect(timer.lines).toEqual([
+      { from: ms(0), text: 'Приготовьтесь', zeroAt: ms(5) },
+      { from: ms(5), text: 'Подход 1 из 2', zeroAt: ms(25) },
+      { from: ms(25), text: 'Следующий подход через', zeroAt: ms(40) },
+      { from: ms(40), text: 'Подход 2 из 2', zeroAt: ms(60) },
+      { from: ms(60), text: 'Отдых · Планка', zeroAt: ms(75) },
+      { from: ms(75), text: 'Отдых окончен', zeroAt: null },
+    ]);
+  });
+
+  it('again as its end is written, with the signal of that end', () => {
+    toldBy(start);
+    at(25.004);
+    expect(toldBy(end(25.004))).toEqual([plays('end 25', ...CHAIN)]);
+  });
+
+  it('after «Стоп» with the ordinary rest only', () => {
+    toldBy(start);
+    at(12);
+    expect(toldBy(end(12))).toEqual([plays('start 5', 'end 27')]);
+  });
+
+  it('as the next set changes, or the mode, but not while a 0 waits to be written', () => {
+    toldBy(start);
+    at(25);
+    toldBy(end(25));
+    const edit: Command = {
+      kind: COMMAND_KIND.EditWorkoutSet,
+      payload: { id: NEXT, timeSec: 30 },
+    };
+    expect(toldBy(edit)).toEqual([
+      plays('end 25', 'short 37', 'short 38', 'short 39', 'start 40', 'end 70', 'end 85'),
+    ]);
+    const switchTo = (timerMode: 'planned' | 'until_stopped'): Command => ({
+      kind: COMMAND_KIND.ChangeWorkoutTimerMode,
+      payload: { id: card, timerMode, changedAt: testIsoAt(26) },
+    });
+    expect(toldBy(switchTo('until_stopped'))).toEqual([plays('end 25', 'end 40')]);
+    toldBy(switchTo('planned'));
+    at(41);
+    expect(toldBy(settings({ timerSignal: 'sound' }))).toEqual([]);
+  });
+
+  it('that «Стоп» while it prepares ended it: no line and no signal', () => {
+    toldBy(start);
+    at(3);
+    expect(toldBy(end(3))).toEqual(['stop']);
+  });
+});
+
 describe('late is silent', () => {
   it('at a start of the app after the end', () => {
     app.seed({
@@ -197,7 +279,7 @@ describe('late is silent', () => {
     });
     at(10);
     launch();
-    expect(told()).toEqual([ends(9, false)]);
+    expect(told()).toEqual([plays()]);
   });
 
   it('at an «Отменить» that brings back a rest already over, and not at one before its end', () => {
@@ -210,7 +292,7 @@ describe('late is silent', () => {
       if (app.rows(TABLE_NAME.CurrentTimer).length === 0) toldBy(complete(FIRST, 0));
       const undo = undoOf({ kind: COMMAND_KIND.DeleteWorkoutSet, payload: { id: FIRST } });
       at(back);
-      expect(toldBy(undo)).toEqual([ends(90, isSignalled)]);
+      expect(toldBy(undo)).toEqual([isSignalled ? ends(90) : plays()]);
     }
   });
 
@@ -218,12 +300,13 @@ describe('late is silent', () => {
     launch();
     toldBy(complete(FIRST, 0));
     at(80);
-    expect(toldBy(move(-15))).toEqual([ends(75)]);
-    expect(toldBy(move(-15))).toEqual([ends(60, false)]);
+    expect(toldBy(move(-15))).toEqual([ends(80)]);
+    // Told again, it is not repeated: it came at 80 already.
+    expect(toldBy(move(-15))).toEqual([ends(80)]);
     at(81);
     toldBy(move(15));
     toldBy(move(15));
-    expect(toldBy(move(15))).toEqual([ends(105)]);
+    expect(toldBy(move(15))).toEqual([plays('end 80', 'end 105')]);
   });
 });
 
@@ -236,7 +319,7 @@ describe('a failure of the phone’s own code', () => {
     toldBy(complete(FIRST, 0));
     expect(app.rows(TABLE_NAME.CurrentTimer)).toMatchObject([{ setId: FIRST }]);
     expect(sink.reportError.mock.calls).toEqual([
-      ['signal', 'the phone was not told of the rest', new Error('no service')],
+      ['signal', 'the phone was not told of the timer', new Error('no service')],
     ]);
     expect(app.reported).toEqual([]);
   });
