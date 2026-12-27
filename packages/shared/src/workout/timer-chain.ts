@@ -9,7 +9,7 @@ import { NO_REST_BEFORE, type WorkoutExercise, type WorkoutSet } from '../model/
 import { hasSetToDo, setsOnDone, withChangedSets } from './card-sets';
 import { restAfter } from './rest';
 import { type Block, isRoundOver, isSuperset } from './superset';
-import { canBeStarted, endsByTimerAt, setBegun, timedRunOf } from './timed-set';
+import { canBeStarted, endsByTimerAt, setBegun, timedRunOf, doneAsPlanned } from './timed-set';
 import { openingSet } from './turns';
 
 // How «По таймеру» goes on by itself (requirements 5.4): what follows the end of a set and of a rest. The
@@ -119,7 +119,7 @@ export const stepOfChain = (
   const run = set && timedRunOf(timer, set, of.card);
   const doneAt = run && endsByTimerAt(run);
   if (!set || !run || !doneAt) return null;
-  const done = { ...NO_REST_BEFORE, doneAt, timeSec: run.plannedSec };
+  const done = { ...NO_REST_BEFORE, ...doneAsPlanned(run) };
   const sets = withChangedSets(of.sets, setsOnDone(of.card, of.sets, set, done));
   const over = { setId: set.id, doneAt, goesOn: timer.goesOn };
   return { timer: timerAfterSet(over, { ...of, sets }, rules), sets };
