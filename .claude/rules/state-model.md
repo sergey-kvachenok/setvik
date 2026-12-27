@@ -69,7 +69,8 @@ paths:
   to be tapped again. Where SQLite itself rolled everything back (a full disk), or a level could not
   be taken back, nothing of that transaction is written (`withTransactions`).
 - **A group without an inverse is atomic too** (from step 5a: an exercise created and added). The
-  caller says that the gesture has no "Undo"; only then a missing inverse aborts nothing.
+  caller says that the gesture has no "Undo", or names the one command whose rows its "Undo" leaves
+  (`stays`: an exercise created in place of another one); only then a missing inverse aborts nothing.
 - **Subscriptions by slice.** Components read through `useAppStore` with a selector of their own
   slice that returns a stored value or a primitive (several values: several calls); never the
   whole store or a whole collection, never a selector that builds a new object (lint catches an

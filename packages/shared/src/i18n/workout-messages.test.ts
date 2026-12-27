@@ -1,8 +1,10 @@
+import { mainMeasureNameOf } from '../exercise/main-measure';
 import { describe, expect, it } from 'vitest';
 
 import { formatParam } from './format';
 import {
   begunMessage,
+  bestTimeMessage,
   exerciseHistoryMessage,
   finishDoneMessage,
   finishLeftMessage,
@@ -10,6 +12,9 @@ import {
   leavesWorkoutMessage,
   lockedBySetMessage,
   lockedMessage,
+  numbersFromMessage,
+  numbersOfDayMessage,
+  removedMessage,
   runningSetMessage,
   setLockedMessage,
   setsDoneMessage,
@@ -152,4 +157,38 @@ describe('what a deleted exercise takes from the running workout', () => {
   ] as const)('%s: %i done', (locale, done, said) => {
     expect(formatParam(locale, leavesWorkoutMessage(done))).toBe(said);
   });
+});
+
+describe('what is said of an exercise taken out of the workout', () => {
+  it.each([
+    ['ru', 0, 'Убрано: Планка'],
+    ['ru', 1, 'Убрано: Планка · 1 сделанный подход сохранится в истории'],
+    ['ru', 2, 'Убрано: Планка · 2 сделанных подхода сохранятся в истории'],
+    ['ru', 5, 'Убрано: Планка · 5 сделанных подходов сохранятся в истории'],
+    ['en', 1, 'Removed: Планка · 1 done set stays in the history'],
+    ['en', 2, 'Removed: Планка · 2 done sets stay in the history'],
+    ['pl', 1, 'Usunięto: Планка · 1 zrobiona seria zostanie w historii'],
+    ['pl', 2, 'Usunięto: Планка · 2 zrobione serie zostaną w historii'],
+    ['pl', 5, 'Usunięto: Планка · 5 zrobionych serii zostanie w historii'],
+  ] as const)('%s: %i done', (locale, done, said) => {
+    expect(formatParam(locale, removedMessage('Планка', done))).toBe(said);
+  });
+});
+
+it('a time the numbers may be taken from has its day, once there was one', () => {
+  expect(formatParam('ru', numbersOfDayMessage('last', '2026-12-01', '2026-12-27'))).toBe(
+    'Как в прошлый раз, 1 дек',
+  );
+  expect(formatParam('ru', numbersFromMessage('best'))).toBe('Как в лучший раз');
+});
+
+it.each([
+  ['weight_reps', 'расчётный максимум'],
+  ['bodyweight', 'повторов в подходе'],
+  ['time', 'самый долгий подход'],
+  ['cardio', 'дистанция'],
+] as const)('the best time of %s is by its main measure', (type, measure) => {
+  expect(formatParam('ru', bestTimeMessage(mainMeasureNameOf(type)))).toBe(
+    `Лучший раз — тренировка с лучшим подходом (${measure})`,
+  );
 });

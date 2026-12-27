@@ -4,7 +4,6 @@ import { setsAsRecorded } from '../exercise/exercise-form';
 import type { Recording } from '../exercise/exercise-type';
 import { EMPTY_SET_VALUES } from '../exercise/set-editor';
 import { cardioFlagsOf } from '../model/cardio-fields';
-import type { SetValues } from '../model/exercise';
 import type { CardSettings, Workout } from '../model/workout';
 import {
   createMemoryModel,
@@ -168,8 +167,10 @@ describe('what a card starts with', () => {
       },
       () => testUuid((next += 1)),
     );
-  const numbers = (sets: readonly SetValues[]) =>
-    sets.map(({ weight, weightUnit, reps }) => [weight, weightUnit, reps]);
+  const numbers = ({ numbersFrom, sets }: ReturnType<typeof startSets>) => [
+    numbersFrom,
+    ...sets.map(({ weight, weightUnit, reps }) => [weight, weightUnit, reps]),
+  ];
 
   it('is the done sets of the best time in their order, then of the last, then the library', () => {
     const strong = time('2026-01-01', [
@@ -178,18 +179,19 @@ describe('what a card starts with', () => {
       { weight: 100, reps: 5 },
     ]);
     expect(numbers(start(timesOf(BENCH, strong, time('2026-01-03', kg([90, 8])))))).toEqual([
+      'best',
       [80, 'kg', 5],
       [100, 'kg', 5],
     ]);
     const { last } = timesOf(BENCH, time('2026-01-03', kg([90, 8])));
-    expect(numbers(start({ best: null, last }))).toEqual([[90, 'kg', 8]]);
-    expect(numbers(start(timesOf(BENCH)))).toEqual([[40, 'kg', 12]]);
+    expect(numbers(start({ best: null, last }))).toEqual(['last', [90, 'kg', 8]]);
+    expect(numbers(start(timesOf(BENCH)))).toEqual([null, [40, 'kg', 12]]);
   });
 
   it('is read in the units of the exercise and rounded once, to its step', () => {
     const past = timesOf(BENCH, time('2026-01-01', kg([100, 5], [102.5, 5], [101.3, 5])));
     const inUnit = (settings: Parameters<typeof makeExercise>[0]) =>
-      setsAsRecorded(makeExercise(settings), start(past), makeSettings()).map(
+      setsAsRecorded(makeExercise(settings), start(past).sets, makeSettings()).map(
         ({ weight }) => weight,
       );
     // The examples of requirements 3.2 «Единицы»: a step of 5 lb.

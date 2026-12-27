@@ -1,6 +1,6 @@
 import { COMMAND_KIND, type ImplementedKind, REFUSAL_REASON } from '@tally/shared/commands';
 import { EMPTY_SET_VALUES, newSet, weightIn } from '@tally/shared/exercise';
-import { namedExerciseOf } from '@tally/shared/model';
+import { EXERCISE_TYPE, namedExerciseOf, NUMBERS_FROM } from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -66,17 +66,34 @@ export const runningApp = (db = openSettingsDb()) => {
       ...EMPTY_SET_VALUES,
       ...(isTimed ? { timeSec: 20 } : { ...weightIn(60, 'kg'), reps: 5 }),
     }));
-  /** A card with its sets, the ids of all from `n`. */
-  const add = (n: number, exercise: string, sets: number, workoutId: string = TEST_ID.Workout) => {
+  const cardOf = (n: number, exercise: string, sets: number, workoutId: string) => {
     const isTimed = exercise === PLANK.slug;
     const isOwn = !isTimed && !SLUGS.some((slug) => slug === exercise);
-    run(COMMAND_KIND.AddWorkoutExercise, {
+    return {
       id: testUuid(n),
       workoutId,
       ...namedExerciseOf(exercise, isOwn),
+      numbersFrom: null,
       sets: filled(n, sets, isTimed),
-    });
+    };
   };
+  /** A card with its sets, the ids of all from `n`. */
+  const add = (n: number, exercise: string, sets: number, workoutId: string = TEST_ID.Workout) => {
+    run(COMMAND_KIND.AddWorkoutExercise, cardOf(n, exercise, sets, workoutId));
+  };
+  /** The same instead of a card; gives its «Отменить». */
+  const replace = (n: number, replacedId: string, exercise: string, sets: number) =>
+    run(COMMAND_KIND.ReplaceWorkoutExercise, {
+      ...cardOf(n, exercise, sets, TEST_ID.Workout),
+      replacedId,
+    }).inverse;
+  /** The numbers of so many sets of the last time for a card, which the timer may refuse. */
+  const takeNumbers = (n: number, id: string, sets: number) =>
+    runInCard(COMMAND_KIND.TakeWorkoutNumbers, {
+      id,
+      numbersFrom: NUMBERS_FROM.Last,
+      sets: filled(n, sets, h.store.getState().workoutExercises[id]?.type === EXERCISE_TYPE.Time),
+    });
   const group = createDispatchGroup({ ...h, report: () => undefined });
   /** An exercise created and added in one gesture, its ids from `n` too; whether it was. */
   const create = (n: number, sets: number, workoutId: string = TEST_ID.Workout): boolean => {
@@ -91,6 +108,7 @@ export const runningApp = (db = openSettingsDb()) => {
             id: testUuid(n),
             workoutId,
             ...namedExerciseOf(id, true),
+            numbersFrom: null,
             sets: filled(n, sets),
           },
         },
@@ -99,5 +117,5 @@ export const runningApp = (db = openSettingsDb()) => {
     );
     return results.every(({ ok }) => ok);
   };
-  return { ...h, run, runInCard, locked: () => locked, add, create };
+  return { ...h, run, runInCard, locked: () => locked, add, replace, takeNumbers, create };
 };

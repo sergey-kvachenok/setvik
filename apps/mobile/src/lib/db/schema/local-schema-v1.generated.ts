@@ -182,7 +182,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   `CREATE TABLE IF NOT EXISTS workout_exercises (
   id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(CAST(id AS BLOB)) = length(id) AND (id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR id GLOB '00000000-0000-0000-0000-000000000000' OR id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
   workout_id TEXT NOT NULL CHECK (typeof(workout_id) = 'text' AND length(CAST(workout_id AS BLOB)) = length(workout_id) AND (workout_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR workout_id GLOB '00000000-0000-0000-0000-000000000000' OR workout_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
-  position INTEGER NOT NULL CHECK (typeof(position) = 'integer' AND position BETWEEN -2147483648 AND 2147483647 AND position BETWEEN 0 AND 2147483647),
+  position INTEGER CHECK (position IS NULL OR (typeof(position) = 'integer' AND position BETWEEN -2147483648 AND 2147483647 AND position BETWEEN 0 AND 2147483647)),
   exercise_slug TEXT CHECK (exercise_slug IS NULL OR (typeof(exercise_slug) = 'text')),
   exercise_id TEXT CHECK (exercise_id IS NULL OR (typeof(exercise_id) = 'text' AND length(CAST(exercise_id AS BLOB)) = length(exercise_id) AND (exercise_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR exercise_id GLOB '00000000-0000-0000-0000-000000000000' OR exercise_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff'))),
   type TEXT NOT NULL CHECK (typeof(type) = 'text' AND type IN ('weight_reps', 'bodyweight', 'time', 'cardio')),
@@ -196,6 +196,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   uses_own_weight_step INTEGER NOT NULL CHECK (uses_own_weight_step IN (0, 1)),
   rest_sec INTEGER NOT NULL CHECK (typeof(rest_sec) = 'integer' AND rest_sec BETWEEN -2147483648 AND 2147483647 AND (rest_sec = 0 OR rest_sec >= 5)),
   timer_mode TEXT NOT NULL CHECK (typeof(timer_mode) = 'text' AND timer_mode IN ('planned', 'until_stopped')),
+  numbers_from TEXT CHECK (numbers_from IS NULL OR (typeof(numbers_from) = 'text' AND numbers_from IN ('best', 'last'))),
   CHECK ((exercise_slug IS NOT NULL) + (exercise_id IS NOT NULL) = 1),
   CHECK (NOT (uses_own_weight_step IS 1) OR (own_weight_step IS NOT NULL)),
   FOREIGN KEY (workout_id) REFERENCES workouts (id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,

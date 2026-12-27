@@ -54,6 +54,7 @@ const add = (id: string, card: Partial<Added>) =>
     workoutId: TEST_ID.Workout,
     exerciseSlug: null,
     exerciseId: null,
+    numbersFrom: null,
     sets: [startSet(300)],
     ...card,
   });
@@ -94,6 +95,7 @@ describe('AddWorkoutExercise', () => {
     const { model } = added(
       add(TEST_ID.WorkoutExercise, {
         exerciseId: TEST_ID.Exercise,
+        numbersFrom: 'last',
         sets: [startSet(300, { weight: 60, weightUnit: 'kg', reps: 8 }), startSet(301)],
       }),
       { [Exercises]: [own] },
@@ -118,6 +120,7 @@ describe('AddWorkoutExercise', () => {
         // The app's, as the exercise has none of its own.
         restSec: 90,
         timerMode: 'planned',
+        numbersFrom: 'last',
       },
     ]);
     const common = { workoutExerciseId: TEST_ID.WorkoutExercise, doneAt: null };

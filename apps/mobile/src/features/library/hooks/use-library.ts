@@ -53,7 +53,7 @@ export const useListGroup = (key: GroupKey): Group | undefined =>
  * row again only when the row shows something else. It is made of two stores, so each is watched for
  * the same value.
  */
-export const useExerciseField = <F extends 'name' | 'type'>(
+export const useExerciseField = <F extends 'name' | 'type' | 'note'>(
   id: string,
   field: F,
 ): LibraryExercise[F] | undefined => {

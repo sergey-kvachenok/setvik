@@ -5,6 +5,7 @@ import {
   type Recording,
   type SetField,
   setFieldsOf,
+  type ShownIn,
   weightBoundsOf,
   weightIn,
 } from '@tally/shared/exercise';
@@ -13,7 +14,6 @@ import {
   CARDIO_TIME_STEP_SEC,
   DISTANCE_MAX,
   DISTANCE_STEP,
-  type DistanceUnit,
   exerciseSettingsShape,
   REPS_MAX,
   REPS_MIN,
@@ -35,13 +35,6 @@ import type { NumberRules } from '@/lib/number-entry/number-rules';
 
 // How the numbers of a planned set and an own weight step are shown and entered (requirements 4.6).
 
-/** The units the numbers are shown in, and the step of a weight in its unit. */
-export type SetUnits = {
-  readonly weightUnit: WeightUnit;
-  readonly weightStep: number;
-  readonly distanceUnit: DistanceUnit;
-};
-
 /** A set of a list, planned or of a workout. */
 export type ListedSet = SetNumbers & { readonly id: string };
 
@@ -59,7 +52,7 @@ export type SetFieldLook = {
 
 const weightLook = (
   exercise: Recording,
-  { weightUnit: unit, weightStep: step }: SetUnits,
+  { weightUnit: unit, weightStep: step }: ShownIn,
 ): SetFieldLook => {
   const isAdded = isWeightAdded(exercise);
   return {
@@ -77,7 +70,7 @@ const weightLook = (
   };
 };
 
-const distanceLook = ({ distanceUnit: unit }: SetUnits): SetFieldLook => ({
+const distanceLook = ({ distanceUnit: unit }: ShownIn): SetFieldLook => ({
   field: 'distance',
   label: MESSAGE_KEY.SetDistance,
   column: MESSAGE_KEY.SetUnitColumn,
@@ -123,7 +116,7 @@ const timeLook = (exercise: Recording): SetFieldLook => ({
 });
 
 /** The numbers of a set of the exercise, in the order of its columns. */
-export const setFieldLooks = (exercise: Recording, units: SetUnits): readonly SetFieldLook[] => {
+export const setFieldLooks = (exercise: Recording, units: ShownIn): readonly SetFieldLook[] => {
   const looks: Readonly<Record<SetField, SetFieldLook>> = {
     weight: weightLook(exercise, units),
     distance: distanceLook(units),

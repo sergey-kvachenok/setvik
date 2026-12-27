@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { cardioFlagsShape } from './cardio-fields';
 import { DISTANCE_UNIT, WEIGHT_UNIT } from './constants';
 import { OWN_STEP_RULE, setNumbersShape, setPlaceSchema, weightStepSchema } from './exercise';
-import { EXERCISE_TYPE, SET_TIMER_MODE } from './exercise-constants';
+import { EXERCISE_TYPE, NUMBERS_FROM, SET_TIMER_MODE } from './exercise-constants';
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from './named-exercise';
 import {
   localDaySchema,
@@ -84,11 +84,23 @@ export type CardSettings = z.infer<z.ZodObject<typeof cardSettingsShape>>;
 export const workoutExerciseSchema = z.object({
   id: uuidSchema,
   workoutId: uuidSchema,
-  position: placeSchemaOf(WRONG_CARD_PLACE_MESSAGE),
+  /**
+   * Null: the exercise was taken out of the running workout and is there only for its done sets, which go to
+   * the history (isStanding). In a finished workout every card has a place.
+   */
+  position: placeSchemaOf(WRONG_CARD_PLACE_MESSAGE).nullable(),
   ...namedExerciseShape,
   ...cardSettingsShape,
+  /** Where its numbers were taken from last, whatever was changed in them since; null: from no such time. */
+  numbersFrom: z.enum(NUMBERS_FROM).nullable(),
 });
 export type WorkoutExercise = z.infer<typeof workoutExerciseSchema>;
+
+/** A card with a place: the ones the user sees and does. */
+export type StandingCard = WorkoutExercise & { readonly position: number };
+
+/** Whether the exercise stands in its workout, and was not taken out of it (requirements 5.5). */
+export const isStanding = (card: WorkoutExercise): card is StandingCard => card.position !== null;
 
 export const WORKOUT_EXERCISE_RULES: readonly RowRule<keyof WorkoutExercise>[] = [
   ...NAMED_EXERCISE_RULES,

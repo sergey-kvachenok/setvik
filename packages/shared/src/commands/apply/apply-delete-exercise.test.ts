@@ -197,6 +197,27 @@ describe('DeleteExercise of an exercise in the running workout', () => {
     expect(middle.rows(TABLE_NAME.WorkoutSets)).toEqual([...setsOf(0, null), ...setsOf(2, null)]);
   });
 
+  // Requirements 4.7, 5.5: the sets of an exercise that was taken out of the workout go too.
+  it('takes a card without a place with its done sets, and brings it back without one', () => {
+    const model = workout();
+    const gone = { ...cardAt(1, TEST_ID.Exercise), id: testUuid(280), position: null };
+    const done = makeWorkoutSet({
+      id: testUuid(281),
+      workoutExerciseId: gone.id,
+      doneAt: TEST_NOW,
+    });
+    model.commit([
+      { table: TABLE_NAME.WorkoutExercises, op: 'insert', id: gone.id, row: gone },
+      { table: TABLE_NAME.WorkoutSets, op: 'insert', id: done.id, row: done },
+    ]);
+    const { before, undoResult, after } = roundTrip(model, remove);
+    expect(undoResult?.ok).toBe(true);
+    expect(after).toEqual(before);
+    expect(model.execute(remove).ok).toBe(true);
+    expect(model.getWorkoutExercise(gone.id)).toBeNull();
+    expect(model.getWorkoutSet(done.id)).toBeNull();
+  });
+
   it('is undone among cards that were added meanwhile', () => {
     const model = workout();
     const undo = inverseOf(model.execute(remove));

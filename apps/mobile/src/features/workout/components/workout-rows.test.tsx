@@ -90,6 +90,7 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
     usesOwnWeightStep: false,
     restSec: 90,
     timerMode: 'planned',
+    numbersFrom: null,
   };
   const set = {
     position: 0,

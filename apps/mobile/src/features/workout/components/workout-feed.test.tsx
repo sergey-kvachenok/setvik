@@ -27,6 +27,8 @@ vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 const { card, Begun, PagesBefore, PagesAfter } = WORKOUT_TEST_ID;
 const WORKOUT = makeWorkout();
 
+const nothing = () => undefined;
+
 let app: AppHarness;
 let m: Mounted;
 const { byTestId } = gesturesOn(() => m.container);
@@ -59,7 +61,7 @@ afterEach(() => {
 
 it('the dots count the done sets from the left; the sheets show which sets are done', () => {
   openCard(seedCard(0, SQUAT.slug, [0, 4]));
-  m = mount(<WorkoutFeed workoutId={WORKOUT.id} onAdd={() => undefined} />);
+  m = mount(<WorkoutFeed workoutId={WORKOUT.id} onAdd={nothing} onMenu={nothing} />);
   const groundsOf = (element: Element | null) =>
     Array.from(element?.children ?? [], (child) => (child as HTMLElement).style.backgroundColor);
   const dots = groundsOf(byTestId(card(0)).querySelector('[aria-label="сделано 2 из 5 подходов"]'));
@@ -79,7 +81,7 @@ it('a line stands between two closed exercises that are neighbours, and none bes
   const [first, second, third] = [SQUAT, DEADLIFT, PLANK].map(({ slug }, place) =>
     seedCard(place, slug, []),
   );
-  m = mount(<WorkoutFeed workoutId={WORKOUT.id} onAdd={() => undefined} />);
+  m = mount(<WorkoutFeed workoutId={WORKOUT.id} onAdd={nothing} onMenu={nothing} />);
   /** Whether something stands between each card and the next one. */
   const lines = () =>
     [0, 1].map((place) => byTestId(card(place)).nextElementSibling !== byTestId(card(place + 1)));
@@ -98,7 +100,7 @@ it.each([
   vi.spyOn(Dimensions, 'get').mockReturnValue({ width: 411, height: 800, scale: 2, fontScale });
   seedCard(0, SQUAT.slug, [0]);
   openCard(seedCard(1, DEADLIFT.slug, []));
-  m = mount(<WorkoutFeed workoutId={WORKOUT.id} onAdd={() => undefined} />);
+  m = mount(<WorkoutFeed workoutId={WORKOUT.id} onAdd={nothing} onMenu={nothing} />);
   const [text] = byTestId(Begun).children;
   expect(text?.textContent).toContain('сделан 1 из 5 подходов');
   expect((text as HTMLElement).style.flexBasis).toMatch(least);

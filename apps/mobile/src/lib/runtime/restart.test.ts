@@ -44,9 +44,7 @@ const beginWorkout = (): StartedApp => {
       id: PRESS,
       workoutId,
       ...namedExerciseOf(OWN, true),
-      sets: [
-        ...startSets({ past: NO_PAST_TIMES, library: readOwnSets(state(), OWN) }, () => PRESS_SET),
-      ],
+      ...startSets({ past: NO_PAST_TIMES, library: readOwnSets(state(), OWN) }, () => PRESS_SET),
     },
   });
   const library = readCatalogEditSets(state(), DEADLIFT.slug);
@@ -56,7 +54,7 @@ const beginWorkout = (): StartedApp => {
       id: PULL,
       workoutId,
       ...namedExerciseOf(DEADLIFT.slug, false),
-      sets: [...startSets({ past: NO_PAST_TIMES, library }, () => PULL_SET)],
+      ...startSets({ past: NO_PAST_TIMES, library }, () => PULL_SET),
     },
   });
   run({

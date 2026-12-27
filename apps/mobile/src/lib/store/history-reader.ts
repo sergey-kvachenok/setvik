@@ -75,16 +75,20 @@ export const knowNoPastTimes = (key: string, exercise: Recording): void => {
 };
 
 /**
- * The last time, for a card that shows it: read when the exercise entered, and again only after a start of
- * the app. When it cannot be read, that is reported once and the card has none.
+ * The same times, for a card that shows them: read when the exercise entered, and again only after a start of
+ * the app. When they cannot be read, that is reported once and the answer is null.
  */
-export const readLastTime = (key: string, exercise: Recording): PastTime | null => {
+export const readShownTimes = (key: string, exercise: Recording): PastTimes | null => {
   const slot = slotOf(key, exercise);
   if (pastTimes.get(slot) === null) return null;
   try {
-    return readPastTimes(key, exercise).last;
+    return readPastTimes(key, exercise);
   } catch (error) {
     pastTimes.set(slot, null);
     return told(error);
   }
 };
+
+/** The last of them; null also when they cannot be read. */
+export const readLastTime = (key: string, exercise: Recording): PastTime | null =>
+  readShownTimes(key, exercise)?.last ?? null;

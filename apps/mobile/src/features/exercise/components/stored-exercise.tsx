@@ -31,18 +31,23 @@ type Opening = {
 
 const NOT_THERE: Opening = { form: null, isBroken: false };
 
-const openOwn = (state: AppState, id: string): Opening => {
+const openOwn = (state: AppState, id: string, returnTo: string | null): Opening => {
   const settings = selectSettings(state);
   const exercise = selectOwnExercises(state)[id];
   if (settings === null || exercise === undefined) return NOT_THERE;
   const stored = readOwnSets(state, id);
   // Every stored exercise has a set. A form without them would save a list of its own over them.
   if (stored.length === 0) return { form: null, isBroken: true };
-  const form = openStored(exercise, stored, settings, readWorkoutCount(id));
+  const form = openStored(exercise, stored, settings, readWorkoutCount(id), returnTo);
   return { form, isBroken: false };
 };
 
-const openFromCatalog = (catalog: Catalog, state: AppState, slug: string): Opening => {
+const openFromCatalog = (
+  catalog: Catalog,
+  state: AppState,
+  slug: string,
+  returnTo: string | null,
+): Opening => {
   const settings = selectSettings(state);
   const entry = catalog.find((exercise) => exercise.slug === slug);
   if (settings === null || entry === undefined || entry.isRetired) return NOT_THERE;
@@ -54,27 +59,44 @@ const openFromCatalog = (catalog: Catalog, state: AppState, slug: string): Openi
     workouts: readWorkoutCount(slug),
     defaults: settings,
     newId: newUuid,
+    returnTo,
   });
   return { form, isBroken: false };
 };
 
-const open = (catalog: Catalog, id: string): Opening & { readonly inArchive: InArchive | null } => {
+const open = (
+  catalog: Catalog,
+  id: string,
+  returnTo: string | null,
+): Opening & { readonly inArchive: InArchive | null } => {
   const state = readAppState((now) => now);
   const opening =
-    id in selectOwnExercises(state) ? openOwn(state, id) : openFromCatalog(catalog, state, id);
+    id in selectOwnExercises(state)
+      ? openOwn(state, id, returnTo)
+      : openFromCatalog(catalog, state, id, returnTo);
   return { ...opening, inArchive: archiveOf(catalog, state, id) };
 };
 
-type OpenedProps = { readonly catalog: Catalog; readonly id: string };
+type OpenedProps = {
+  readonly catalog: Catalog;
+  readonly id: string;
+  readonly returnTo: string | null;
+};
 
-const OpenedExercise = ({ catalog, id }: OpenedProps) => {
-  const [{ form, isBroken, inArchive }] = useState(() => open(catalog, id));
+const OpenedExercise = ({ catalog, id, returnTo }: OpenedProps) => {
+  const [{ form, isBroken, inArchive }] = useState(() => open(catalog, id, returnTo));
   useEffect(() => {
     if (isBroken)
       reportError(ERROR_KIND.IncompleteRows, 'an exercise opened', 'an own exercise has no sets');
   }, [isBroken]);
   if (form === null) return <Redirect href={APP_ROUTES.tab(TAB.Library)} />;
   return <ExerciseForm opened={form} inArchive={inArchive} />;
+};
+
+type Props = {
+  readonly id: string;
+  /** The screen it was opened from, when that is not the library (OpenedForm). */
+  readonly returnTo?: string | null;
 };
 
 /**
@@ -85,10 +107,17 @@ const OpenedExercise = ({ catalog, id }: OpenedProps) => {
  * «Отменить»: of a reset, or of what took the exercise to the archive or out of it. The user asked for
  * it, so the form opens again as the exercise is then, and what was typed in it since is given up.
  */
-export const StoredExercise = ({ id }: { readonly id: string }) => {
+export const StoredExercise = ({ id, returnTo = null }: Props) => {
   useRenderProbe('StoredExercise');
   const timesRestored = useTimesRestored(id);
   const [catalog] = useState(() => readShownCatalog() ?? []);
   const inArchive = useInArchive(catalog, id);
-  return <OpenedExercise key={`${timesRestored} ${String(inArchive)}`} catalog={catalog} id={id} />;
+  return (
+    <OpenedExercise
+      key={`${timesRestored} ${String(inArchive)}`}
+      catalog={catalog}
+      id={id}
+      returnTo={returnTo}
+    />
+  );
 };

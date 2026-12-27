@@ -105,6 +105,22 @@ describe('dispatchGroup: one gesture, several commands, one "Undo"', () => {
     expect(group([REFUSED], undoable).map(({ ok }) => ok)).toEqual([false]);
   });
 
+  it('leaves the rows of a command that is said to stay, and undoes the others', () => {
+    const { h, group } = setup();
+    const onUndone = () => undefined;
+    group([CREATE, settingsInput({ theme: 'night' })], {
+      ...undoable,
+      onUndone,
+      stays: COMMAND_KIND.CreateExercise,
+    });
+    const toast = h.toasts.getState().current;
+    if (toast?.kind !== 'undo') throw new Error('expected one undo toast');
+    expect(toast.onUndone).toBe(onUndone);
+    expect(runInverses(h.dispatch, toast.inverses, h.gesture)).toBeNull();
+    expect(settingsOf(h).theme).toBe('chalk');
+    expect(Object.keys(h.store.getState().exercises)).toEqual([TEST_ID.Exercise]);
+  });
+
   it('a refused inverse rolls the whole undo back (nothing half undone)', () => {
     const { h } = setup();
     h.dispatch(settingsInput({ theme: 'night' }));
@@ -178,6 +194,7 @@ describe('a group whose gesture has no "Undo"', () => {
         workoutId: TEST_ID.Workout,
         exerciseId: TEST_ID.Exercise,
         exerciseSlug: null,
+        numbersFrom: null,
         sets: [{ id: testUuid(97), ...EMPTY_SET_VALUES }],
       },
     };

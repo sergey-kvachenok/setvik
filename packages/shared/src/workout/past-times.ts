@@ -2,6 +2,7 @@ import { type Recording, SET_FIELDS, setFieldsOf } from '../exercise/exercise-ty
 import { strongestOf } from '../exercise/main-measure';
 import { inPlaceOrder } from '../exercise/place-order';
 import type { SetValues } from '../model/exercise';
+import type { NumbersFrom } from '../model/exercise-constants';
 import { TABLE_NAME } from '../model/row-change-tables';
 import type { Workout, WorkoutExercise, WorkoutSet } from '../model/workout';
 import { isDone, withUnits } from './card-sets';
@@ -49,7 +50,7 @@ export type PastTime = {
   readonly sets: readonly TimeSet[];
 };
 
-export type PastTimes = { readonly best: PastTime | null; readonly last: PastTime | null };
+export type PastTimes = Readonly<Record<NumbersFrom, PastTime | null>>;
 
 /** Of an exercise that was never done. */
 export const NO_PAST_TIMES: PastTimes = { best: null, last: null };

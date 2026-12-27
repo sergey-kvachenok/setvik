@@ -3,7 +3,7 @@ import { WORKOUT_TEST_ID, type WorkoutSet } from '@tally/shared/model';
 import { isDone } from '@tally/shared/workout';
 import type { ReactNode } from 'react';
 
-import { PART_TEST_ID, TapArea } from '@/components/ui';
+import { PART_TEST_ID, TapArea, touchGrowth } from '@/components/ui';
 import { type SetFieldLook, useSetTitle } from '@/features/exercise';
 import { useLocale, useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
@@ -30,7 +30,8 @@ export const StackedSets = ({ sets, at, looks, onSpread, children }: Props) => {
   const t = useMessages();
   const locale = useLocale();
   const titleOf = useSetTitle();
-  const { setList, workout } = useTheme().theme.layout;
+  const { layout, touch } = useTheme().theme;
+  const { iconButton, setList, workout } = layout;
   const { pages, line, open } = workout;
   const all = t(MESSAGE_KEY.SetsAll);
   const said = sets
@@ -40,6 +41,9 @@ export const StackedSets = ({ sets, at, looks, onSpread, children }: Props) => {
   // They come right out of the open set: its margin goes to the far side of them. Each says its place
   // over or under what is beside it, so that the order of its own pages stays inside it.
   const sides = { marginHorizontal: -outside };
+  // «⋯» in the title over the edges: drawn, it ends at the foot of the title or, in the middle of a title of
+  // more lines, over it; its touch zone goes further down.
+  const menuZone = touchGrowth({ drawn: iconButton.alone, zone: touch.minDp });
   const seenOf = (count: number): number => Math.min(count, pages.most) * pages.seen;
   return (
     <>
@@ -50,9 +54,9 @@ export const StackedSets = ({ sets, at, looks, onSpread, children }: Props) => {
           accessibilityState={{ expanded: false }}
           onPress={onSpread}
           drawnHeight={seenOf(at)}
-          // Under them the open set begins; over them is the title, which holds no control. Once it does, the
-          // room ends under that control.
-          room={{ top: vertical + open.title.bottom + open.title.minHeight, bottom: 0 }}
+          // Under them the open set begins, over them the touch zone of «⋯» ends. That leaves less than the least
+          // zone; the line under the open set spreads the sets too.
+          room={{ top: vertical + open.title.bottom - menuZone.bottom, bottom: 0 }}
           style={[sides, { marginTop: vertical, marginBottom: -vertical, zIndex: 0 }]}
         >
           <SetPages

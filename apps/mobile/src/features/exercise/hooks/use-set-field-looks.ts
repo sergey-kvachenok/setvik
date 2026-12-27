@@ -1,13 +1,18 @@
-import { type Recording, resolveSettings, type SettingDefaults } from '@tally/shared/exercise';
+import {
+  type Recording,
+  resolveSettings,
+  type SettingDefaults,
+  type ShownIn,
+} from '@tally/shared/exercise';
 import type { ExerciseSettings } from '@tally/shared/model';
 import { useMemo } from 'react';
 
-import { type SetFieldLook, setFieldLooks, type SetUnits } from '../lib/set-fields';
+import { type SetFieldLook, setFieldLooks } from '../lib/set-fields';
 
 /** The numbers of sets in their units; the same list until what they show or their units change. */
 export const useSetLooks = (
   { type, recordsDistance, recordsTime, recordsReps }: Recording,
-  { weightUnit, weightStep, distanceUnit }: SetUnits,
+  { weightUnit, weightStep, distanceUnit }: ShownIn,
 ): readonly SetFieldLook[] =>
   useMemo(
     () =>

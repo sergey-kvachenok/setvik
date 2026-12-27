@@ -17,6 +17,19 @@ export type CardioField = (typeof CARDIO_FIELD)[keyof typeof CARDIO_FIELD];
 export const SET_TIMER_MODE = { Planned: 'planned', UntilStopped: 'until_stopped' } as const;
 export type SetTimerMode = (typeof SET_TIMER_MODE)[keyof typeof SET_TIMER_MODE];
 
+/** A time in the history the numbers of a card may be taken from (requirements 3.2 «Откуда брать значения»). */
+export const NUMBERS_FROM = { Best: 'best', Last: 'last' } as const;
+export type NumbersFrom = (typeof NUMBERS_FROM)[keyof typeof NUMBERS_FROM];
+
+/** What the strength of a set is measured by (requirements 7.3); of a type, its main one: mainMeasureNameOf. */
+export const MEASURE = {
+  EstimatedMaximum: 'estimated_maximum',
+  SetReps: 'set_reps',
+  LongestSet: 'longest_set',
+  Distance: 'distance',
+} as const;
+export type MeasureName = (typeof MEASURE)[keyof typeof MEASURE];
+
 /** The types whose exercises have equipment (requirements 2.3); no other type has any. */
 export const EQUIPMENT_TYPE = {
   WeightReps: EXERCISE_TYPE.WeightReps,

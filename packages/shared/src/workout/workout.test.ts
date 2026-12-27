@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { newSet } from '../exercise/set-editor';
-import { makeWorkoutExercise, TEST_NOW, testIsoAt, testUuid } from '../testing';
+import type { SetValues } from '../model/exercise';
+import { makeWorkoutExercise, makeWorkoutSet, TEST_NOW, testIsoAt, testUuid } from '../testing';
 import { canBeDone, editedNumbers, isCardDone, withUnits } from './card-sets';
-import { startSets } from './entry';
+import { setsLeftOf, startSets } from './entry';
 import { NO_PAST_TIMES } from './past-times';
 import { begunCard, nextTurn, openingCard, openingSet, type TurnCard, turnNow } from './turns';
 
@@ -149,12 +150,49 @@ describe('what a card starts with', () => {
       reps: null,
       timeSec: null,
     };
-    expect(startSets({ past: NO_PAST_TIMES, library }, ids())).toEqual([
-      { ...empty, id: testUuid(1), weight: 60, weightUnit: 'kg', reps: 8 },
-      { ...empty, id: testUuid(2) },
+    expect(startSets({ past: NO_PAST_TIMES, library }, ids())).toEqual({
+      numbersFrom: null,
+      sets: [
+        { ...empty, id: testUuid(1), weight: 60, weightUnit: 'kg', reps: 8 },
+        { ...empty, id: testUuid(2) },
+      ],
+    });
+    expect(startSets({ past: NO_PAST_TIMES, library: [] }, ids())).toEqual({
+      numbersFrom: null,
+      sets: [{ ...empty, id: testUuid(1) }],
+    });
+  });
+
+  it('is what is left of the exercise it replaces, when it has nothing of its own', () => {
+    const squat = makeWorkoutExercise();
+    // The example of requirements 5.5: squats 5 × 100×5.
+    const sets = Array.from({ length: 5 }, (_, at) =>
+      makeWorkoutSet({ id: testUuid(300 + at), position: at, weight: 100, reps: 5 }),
+    );
+    const start = (replaced: readonly SetValues[], library: readonly SetValues[] = []) =>
+      startSets({ past: NO_PAST_TIMES, library, replaced }, ids());
+    const said = ({ sets: given }: ReturnType<typeof start>) =>
+      given.map(({ weight, reps }) => [weight, reps]);
+    const left = setsLeftOf({ card: squat, sets }, squat);
+    expect(said(start(left))).toEqual([
+      [null, 5],
+      [null, 5],
+      [null, 5],
+      [null, 5],
+      [null, 5],
     ]);
-    expect(startSets({ past: NO_PAST_TIMES, library: [] }, ids())).toEqual([
-      { ...empty, id: testUuid(1) },
+    // One empty set is what a new own exercise has: nobody gave it any.
+    expect(said(start(left, [newSet(testUuid(70))]))).toHaveLength(5);
+    const own = [{ ...newSet(testUuid(70)), reps: 12 }];
+    expect(said(start(left, own))).toEqual([[null, 12]]);
+    // Done ones stay with the replaced; an exercise without repetitions takes how many are left.
+    const begun = sets.map((set, at) => (at < 3 ? { ...set, doneAt: D } : set));
+    const plank = { ...squat, type: 'time' } as const;
+    expect(said(start(setsLeftOf({ card: squat, sets: begun }, plank)))).toEqual([
+      [null, null],
+      [null, null],
     ]);
+    const done = sets.map((set) => ({ ...set, doneAt: D }));
+    expect(said(start(setsLeftOf({ card: squat, sets: done }, squat)))).toEqual([[null, null]]);
   });
 });

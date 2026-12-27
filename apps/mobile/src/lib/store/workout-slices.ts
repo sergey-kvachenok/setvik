@@ -1,5 +1,5 @@
 import type { ReadModel } from '@tally/shared/commands';
-import { TABLE_NAME, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
+import { isStanding, TABLE_NAME, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
 
 import type { AppState } from './app-state';
 import { readAgain, readWhole, withIds } from './read-again';
@@ -28,7 +28,8 @@ const slicesOf = (
   previous: WorkoutSlices,
   { runningWorkout, currentTimer, ...rows }: Rows,
 ): WorkoutSlices => {
-  const cards = withIds(rows.cards, ({ workoutId }) => workoutId, {
+  // One that was taken out of the workout is there for its done sets, and in no list.
+  const cards = withIds(rows.cards, (card) => (isStanding(card) ? card.workoutId : null), {
     rows: previous.workoutExercises,
     ids: previous.workoutExerciseIds,
   });

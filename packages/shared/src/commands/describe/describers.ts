@@ -1,7 +1,9 @@
 import { groupOf, listAfterReturn, WITHOUT_GROUP_LIST } from '../../exercise/groups';
 import { groupName } from '../../i18n/group-names';
 import { MESSAGE_KEY } from '../../i18n/keys';
+import { removedMessage } from '../../i18n/workout-messages';
 import { FALLBACK_LOCALE, type Locale } from '../../model/constants';
+import { doneCount } from '../../workout/card-sets';
 import { knownGroups } from '../apply/known-groups';
 import { libraryExerciseOf } from '../apply/library-exercise-of';
 import type { ReadModel } from '../apply/read-model';
@@ -16,9 +18,9 @@ const M = MESSAGE_KEY;
 const K = COMMAND_KIND;
 
 /**
- * describeCommand row per kind whose gesture has an «Отменить»: its toast is the one shown. ArchiveGroup
- * has none: its toast says how many exercises the library lists in the group, so the gesture gives it
- * (groupArchivedMessage).
+ * describeCommand row per kind whose gesture has an «Отменить»: its toast is the one shown. Two have none,
+ * and the gesture gives the text: of ArchiveGroup it says how many exercises the library lists in the group
+ * (groupArchivedMessage), and ReplaceWorkoutExercise may name one the same gesture creates (replacedMessage).
  */
 export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> } = {
   [K.UpdateSettings]: () => say(M.ToastUpdateSettings),
@@ -46,6 +48,14 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
     return say(M.ToastExerciseReturned, { name: found.exercise.name, group });
   },
   [K.CancelWorkout]: () => say(M.ToastWorkoutCancelled),
+  [K.RemoveWorkoutExercise]: ({ payload: { id } }, model) => {
+    const card = model.getWorkoutExercise(id);
+    if (card === null) return { ok: false, refusal: REFUSAL_REASON.WorkoutCardNotFound };
+    const found = libraryExerciseOf(model, card, localeOf(model));
+    if (!found.ok) return found;
+    const message = removedMessage(found.exercise.name, doneCount(model.getWorkoutSets([id])));
+    return { ok: true, message };
+  },
   [K.DeleteWorkoutSet]: () => say(M.ToastSetDeleted),
   [K.UnarchiveGroup]: ({ payload }, model) => {
     const group = groupOf(knownGroups(model), payload);

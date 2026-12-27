@@ -16,6 +16,7 @@ const named = (name: string): LibraryExercise => ({
   ...cardioFlagsOf([]),
   ...NO_GROUP,
   name,
+  note: null,
   synonyms: [],
 });
 const found = (typed: string, ...names: readonly string[]) =>

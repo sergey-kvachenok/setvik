@@ -51,6 +51,7 @@ const TIMER = 'UPDATE current_timer SET';
 const ENDED = 'UPDATE ended_rest SET';
 const PLANNED_REST = 'UPDATE workout_exercises SET rest_sec = ?';
 const TAKEN_REST = `${SET} rest_before_sec = ?`;
+const CARD_PLACE = 'UPDATE workout_exercises SET position = ?';
 const REST = 'UPDATE user_settings SET default_rest_sec = ?';
 const START = 'UPDATE workouts SET started_at = ?';
 /** The workout there is runs, so an end comes with the state. */
@@ -79,6 +80,11 @@ describe('a value outside its domain is refused', () => {
     ['a tap on «Начать подход» in another form', `${ENDED} ended_at = '10:00'`],
     ['no repetitions', `${SET} reps = ?`, 0],
     ['a place before the first', `${SET} position = ?`, -1],
+    ['a place of a card before the first', CARD_PLACE, -1],
+    ['a place of a card between two', CARD_PLACE, 0.5],
+    ['a place of a card that is a word', CARD_PLACE, 'last'],
+    ['numbers from a time there is not', "UPDATE workout_exercises SET numbers_from = 'worst'"],
+    ['no place of a set', `${SET} position = ?`, null],
     ['a weight of three decimals', `${SET} weight = ?`, 1.005],
     ['a weight over the most of any unit', `${SET} weight = ?`, 2205.01],
     ['a weight without a bound', `${SET} weight = ?`, Number.POSITIVE_INFINITY],
@@ -128,6 +134,7 @@ describe('a value outside its domain is refused', () => {
       'a set that runs in the place of a rest',
       `${TIMER} set_starts_at = rest_ends_at, rest_ends_at = NULL`,
     ],
+    ['no place of a card', CARD_PLACE, null],
     ['the most of any unit', `${SET} weight = ?`, 2205],
     ['the least added weight', `${SET} weight = ?`, -660],
     ['two decimals', `${SET} weight = ?`, 102.35],

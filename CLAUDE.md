@@ -169,6 +169,7 @@ apps/mobile/
   src/lib/             app-wide non-domain code (store, db, errors, i18n, theme, runtime, …)
   src/components/ui/   design-system components: no domain words
   src/config/env.ts    the runtime reader of EXPO_PUBLIC_*
+  modules/             our own native code (Expo modules, Android and iOS): no workout rules
 ```
 
 - `packages/shared` imports nothing from apps and no framework (react, react-native, expo-*).

@@ -14,10 +14,15 @@ import { useOpenedId } from '../hooks/workout-ui-store';
 import { selectCardIds, selectOpenCardId } from '../lib/read-workout';
 import { WorkoutCard } from './workout-card';
 
-type Props = { readonly workoutId: string; readonly onAdd: () => void };
+type Props = {
+  readonly workoutId: string;
+  readonly onAdd: () => void;
+  /** «⋯» of the open exercise. */
+  readonly onMenu: (cardId: string) => void;
+};
 
 /** The exercises of the workout, one of them open, and «+ Упражнение». */
-export const WorkoutFeed = ({ workoutId, onAdd }: Props) => {
+export const WorkoutFeed = ({ workoutId, onAdd, onMenu }: Props) => {
   const t = useMessages();
   const { colors, layout } = useTheme().theme;
   const { empty, add } = layout.workout;
@@ -50,7 +55,14 @@ export const WorkoutFeed = ({ workoutId, onAdd }: Props) => {
           {place === 0 || id === openId || ids[place - 1] === openId ? null : (
             <View style={{ height: layout.hairline, backgroundColor: colors.line }} />
           )}
-          <WorkoutCard id={id} place={place} isOpen={id === openId} onOpen={open} frame={frame} />
+          <WorkoutCard
+            id={id}
+            place={place}
+            isOpen={id === openId}
+            onOpen={open}
+            onMenu={onMenu}
+            frame={frame}
+          />
         </Fragment>
       ))}
       <View style={{ paddingTop: add.top, paddingBottom: add.bottom }}>

@@ -1,8 +1,28 @@
-import { SET_TIME_MIN_SEC } from '../model/exercise-constants';
+import {
+  MEASURE,
+  type MeasureName,
+  NUMBERS_FROM,
+  type NumbersFrom,
+  SET_TIME_MIN_SEC,
+} from '../model/exercise-constants';
 import { dayMessage } from './day-messages';
 import type { MessageRef } from './format';
-import { MESSAGE_KEY } from './keys';
-import { DID, NOT_DONE, OF_SETS, WITH_DONE_SETS, WORKOUTS } from './plural';
+import { MESSAGE_KEY, type MessageKey } from './keys';
+import { DID, KEPT_DONE_SETS, NOT_DONE, OF_SETS, WITH_DONE_SETS, WORKOUTS } from './plural';
+
+/** What a time in the history is called where the numbers may be taken from it. */
+const NUMBERS_FROM_TEXT: Readonly<Record<NumbersFrom, MessageKey>> = {
+  [NUMBERS_FROM.Last]: MESSAGE_KEY.WorkoutNumbersLast,
+  [NUMBERS_FROM.Best]: MESSAGE_KEY.WorkoutNumbersBest,
+};
+
+/** What a measure is called. */
+const BEST_BY: Readonly<Record<MeasureName, MessageKey>> = {
+  [MEASURE.EstimatedMaximum]: MESSAGE_KEY.BestByMaximum,
+  [MEASURE.SetReps]: MESSAGE_KEY.BestByReps,
+  [MEASURE.LongestSet]: MESSAGE_KEY.BestByTime,
+  [MEASURE.Distance]: MESSAGE_KEY.BestByDistance,
+};
 
 /** How many of its sets an exercise of a workout has done. */
 export type SetsProgress = { readonly done: number; readonly count: number };
@@ -38,6 +58,22 @@ export const leavesWorkoutMessage = (done: number): MessageRef =>
         params: { done, sets: { count: done, word: WITH_DONE_SETS } },
       };
 
+/** «Убрано: Жим ногами · 2 сделанных подхода сохранятся в истории»; without a done set, no word of them. */
+export const removedMessage = (name: string, done: number): MessageRef => {
+  const removed = { key: MESSAGE_KEY.ToastWorkoutRemoved, params: { name } };
+  if (done === 0) return removed;
+  return {
+    key: MESSAGE_KEY.ToastWorkoutRemovedDone,
+    params: { removed, done, kept: { count: done, word: KEPT_DONE_SETS } },
+  };
+};
+
+/** «Заменено: Жим ногами → Выпады с гантелями». */
+export const replacedMessage = (name: string, by: string): MessageRef => ({
+  key: MESSAGE_KEY.ToastWorkoutReplaced,
+  params: { name, by },
+});
+
 /** The reminder of a begun exercise: «Приседания со штангой · сделан 1 из 5 подходов.» */
 export const begunMessage = (name: string, progress: SetsProgress): MessageRef => ({
   key: MESSAGE_KEY.WorkoutBegun,
@@ -48,6 +84,27 @@ export const begunMessage = (name: string, progress: SetsProgress): MessageRef =
 export const lastTimeMessage = (localDay: string, today: string, sets: string): MessageRef => ({
   key: MESSAGE_KEY.WorkoutLastTime,
   params: { day: dayMessage(localDay, today), sets },
+});
+
+/** «Как в прошлый раз». */
+export const numbersFromMessage = (from: NumbersFrom): MessageRef => ({
+  key: NUMBERS_FROM_TEXT[from],
+});
+
+/** «Как в прошлый раз, 1 дек», the day as of `today`. */
+export const numbersOfDayMessage = (
+  from: NumbersFrom,
+  localDay: string,
+  today: string,
+): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutNumbersOfDay,
+  params: { source: numbersFromMessage(from), day: dayMessage(localDay, today) },
+});
+
+/** «Лучший раз — тренировка с лучшим подходом (расчётный максимум)», by the main measure of the exercise. */
+export const bestTimeMessage = (measure: MeasureName): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutNumbersBestHint,
+  params: { measure: { key: BEST_BY[measure] } },
 });
 
 /** The rest that runs, by the exercise of the set before it: «Отдых · Приседания со штангой». */
@@ -62,10 +119,20 @@ export const lockedMessage = (restingName: string): MessageRef => ({
   params: { rest: restMessage(restingName), start: { key: MESSAGE_KEY.WorkoutStartSet } },
 });
 
+/** Why something waits, by the exercise whose timer runs: «Идёт отдых · Планка», «Идёт подход · Планка». */
+export const restRunsMessage = (name: string): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutRestRunsOf,
+  params: { name },
+});
+export const setRunsMessage = (name: string): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutSetRunsOf,
+  params: { name },
+});
+
 /** The same while a set of another exercise runs: «Идёт подход · Планка. Чтобы делать это упражнение, …» */
 export const lockedBySetMessage = (runningName: string): MessageRef => ({
   key: MESSAGE_KEY.WorkoutLockedBySet,
-  params: { name: runningName },
+  params: { runs: setRunsMessage(runningName) },
 });
 
 /** Why another set of the same exercise cannot be done now, by the number of the one that runs. */

@@ -39,9 +39,13 @@ import {
   deleteWorkoutSetPayloadSchema,
   editWorkoutSetPayloadSchema,
   finishWorkoutPayloadSchema,
+  removeWorkoutExercisePayloadSchema,
+  replaceWorkoutExercisePayloadSchema,
+  restoreWorkoutExercisePayloadSchema,
   restoreWorkoutPayloadSchema,
   restoreWorkoutSetPayloadSchema,
   startWorkoutPayloadSchema,
+  takeWorkoutNumbersPayloadSchema,
 } from './workout';
 
 // Payload schema per implemented kind. A kind joins the typed union by one row here and one
@@ -70,6 +74,10 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.CancelWorkout]: cancelWorkoutPayloadSchema,
   [COMMAND_KIND.RestoreWorkout]: restoreWorkoutPayloadSchema,
   [COMMAND_KIND.AddWorkoutExercise]: addWorkoutExercisePayloadSchema,
+  [COMMAND_KIND.RemoveWorkoutExercise]: removeWorkoutExercisePayloadSchema,
+  [COMMAND_KIND.ReplaceWorkoutExercise]: replaceWorkoutExercisePayloadSchema,
+  [COMMAND_KIND.RestoreWorkoutExercise]: restoreWorkoutExercisePayloadSchema,
+  [COMMAND_KIND.TakeWorkoutNumbers]: takeWorkoutNumbersPayloadSchema,
   [COMMAND_KIND.ChangeWorkoutWeightStep]: changeWorkoutWeightStepPayloadSchema,
   [COMMAND_KIND.ChangeWorkoutTimerMode]: changeWorkoutTimerModePayloadSchema,
   [COMMAND_KIND.AddWorkoutSet]: addWorkoutSetPayloadSchema,

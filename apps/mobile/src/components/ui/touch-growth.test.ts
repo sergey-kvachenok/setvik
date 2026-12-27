@@ -14,5 +14,11 @@ it.each([
   ['two tight sides end below the least zone', 12, { top: 2, bottom: 2 }, { top: 2, bottom: 2 }],
   ['a control that is high enough', 0, { top: 20, bottom: 0 }, { top: 0, bottom: 0 }],
 ])('a touch zone grows: %s', (_, missing, room, grown) => {
-  expect(touchGrowth(missing, room)).toEqual(grown);
+  expect(touchGrowth({ drawn: 0, zone: missing }, room)).toMatchObject(grown);
+});
+
+it('at its sides a touch zone grows by a half, or by the room there', () => {
+  const heights = { drawn: 40, zone: 48 };
+  expect(touchGrowth(heights)).toMatchObject({ left: 4, right: 4 });
+  expect(touchGrowth(heights, { left: 0, right: 20 })).toMatchObject({ left: 0, right: 4 });
 });

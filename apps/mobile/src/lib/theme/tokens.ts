@@ -114,6 +114,8 @@ export const TYPE_SCALE = {
   /** The name of a list's row. */
   item: { size: 16, line: 1.3, tracking: 0 },
   body: { size: 15, line: 1.3, tracking: 0 },
+  /** What the user noted down, where it is only read. */
+  note: { size: 14, line: 1.35, tracking: 0 },
   caption: { size: 13, line: 1.3, tracking: 0 },
   /** The text of a notice and of its small buttons. */
   notice: { size: 13, line: 1.35, tracking: 0 },
@@ -283,6 +285,10 @@ export const LAYOUT = {
   /** Why a screen is not as usual; `bottom` is under one between the parts
    * of a screen, `inForm` over and under one in a form, besides the form's own gap. */
   infoBox: { gap: 10, vertical: 12, side: 14, outside: 16, bottom: 12, inForm: 14 },
+  /** What the user noted down, in a box; `iconTop` puts the icon at the first line. */
+  noteBox: { gap: 8, vertical: 10, side: 12, radius: 12, iconTop: 2 },
+  /** One choice as a row: its name over what it holds, a sign at the end of the chosen one. */
+  choiceRow: { minHeight: 60, gap: 10, vertical: 10, side: 14, inner: 2 },
   emptyList: { top: 35, side: 4, bottom: 13 },
   /** The body figure: in the box of a row, as a choice, on a tile, and at the head of a screen on a box of its own. */
   figure: {
@@ -389,6 +395,15 @@ export const LAYOUT = {
       gap: 8,
       before: { bottom: 2, iconTop: 0, labelLeast: 164 },
       instead: { bottom: 10, iconTop: 1, labelLeast: 130 },
+    },
+    /**
+     * The sheet of an exercise: over its note; around the choice of the numbers, between its rows and under
+     * each hint; between the actions.
+     */
+    menu: {
+      noteTop: 8,
+      numbers: { top: 12, titleBottom: 8, gap: 6, hintBottom: 14 },
+      actions: { gap: 10, hintBottom: 14 },
     },
     /** The edge of the exercise whose timer runs. */
     timerEdge: 3,

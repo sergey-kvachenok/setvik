@@ -21,8 +21,9 @@ paths:
   shape `ThemeTokens` (what themes differ by: `decisions/platform.md`). Every new or changed
   screen is checked in every theme and mode (`pnpm screenshots`).
 - `components/ui/` has zero domain vocabulary: no imports from `@tally/shared`, no feature
-  imports. Touch zones and actions are at least `TOUCH` (tokens; only a chip and the title of an
-  open row are smaller, where the prototype's gap leaves no room: zones of neighbours never
+  imports. Touch zones and actions are at least `TOUCH` (tokens; only a chip, the title of an
+  open row and the edges of the stack of sets, whose tap the line of sets under them takes too,
+  are smaller, where the prototype's gap leaves no room: zones of neighbours never
   overlap), text contrast at least `MIN_TEXT_CONTRAST` (only two may be below it: the label of
   an inactive action, whose reason under it, if it has one, meets it, and an option that was not
   chosen in a form that is only looked at, requirements 4.9), font scaling to 200% must not break

@@ -85,15 +85,21 @@ const isRestNext = (
 /**
  * Those rows back with their sets, which are among the sets that come `back`, as if nothing had stopped. A newer
  * timer stays instead, no rest runs while «Таймер отдыха» is off, and none comes back once a set was done
- * without it: the next set would record it.
+ * without it: the next set would record it. `leaving`: the sets that go in the same command; a timer of theirs
+ * is none.
  */
 export const timersRestored = (
   model: ReadModel,
   { timer, endedRest }: StoredTimers,
   back: readonly SetBack[],
+  leaving: readonly { readonly id: string }[] = [],
 ): readonly RowChange[] => {
+  const isFree = (): boolean => {
+    const now = model.getCurrentTimer();
+    return now === null || leaving.some(({ id }) => id === now.setId);
+  };
   const mayRun = (): boolean => {
-    if (timer === null || model.getCurrentTimer() !== null) return false;
+    if (timer === null || !isFree()) return false;
     return isRestTimer(timer)
       ? model.getSettings()?.restTimerEnabled === true && isRestNext(model, timer, back)
       : back.some((set) => set.id === timer.setId && !isDone(set));

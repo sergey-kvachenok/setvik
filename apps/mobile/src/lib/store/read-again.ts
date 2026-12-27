@@ -33,21 +33,26 @@ export const readAgain = <T extends ListedTable>(
   return ids.length === 0 ? known : patchRows(known, ids, model.rows(table, ids));
 };
 
-type AnyPlaced = { readonly id: string; readonly position: number };
+type AnyPlaced = { readonly id: string; readonly position: number | null };
 /** Rows with a place by id, and per parent the ids of its rows. */
 type PlacedSlices<S> = { readonly rows: RowsById<S>; readonly ids: IdLists };
 
-/** `rows` with the ids of each parent's in their order; an unchanged list keeps its object. */
+/**
+ * `rows` with the ids of each parent's in their order, but for those whose `parentOf` is null; an unchanged
+ * list keeps its object.
+ */
 export const withIds = <S extends AnyPlaced>(
   rows: RowsById<S>,
-  parentOf: (row: S) => string,
+  parentOf: (row: S) => string | null,
   previous: PlacedSlices<S>,
 ): PlacedSlices<S> => {
   if (rows === previous.rows) return previous;
   const lists = new Map<string, string[]>();
   for (const row of Object.values(rows).sort(inPlaceOrder)) {
-    const list = lists.get(parentOf(row));
-    if (list === undefined) lists.set(parentOf(row), [row.id]);
+    const parent = parentOf(row);
+    if (parent === null) continue;
+    const list = lists.get(parent);
+    if (list === undefined) lists.set(parent, [row.id]);
     else list.push(row.id);
   }
   const ids = [...lists].map(([parent, list]) => {

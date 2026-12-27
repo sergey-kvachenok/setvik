@@ -1,6 +1,7 @@
 import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
 import { DEADLIFT, makeCatalog, makeSettings, makeWorkout, SQUAT } from '@tally/shared/testing';
 import { act } from 'react';
+import { Dimensions, type PressableProps } from 'react-native';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PART_TEST_ID } from '@/components/ui';
@@ -22,14 +23,39 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { card, Set: SET, Complete, Line, PagesBefore, Rows } = WORKOUT_TEST_ID;
+type Slop = { readonly top: number; readonly bottom: number };
+/** How far the touch zone of a control goes past what is drawn: react-native-web leaves it out of the page. */
+const slops = vi.hoisted(() => new Map<string, unknown>());
+vi.mock('react-native', async (original) => {
+  const native = await original<typeof import('react-native')>();
+  return {
+    ...native,
+    Pressable: (props: PressableProps) => {
+      if (props.testID !== undefined) slops.set(props.testID, props.hitSlop);
+      return <native.Pressable {...props} />;
+    },
+  };
+});
+const slopOf = (id: string) => slops.get(id) as Slop;
+type Measure =
+  'paddingBottom' | 'paddingTop' | 'marginTop' | 'borderTopWidth' | 'minHeight' | 'lineHeight';
+/** A size as it is styled: jsdom lays nothing out. */
+const styled = (element: Element, measure: Measure) =>
+  parseFloat(getComputedStyle(element)[measure]);
+
+const { card, Set: SET, Complete, Line, Menu, PagesBefore, Rows } = WORKOUT_TEST_ID;
 const LINE = PART_TEST_ID.toggle(Line);
 const BEFORE = PART_TEST_ID.toggle(PagesBefore);
 const FOLD = PART_TEST_ID.toggle(Rows);
+const DELETE = PART_TEST_ID.delete(SET);
+/** Of sums that are equal. */
+const ROUNDING = 1e-6;
 const REPS = `${SET}-reps`;
 const row = (index: number) => PART_TEST_ID.row(Rows, index);
 const WORKOUT = makeWorkout();
 const EIGHTS = Array.from({ length: 5 }, () => [80, 8] as const);
+
+const nothing = () => undefined;
 
 let db: ReturnType<typeof countingDb>;
 let app: AppHarness;
@@ -37,6 +63,11 @@ let m: Mounted;
 const { find, byTestId, tap, tapTwice, typeIn } = gesturesOn(() => m.container);
 const open = () => {
   m = mount(<WorkoutScreen />);
+};
+const around = (id: string): HTMLElement => {
+  const { parentElement } = byTestId(id);
+  if (parentElement === null) throw new Error(`nothing around ${id}`);
+  return parentElement;
 };
 /** Longer than two taps that are one. */
 const later = () => {
@@ -67,6 +98,7 @@ beforeEach(() => {
 afterEach(() => {
   m.unmount();
   app.stop();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -97,6 +129,45 @@ it.each([
   expect(isSpread()).toBe(false);
   expect(openSet()).toBe('3');
 });
+
+it.each([1, 2, 4])(
+  'with %i sets done before the open one a tap on «⋯» is not for their edges',
+  (count) => {
+    seedCard(
+      app,
+      0,
+      SQUAT.slug,
+      EIGHTS,
+      Array.from({ length: count }, (_, place) => place),
+    );
+    open();
+    const title = around(Menu);
+    const edges = byTestId(BEFORE);
+    expect(edges.previousElementSibling).toBe(title);
+    // Between what is drawn of the two. In a title of more lines «⋯» stands in its middle, so it is only further.
+    const between = styled(title, 'paddingBottom') + styled(edges, 'marginTop');
+    expect(slopOf(Menu).bottom).toBeGreaterThan(0);
+    expect(slopOf(BEFORE).top).toBeGreaterThan(0);
+    expect(slopOf(Menu).bottom + slopOf(BEFORE).top).toBeLessThanOrEqual(between);
+  },
+);
+
+it.each([1, 1.3, 2])(
+  'with a font of %d a tap on the edges is not for «Удалить» under them',
+  (fontScale) => {
+    vi.spyOn(Dimensions, 'get').mockReturnValue({ width: 411, height: 914, scale: 2, fontScale });
+    seedCard(app, 0, SQUAT.slug, EIGHTS, [0]);
+    open();
+    const button = byTestId(DELETE);
+    const label = button.lastElementChild ?? button;
+    const drawn = fontScale * styled(label, 'lineHeight') + 2 * styled(button, 'paddingTop');
+    const set = byTestId(SET);
+    const inHead = Math.max(0, styled(around(DELETE), 'minHeight') - drawn) / 2;
+    const between = styled(set, 'borderTopWidth') + styled(set, 'paddingTop') + inHead;
+    expect(between).toBeGreaterThan(0);
+    expect(slopOf(DELETE).top).toBeLessThanOrEqual(between + ROUNDING);
+  },
+);
 
 it('a tap on a set makes it the top page, a done one too', () => {
   seedCard(app, 0, SQUAT.slug, EIGHTS, [0]);
@@ -215,7 +286,7 @@ it('the open set is brought into view when the pages move it, and not when a num
   const reveal = vi.fn();
   m = mount(
     <RevealContext value={reveal}>
-      <WorkoutFeed workoutId={WORKOUT.id} onAdd={() => undefined} />
+      <WorkoutFeed workoutId={WORKOUT.id} onAdd={nothing} onMenu={nothing} />
     </RevealContext>,
   );
   tapSlowly(PART_TEST_ID.more(REPS));

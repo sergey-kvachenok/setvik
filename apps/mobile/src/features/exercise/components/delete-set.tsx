@@ -1,5 +1,5 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
-import type { StyleProp, ViewStyle } from 'react-native';
+import { type StyleProp, useWindowDimensions, type ViewStyle } from 'react-native';
 
 import { Icon, ICON, PART_TEST_ID, TapArea, UiText } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
@@ -20,12 +20,15 @@ export const DeleteSet = ({ title, onPress, style, testID }: Props) => {
   const label = useMessages()(MESSAGE_KEY.Delete);
   const { theme } = useTheme();
   const { remove } = theme.layout.setList;
+  const { size, line } = theme.type.caption;
+  const { fontScale } = useWindowDimensions();
   return (
     <TapArea
       testID={PART_TEST_ID.delete(testID)}
       accessibilityLabel={`${label}: ${title}`}
       onPress={onPress}
-      drawnHeight={theme.type.caption.size * theme.type.caption.line + 2 * remove.padding}
+      // With its label as large as the system font makes it: over the open set are the edges of other sets.
+      drawnHeight={size * line * fontScale + 2 * remove.padding}
       style={[
         {
           flexDirection: 'row',

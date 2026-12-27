@@ -423,6 +423,7 @@ describe('an own exercise', () => {
         id: TEST_ID.WorkoutExercise,
         workoutId: TEST_ID.Workout,
         ...OWN,
+        numbersFrom: null,
         sets: [{ id: testUuid(300), ...EMPTY_SET_VALUES }],
       }),
     ];

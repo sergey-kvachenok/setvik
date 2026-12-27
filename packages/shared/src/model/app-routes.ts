@@ -1,7 +1,13 @@
 // The only module that knows screen paths and the order of the tabs. UI links consume these
 // builders, never literals. No imports but of types: scripts/screenshots.mjs reads this file directly.
 
-import type { EXERCISE_TYPE, ExerciseType, MuscleGroup, SetTimerMode } from './exercise-constants';
+import type {
+  EXERCISE_TYPE,
+  ExerciseType,
+  MuscleGroup,
+  NumbersFrom,
+  SetTimerMode,
+} from './exercise-constants';
 import type { GroupKey } from './group';
 
 export const TAB = {
@@ -35,7 +41,12 @@ export type LibraryGroup = MuscleGroup | typeof EXERCISE_TYPE.Cardio | typeof WI
 
 /** What the form of a new exercise opens with, and with what when it is for the running workout. */
 type NewExerciseParams = { readonly name?: string; readonly group?: GroupKey };
-type NewWorkoutExerciseParams = { readonly workoutId: string; readonly name: string };
+type NewWorkoutExerciseParams = {
+  readonly workoutId: string;
+  readonly name: string;
+  /** The exercise of the workout it comes instead of. */
+  readonly replacedId?: string | undefined;
+};
 
 const queryOf = (params: Readonly<Record<string, string | undefined>>): string => {
   const given = Object.entries(params).flatMap(([key, value]) =>
@@ -59,6 +70,8 @@ export const APP_ROUTES = {
   exercise: (id: string): string => `/exercise/${id}`,
   /** The running workout, over the tabs. */
   workout: (): string => '/workout',
+  /** The form of an exercise of the library, by its id there, opened from the workout over it. */
+  workoutExercise: (id: string): string => `/workout/exercise/${id}`,
   newWorkoutExercise: (params: NewWorkoutExerciseParams): string =>
     `/workout/new-exercise${queryOf(params)}`,
 } as const;
@@ -193,6 +206,16 @@ export const WORKOUT_TEST_ID = {
   LastTime: 'workout-last-time',
   /** The sets of the open exercise spread out, a row each. */
   Rows: 'workout-rows',
+  /** «⋯» of the open exercise, its sheet, the note in it, and why the numbers wait. */
+  Menu: 'workout-menu',
+  MenuSheet: 'workout-menu-sheet',
+  MenuNote: 'workout-menu-note',
+  MenuLocked: 'workout-menu-locked',
+  Replace: 'workout-menu-replace',
+  EditInLibrary: 'workout-menu-edit',
+  Remove: 'workout-menu-remove',
+  /** «Как в прошлый раз», «Как в лучший раз». */
+  numbers: (from: NumbersFrom): string => `workout-menu-numbers-${from}`,
   /** An exercise by its place in the workout. */
   card: (place: number): string => `workout-card-${place}`,
   /** A group of the sheet, and an exercise in it. */

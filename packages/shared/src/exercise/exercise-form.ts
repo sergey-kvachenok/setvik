@@ -32,12 +32,12 @@ export const newExerciseSets = (newId: () => string): readonly PlannedSet[] =>
   Array.from({ length: NEW_SETS_COUNT }, () => newSet(newId()));
 
 /** Whether the sets are what an exercise nobody gave any has: as many, and nothing entered. */
-export const areNewSets = (sets: readonly PlannedSet[]): boolean =>
+export const areNewSets = (sets: readonly SetValues[]): boolean =>
   sets.length === NEW_SETS_COUNT &&
   sets.every((set) => SET_FIELDS.every((field) => set[field] === null));
 
 /** How an exercise shows its numbers: its units, and the step in use. */
-type ShownIn = Pick<ResolvedSettings, 'weightUnit' | 'weightStep' | 'distanceUnit'>;
+export type ShownIn = Pick<ResolvedSettings, 'weightUnit' | 'weightStep' | 'distanceUnit'>;
 
 /**
  * The sets read as an exercise of the type shows them and within its bounds: a weight by its step, a

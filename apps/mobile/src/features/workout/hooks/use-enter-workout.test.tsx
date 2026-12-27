@@ -50,7 +50,7 @@ let m: Mounted;
 const hook: { current: ReturnType<typeof useEnterWorkout> | null } = { current: null };
 const { find } = gesturesOn(() => document.body);
 const Gestures = () => {
-  const enter = useEnterWorkout(TEST_ID.Workout);
+  const enter = useEnterWorkout(TEST_ID.Workout, null);
   useEffect(() => {
     hook.current = enter;
   }, [enter]);
@@ -113,6 +113,13 @@ const cardAt = (place: number) => {
     .map(({ weight, reps }) => `${String(weight)}×${String(reps)}`);
 };
 
+/** Where each card of the running workout says its numbers are from. */
+const sources = () =>
+  app
+    .rows(WorkoutExercises)
+    .filter(({ workoutId }) => workoutId === TEST_ID.Workout)
+    .map(({ numbersFrom }) => numbersFrom);
+
 describe('an exercise starts from', () => {
   it('its best time, with as many sets, not from its last one', () => {
     const past = [
@@ -129,6 +136,7 @@ describe('an exercise starts from', () => {
     app.seed(makeHistory(past));
     expect(add(OWN.id)).toBe(true);
     expect(cardAt(0)).toEqual(['90×5', '100×5']);
+    expect(sources()).toEqual(['best']);
   });
 
   it('the library while it has no finished workout, and after its type was changed', () => {
@@ -139,6 +147,7 @@ describe('an exercise starts from', () => {
     app.seed(makeHistory([{ cards: asBody }]));
     add(OWN.id);
     expect(cardAt(1)).toEqual(['40×12']);
+    expect(sources()).toEqual([null, null]);
   });
 
   it('a time in kilograms, read in the pounds it has now', () => {
