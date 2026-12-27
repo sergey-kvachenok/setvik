@@ -35,10 +35,14 @@ export const resumeWorkoutPayloadSchema = z.strictObject({
   resumedAt: lastActionSchema,
 });
 
-/** FinishWorkout: which one, and the time of the tap; a paused one ends where its time stands (requirements 5.8). */
+/**
+ * FinishWorkout: which one, and the time of the tap. `isLeft`: the answer «Завершить» to the question of a forgotten
+ * workout, which says that the user had left; a paused one was left whatever it says (requirements 5.8).
+ */
 export const finishWorkoutPayloadSchema = z.strictObject({
   ...whichWorkout,
   finishedAt: workoutSchema.shape.finishedAt.unwrap(),
+  isLeft: z.boolean(),
 });
 
 /** CancelWorkout: which one. */

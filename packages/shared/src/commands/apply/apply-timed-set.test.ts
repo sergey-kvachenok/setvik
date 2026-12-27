@@ -343,7 +343,11 @@ describe('while a set runs', () => {
 
 describe('«Завершить тренировку» while a set runs', () => {
   const finish = (at: number) =>
-    makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(at) });
+    makeCommand(COMMAND_KIND.FinishWorkout, {
+      id: TEST_ID.Workout,
+      finishedAt: testIsoAt(at),
+      isLeft: false,
+    });
   /** The first set was done at 25, and the time of the second begins at 65. */
   const secondRuns = (timerMode: WorkoutExercise['timerMode']) => {
     const model = workoutOf({ plank: { timerMode } });

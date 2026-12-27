@@ -23,13 +23,17 @@ import { allTimers, timersOfSets, timersRemoved, timersRestored } from './timer-
 // How a running workout ends (requirements 5.2, 5.5): with a done set it goes to the history, without one
 // nothing is left of it (decisions/commands.md, "A workout ends in one of two ways").
 
-/** When a workout ends, and whether the user had left it: it was paused by then. */
+/** When a workout ends, and whether the user had left it by then. */
 type End = { readonly at: string; readonly isLeft: boolean };
 
-/** Of one that is paused at `at` it is where its time stands (requirements 5.8). */
-const endOf = (model: ReadModel, workout: RunningWorkout, at: string): End => {
-  const { state, standsAt } = activityOf(workout, whatRunsIn(model), at);
-  return state === ACTIVITY.Paused ? { at: standsAt, isLeft: true } : { at, isLeft: false };
+/**
+ * Of one that was left it is where its time stands (requirements 5.8): paused at the time given, or finished as the
+ * answer to the question, while it is asked.
+ */
+const endOf = (model: ReadModel, workout: RunningWorkout, given: End): End => {
+  const { state, standsAt } = activityOf(workout, whatRunsIn(model), given.at);
+  const isLeft = state === ACTIVITY.Paused || (given.isLeft && state === ACTIVITY.Asked);
+  return { at: isLeft ? standsAt : given.at, isLeft };
 };
 
 /**
@@ -53,15 +57,15 @@ const settledSets = (
  * «Завершить тренировку»: an exercise without a done set goes with its sets, the undone sets of the others
  * stay, one that was taken out with done sets gets a place after the others, and the timer goes: a rest and a
  * set that still runs are not recorded, a set the timer had ended by then is. A clock set back before the
- * start gives no end: which it was is not known. One that is paused ended before (endOf), and a set that was left
+ * start gives no end: which it was is not known. One the user had left ended before (endOf), and a set that was left
  * to run in it is recorded.
  */
 export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (model, command) => {
-  const { id } = command.payload;
+  const { id, isLeft } = command.payload;
   const running = runningWorkoutOf(model, id);
   if (!running.ok) return running;
   const { workout } = running;
-  const end = endOf(model, workout, command.payload.finishedAt);
+  const end = endOf(model, workout, { at: command.payload.finishedAt, isLeft });
   const finishedAt = end.at;
   const { sets, due } = settledSets(model, setsOfWorkout(model, id), end);
   if (!hasDoneSet(sets)) return refuse(REFUSAL_REASON.WorkoutNothingDone);

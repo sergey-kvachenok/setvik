@@ -87,8 +87,10 @@ adds its rules here.
   exercise of its cards was deleted. An end before the start is not written (`data-model.md`, "What a workout
   is stands apart from its times"): the applier says so with its changes (`APPLY_PROBLEM`), and the dispatch
   reports it.
-  A paused workout ends where its time stands, and the set nobody stopped in it is recorded with its planned
-  time by those same rows; cancelled in a pause it comes back paused (requirements 5.8).
+  A workout the user had left ends where its time stands, and the set nobody stopped in it is recorded with its
+  planned time by those same rows (requirements 5.8). A paused one was left; of one that is only asked about the
+  command says so (`isLeft`), since «Завершить» under the exercises ends it now. Cancelled in a pause it comes back
+  paused.
 - **The last action is written in one place** (`withLastAction`,
   `packages/shared/src/commands/apply/last-action.ts`; requirements 5.8), after the applier of every command:
   one that changed a row of the running workout is an action, whatever its kind. So a new command is one

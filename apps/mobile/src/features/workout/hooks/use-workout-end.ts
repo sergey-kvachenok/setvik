@@ -19,10 +19,11 @@ export const useWorkoutEnd = (workoutId: string) => {
       gesture({ kind: COMMAND_KIND.StopTimerChain, payload: { setId: timer.setId } })
     );
   };
-  const finish = () => {
+  /** `isLeft`: the user had left it, so it ended before (requirements 5.8). */
+  const finish = ({ isLeft }: { readonly isLeft: boolean }) => {
     const isFinished = gesture({
       kind: COMMAND_KIND.FinishWorkout,
-      payload: ({ now }) => ({ id: workoutId, finishedAt: now }),
+      payload: ({ now }) => ({ id: workoutId, finishedAt: now, isLeft }),
     });
     if (!isFinished) return;
     forgetWorkoutUi();

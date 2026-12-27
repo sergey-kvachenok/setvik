@@ -58,8 +58,9 @@ const complete = (position: number, time: string) =>
   makeCommand(COMMAND_KIND.CompleteWorkoutSet, { id: set(position), doneAt: at(time) });
 const resume = (time: string) =>
   makeCommand(COMMAND_KIND.ResumeWorkout, { id: TEST_ID.Workout, resumedAt: at(time) });
-const finish = (time: string) =>
-  makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: at(time) });
+/** `isLeft`: it is the answer to the question. */
+const finish = (time: string, isLeft = false) =>
+  makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: at(time), isLeft });
 const cancel = makeCommand(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout });
 const edit = makeCommand(COMMAND_KIND.EditWorkoutSet, { id: set(1), reps: 9 });
 const addExercise = makeCommand(COMMAND_KIND.AddWorkoutExercise, {
@@ -256,6 +257,16 @@ describe('a paused workout', () => {
     expect(asked.rows(Workouts)).toMatchObject([{ finishedAt: at('20:16:00') }]);
   });
 
+  it('«Завершить» of the question ends it at the last action, unless something was done since', () => {
+    const asked = doneAt1942();
+    run(asked, finish('20:16:00', true), '20:16:00');
+    expect(asked.rows(Workouts)).toMatchObject([{ finishedAt: at('19:42:00') }]);
+    const answered = doneAt1942();
+    run(answered, resume('20:16:00'), '20:16:00');
+    run(answered, finish('20:16:30', true), '20:16:30');
+    expect(answered.rows(Workouts)).toMatchObject([{ finishedAt: at('20:16:30') }]);
+  });
+
   it('keeps the pauses it had when it ends from a second one', () => {
     const model = doneAt1942();
     run(model, resume('20:40:00'), '20:40:00');
@@ -428,7 +439,19 @@ describe('a set in «До остановки» nobody stopped', () => {
     expect(model.getWorkoutSet(set(0))).toMatchObject({ timeSec: 1_200, doneAt: at('20:02:00') });
   });
 
-  it('is not recorded by «Завершить» of a workout that is not paused, as any that runs', () => {
+  it('«Завершить» of the question records it with its planned time too', () => {
+    const model = left();
+    run(model, finish('20:33:00', true), '20:33:00');
+    expect(model.rows(Workouts)).toMatchObject([{ finishedAt: at('20:02:00') }]);
+    expect(model.getWorkoutSet(set(0))).toMatchObject({ timeSec: 1_200, doneAt: at('20:02:00') });
+    // Before the question it is a set as any that runs, whatever the command says.
+    expect(left().execute(finish('20:10:00', true), at('20:10:00'))).toEqual({
+      ok: false,
+      refusal: 'workout_nothing_done',
+    });
+  });
+
+  it('is not recorded by «Завершить» under the exercises, as any that runs', () => {
     expect(left().execute(finish('20:36:00'), at('20:36:00'))).toEqual({
       ok: false,
       refusal: 'workout_nothing_done',

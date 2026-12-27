@@ -292,14 +292,22 @@ describe('an exercise of a superset that goes', () => {
     run(model, complete('D1', 2));
     run(
       model,
-      makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(60) }),
+      makeCommand(COMMAND_KIND.FinishWorkout, {
+        id: TEST_ID.Workout,
+        finishedAt: testIsoAt(60),
+        isLeft: false,
+      }),
     );
     expect(shapeOf(model)).toBe('ADC');
     const kept = workoutOf('[ABC]');
     for (const [second, name] of ['A1', 'C1'].entries()) run(kept, complete(name, second));
     run(
       kept,
-      makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(60) }),
+      makeCommand(COMMAND_KIND.FinishWorkout, {
+        id: TEST_ID.Workout,
+        finishedAt: testIsoAt(60),
+        isLeft: false,
+      }),
     );
     expect(shapeOf(kept)).toBe('[AC]');
   });

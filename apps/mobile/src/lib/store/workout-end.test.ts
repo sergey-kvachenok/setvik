@@ -87,7 +87,11 @@ describe('the end of a workout in the store', () => {
           undo = h.run(COMMAND_KIND.CancelWorkout, { id: running.id }).inverse;
           seen.cancelled += 1;
         } else {
-          h.run(COMMAND_KIND.FinishWorkout, { id: running.id, finishedAt: testIsoAt(step) });
+          h.run(COMMAND_KIND.FinishWorkout, {
+            id: running.id,
+            finishedAt: testIsoAt(step),
+            isLeft: false,
+          });
           seen.finished += 1;
           expect(finished()).toMatchObject({ over: { length: history.over.length + 1 } });
           history = finished();
@@ -135,7 +139,11 @@ describe('the end of a workout in the store', () => {
       notified += 1;
     });
     db.reset();
-    h.run(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(9) });
+    h.run(COMMAND_KIND.FinishWorkout, {
+      id: TEST_ID.Workout,
+      finishedAt: testIsoAt(9),
+      isLeft: false,
+    });
     expect(db.statements()).toBeLessThanOrEqual(cards === 1 ? 14 : 20);
     expect(notified).toBe(1);
     const model = createSqliteReadModel(db);
@@ -161,7 +169,11 @@ describe('the end of a workout in the store', () => {
       h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + set), doneAt: TEST_NOW });
     }
     expect(counts()).toEqual([2, 0, 0]);
-    h.run(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(9) });
+    h.run(COMMAND_KIND.FinishWorkout, {
+      id: TEST_ID.Workout,
+      finishedAt: testIsoAt(9),
+      isLeft: false,
+    });
     expect(counts()).toEqual([3, 1, 0]);
   });
 
@@ -174,7 +186,11 @@ describe('the end of a workout in the store', () => {
     h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + 1), doneAt: TEST_NOW });
     expect(() =>
       h.gesture(() => {
-        h.run(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(9) });
+        h.run(COMMAND_KIND.FinishWorkout, {
+          id: TEST_ID.Workout,
+          finishedAt: testIsoAt(9),
+          isLeft: false,
+        });
         expect(last()).toMatchObject({ localDay: TEST_DAY });
         throw new Error('bug in the gesture');
       }),
@@ -215,11 +231,13 @@ describe('the end of a workout in the store', () => {
     if (undo === null) throw new Error('no «Отменить»');
     tryAll(undo, [...inserts, 'RELEASE']);
     h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + 11), doneAt: TEST_NOW });
-    tryAll({ kind: COMMAND_KIND.FinishWorkout, payload: { id, finishedAt: testIsoAt(9) } }, [
-      ...deletes,
-      ...inserts.slice(1),
-      'RELEASE',
-    ]);
+    tryAll(
+      {
+        kind: COMMAND_KIND.FinishWorkout,
+        payload: { id, finishedAt: testIsoAt(9), isLeft: false },
+      },
+      [...deletes, ...inserts.slice(1), 'RELEASE'],
+    );
     expect(model.getWorkoutExercises(id)).toMatchObject([
       { id: testUuid(FIRST_CARD + 10), position: 0 },
     ]);
@@ -231,7 +249,11 @@ describe('the end of a workout in the store', () => {
     h.add(FIRST_CARD, SQUAT.slug, 1);
     h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + 1), doneAt: TEST_NOW });
     expect(h.reported).toEqual([]);
-    h.run(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(-60) });
+    h.run(COMMAND_KIND.FinishWorkout, {
+      id: TEST_ID.Workout,
+      finishedAt: testIsoAt(-60),
+      isLeft: false,
+    });
     expect(h.reported).toEqual(['settled']);
     expect(createSqliteReadModel(h.db).getWorkout(TEST_ID.Workout)).toMatchObject({
       state: 'finished',
@@ -247,7 +269,7 @@ describe('the end of a workout in the store', () => {
     h.reported.push = () => {
       throw new Error('no log');
     };
-    const payload = { id: TEST_ID.Workout, finishedAt: testIsoAt(-60) };
+    const payload = { id: TEST_ID.Workout, finishedAt: testIsoAt(-60), isLeft: false };
     const answer = h.dispatch({ kind: COMMAND_KIND.FinishWorkout, payload });
     expect(answer).toEqual({ ok: true, inverse: null });
     expect(createSqliteReadModel(h.db).getWorkout(TEST_ID.Workout)?.state).toBe('finished');

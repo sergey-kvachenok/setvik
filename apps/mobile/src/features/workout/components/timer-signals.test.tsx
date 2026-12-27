@@ -152,7 +152,7 @@ describe('the phone is told of the rest', () => {
     expect(toldBy(settings({ restTimerEnabled: false }))).toEqual(['stop']);
     toldBy(settings({ restTimerEnabled: true }));
     expect(toldBy(complete(setId(1, 0), 200))).toEqual([ends(290)]);
-    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(210) };
+    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(210), isLeft: false };
     expect(toldBy({ kind: COMMAND_KIND.FinishWorkout, payload: finish })).toEqual(['stop']);
   });
 

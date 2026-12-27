@@ -424,7 +424,11 @@ it('a finished workout has no rest, and the last one is not recorded', () => {
   run(model, complete(set(0, 0), 0));
   run(
     model,
-    makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(30) }),
+    makeCommand(COMMAND_KIND.FinishWorkout, {
+      id: TEST_ID.Workout,
+      finishedAt: testIsoAt(30),
+      isLeft: false,
+    }),
   );
   expect(model.rows(CurrentTimer)).toEqual([]);
   expect(model.getWorkoutSets([CARD[0]]).map(({ restBeforeSec }) => restBeforeSec)).toEqual([
