@@ -1,7 +1,7 @@
 import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
 import { DEADLIFT, makeCatalog, makeSettings, makeWorkout, SQUAT } from '@tally/shared/testing';
 import { act } from 'react';
-import type { PressableProps } from 'react-native';
+import { Dimensions, type PressableProps } from 'react-native';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PART_TEST_ID } from '@/components/ui';
@@ -37,11 +37,19 @@ vi.mock('react-native', async (original) => {
   };
 });
 const slopOf = (id: string) => slops.get(id) as Slop;
+type Measure =
+  'paddingBottom' | 'paddingTop' | 'marginTop' | 'borderTopWidth' | 'minHeight' | 'lineHeight';
+/** A size as it is styled: jsdom lays nothing out. */
+const styled = (element: Element, measure: Measure) =>
+  parseFloat(getComputedStyle(element)[measure]);
 
 const { card, Set: SET, Complete, Line, Menu, PagesBefore, Rows } = WORKOUT_TEST_ID;
 const LINE = PART_TEST_ID.toggle(Line);
 const BEFORE = PART_TEST_ID.toggle(PagesBefore);
 const FOLD = PART_TEST_ID.toggle(Rows);
+const DELETE = PART_TEST_ID.delete(SET);
+/** Of sums that are equal. */
+const ROUNDING = 1e-6;
 const REPS = `${SET}-reps`;
 const row = (index: number) => PART_TEST_ID.row(Rows, index);
 const WORKOUT = makeWorkout();
@@ -55,6 +63,11 @@ let m: Mounted;
 const { find, byTestId, tap, tapTwice, typeIn } = gesturesOn(() => m.container);
 const open = () => {
   m = mount(<WorkoutScreen />);
+};
+const around = (id: string): HTMLElement => {
+  const { parentElement } = byTestId(id);
+  if (parentElement === null) throw new Error(`nothing around ${id}`);
+  return parentElement;
 };
 /** Longer than two taps that are one. */
 const later = () => {
@@ -85,6 +98,7 @@ beforeEach(() => {
 afterEach(() => {
   m.unmount();
   app.stop();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -127,16 +141,31 @@ it.each([1, 2, 4])(
       Array.from({ length: count }, (_, place) => place),
     );
     open();
-    const title = byTestId(Menu).parentElement;
+    const title = around(Menu);
     const edges = byTestId(BEFORE);
     expect(edges.previousElementSibling).toBe(title);
     // Between what is drawn of the two. In a title of more lines «⋯» stands in its middle, so it is only further.
-    const between =
-      parseFloat(getComputedStyle(title ?? edges).paddingBottom) +
-      parseFloat(getComputedStyle(edges).marginTop);
+    const between = styled(title, 'paddingBottom') + styled(edges, 'marginTop');
     expect(slopOf(Menu).bottom).toBeGreaterThan(0);
     expect(slopOf(BEFORE).top).toBeGreaterThan(0);
     expect(slopOf(Menu).bottom + slopOf(BEFORE).top).toBeLessThanOrEqual(between);
+  },
+);
+
+it.each([1, 1.3, 2])(
+  'with a font of %d a tap on the edges is not for «Удалить» under them',
+  (fontScale) => {
+    vi.spyOn(Dimensions, 'get').mockReturnValue({ width: 411, height: 914, scale: 2, fontScale });
+    seedCard(app, 0, SQUAT.slug, EIGHTS, [0]);
+    open();
+    const button = byTestId(DELETE);
+    const label = button.lastElementChild ?? button;
+    const drawn = fontScale * styled(label, 'lineHeight') + 2 * styled(button, 'paddingTop');
+    const set = byTestId(SET);
+    const inHead = Math.max(0, styled(around(DELETE), 'minHeight') - drawn) / 2;
+    const between = styled(set, 'borderTopWidth') + styled(set, 'paddingTop') + inHead;
+    expect(between).toBeGreaterThan(0);
+    expect(slopOf(DELETE).top).toBeLessThanOrEqual(between + ROUNDING);
   },
 );
 
