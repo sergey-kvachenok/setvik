@@ -4,6 +4,10 @@ import {
   SET_TIMER_MODE,
   type SetTimerMode,
 } from '../model/exercise-constants';
+import { SET_PREPARATION_SEC } from '../model/constants';
+import { type CurrentTimer, isSetTimer, type SetTimer } from '../model/current-timer';
+import { ONLY_ROW } from '../model/row-fields';
+import type { WorkoutExercise, WorkoutSet } from '../model/workout';
 import { movedBy, secondsBetween } from './stored-times';
 
 // How a set that is timed ends (requirements 5.4): by its timer, by «Стоп», or by the switch to «По таймеру»
@@ -17,6 +21,24 @@ export type TimedRun = {
   /** As it is now: what happens at 0 is decided at 0, not at the start. */
   readonly timerMode: SetTimerMode;
 };
+
+/** The timer of a set whose «Старт» was tapped at `startedAt`. */
+export const setStarted = (setId: string, startedAt: string): SetTimer => ({
+  id: ONLY_ROW.Phone,
+  setId,
+  restEndsAt: null,
+  setStartsAt: movedBy(startedAt, SET_PREPARATION_SEC),
+});
+
+/** How the set of the card is timed; null: the timer is not of that set. */
+export const timedRunOf = (
+  timer: CurrentTimer | null,
+  { id, timeSec }: Pick<WorkoutSet, 'id' | 'timeSec'>,
+  { timerMode }: Pick<WorkoutExercise, 'timerMode'>,
+): TimedRun | null =>
+  isSetTimer(timer) && timer.setId === id && timeSec !== null
+    ? { startsAt: timer.setStartsAt, plannedSec: timeSec, timerMode }
+    : null;
 
 export type TimeRecorded = {
   readonly timeSec: number;
@@ -70,10 +92,15 @@ export const endedByStop = (run: TimedRun, at: string): TimedEnd => {
   return byTimer === null ? measured(run, at) : { isRecorded: true, ...byTimer };
 };
 
-/** The switch to `timerMode` at `at`: «По таймеру» past the plan ends the set with its real time; null: it runs on. */
+/**
+ * The switch to `timerMode` at `at`: «По таймеру» past the plan ends the set with its real time. One that was in
+ * «По таймеру» before had ended at 0. Null: it runs on.
+ */
 export const endedBySwitch = (
   run: TimedRun,
   timerMode: SetTimerMode,
   at: string,
 ): TimedEnd | null =>
-  timerMode === SET_TIMER_MODE.Planned && isPlanOver(run, at) ? endedByStop(run, at) : null;
+  isPlanOver(run, at) && [run.timerMode, timerMode].includes(SET_TIMER_MODE.Planned)
+    ? endedByStop(run, at)
+    : null;

@@ -82,13 +82,14 @@ export const isCardDone = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean
 /**
  * The sets that change when `set` of the card is done (requirements 5.2): that one, and the later ones that
  * are not done and have nothing where it has a number. An added weight nobody entered passes on to none.
- * `sets` are those of the card in order; `done` is what the set keeps of being done.
+ * `sets` are those of the card in order; `done` is what the set keeps of being done, with the time it took
+ * when it was timed: the planned one is what passes on.
  */
 export const setsOnDone = (
   card: Recording,
   sets: readonly WorkoutSet[],
   set: WorkoutSet,
-  done: SetDone,
+  done: SetDone & { readonly timeSec?: number },
 ): readonly WorkoutSet[] => {
   const entered = SET_FIELDS.filter((field) => set[field] !== null);
   const later = sets.slice(sets.findIndex(({ id }) => id === set.id) + 1);

@@ -391,7 +391,7 @@ describe('ChangeWorkoutWeightStep', () => {
 
 describe('ChangeWorkoutTimerMode', () => {
   const change = (timerMode: SetTimerMode, id: string = TEST_ID.WorkoutExercise) =>
-    makeCommand(COMMAND_KIND.ChangeWorkoutTimerMode, { id, timerMode });
+    makeCommand(COMMAND_KIND.ChangeWorkoutTimerMode, { id, timerMode, changedAt: testIsoAt(0) });
   const timed = { type: EXERCISE_TYPE.Time } as const;
   const withCards = (card: Parameters<typeof makeWorkoutExercise>[0] = timed) =>
     modelOf({

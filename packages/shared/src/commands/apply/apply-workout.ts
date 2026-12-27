@@ -1,28 +1,22 @@
 import { setsAsRecorded } from '../../exercise/exercise-form';
 import type { SettingDefaults } from '../../exercise/exercise-settings';
-import { hasTime, hasWeight } from '../../exercise/exercise-type';
+import { hasWeight } from '../../exercise/exercise-type';
 import { isWithinBounds } from '../../exercise/recorded-form';
 import { mayStepBy } from '../../exercise/step-change';
 import type { ExerciseFields, SetValues } from '../../model/exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import {
-  NOT_DONE,
-  WORKOUT_STATE,
-  type WorkoutExercise,
-  type WorkoutSet,
-} from '../../model/workout';
+import { NOT_DONE, WORKOUT_STATE, type WorkoutSet } from '../../model/workout';
 import { setNumbersOf } from '../../workout/card-sets';
 import { cardSettingsOf } from '../../workout/entry';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
-import type { Applier, Found } from './apply-result';
+import type { Applier } from './apply-result';
 import { newCard } from './card-changes';
+import { changeableCardOf } from './changeable-of';
 import { openExerciseOf } from './library-exercise-of';
 import { placeAtEnd } from './place-changes';
-import type { ReadModel } from './read-model';
 import { applied, insertRow, refuse, upsertRow } from './row-change-builders';
 import { runningWorkoutOf } from './running-workout-of';
-import { refusedByTimer } from './timer-changes';
 
 // The running workout and its cards (requirements 5.1, 5.5); its sets: apply-workout-sets.ts. Which of the
 // gestures have an inverse: decisions/commands.md, "A workout is written by its gestures".
@@ -75,41 +69,17 @@ export const applyAddWorkoutExercise: Applier<typeof COMMAND_KIND.AddWorkoutExer
   return applied(newCard(row, cardSetsOf(exercise, sets, defaults)));
 };
 
-/** A card of the running workout whose settings may change: no timer of another one runs. */
-const settableCardOf = (
-  model: ReadModel,
-  id: string,
-): Found<{ readonly card: WorkoutExercise }> => {
-  const card = model.getWorkoutExercise(id);
-  if (card === null) return refuse(REFUSAL_REASON.WorkoutCardNotFound);
-  const running = runningWorkoutOf(model, card.workoutId);
-  if (!running.ok) return running;
-  return refusedByTimer(model, id) ?? { ok: true, card };
-};
-
 /** «Шаг веса» in a workout (requirements 5.2): of this card only, never of the library. */
 export const applyChangeWorkoutWeightStep: Applier<typeof COMMAND_KIND.ChangeWorkoutWeightStep> = (
   model,
   command,
 ) => {
   const { id, change } = command.payload;
-  const found = settableCardOf(model, id);
+  const found = changeableCardOf(model, id);
   if (!found.ok) return found;
   const { card } = found;
   if (!hasWeight(card) || !mayStepBy(change, card.weightUnit)) {
     return refuse(REFUSAL_REASON.ValueNotRecorded);
   }
   return applied([upsertRow(TABLE_NAME.WorkoutExercises, { ...card, ...change })]);
-};
-
-/** «По таймеру | До остановки» in a workout (requirements 5.4): of this card only, never of the library. */
-export const applyChangeWorkoutTimerMode: Applier<typeof COMMAND_KIND.ChangeWorkoutTimerMode> = (
-  model,
-  command,
-) => {
-  const { id, timerMode } = command.payload;
-  const found = settableCardOf(model, id);
-  if (!found.ok) return found;
-  if (!hasTime(found.card)) return refuse(REFUSAL_REASON.ValueNotRecorded);
-  return applied([upsertRow(TABLE_NAME.WorkoutExercises, { ...found.card, timerMode })]);
 };

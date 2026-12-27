@@ -15,7 +15,10 @@ export const useTimerMode = ({
   return useCallback(
     (mode) => {
       if (!takeFocusedField() || mode === timerMode) return;
-      gesture({ kind: COMMAND_KIND.ChangeWorkoutTimerMode, payload: { id, timerMode: mode } });
+      gesture({
+        kind: COMMAND_KIND.ChangeWorkoutTimerMode,
+        payload: ({ now }) => ({ id, timerMode: mode, changedAt: now }),
+      });
     },
     [gesture, id, timerMode],
   );

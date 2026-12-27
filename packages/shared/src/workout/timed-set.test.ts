@@ -49,6 +49,10 @@ describe('«До остановки»', () => {
     expect(endedBySwitch(over, 'planned', testIsoAt(26))).toEqual(recorded(26, 26));
   });
 
+  it('switched from «По таймеру» at 0, before that was seen, had ended there', () => {
+    expect(endedBySwitch(run(20), 'until_stopped', testIsoAt(20.1))).toEqual(recorded(20, 20));
+  });
+
   it('switched before 0, or not to «По таймеру», runs on', () => {
     expect(endedBySwitch(run(20, 'until_stopped'), 'planned', testIsoAt(12))).toBeNull();
     expect(endedBySwitch(run(20), 'until_stopped', testIsoAt(12))).toBeNull();

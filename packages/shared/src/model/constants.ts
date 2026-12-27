@@ -35,6 +35,9 @@ export const DEFAULT_REST_SEC = 90;
 /** One tap of − or + on a rest: on a planned one and on the one that runs (requirements 2.3, 5.3). */
 export const REST_STEP_SEC = 15;
 
+/** «Приготовьтесь» between «Старт» and the time of a set (requirements 5.4). */
+export const SET_PREPARATION_SEC = 5;
+
 export const MS_PER_SECOND = 1_000;
 
 /** Undo toast lifetime: every destructive action is reversible for this long (UI principles). */

@@ -11,7 +11,7 @@ import {
 import { EXERCISE_TYPE } from '../model/exercise-constants';
 import { type ArchivedGroup, type GroupPlace, NO_GROUP, type OwnGroup } from '../model/group';
 import { initialSettings, type UserSettings } from '../model/user';
-import type { RestTimer } from '../model/current-timer';
+import type { RestTimer, SetTimer } from '../model/current-timer';
 import type { EndedRest } from '../model/ended-rest';
 import { ONLY_ROW } from '../model/row-fields';
 import {
@@ -144,6 +144,15 @@ export const makeRestTimer = (overrides: Partial<RestTimer> = {}): RestTimer => 
   setId: TEST_ID.WorkoutSet,
   restEndsAt: testIsoAt(60),
   setStartsAt: null,
+  ...overrides,
+});
+
+/** That set, which runs: its time begins at TEST_NOW. */
+export const makeSetTimer = (overrides: Partial<SetTimer> = {}): SetTimer => ({
+  id: ONLY_ROW.Phone,
+  setId: TEST_ID.WorkoutSet,
+  restEndsAt: null,
+  setStartsAt: testIsoAt(0),
   ...overrides,
 });
 

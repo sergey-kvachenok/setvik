@@ -1,17 +1,16 @@
 import { isRestTimer, type RestTimer } from '../../model/current-timer';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { NO_REST_BEFORE, type WorkoutExercise, type WorkoutSet } from '../../model/workout';
+import { NO_REST_BEFORE, type WorkoutSet } from '../../model/workout';
 import { hasSetToDo, setsOnDone } from '../../workout/card-sets';
 import { restAfter, restBefore, restBeganAt } from '../../workout/rest';
 import { REFUSAL_REASON } from '../refusal';
 import type { ApplyResult } from './apply-result';
+import type { SetOfCard } from './changeable-of';
 import type { ReadModel } from './read-model';
 import { applied, refuse, upsertRow } from './row-change-builders';
 import { allTimers, timersRemoved } from './timer-changes';
 
 // What is written when a set is done, by «Готово» or by its timer (requirements 5.2, 5.3, 5.4).
-
-export type SetOfCard = { readonly set: WorkoutSet; readonly card: WorkoutExercise };
 
 /**
  * The rest that begins when a set of the card is done: while «Таймер отдыха» is on, one is planned, and a set
@@ -38,14 +37,16 @@ const restTaken = (model: ReadModel, doneAt: string): ReturnType<typeof restBefo
 };
 
 /**
- * The set done with the numbers it has and the rest before it, and the rest after it, which begins; the later
+ * The set done with the numbers it has, and `timeSec`, the time its timer took, in place of the planned one;
+ * with the rest before it, and the rest after it, which begins; the later
  * sets get the numbers they have none of (setsOnDone).
  */
 export const setDone = (
   model: ReadModel,
   { card, set }: SetOfCard,
-  { doneAt }: { readonly doneAt: string },
+  done: { readonly doneAt: string; readonly timeSec?: number },
 ): ApplyResult => {
+  const { doneAt } = done;
   const settings = model.getSettings();
   if (settings === null) return refuse(REFUSAL_REASON.SettingsNotFound);
   const sets = model.getWorkoutSets([card.id]);
@@ -53,7 +54,7 @@ export const setDone = (
   const next = settings.restTimerEnabled ? restStarted(model, { card, set, left, doneAt }) : null;
   const { timer, endedRest } = allTimers(model);
   return applied([
-    ...setsOnDone(card, sets, set, { doneAt, ...restTaken(model, doneAt) }).map((row) =>
+    ...setsOnDone(card, sets, set, { ...done, ...restTaken(model, doneAt) }).map((row) =>
       upsertRow(TABLE_NAME.WorkoutSets, row),
     ),
     // The rest that begins takes the row of the timer that ended.

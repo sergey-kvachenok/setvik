@@ -248,6 +248,7 @@ describe('the lock', () => {
     const changeTimer = makeCommand(COMMAND_KIND.ChangeWorkoutTimerMode, {
       id: CARD[1],
       timerMode: 'until_stopped',
+      changedAt: testIsoAt(10),
     });
     for (const command of [...inSecond(), changeTimer]) {
       expect(model.execute(command)).toEqual(refused('workout_card_locked'));

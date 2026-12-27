@@ -31,6 +31,8 @@ export const COMMAND_KIND = {
   CompleteWorkoutSet: 'CompleteWorkoutSet',
   DeleteWorkoutSet: 'DeleteWorkoutSet',
   RestoreWorkoutSet: 'RestoreWorkoutSet',
+  StartTimedSet: 'StartTimedSet',
+  EndTimedSet: 'EndTimedSet',
   MoveRestEnd: 'MoveRestEnd',
   EndRest: 'EndRest',
 } as const;

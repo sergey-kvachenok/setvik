@@ -19,12 +19,16 @@ import {
   unarchiveGroupPayloadSchema,
 } from './groups';
 import { endRestPayloadSchema, moveRestEndPayloadSchema } from './rest';
+import {
+  changeWorkoutTimerModePayloadSchema,
+  endTimedSetPayloadSchema,
+  startTimedSetPayloadSchema,
+} from './timed-set';
 import { updateSettingsPayloadSchema } from './update-settings';
 import {
   addWorkoutExercisePayloadSchema,
   addWorkoutSetPayloadSchema,
   cancelWorkoutPayloadSchema,
-  changeWorkoutTimerModePayloadSchema,
   changeWorkoutWeightStepPayloadSchema,
   completeWorkoutSetPayloadSchema,
   deleteWorkoutSetPayloadSchema,
@@ -68,6 +72,8 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.CompleteWorkoutSet]: completeWorkoutSetPayloadSchema,
   [COMMAND_KIND.DeleteWorkoutSet]: deleteWorkoutSetPayloadSchema,
   [COMMAND_KIND.RestoreWorkoutSet]: restoreWorkoutSetPayloadSchema,
+  [COMMAND_KIND.StartTimedSet]: startTimedSetPayloadSchema,
+  [COMMAND_KIND.EndTimedSet]: endTimedSetPayloadSchema,
   [COMMAND_KIND.MoveRestEnd]: moveRestEndPayloadSchema,
   [COMMAND_KIND.EndRest]: endRestPayloadSchema,
 } as const;

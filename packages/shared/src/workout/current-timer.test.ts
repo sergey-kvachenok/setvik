@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeRestTimer, TEST_ID, testUuid } from '../testing';
-import { cardOfTimer, isCardLocked } from './current-timer';
+import { makeRestTimer, makeSetTimer, TEST_ID, testUuid } from '../testing';
+import { cardOfTimer, isCardLocked, isSetLocked, runningSetIdOf } from './current-timer';
 
 describe('the lock of a timer', () => {
   const setOf = (id: string) =>
@@ -21,4 +21,12 @@ describe('the lock of a timer', () => {
     expect(cardOfTimer(timer, setOf)).toBeNull();
     expect(isCardLocked(testUuid(299), null)).toBe(false);
   });
+});
+
+it('a set that runs locks every other one, and a rest locks none', () => {
+  const other = testUuid(299);
+  const running = runningSetIdOf(makeSetTimer());
+  expect(running).toBe(TEST_ID.WorkoutSet);
+  expect([TEST_ID.WorkoutSet, other].map((id) => isSetLocked(id, running))).toEqual([false, true]);
+  expect(isSetLocked(other, runningSetIdOf(makeRestTimer()))).toBe(false);
 });

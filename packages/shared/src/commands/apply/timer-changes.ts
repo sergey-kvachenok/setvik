@@ -3,7 +3,12 @@ import type { EndedRest } from '../../model/ended-rest';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import type { WorkoutSet } from '../../model/workout';
 import { isDone } from '../../workout/card-sets';
-import { cardOfTimer, isCardLocked } from '../../workout/current-timer';
+import {
+  cardOfTimer,
+  isCardLocked,
+  isSetLocked,
+  runningSetIdOf,
+} from '../../workout/current-timer';
 import { restBeganAt, restEnded } from '../../workout/rest';
 import type { StoredTimers } from '../payloads/timers';
 import { REFUSAL_REASON } from '../refusal';
@@ -16,10 +21,18 @@ import { deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 // timer does to them (requirements 5.2, 5.3).
 
 /** Refuses a gesture in the card while the timer of another one runs; null: it may go on. */
-export const refusedByTimer = (model: ReadModel, cardId: string): ApplyRefusal | null => {
+export const refusedByOtherCard = (model: ReadModel, cardId: string): ApplyRefusal | null => {
   const timedCardId = cardOfTimer(model.getCurrentTimer(), (id) => model.getWorkoutSet(id));
   return isCardLocked(cardId, timedCardId) ? refuse(REFUSAL_REASON.WorkoutCardLocked) : null;
 };
+
+/** Refuses a gesture on the set while another one runs, and, if it runs itself, one it must be stopped for. */
+export const refusedByOtherSet = (model: ReadModel, setId: string): ApplyRefusal | null =>
+  isSetLocked(setId, runningSetIdOf(model.getCurrentTimer()))
+    ? refuse(REFUSAL_REASON.WorkoutSetLocked)
+    : null;
+export const refusedIfRuns = (model: ReadModel, setId: string): ApplyRefusal | null =>
+  runningSetIdOf(model.getCurrentTimer()) === setId ? refuse(REFUSAL_REASON.WorkoutSetRuns) : null;
 
 /** The rest that runs is over and waits to be recorded. */
 export const restEndedAt = (rest: RestTimer, endedAt: string): readonly RowChange[] => [
@@ -32,6 +45,10 @@ export const timersRemoved = ({ timer, endedRest }: StoredTimers): readonly RowC
   ...(timer === null ? [] : [deleteRow(TABLE_NAME.CurrentTimer, timer.id)]),
   ...(endedRest === null ? [] : [deleteRow(TABLE_NAME.EndedRest, endedRest.id)]),
 ];
+
+/** The timer that runs is over. */
+export const currentTimerRemoved = (model: ReadModel): readonly RowChange[] =>
+  timersRemoved({ timer: model.getCurrentTimer(), endedRest: null });
 
 export const allTimers = (model: ReadModel): StoredTimers => ({
   timer: model.getCurrentTimer(),

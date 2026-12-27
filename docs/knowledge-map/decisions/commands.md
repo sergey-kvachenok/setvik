@@ -84,16 +84,30 @@ adds its rules here.
   - `MoveRestEnd` («−15 с», «+15 с») and `EndRest` («Начать подход», with the time of the tap) name the set
     the rest follows, so a late tap never reaches the rest after it. Neither has an inverse: the requirements
     give them no «Отменить».
-  - The deletes that take the rest along carry its row in their inverse (`RestoreWorkoutSet`,
-    `RestoreExercise`). The restore leaves it out while another one is there, once a set was done
-    since the delete (a later set would record it), and one that ran while «Таймер отдыха» is off; the
-    rows of the workout come back all the same.
-  - While the rest of one card runs, the commands on the sets, the weight step and the timer mode of another refuse
-    (`refusedByTimer`, `packages/shared/src/commands/apply/timer-changes.ts`), but for a restore. The
-    commands that add a card or delete an own exercise do not.
+  - What takes a set along takes the timer and the ended rest of that set, and carries their rows in its inverse
+    (`RestoreWorkoutSet`, `RestoreExercise`, `RestoreWorkout`, one shape: `storedTimersShape`,
+    `packages/shared/src/commands/payloads/timers.ts`). The restore leaves a timer out while another one
+    runs; a rest also once a set was done since the delete (a later set would record it), and one that
+    ran while «Таймер отдыха» is off. The rows of the workout come back all the same.
+  - While the timer of one card runs, the commands on the sets, the weight step and the timer mode of another
+    refuse, but for a restore (`packages/shared/src/commands/apply/changeable-of.ts`). The commands that add a
+    card or delete an own exercise do not.
   - `UpdateSettings` that switches «Таймер отдыха» off ends the rest that runs, unrecorded, and its inverse
     does not bring it back (owner, 26 Dec 2026). One that «Начать подход» ended is over already and is
     still recorded.
+- **A set with a time is done by its timer, never by «Готово»** (requirements 5.4;
+  `packages/shared/src/workout/timed-set.ts` says how it ends, `apply-timed-set.ts` beside the other appliers
+  writes it).
+  - `StartTimedSet` («Старт», with the time of the tap) puts the timer of the set in the row, and a rest that runs
+    is over, exact. The row of one timer refuses a second; the applier refuses it first.
+  - `EndTimedSet` is «Стоп» and 0 alike: it carries when that was, and the applier decides what is recorded. So the
+    planned time done at 0 is written whether the app was open or was opened an hour later. A set that is not
+    recorded stays to be done, and the rest before it waits for the next «Старт».
+  - `ChangeWorkoutTimerMode` carries the time of the tap too: «По таймеру» past the plan ends the set in the same
+    command. What happens at 0 is read from the card then, not at «Старт».
+  - None of them has an inverse: the requirements give them no «Отменить».
+  - While a set runs, its planned time cannot be edited and it cannot be deleted, its other numbers can be
+    entered, and the other sets of its card refuse every command but a restore.
 - **The weight step of a workout is of its card.** `ChangeWorkoutWeightStep` carries one choice of the row
   «Шаг веса» (`StepChange`, `packages/shared/src/exercise/step-change.ts`), which the form of an exercise
   applies to its settings (`withStepChange`) and a workout to the card; the library never follows. A card
