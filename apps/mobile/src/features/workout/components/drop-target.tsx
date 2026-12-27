@@ -34,8 +34,9 @@ export const DropTarget = ({ isCard }: { readonly isCard: boolean }) => {
       <View
         style={{
           position: 'absolute',
-          // Of what is inside this border, while the label is placed by the edge of the exercise.
-          top: away - label.top,
+          // Of what is inside this border, while the label is placed by the edge of the exercise. Over a row there
+          // may be no more room than for the border, which the edge of the screen would cut it at.
+          top: away - (isCard ? label.top : around),
           right: away + label.right,
           paddingVertical: label.vertical,
           paddingHorizontal: label.side,
