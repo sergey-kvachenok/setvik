@@ -1,6 +1,6 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
 import { chosenOwnStep, chosenStep } from '@tally/shared/exercise';
-import { isRestTimer, SET_TIMER_MODE, TABLE_NAME } from '@tally/shared/model';
+import { isRestTimer, SET_TIMER_MODE, type SetTimerMode, TABLE_NAME } from '@tally/shared/model';
 import { isDone } from '@tally/shared/workout';
 import {
   DEADLIFT,
@@ -196,6 +196,61 @@ describe('the workout in the store', () => {
     expect(few.moveRest).not.toHaveProperty(`select ${WorkoutSets}`);
     expect(few.addSet).not.toHaveProperty(`insert ${WorkoutExercises}`);
     expect(few.edit).not.toHaveProperty(`insert ${WorkoutExercises}`);
+  });
+
+  it('so do «Старт», the end of a set and the switch past the plan', () => {
+    const statementsWith = (cards: number, sets: number) => {
+      const db = countingDb(openSettingsDb());
+      const h = runningApp(db);
+      for (let card = 0; card < cards; card += 1) h.add(1_000 + card * 10, SQUAT.slug, 3);
+      h.add(5_000, PLANK.slug, sets);
+      const [first, second] = [testUuid(5_001), testUuid(5_002)];
+      const counted = (gesture: () => void) => {
+        db.reset();
+        gesture();
+        return db.byOp();
+      };
+      const switchTo = (timerMode: SetTimerMode, at: number) =>
+        h.run(COMMAND_KIND.ChangeWorkoutTimerMode, {
+          id: testUuid(5_000),
+          timerMode,
+          changedAt: testIsoAt(at),
+        });
+      const start = (id: string, at: number) =>
+        h.run(COMMAND_KIND.StartTimedSet, { id, startedAt: testIsoAt(at) });
+      const few = {
+        start: counted(() => start(first, 0)),
+        end: counted(() => h.run(COMMAND_KIND.EndTimedSet, { id: first, endedAt: testIsoAt(25) })),
+        // The rest that runs ends by it: its row becomes the timer of the set.
+        startAfterRest: counted(() => start(second, 60)),
+        switchBefore: counted(() => switchTo(SET_TIMER_MODE.UntilStopped, 70)),
+        switchPast: counted(() => switchTo(SET_TIMER_MODE.Planned, 100)),
+      };
+      const done = [first, second].map((id) => h.store.getState().workoutSets[id]?.timeSec);
+      expect(done).toEqual([20, 35]);
+      return few;
+    };
+    const few = statementsWith(1, 3);
+    expect(statementsWith(20, 50)).toEqual(few);
+    const { CurrentTimer, EndedRest, WorkoutExercises, WorkoutSets } = TABLE_NAME;
+    const written = (of: Record<string, number>) =>
+      Object.fromEntries(Object.entries(of).filter(([op]) => /^(insert|delete)/.test(op)));
+    expect(written(few.start)).toEqual({ [`insert ${CurrentTimer}`]: 1 });
+    expect(written(few.end)).toEqual({
+      [`insert ${WorkoutSets}`]: 1,
+      [`insert ${CurrentTimer}`]: 1,
+    });
+    expect(written(few.startAfterRest)).toEqual({
+      [`insert ${EndedRest}`]: 1,
+      [`insert ${CurrentTimer}`]: 1,
+    });
+    expect(written(few.switchBefore)).toEqual({ [`insert ${WorkoutExercises}`]: 1 });
+    expect(written(few.switchPast)).toEqual({
+      [`insert ${WorkoutExercises}`]: 1,
+      [`insert ${WorkoutSets}`]: 1,
+      [`insert ${CurrentTimer}`]: 1,
+      [`delete ${EndedRest}`]: 1,
+    });
   });
 
   it.each([
