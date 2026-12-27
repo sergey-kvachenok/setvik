@@ -9,4 +9,5 @@ export * from './current-timer';
 export * from './rest';
 export * from './timed-set';
 export * from './timer-chain';
+export * from './timer-signals';
 export * from './local-day';

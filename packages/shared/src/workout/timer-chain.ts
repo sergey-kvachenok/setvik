@@ -12,7 +12,7 @@ import { canBeStarted, endsByTimerAt, setBegun, timedRunOf } from './timed-set';
 import { openingSet } from './turns';
 
 // How «По таймеру» goes on by itself (requirements 5.4): what follows the end of a set and of a rest. The
-// commands write one step of it at a time.
+// commands write one step of it, and the signals are told of all the steps to come (timer-signals.ts).
 
 /** A card with its sets in their order. */
 export type TimedCard = {

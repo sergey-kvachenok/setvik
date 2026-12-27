@@ -37,6 +37,18 @@ export const REST_STEP_SEC = 15;
 
 /** «Приготовьтесь» between «Старт» and the time of a set (requirements 5.4). */
 export const SET_PREPARATION_SEC = 5;
+/** The short signals before the time of a set: one at each of its last seconds (requirements 5.4 «Сигналы»). */
+export const SHORT_SIGNALS = 3;
+
+/** The signals of the timers (requirements 5.4). How each feels and sounds: SignalPlayer.kt of the app. */
+export const SIGNAL = {
+  Short: 'short',
+  /** The long one, as a set starts. */
+  Start: 'start',
+  /** At the end of a set and of a rest. */
+  End: 'end',
+} as const;
+export type Signal = (typeof SIGNAL)[keyof typeof SIGNAL];
 
 export const MS_PER_SECOND = 1_000;
 
