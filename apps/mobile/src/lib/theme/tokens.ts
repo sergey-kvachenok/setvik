@@ -273,6 +273,8 @@ export const LAYOUT = {
   /** The list of sets: the columns between the set's number and the end, a row, and the open set. */
   setList: {
     first: 32,
+    /** Around each number, seen when a large font makes it as wide as its column. */
+    apart: 3,
     end: 28,
     headMinHeight: 34,
     rowMinHeight: 52,
@@ -416,12 +418,13 @@ export const LAYOUT = {
     /** The lime edge at the left: of the exercise whose timer runs, and of a superset. */
     edge: { timer: 3, superset: 7 },
     /**
-     * Exercises done in turns, in one card. `line`: one that is not open, as a row; `body`: one with its sets.
+     * Exercises done in turns, in one card. `line`: one that is not open, as a row, its
+     * name at least `nameLeast` wide beside the dots; `body`: one with its sets.
      * The prototype has 6 under a body: with 8 the line of its sets has the least touch zone.
      */
     superset: {
       head: { top: 8, right: 12, bottom: 2, left: 16, gap: 8 },
-      line: { minHeight: 50, vertical: 4, right: 14, left: 18, gap: 10 },
+      line: { minHeight: 50, vertical: 4, right: 14, left: 18, gap: 10, nameLeast: 96 },
       body: { top: 0, right: 14, bottom: 8, left: 20 },
       letter: { side: 26, radius: 8 },
       /** «Суперсет с…»: under its hint, and over «+ Из библиотеки». */

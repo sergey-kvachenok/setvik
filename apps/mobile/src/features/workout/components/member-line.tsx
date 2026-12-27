@@ -3,7 +3,7 @@ import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@tally/s
 import { isCardDone, unitsOfCard } from '@tally/shared/workout';
 import { View } from 'react-native';
 
-import { TapArea, UiText } from '@/components/ui';
+import { LabelBox, TapArea, UiText } from '@/components/ui';
 import { useSetLooks } from '@/features/exercise';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
@@ -69,17 +69,28 @@ export const MemberLine = ({
       }}
     >
       <LetterBox letter={letter} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <UiText size="item" weight="bold" tone={isCardDone(sets) ? 'textSecondary' : 'text'}>
-          {name}
-        </UiText>
-        {isSpreadable ? (
-          <View style={{ flexDirection: 'row' }}>
-            <SetsInLine sets={sets} looks={looks} />
-          </View>
-        ) : null}
+      {/* With a large font the dots go under what they stand beside. */}
+      <View
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          columnGap: line.gap,
+        }}
+      >
+        <LabelBox least={line.nameLeast}>
+          <UiText size="item" weight="bold" tone={isCardDone(sets) ? 'textSecondary' : 'text'}>
+            {name}
+          </UiText>
+          {isSpreadable ? (
+            <View style={{ flexDirection: 'row' }}>
+              <SetsInLine sets={sets} looks={looks} />
+            </View>
+          ) : null}
+        </LabelBox>
+        <SetDots sets={sets} />
       </View>
-      <SetDots sets={sets} />
       {isSpreadable ? <FoldArrow isOpen={false} tone="text" /> : null}
     </TapArea>
   );
