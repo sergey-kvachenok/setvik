@@ -41,7 +41,7 @@ const IDLE_FOR_SEC: Partial<Record<PreviewWorkout, number>> = {
   [PREVIEW_WORKOUT.Paused]: HOUR_SEC,
   [PREVIEW_WORKOUT.PausedUndone]: HOUR_SEC,
   [PREVIEW_WORKOUT.PausedRunning]: HOUR_SEC,
-  [PREVIEW_WORKOUT.PausedDays]: 3 * 24 * HOUR_SEC,
+  [PREVIEW_WORKOUT.PausedDays]: (3 * MS_PER_DAY) / MS_PER_SECOND,
 };
 
 type Card = {

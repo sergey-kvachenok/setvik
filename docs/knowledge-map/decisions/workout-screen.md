@@ -103,8 +103,9 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
     goes on there after another exercise was looked at or the app was started again. Nothing is stored for it: a
     rest that followed the set done last in the block, whether it runs, waits or is recorded, says that a round is
     over (`turnCardsOf`, `packages/shared/src/workout/turns.ts`), and then the turn is the first exercise's.
-    Without that rest (the timer off, a planned rest of 0:00, the set deleted) a set done before the superset was
-    made is taken for one of its round, so opened again it goes on with the exercise after that one.
+    Without that rest (the timer off, a planned rest of 0:00, the set deleted, the rest ended by «Продолжить» of a
+    forgotten workout) a set done before the superset was made is taken for one of its round, so opened again it
+    goes on with the exercise after that one.
   - An exercise that is spread beside the open one is looked at and its sets are chosen in it; a tap on one opens
     the exercise at that set.
 - **An exercise dragged onto another is joined with it** (requirements 5.6; the drag: `platform.md`, "A list
