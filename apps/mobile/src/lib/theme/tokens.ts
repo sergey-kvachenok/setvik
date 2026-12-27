@@ -358,7 +358,7 @@ export const LAYOUT = {
     },
     /** «Прошлый раз» between the title and the spread sets. */
     lastTime: { side: 2, bottom: 8, gap: 6 },
-    /** A dot per set; `inLine` as wide as they may stand beside the name. */
+    /** A dot per set; `maxWidth` is of those beside the name, in a closed exercise. */
     dots: { size: 9, gap: 3, maxWidth: 80 },
     /**
      * The sets before the open one and after it, as sheets of paper under it: of each `seen` is seen,

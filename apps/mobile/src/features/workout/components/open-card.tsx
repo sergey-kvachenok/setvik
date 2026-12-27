@@ -118,7 +118,6 @@ export const OpenCard = ({
         }
         name={name}
         sets={sets}
-        areDotsUnder={member !== undefined}
         testIdOf={testIdOf}
         onMenu={() => {
           onMenu(card.id);
