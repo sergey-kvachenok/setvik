@@ -123,8 +123,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.Done]: 'Gotowe',
   [MESSAGE_KEY.GroupsOrder]: 'Kolejność grup',
   [MESSAGE_KEY.GroupsOrderTitle]: 'Kolejność',
-  [MESSAGE_KEY.GroupsOrderHint]:
-    'Przeciągnij kafelki. Kolejność zapisze się na wszystkich urządzeniach.',
+  [MESSAGE_KEY.GroupsOrderHint]: 'Przeciągnij kafelki. Kolejność zapisze się.',
   [MESSAGE_KEY.GroupNew]: 'Nowa grupa',
   [MESSAGE_KEY.GroupRename]: 'Zmień nazwę grupy',
   [MESSAGE_KEY.GroupName]: 'Nazwa grupy',

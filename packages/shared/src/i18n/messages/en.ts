@@ -126,7 +126,7 @@ export const en: Messages = {
   [MESSAGE_KEY.Done]: 'Done',
   [MESSAGE_KEY.GroupsOrder]: 'Order of groups',
   [MESSAGE_KEY.GroupsOrderTitle]: 'Order',
-  [MESSAGE_KEY.GroupsOrderHint]: 'Drag the tiles. The order is saved on all your devices.',
+  [MESSAGE_KEY.GroupsOrderHint]: 'Drag the tiles. The order is saved.',
   [MESSAGE_KEY.GroupNew]: 'New group',
   [MESSAGE_KEY.GroupRename]: 'Rename the group',
   [MESSAGE_KEY.GroupName]: 'Name of the group',
