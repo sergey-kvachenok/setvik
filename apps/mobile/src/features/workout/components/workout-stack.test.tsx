@@ -16,7 +16,7 @@ import { mount, type Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
 import { seedCard, seedSuperset, setId } from '@/testing/workout-cards';
 
-import { forgetWorkoutUi } from '../hooks/workout-ui-store';
+import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
 import { WorkoutFeed } from './workout-feed';
 import { WorkoutScreen } from './workout-screen';
 
@@ -24,7 +24,7 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-type Slop = { readonly top: number; readonly bottom: number };
+type Slop = { readonly top: number; readonly bottom: number; readonly left: number };
 /** How far the touch zone of a control goes past what is drawn: react-native-web leaves it out of the page. */
 const slops = vi.hoisted(() => new Map<string, unknown>());
 vi.mock('react-native', async (original) => {
@@ -50,7 +50,7 @@ type Measure =
 const styled = (element: Element, measure: Measure) =>
   parseFloat(getComputedStyle(element)[measure]);
 
-const { card, Set: SET, Complete, Line, Menu, PagesBefore, Rows } = WORKOUT_TEST_ID;
+const { card, Set: SET, Complete, Line, Menu, PagesBefore, Rows, SupersetHead } = WORKOUT_TEST_ID;
 const LINE = PART_TEST_ID.toggle(Line);
 const BEFORE = PART_TEST_ID.toggle(PagesBefore);
 const FOLD = PART_TEST_ID.toggle(Rows);
@@ -190,6 +190,20 @@ it('in a superset the line of the sets has the least touch zone too, and ends be
   expect(bottom).toBeLessThanOrEqual(
     styled(line, 'marginBottom') + styled(around(LINE), 'paddingBottom'),
   );
+});
+
+it('the head of a closed superset has the least touch zone, between ⠿ and its first exercise', () => {
+  seedSuperset(app, [
+    seedCard(app, 0, SQUAT.slug, EIGHTS),
+    seedCard(app, 1, DEADLIFT.slug, EIGHTS),
+  ]);
+  openCard(seedCard(app, 2, SQUAT.slug, EIGHTS));
+  open();
+  const { top, bottom, left } = slopOf(SupersetHead);
+  expect(styled(byTestId(SupersetHead), 'minHeight') + top + bottom).toBe(TOUCH.minDp);
+  expect(bottom).toBeLessThanOrEqual(styled(around(SupersetHead), 'paddingBottom'));
+  // The zone of ⠿ takes the whole space between the two.
+  expect(left).toBe(0);
 });
 
 it('a tap on a set makes it the top page, a done one too', () => {
