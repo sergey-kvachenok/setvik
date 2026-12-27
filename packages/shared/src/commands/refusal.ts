@@ -16,8 +16,6 @@ export const REFUSAL_REASON = {
   GroupExists: 'group_exists',
   GroupArchived: 'group_archived',
   GroupNotArchived: 'group_not_archived',
-  GroupNamedTwice: 'group_named_twice',
-  GroupLeftOut: 'group_left_out',
   PlaceIdMissing: 'place_id_missing',
   WorkoutNotFound: 'workout_not_found',
   WorkoutFinished: 'workout_finished',
@@ -52,6 +50,9 @@ export const REFUSAL_REASON = {
   TimerNotFound: 'timer_not_found',
   /** The exercise records no such number, or not in these bounds; the same of a weight step. */
   ValueNotRecorded: 'value_not_recorded',
+  /** A new order names each of what it orders once: one is named again, or not at all. */
+  OrderNamesTwice: 'order_names_twice',
+  OrderLeavesOut: 'order_leaves_out',
   /** Sets the exercise does not record, or the group of an exercise that has none. */
   InvalidPayload: 'invalid_payload',
   /** A second running workout. */

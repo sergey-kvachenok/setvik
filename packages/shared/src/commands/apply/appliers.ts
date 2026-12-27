@@ -35,6 +35,7 @@ import {
   applyTakeWorkoutNumbers,
 } from './apply-workout';
 import {
+  applyOrderWorkoutExercises,
   applyRemoveWorkoutExercise,
   applyReplaceWorkoutExercise,
   applyRestoreWorkoutExercise,
@@ -74,6 +75,7 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.RemoveWorkoutExercise]: applyRemoveWorkoutExercise,
   [COMMAND_KIND.ReplaceWorkoutExercise]: applyReplaceWorkoutExercise,
   [COMMAND_KIND.RestoreWorkoutExercise]: applyRestoreWorkoutExercise,
+  [COMMAND_KIND.OrderWorkoutExercises]: applyOrderWorkoutExercises,
   [COMMAND_KIND.TakeWorkoutNumbers]: applyTakeWorkoutNumbers,
   [COMMAND_KIND.ChangeWorkoutWeightStep]: applyChangeWorkoutWeightStep,
   [COMMAND_KIND.ChangeWorkoutTimerMode]: applyChangeWorkoutTimerMode,

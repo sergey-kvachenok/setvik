@@ -27,6 +27,7 @@ export const COMMAND_KIND = {
   RemoveWorkoutExercise: 'RemoveWorkoutExercise',
   ReplaceWorkoutExercise: 'ReplaceWorkoutExercise',
   RestoreWorkoutExercise: 'RestoreWorkoutExercise',
+  OrderWorkoutExercises: 'OrderWorkoutExercises',
   TakeWorkoutNumbers: 'TakeWorkoutNumbers',
   ChangeWorkoutWeightStep: 'ChangeWorkoutWeightStep',
   ChangeWorkoutTimerMode: 'ChangeWorkoutTimerMode',

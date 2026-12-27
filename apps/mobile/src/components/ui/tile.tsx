@@ -7,6 +7,7 @@ import { Icon } from './icon';
 import { ICON } from './icon-shapes';
 import { TapArea } from './tap-area';
 import { UiText } from './ui-text';
+import { useLiftedLook } from './use-lifted-look';
 
 /** It opens something, or it is dragged to another place (SortableList), which no tap does. */
 type Use =
@@ -55,7 +56,7 @@ export const Tile = ({
     borderRadius: theme.radii.tile,
     backgroundColor: theme.colors.background,
   };
-  const { lifted } = tile;
+  const lifted = useLiftedLook();
   const inside = (
     <>
       {children}
@@ -97,15 +98,7 @@ export const Tile = ({
       accessible
       accessibilityLabel={accessibilityLabel}
       aria-selected={drag === 'lifted'}
-      style={[
-        style,
-        drag === 'lifted'
-          ? {
-              transform: [{ scale: lifted.scale }],
-              boxShadow: `0px ${lifted.shadowTop}px ${lifted.shadowBlur}px ${theme.colors.shadow}`,
-            }
-          : null,
-      ]}
+      style={[style, drag === 'lifted' ? lifted : null]}
     >
       <View style={{ position: 'absolute', top: tile.gripTop, left: tile.gripLeft }}>
         <Icon name={ICON.Drag} color={theme.colors.textSecondary} size="end" />

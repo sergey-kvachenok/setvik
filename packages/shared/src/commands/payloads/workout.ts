@@ -68,6 +68,12 @@ const whichCard = workoutExerciseSchema.pick({ id: true }).shape;
 /** RemoveWorkoutExercise: which card. */
 export const removeWorkoutExercisePayloadSchema = z.strictObject(whichCard);
 
+/** OrderWorkoutExercises: which workout, and every card that stands in it, in the new order. */
+export const orderWorkoutExercisesPayloadSchema = z.strictObject({
+  workoutId: workoutSchema.shape.id,
+  order: z.array(workoutExerciseSchema.shape.id),
+});
+
 /**
  * TakeWorkoutNumbers: which card, the time in the history and its numbers, in the units they were recorded in.
  * The id of each is for the set it makes where the card has none.

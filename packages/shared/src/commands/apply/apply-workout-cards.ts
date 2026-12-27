@@ -14,6 +14,7 @@ import { movedCards, movedSets, newCard } from './card-changes';
 import { standingCardOf } from './changeable-of';
 import { libraryExerciseOf } from './library-exercise-of';
 import { newCardOf } from './new-card-of';
+import { partialOrder } from './partial-order';
 import { withRowsBack } from './place-changes';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
@@ -22,7 +23,8 @@ import { runningWorkoutOf } from './running-workout-of';
 import { timersOfSets, timersRemoved, timersRestored } from './timer-changes';
 
 // A card that is taken out of the running workout or replaced, and its «Отменить» (requirements 5.5;
-// decisions/commands.md, "Replace and remove keep done sets"). The timer of no other card stands in their way.
+// decisions/commands.md, "Replace and remove keep done sets"), and the cards in another order (5.2). The timer
+// of no other card stands in their way.
 
 type Left = {
   /** It keeps its done sets, and so stays in the workout. */
@@ -95,6 +97,23 @@ export const applyReplaceWorkoutExercise: Applier<typeof COMMAND_KIND.ReplaceWor
     [...changes, ...rows, ...movedCards(withRowsBack(stay, [card]))],
     inverse(card.id),
   );
+};
+
+/**
+ * The cards that stand in the running workout in a new order, one command per completed drag. One without a place
+ * is not named and gets none. The requirements give it no «Отменить», so it has no inverse.
+ */
+export const applyOrderWorkoutExercises: Applier<typeof COMMAND_KIND.OrderWorkoutExercises> = (
+  model,
+  command,
+) => {
+  const { workoutId, order } = command.payload;
+  const running = runningWorkoutOf(model, workoutId);
+  if (!running.ok) return running;
+  const cards = new Map(standingIn(model, workoutId).map((card) => [card.id, card]));
+  const named = order.flatMap((id) => cards.get(id) ?? []);
+  if (named.length < order.length) return refuse(REFUSAL_REASON.WorkoutCardNotFound);
+  return partialOrder(order, cards.size) ?? applied(movedCards(named));
 };
 
 /** The sets of the card that came instead, while none of them is done: with one it stays, and so does all else. */

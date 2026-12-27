@@ -1,20 +1,16 @@
 import { memo, type ReactNode, useEffect, useMemo, useReducer, useState } from 'react';
-import { Animated, View, type ViewStyle } from 'react-native';
-import {
-  GestureDetector,
-  type PanGestureConfig,
-  type PanGestureEvent,
-  usePanGesture,
-} from 'react-native-gesture-handler';
+import { Animated, type ViewStyle } from 'react-native';
+import type { PanGestureConfig, PanGestureEvent } from 'react-native-gesture-handler';
 
 import { MOVE_MS } from '@/lib/theme/tokens';
 
 import type { Point } from './frames-in-lines';
+import { GripContext } from './sortable-grip';
 
 /** The element under the finger, as the drag reaches it past the rendering. */
 export type LiftedTile = {
-  /** Draws it at a place of the list. */
-  readonly show: (place: Point) => void;
+  /** Draws it this far from where the layout has it. */
+  readonly show: (at: Point) => void;
   /** The drag is over: it goes to the place it is rendered at. */
   readonly land: () => void;
 };
@@ -26,18 +22,32 @@ export type SortableTouch = {
   /** The finger went up here, which may be further than its last move said. */
   readonly release: (finger: Point) => void;
   readonly cancel: () => void;
+  /** What the element is held by went away, as when it is drawn another way: a drag of it is over. */
+  readonly loseGrip: (id: string) => void;
 };
 
 type Props = {
   readonly id: string;
-  readonly style: ViewStyle;
+  readonly style?: ViewStyle;
+  /**
+   * A part of how far down it is drawn that is not animated: it changes in the same drawing as the layout does
+   * (SortableColumn). In the transform of the same view, so that the view is where it is drawn: Android finds no
+   * touch in a view that is moved out of the one around it.
+   */
+  readonly shift?: number;
+  /** How far it is drawn from there. */
   readonly x: number;
   readonly y: number;
-  readonly width: number;
-  readonly height: number;
+  readonly width?: number;
+  readonly height?: number;
   readonly isLifted: boolean;
   readonly isMotionReduced: boolean;
   readonly touch: SortableTouch;
+  /**
+   * It holds a SortableGrip, by which the element is lifted. A view around the grip that looks otherwise once
+   * the element is lifted has `collapsable={false}`: without it the phone keeps the children of a plain view in
+   * the one around it, and a scale or a shadow would move the grip into the view, which ends its touch.
+   */
   readonly renderItem: (id: string, isLifted: boolean) => ReactNode;
 };
 
@@ -50,12 +60,14 @@ const fingerOf = ({
 });
 
 /**
- * An element of a SortableList at its place. A finger lifts it at once and it follows the finger; one that
- * is not lifted goes to its place. Only its animated value moves: nothing is rendered per move.
+ * An element of a sortable list at its place. A finger on its grip lifts it at once and it follows the
+ * finger; one that is not lifted goes to its place. Only its animated value moves: nothing is rendered per
+ * move.
  */
 export const SortableCell = memo(function SortableCell({
   id,
   style,
+  shift = 0,
   x,
   y,
   width,
@@ -66,6 +78,8 @@ export const SortableCell = memo(function SortableCell({
   renderItem,
 }: Props) {
   const [place] = useState(() => new Animated.ValueXY({ x, y }));
+  // Another sum for another shift: the native side goes on with the old number of one that stays.
+  const down = useMemo(() => Animated.add(place.y, shift), [place, shift]);
   // A drag that begins and ends before React renders changes nothing else here, and it has moved the element.
   const [landings, land] = useReducer((count: number) => count + 1, 0);
   useEffect(() => {
@@ -77,9 +91,8 @@ export const SortableCell = memo(function SortableCell({
       move.stop();
     };
   }, [place, x, y, isLifted, isMotionReduced, landings]);
-  // The same object between renders: a new one would configure the native gesture anew during its drag.
-  const config = useMemo(
-    (): PanGestureConfig => ({
+  const grip = useMemo(() => {
+    const pan: PanGestureConfig = {
       ...AT_ONCE_WITH_ONE_FINGER,
       onBegin: (event) => {
         const show = (at: Point) => {
@@ -96,25 +109,26 @@ export const SortableCell = memo(function SortableCell({
       },
       // After a release there is nothing left to cancel.
       onFinalize: touch.cancel,
-    }),
-    [id, touch, place],
-  );
-  const pan = usePanGesture(config);
+    };
+    const onGone = () => {
+      touch.loseGrip(id);
+    };
+    return { pan, onGone };
+  }, [id, touch, place]);
   return (
     <Animated.View
       pointerEvents="box-none"
       style={[
         style,
-        AT_START,
-        { width, height, zIndex: isLifted ? 1 : 0, transform: place.getTranslateTransform() },
+        {
+          width,
+          height,
+          zIndex: isLifted ? 1 : 0,
+          transform: [{ translateX: place.x }, { translateY: down }],
+        },
       ]}
     >
-      {/* The element only: the gap around it is left to the list, which scrolls by it. */}
-      <GestureDetector gesture={pan}>
-        <View collapsable={false} style={FILL}>
-          {renderItem(id, isLifted)}
-        </View>
-      </GestureDetector>
+      <GripContext value={grip}>{renderItem(id, isLifted)}</GripContext>
     </Animated.View>
   );
 });
@@ -128,5 +142,3 @@ const AT_ONCE_WITH_ONE_FINGER = {
   maxPointers: 1,
   disableReanimated: true,
 } as const;
-const FILL: ViewStyle = { flexGrow: 1 };
-const AT_START: ViewStyle = { position: 'absolute', top: 0, left: 0 };

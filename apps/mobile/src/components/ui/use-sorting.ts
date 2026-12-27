@@ -41,6 +41,16 @@ const travelOf = ({ start, finger }: Drag, offset: number): Point => ({
   y: finger.y - start.finger.y + offset - start.offset,
 });
 
+type Sorting = {
+  readonly ids: readonly string[];
+  readonly measured: Measured;
+  readonly onReorder: (ids: readonly string[]) => void;
+  /** Where the layout draws an element that is not moved; without it every one at the start of the list. */
+  readonly drawnAt?: (id: string) => Point;
+};
+
+const AT_START: Point = { x: 0, y: 0 };
+
 const isSameOrder = (a: readonly string[], b: readonly string[]): boolean =>
   a.every((id, at) => id === b[at]);
 
@@ -48,28 +58,24 @@ const isSameOrder = (a: readonly string[], b: readonly string[]): boolean =>
  * A drag in a list: which element is lifted, and where every one is meanwhile. The state changes when the
  * order does, not when the finger moves or the list scrolls. `onReorder` is called once, when the finger
  * goes up over another order; after it the list shows `ids` again, which are the new order only when it
- * was taken.
+ * was taken. An element that gets another size meanwhile moves the others, and the drag goes on.
  */
-export const useSorting = (
-  ids: readonly string[],
-  measured: Measured,
-  onReorder: (ids: readonly string[]) => void,
-) => {
+export const useSorting = ({ ids, measured, onReorder, drawnAt }: Sorting) => {
   const [held, setHeld] = useState<Held | null>(null);
   const lifted = held?.from === ids ? held : null;
   const order = lifted?.order ?? ids;
   const laid = useMemo(() => framesInLines(order, measured), [order, measured]);
   const height = Math.max(laid.height, lifted?.height ?? 0);
 
-  const latest = useRef({ ids, measured, onReorder, laid });
+  const latest = useRef({ ids, measured, onReorder, drawnAt, laid });
   useEffect(() => {
-    latest.current = { ids, measured, onReorder, laid };
+    latest.current = { ids, measured, onReorder, drawnAt, laid };
   });
   // The same drag for the touches and the frames, which may come faster than it is drawn.
   const drag = useRef<Drag | null>(null);
   const scroller = useContext(DragScrollerContext);
 
-  const [touch] = useState((): SortableTouch => {
+  const [touch] = useState((): SortableTouch & { readonly settle: () => boolean } => {
     /** Puts the element under the finger and the others in the order that means; false: the drag is over. */
     const settle = (): boolean => {
       const now = drag.current;
@@ -77,8 +83,11 @@ export const useSorting = (
       const { id, from, frame } = now;
       const travel = travelOf(now, scroller.offset());
       const place = { x: frame.x + travel.x, y: frame.y + travel.y };
-      now.tile.show(place);
-      const middle = { x: place.x + frame.width / 2, y: place.y + frame.height / 2 };
+      const drawn = latest.current.drawnAt?.(id) ?? AT_START;
+      now.tile.show({ x: place.x - drawn.x, y: place.y - drawn.y });
+      // As large as it is by now: it may have changed since it was lifted.
+      const size = framesInLines(from, latest.current.measured).frames.get(id) ?? frame;
+      const middle = { x: place.x + size.width / 2, y: place.y + size.height / 2 };
       const next = orderUnder(from, { id, middle }, latest.current.measured);
       if (!isSameOrder(next, now.order)) {
         const tall = framesInLines(next, latest.current.measured).height;
@@ -102,6 +111,7 @@ export const useSorting = (
       setHeld(null);
     };
     return {
+      settle,
       lift: (id, finger, tile) => {
         // A second finger, on another element.
         if (drag.current !== null) {
@@ -135,13 +145,20 @@ export const useSorting = (
         if (!isSameOrder(done.order, done.from)) latest.current.onReorder(done.order);
       },
       cancel: end,
+      loseGrip: (id) => {
+        if (drag.current?.id === id) end();
+      },
     };
   });
   // The list is another one now, under the finger: the drag was of the one before.
   useEffect(() => {
     if (drag.current !== null && drag.current.from !== ids) touch.cancel();
   }, [ids, touch]);
+  // An element is higher or lower now: the others moved, and the lifted one stays under the finger.
+  useEffect(() => {
+    if (drag.current !== null) touch.settle();
+  }, [measured, touch]);
   // The app leaves the foreground, or the screen its place in front.
   useOnLeave(touch.cancel);
-  return { frames: laid.frames, height, liftedId: lifted?.id ?? null, touch };
+  return { order, frames: laid.frames, height, liftedId: lifted?.id ?? null, touch };
 };

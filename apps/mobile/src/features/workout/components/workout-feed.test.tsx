@@ -82,9 +82,9 @@ it('a line stands between two closed exercises that are neighbours, and none bes
     seedCard(place, slug, []),
   );
   m = mount(<WorkoutFeed workoutId={WORKOUT.id} onAdd={nothing} onMenu={nothing} />);
-  /** Whether something stands between each card and the next one. */
+  /** Whether each card has a line under it: the next one keeps the room for it over itself. */
   const lines = () =>
-    [0, 1].map((place) => byTestId(card(place)).nextElementSibling !== byTestId(card(place + 1)));
+    [1, 2].map((place) => byTestId(card(place)).closest('[style*="margin-top: 1px"]') !== null);
   open(first ?? '');
   expect(lines()).toEqual([false, true]);
   open(second ?? '');

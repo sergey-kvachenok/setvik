@@ -4,6 +4,8 @@ import { createContext } from 'react';
 export type DragScroller = {
   /** How far the list is scrolled. */
   readonly offset: () => number;
+  /** Whether a drag goes on. */
+  readonly isHeld: () => boolean;
   /** A drag begins: until it ends the drag alone scrolls. */
   readonly hold: () => void;
   readonly letGo: () => void;
@@ -11,9 +13,10 @@ export type DragScroller = {
   readonly scrollUnder: (finger: number, elapsedMs: number) => boolean;
 };
 
-/** Of the DragScroll around a SortableList; without one a drag scrolls nothing. */
+/** Of what scrolls around the elements (DragScroll, FormScroll); without one a drag scrolls nothing. */
 export const DragScrollerContext = createContext<DragScroller>({
   offset: () => 0,
+  isHeld: () => false,
   hold: () => undefined,
   letGo: () => undefined,
   scrollUnder: () => false,

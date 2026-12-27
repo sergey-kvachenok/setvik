@@ -10,6 +10,7 @@ import {
   makeCommand,
   makeEndedRest,
   makeExercise,
+  makeFinishedWorkout,
   makeSettings,
   makeWorkout,
   makeWorkoutExercise,
@@ -356,6 +357,126 @@ describe('«Заменить упражнение»', () => {
     const unknown = replace(PRESS, { exerciseSlug: 'none' });
     expect(model.execute(unknown)).toEqual(refused('catalog_exercise_not_found'));
     expect(model.execute(replace(testUuid(299)))).toEqual(refused('workout_card_not_found'));
+    expect(model.domainState()).toEqual(before);
+  });
+});
+
+describe('the exercises in another order', () => {
+  /** A card of a workout that is over. */
+  const OTHER = testUuid(220);
+  const order = (cards: readonly string[], workoutId: string = TEST_ID.Workout) =>
+    makeCommand(COMMAND_KIND.OrderWorkoutExercises, { workoutId, order: [...cards] });
+  /** The cards that a command wrote, each with its new place, and any other row by its table. */
+  const written = (model: MemoryModel, cards: readonly string[]) =>
+    run(model, order(cards)).changes.map((change) =>
+      change.table === WorkoutExercises && change.op === 'upsert'
+        ? [change.id, change.row.position]
+        : change.table,
+    );
+
+  it('the first goes last, the last first, and neighbours change places', () => {
+    const model = workoutOf(PLANNED);
+    run(model, order([PLANK, LUNGE, PRESS]));
+    expect(places(model)).toEqual([
+      [PLANK, 0],
+      [LUNGE, 1],
+      [PRESS, 2],
+    ]);
+    run(model, order([PRESS, PLANK, LUNGE]));
+    expect(places(model)).toEqual([
+      [PRESS, 0],
+      [PLANK, 1],
+      [LUNGE, 2],
+    ]);
+    // Only the two that change places are written, and nothing else of the workout.
+    expect(written(model, [PRESS, LUNGE, PLANK])).toEqual([
+      [LUNGE, 1],
+      [PLANK, 2],
+    ]);
+    expect(places(model)).toEqual([
+      [PRESS, 0],
+      [LUNGE, 1],
+      [PLANK, 2],
+    ]);
+  });
+
+  it('the same order writes nothing, and no order has an «Отменить» or a text', () => {
+    const model = workoutOf(PLANNED);
+    expect(written(model, [PRESS, PLANK, LUNGE])).toEqual([]);
+    const other = order([LUNGE, PLANK, PRESS]);
+    expect(describeCommand(other, model)).toBeNull();
+    expect(inverseOf(run(model, other))).toBeNull();
+  });
+
+  it('one that was taken out with done sets keeps no place, and is not named', () => {
+    const model = workoutOf(DONE, PLANNED);
+    // It stood between the two others.
+    run(model, order([PLANK, PRESS, LUNGE]));
+    run(model, remove(PRESS));
+    for (const named of [
+      [LUNGE, PRESS, PLANK],
+      [LUNGE, PLANK, PRESS],
+    ]) {
+      expect(model.execute(order(named))).toEqual(refused('workout_card_not_found'));
+    }
+    run(model, order([LUNGE, PLANK]));
+    expect(places(model)).toEqual([
+      [LUNGE, 0],
+      [PLANK, 1],
+      [PRESS, null],
+    ]);
+    expect(setsOf(model, PRESS)).toEqual(['0 ✓ 100×5']);
+  });
+
+  it('one that comes back by «Отменить» after it stands at its number again, the others in the new order', () => {
+    const model = workoutOf(PLANNED);
+    const undo = undoOf(run(model, remove(PRESS)));
+    run(model, order([LUNGE, PLANK]));
+    run(model, undo);
+    expect(places(model)).toEqual([
+      [PRESS, 0],
+      [LUNGE, 1],
+      [PLANK, 2],
+    ]);
+  });
+
+  it('moves no number, no set and no timer', () => {
+    const model = workoutOf(DONE, PLANNED);
+    run(model, complete(setId(0, 1), 10));
+    const other = () => [WorkoutSets, CurrentTimer, EndedRest, Workouts].map((t) => model.rows(t));
+    const before = other();
+    run(model, order([LUNGE, PLANK, PRESS]));
+    expect(other()).toEqual(before);
+    expect(model.getCurrentTimer()).toMatchObject({ setId: setId(0, 1) });
+  });
+
+  it('is refused unless it names each card that stands in the running workout once', () => {
+    const model = workoutOf(PLANNED);
+    const stranger = makeWorkoutExercise({
+      id: OTHER,
+      workoutId: testUuid(230),
+      exerciseId: own(0),
+    });
+    model.commit([
+      {
+        table: Workouts,
+        op: 'insert',
+        id: testUuid(230),
+        row: makeFinishedWorkout({ id: testUuid(230) }),
+      },
+      { table: WorkoutExercises, op: 'insert', id: OTHER, row: stranger },
+    ]);
+    const before = model.domainState();
+    const of = (cards: readonly string[], workoutId?: string) =>
+      model.execute(order(cards, workoutId));
+    expect(of([LUNGE, PLANK])).toEqual(refused('order_leaves_out'));
+    expect(of([])).toEqual(refused('order_leaves_out'));
+    expect(of([LUNGE, PLANK, PRESS, LUNGE])).toEqual(refused('order_names_twice'));
+    expect(of([LUNGE, PLANK, LUNGE])).toEqual(refused('order_names_twice'));
+    expect(of([LUNGE, PLANK, PRESS, testUuid(299)])).toEqual(refused('workout_card_not_found'));
+    expect(of([LUNGE, PLANK, OTHER])).toEqual(refused('workout_card_not_found'));
+    expect(of([OTHER], testUuid(230))).toEqual(refused('workout_finished'));
+    expect(of([LUNGE, PLANK, PRESS], testUuid(298))).toEqual(refused('workout_not_found'));
     expect(model.domainState()).toEqual(before);
   });
 });
