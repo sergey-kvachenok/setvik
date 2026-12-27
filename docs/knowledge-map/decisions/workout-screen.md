@@ -55,6 +55,9 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   «−15 с» or «+15 с» of the bar it brings, nor one on «Начать подход» for a − or + that is there once the bar
   is gone. Those are tapped fast on purpose: they wait for another gesture, and never for one another
   (`isRepeated`, `apps/mobile/src/components/ui/use-one-at-a-time.ts`).
+- **A set of an exercise with a time has a card of its own until it is done** (requirements 5.4; `TimedSet`,
+  `apps/mobile/src/features/workout/components/timed-set.tsx`): its time is stepped and never typed, and it is
+  not done by «Готово». Once done, and while another exercise rests, it is a set as any other (`CurrentSet`).
 - **The screen scrolls only when the open set changes, or moves as the sets are spread out or stacked,
   and is not wholly visible then**, and at once when the phone asks for less motion; a changed number, or
   the screen being opened, moves nothing.

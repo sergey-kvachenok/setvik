@@ -9,19 +9,24 @@ import { useFittedSize } from './use-fitted-size';
 type Props = {
   readonly text: string;
   readonly tone: 'text' | 'textSecondary';
+  /** The size it has when it fits. */
+  readonly size?: 'setNumber' | 'timer';
+  readonly weight?: 'heading' | 'numbers';
 };
 
-/** A number in a column: one wider than the column is drawn smaller, so that it is seen whole. */
-export const FittedNumber = ({ text, tone }: Props) => {
+/** A number in its place: one wider than the place is drawn smaller, so that it is seen whole. */
+export const FittedNumber = ({
+  text,
+  tone,
+  size: full = 'setNumber',
+  weight = 'heading',
+}: Props) => {
   const { theme } = useTheme();
-  const { size, place, line, onLayout, onLineLayout } = useFittedSize(
-    text,
-    theme.type.setNumber.size,
-  );
+  const { size, place, line, onLayout, onLineLayout } = useFittedSize(text, theme.type[full].size);
   return (
     <View ref={place} onLayout={onLayout} style={styles.place}>
       <OneLine ref={line} onLayout={onLineLayout}>
-        <UiText size="setNumber" weight="heading" tone={tone} style={{ fontSize: size }}>
+        <UiText size={full} weight={weight} tone={tone} style={{ fontSize: size }}>
           {text}
         </UiText>
       </OneLine>

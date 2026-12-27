@@ -592,8 +592,9 @@ const openWorkoutForm = inOrder(
 );
 /** The numbers of the open set. */
 const WEIGHT_FIELD = `${WORKOUT_TEST_ID.Set}-weight`;
+const TIME_FIELD = `${WORKOUT_TEST_ID.Set}-timeSec`;
 /** What only an open set of several, the first, a middle or the last, has around it. */
-const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun } = WORKOUT_TEST_ID;
+const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun, TimerMode } = WORKOUT_TEST_ID;
 /** Of the bar of the rest, and of an exercise that waits for it. */
 const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToRest } = WORKOUT_TEST_ID;
 const INACTIVE = '[aria-disabled="true"]';
@@ -797,6 +798,41 @@ const workoutStates = (words) => [
     hides: [Locked],
   },
   {
+    // The second of three sets, with its time and what its timer does; it is not started by a preview.
+    state: 'workout-timed',
+    workout: PREVIEW_WORKOUT.Timed,
+    shows: [WORKOUT_TEST_ID.Set, TimerMode, Line],
+    chosen: `${TimerMode}-${SET_TIMER_MODE.Planned}`,
+    exists: [PagesBefore, PagesAfter],
+    hides: [Complete, `${TIME_FIELD}-field`, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)],
+  },
+  {
+    state: 'workout-timed-cardio',
+    workout: PREVIEW_WORKOUT.TimedCardio,
+    act: tap(`${TimerMode}-${SET_TIMER_MODE.UntilStopped}`),
+    shows: [TimerMode, `${WORKOUT_TEST_ID.Set}-distance`],
+    chosen: `${TimerMode}-${SET_TIMER_MODE.UntilStopped}`,
+    hides: [Complete],
+  },
+  {
+    // A done one is corrected in an ordinary row.
+    state: 'workout-timed-done',
+    workout: PREVIEW_WORKOUT.Timed,
+    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(PART_TEST_ID.row(Rows, 0))),
+    shows: [WORKOUT_TEST_ID.Set, Complete, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)],
+    exists: [`${TIME_FIELD}-field`],
+    hides: [TimerMode],
+  },
+  {
+    // Its distance was not entered yet: «Сохранить» waits for it.
+    state: 'workout-timed-cardio-done',
+    workout: PREVIEW_WORKOUT.TimedCardio,
+    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(PART_TEST_ID.row(Rows, 0))),
+    shows: [Complete],
+    inactive: Complete,
+    hides: [TimerMode],
+  },
+  {
     state: 'workout-cancel',
     workout: PREVIEW_WORKOUT.First,
     shows: [WORKOUT_TEST_ID.Cancel],
@@ -933,13 +969,14 @@ const workoutStates = (words) => [
     hides: [WORKOUT_TEST_ID.FoldAll, WORKOUT_TEST_ID.offered('')],
   },
   {
-    // The form of the workout: no type with a time.
+    // The form of the workout has every type.
     state: 'workout-form',
     workout: PREVIEW_WORKOUT.Several,
     act: openWorkoutForm,
     chosen: formTypeId(EXERCISE_TYPE.WeightReps),
-    shows: [formTypeId(EXERCISE_TYPE.Cardio), EXERCISE_TEST_ID.Save],
-    hides: [formTypeId(EXERCISE_TYPE.Time), WORKOUT_TEST_ID.AddSheet, LIBRARY_TEST_ID.Lookalike],
+    shows: [EXERCISE_TEST_ID.Save],
+    exists: [formTypeId(EXERCISE_TYPE.Time), formTypeId(EXERCISE_TYPE.Cardio)],
+    hides: [WORKOUT_TEST_ID.AddSheet, LIBRARY_TEST_ID.Lookalike],
   },
   {
     state: 'workout-form-cardio',
@@ -947,7 +984,8 @@ const workoutStates = (words) => [
     act: inOrder(openWorkoutForm, tap(formTypeId(EXERCISE_TYPE.Cardio))),
     chosen: formTypeId(EXERCISE_TYPE.Cardio),
     shows: [Units, `${Sets}-open-distance`],
-    hides: [`${Sets}-open-timeSec`, `${Fields}-${CARDIO_FIELD.Time}`, TIMER],
+    exists: [`${Sets}-open-timeSec`, `${Fields}-${CARDIO_FIELD.Time}`],
+    hides: [WORKOUT_TEST_ID.AddSheet],
   },
   {
     state: 'workout-form-lookalike',
@@ -955,7 +993,7 @@ const workoutStates = (words) => [
     act: inOrder(openWorkoutForm, fill(EXERCISE_TEST_ID.Name, PREVIEW_NAME.InGroup)),
     shows: [LIBRARY_TEST_ID.Lookalike],
     text: PREVIEW_NAME.InGroup,
-    hides: [formTypeId(EXERCISE_TYPE.Time)],
+    hides: [WORKOUT_TEST_ID.AddSheet],
   },
   {
     // The exercise is the last one of the workout, open, and the message has no «Отменить».

@@ -1,4 +1,4 @@
-import { isOnlySet, stepInUse } from '@tally/shared/exercise';
+import { hasTime, isOnlySet, stepInUse } from '@tally/shared/exercise';
 import {
   exerciseKeyOf,
   WORKOUT_TEST_ID,
@@ -21,6 +21,7 @@ import { FoldButton } from './fold-button';
 import { LastTime } from './last-time';
 import { SetDots } from './set-dots';
 import { StackedSets } from './stacked-sets';
+import { TimedSet } from './timed-set';
 
 type Props = {
   readonly name: string;
@@ -50,7 +51,9 @@ export const OpenCard = ({ name, card, sets, restingId, onOpenCard, frame }: Pro
   const at = sets.findIndex(({ id }) => id === setId);
   const set = sets[at];
   const page =
-    set === undefined ? null : (
+    set === undefined ? null : hasTime(card) && !isDone(set) && !isLocked ? (
+      <TimedSet key={set.id} card={card} set={set} index={at} looks={looks} frame={frame} />
+    ) : (
       // Another set is another gesture: nothing typed or held goes over to it.
       <CurrentSet
         key={set.id}

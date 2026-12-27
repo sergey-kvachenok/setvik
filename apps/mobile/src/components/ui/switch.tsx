@@ -5,6 +5,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 import type { Choice } from './choice-chips';
 import { useChoiceOpacity } from './read-only';
 import { TapArea } from './tap-area';
+import type { TouchRoom } from './touch-growth';
 import { UiText } from './ui-text';
 
 type Props<T extends string> = {
@@ -13,6 +14,9 @@ type Props<T extends string> = {
   readonly choices: readonly Choice<T>[];
   readonly selected: T;
   readonly onChoose: (value: T) => void;
+  readonly size?: 'usual' | 'small';
+  /** Where another control is near (TapArea). */
+  readonly room?: TouchRoom;
   readonly testID: string;
 };
 
@@ -22,10 +26,13 @@ export const Switch = <T extends string>({
   choices,
   selected,
   onChoose,
+  size = 'usual',
+  room = {},
   testID,
 }: Props<T>) => {
   const { theme } = useTheme();
   const { switch: bar, border } = theme.layout;
+  const option = size === 'small' ? bar.small : bar.option;
   const c = theme.colors;
   const opacityOf = useChoiceOpacity();
   return (
@@ -33,6 +40,8 @@ export const Switch = <T extends string>({
       testID={testID}
       style={{
         flexDirection: 'row',
+        // With a large system font its long names stand under each other.
+        ...(size === 'small' && { flexWrap: 'wrap', justifyContent: 'center', maxWidth: '100%' }),
         padding: bar.padding,
         borderWidth: border,
         borderColor: c.text,
@@ -50,22 +59,27 @@ export const Switch = <T extends string>({
             onPress={() => {
               onChoose(value);
             }}
-            drawnHeight={bar.option.height}
+            drawnHeight={option.height}
             // The zones of neighbours meet at their border.
             room={{
+              ...room,
               ...(index === 0 ? {} : { left: 0 }),
               ...(index === choices.length - 1 ? {} : { right: 0 }),
             }}
             style={{
-              minWidth: bar.option.minWidth,
+              minWidth: option.minWidth,
               alignItems: 'center',
-              paddingHorizontal: bar.option.side,
-              borderRadius: bar.option.radius,
+              paddingHorizontal: option.side,
+              borderRadius: option.radius,
               backgroundColor: isSelected ? c.accent : undefined,
               opacity: opacityOf(isSelected),
             }}
           >
-            <UiText size="small" weight="bold" tone={isSelected ? 'onAccent' : 'text'}>
+            <UiText
+              size={size === 'small' ? 'caption' : 'small'}
+              weight="bold"
+              tone={isSelected ? 'onAccent' : 'text'}
+            >
               {name}
             </UiText>
           </TapArea>

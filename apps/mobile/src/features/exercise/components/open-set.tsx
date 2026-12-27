@@ -20,6 +20,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 import { useNameInUnit } from '../hooks/use-name-in-unit';
 import { useSetTitle } from '../hooks/use-set-title';
 import type { SetFieldLook } from '../lib/set-fields';
+import { OpenFrame } from './open-frame';
 
 type Props = {
   readonly set: SetNumbers;
@@ -58,24 +59,14 @@ export const OpenSet = ({
   const nameIn = useNameInUnit();
   const isReadOnly = useIsReadOnly();
   const { theme } = useTheme();
-  const { border, hairline, setList } = theme.layout;
+  const { hairline, setList } = theme.layout;
   const { open, remove } = setList;
   const c = theme.colors;
   const title = titleOf(index, false);
   return (
-    <View
+    <OpenFrame
       testID={testID}
-      style={{
-        marginVertical: open.vertical,
-        marginHorizontal: -open.outside,
-        paddingTop: open.top,
-        paddingHorizontal: open.side,
-        paddingBottom: open.bottom,
-        borderWidth: border,
-        borderColor: c.text,
-        borderRadius: open.radius,
-        backgroundColor: c.background,
-      }}
+      style={{ paddingTop: open.top, paddingHorizontal: open.side, paddingBottom: open.bottom }}
     >
       <View
         style={{
@@ -137,6 +128,6 @@ export const OpenSet = ({
         </View>
       </ReadOnly>
       {children}
-    </View>
+    </OpenFrame>
   );
 };

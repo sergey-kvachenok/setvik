@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { newSet } from '../exercise/set-editor';
 import { makeWorkoutExercise, TEST_NOW, testIsoAt, testUuid } from '../testing';
-import { canBeDone, isCardDone, withUnits } from './card-sets';
+import { canBeDone, editedNumbers, isCardDone, withUnits } from './card-sets';
 import { startSets } from './entry';
 import { NO_PAST_TIMES } from './past-times';
 import { begunCard, nextTurn, openingCard, openingSet, type TurnCard, turnNow } from './turns';
@@ -95,6 +95,22 @@ describe('the sets of a card', () => {
     const pullUps = { ...card, type: 'bodyweight' } as const;
     expect(canBeDone(pullUps, { ...numbers, weight: null })).toBe(true);
     expect(canBeDone(pullUps, { ...numbers, reps: null })).toBe(false);
+  });
+
+  it('done by the timer without a distance keep it empty until it is entered, and then for good', () => {
+    const run = { ...card, type: 'cardio', recordsDistance: true, recordsTime: true } as const;
+    const ended = { weight: null, distance: null, reps: null, timeSec: 600, doneAt: D };
+    expect(editedNumbers(run, ended, { timeSec: 540 })).toEqual({
+      weight: null,
+      distance: null,
+      reps: null,
+      timeSec: 540,
+    });
+    expect(editedNumbers(run, ended, { timeSec: null })).toBeNull();
+    expect(editedNumbers(run, ended, { distance: 2 })).toMatchObject({ distance: 2, timeSec: 600 });
+    expect(editedNumbers(run, { ...ended, distance: 2 }, { distance: null })).toBeNull();
+    // A set that is not done may lose any.
+    expect(editedNumbers(run, { ...ended, doneAt: null }, { timeSec: null })).not.toBeNull();
   });
 
   it('are in the units of the card', () => {

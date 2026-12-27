@@ -3,6 +3,7 @@ import {
   isWeightAdded,
   mayRecord,
   type Recording,
+  type SetField,
   SET_FIELDS,
   setFieldsOf,
 } from '../exercise/exercise-type';
@@ -45,8 +46,9 @@ export const canBeDone = (card: Recording, numbers: SetNumbers): boolean => {
 };
 
 /**
- * The numbers of a set after some of them changed. A done set never gets an empty one: null when it would,
- * and an added weight that is emptied is recorded as at «Готово».
+ * The numbers of a set after some of them changed. A done set loses none it has: null when it would, and an
+ * added weight that is emptied is recorded as at «Готово». One the timer ended before its distance or its
+ * repetitions were entered keeps them empty until they are.
  */
 export const editedNumbers = (
   card: Recording,
@@ -55,7 +57,9 @@ export const editedNumbers = (
 ): SetNumbers | null => {
   const numbers = { ...setNumbersOf(set), ...changed };
   if (!isDone(set)) return numbers;
-  return canBeDone(card, numbers) ? numbersDone(card, numbers) : null;
+  const done = numbersDone(card, numbers);
+  const isLost = (field: SetField) => done[field] === null && set[field] !== null;
+  return setFieldsOf(card).some(isLost) ? null : done;
 };
 
 export const isDone = ({ doneAt }: Pick<WorkoutSet, 'doneAt'>): boolean => doneAt !== null;

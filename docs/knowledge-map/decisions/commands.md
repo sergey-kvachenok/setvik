@@ -59,7 +59,9 @@ adds its rules here.
   passes on is the plan the set holds, never what a timer measured (step 6b). Whether a set can be
   done the screen and the applier ask one predicate (`canBeDone`, the same file). A set that is done
   is not done again; `EditWorkoutSet` corrects its numbers, and it stays done since the same time. None
-  of them is ever left empty (`editedNumbers`, the same file). Which set is next is said by `nextTurn`
+  of them is ever emptied (`editedNumbers`, the same file); one that is not there yet, as the distance of
+  cardio that its timer ended (requirements 5.4), may stay so until it is entered. Which set is next is
+  said by `nextTurn`
   (`packages/shared/src/workout/turns.ts`), and no command stores it. `AddWorkoutSet` names the card and
   the id of the set, and the applier takes the numbers from the last set of the card (`setToRepeat`,
   `packages/shared/src/exercise/set-editor.ts`, as the form does). `DeleteWorkoutSet` takes a set out, done

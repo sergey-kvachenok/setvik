@@ -1,6 +1,6 @@
 import { hasWeight, type SetField } from '@tally/shared/exercise';
 import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
-import { canBeDone, isDone } from '@tally/shared/workout';
+import { canBeDone, editedNumbers, isDone } from '@tally/shared/workout';
 import { type ComponentRef, type RefObject, useState } from 'react';
 import { View } from 'react-native';
 
@@ -32,7 +32,7 @@ type Typing = { readonly field: SetField; readonly value: number | null };
 
 /**
  * The open set: its numbers, the weight step of its exercise, and «Готово» once it can be done with them. A
- * done one is corrected: «Сохранить», and no number of it is left empty. While another exercise rests it is
+ * done one is corrected: «Сохранить», and no number of it is emptied. While another exercise rests it is
  * only looked at.
  */
 export const CurrentSet = ({
@@ -63,7 +63,7 @@ export const CurrentSet = ({
         onTyping={(field, value) => {
           setTyping(value === undefined ? null : { field, value });
         }}
-        isRequired={(field) => isSaving && !canBeDone(card, { ...set, [field]: null })}
+        isRequired={(field) => editedNumbers(card, set, { [field]: null }) === null}
         onRemove={isOnly || waitsForId !== null ? undefined : remove}
         isLocked={waitsForId !== null}
       >

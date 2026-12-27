@@ -167,6 +167,8 @@ export const WORKOUT_TEST_ID = {
   Set: 'workout-set',
   Complete: 'workout-complete',
   WeightStep: 'workout-weight-step',
+  /** «По таймеру | До остановки» of a set with a time. */
+  TimerMode: 'workout-timer-mode',
   Begun: 'workout-begun',
   OpenBegun: 'workout-begun-open',
   /** The bar of the rest: the name, the time, «−15 с», «+15 с» and «Начать подход». */
