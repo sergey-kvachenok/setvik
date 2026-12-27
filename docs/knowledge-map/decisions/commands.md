@@ -89,7 +89,7 @@ adds its rules here.
     since the delete (a later set would record it), and one that ran while «Таймер отдыха» is off; the
     rows of the workout come back all the same.
   - While the rest of one card runs, the commands on the sets, the weight step and the timer mode of another refuse
-    (`refusedByRest`, `packages/shared/src/commands/apply/rest-changes.ts`), but for a restore. The
+    (`refusedByTimer`, `packages/shared/src/commands/apply/timer-changes.ts`), but for a restore. The
     commands that add a card or delete an own exercise do not.
   - `UpdateSettings` that switches «Таймер отдыха» off ends the rest that runs, unrecorded, and its inverse
     does not bring it back (owner, 26 Dec 2026). One that «Начать подход» ended is over already and is

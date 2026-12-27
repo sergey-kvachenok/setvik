@@ -7,8 +7,8 @@ Nothing of it is built yet: step 16 builds the file, step 17a what an update of 
 ## The file
 
 - **What is in it.** Every table of the user's rows (requirements 8.1). Left out: the running
-  workout and the draft of a past one (requirements 8.1); the table `current_rest`, which says what the
-  phone is doing now (`workout-screen.md`, "One current timer"); a session, a key, an id of the account or
+  workout and the draft of a past one (requirements 8.1); the tables `current_timer` and `ended_rest`,
+  which say what the phone is doing now (`workout-screen.md`, "One current timer"); a session, a key, an id of the account or
   of the phone; what was set aside for «Вернуть как было»; the catalog, of which only the version
   is named. The list of tables is derived from the registry of row schemas, never typed again; step 16
   marks there the tables that stay out.

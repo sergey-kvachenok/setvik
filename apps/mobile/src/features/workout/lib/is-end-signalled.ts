@@ -1,4 +1,4 @@
-import type { CurrentRest } from '@tally/shared/model';
+import type { RestTimer } from '@tally/shared/model';
 import { isRestOver } from '@tally/shared/workout';
 
 /**
@@ -6,5 +6,5 @@ import { isRestOver } from '@tally/shared/workout';
  * just brought it. `told` is the rest the phone was told of before. One that was over when it was first told
  * of, after a start of the app or an «Отменить», is late, and late is silent.
  */
-export const isEndSignalled = (rest: CurrentRest, told: CurrentRest | null, now: number): boolean =>
+export const isEndSignalled = (rest: RestTimer, told: RestTimer | null, now: number): boolean =>
   !isRestOver(rest, now) || (told?.setId === rest.setId && !isRestOver(told, now));

@@ -1,7 +1,8 @@
 import type { z } from 'zod';
 
 import { archivedExerciseSchema } from '../archived-exercise';
-import { currentRestSchema } from '../current-rest';
+import { CURRENT_TIMER_RULES, currentTimerSchema } from '../current-timer';
+import { endedRestSchema } from '../ended-rest';
 import { EXERCISE_RULES, exerciseSchema, exerciseSetSchema, PLANNED_SET_RULES } from '../exercise';
 import { CATALOG_EDITS_RULES, exerciseEditSetSchema, exerciseEditsSchema } from '../exercise-edits';
 import { archivedGroupSchema, GROUP_ROW_RULES, groupPlaceSchema, ownGroupSchema } from '../group';
@@ -36,7 +37,8 @@ export const ROW_SCHEMAS = {
   workouts: workoutSchema,
   workout_exercises: workoutExerciseSchema,
   workout_sets: workoutSetSchema,
-  current_rest: currentRestSchema,
+  current_timer: currentTimerSchema,
+  ended_rest: endedRestSchema,
 } as const satisfies Readonly<Record<string, z.ZodObject>>;
 
 /** The rules between the fields of a row, for the tables that have any. */
@@ -51,4 +53,5 @@ export const ROW_RULES: Readonly<Partial<Record<TableName, readonly RowRule[]>>>
   workouts: WORKOUT_RULES,
   workout_exercises: WORKOUT_EXERCISE_RULES,
   workout_sets: WORKOUT_SET_RULES,
+  current_timer: CURRENT_TIMER_RULES,
 };

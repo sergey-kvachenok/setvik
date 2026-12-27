@@ -6,9 +6,9 @@ import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { cardsRemoved, cardsRestored } from './card-changes';
 import { openOwnExerciseOf } from './library-exercise-of';
-import { restOfSets, restRemoved, restRestored } from './rest-changes';
 import { applied, deleteRow, insertRow, refuse } from './row-change-builders';
 import { setChanges } from './set-changes';
+import { timersOfSets, timersRemoved, timersRestored } from './timer-changes';
 
 /**
  * «Удалить упражнение» (requirements 4.7): the user's own exercise with every set of it, and with its
@@ -28,20 +28,20 @@ export const applyDeleteExercise: Applier<typeof COMMAND_KIND.DeleteExercise> = 
     running === null
       ? { changes: [], removed: [] }
       : cardsRemoved(model, running.id, isCardOfOwn(id));
-  const rest = restOfSets(
+  const timers = timersOfSets(
     model,
     removed.flatMap((card) => card.sets),
   );
   return applied(
     [
-      ...restRemoved(rest),
+      ...timersRemoved(timers),
       ...changes,
       ...sets.map((set) => deleteRow(TABLE_NAME.ExerciseSets, set.id)),
       deleteRow(TABLE_NAME.Exercises, id),
     ],
     {
       kind: COMMAND_KIND.RestoreExercise,
-      payload: restoreExercisePayloadOf(found.own, sets, removed, rest),
+      payload: restoreExercisePayloadOf(found.own, sets, removed, timers),
     },
   );
 };
@@ -51,7 +51,7 @@ export const applyRestoreExercise: Applier<typeof COMMAND_KIND.RestoreExercise> 
   model,
   command,
 ) => {
-  const { sets, cards, rest, ...exercise } = command.payload;
+  const { sets, cards, timer, endedRest, ...exercise } = command.payload;
   if (model.getExercise(exercise.id) !== null) return refuse(REFUSAL_REASON.ExerciseExists);
   const running = model.getRunningWorkout();
   if (cards.some(({ workoutId }) => workoutId !== running?.id)) {
@@ -61,9 +61,9 @@ export const applyRestoreExercise: Applier<typeof COMMAND_KIND.RestoreExercise> 
     insertRow(TABLE_NAME.Exercises, exercise),
     ...setChanges(TABLE_NAME.ExerciseSets, { exerciseId: exercise.id }, { sets, stored: [] }),
     ...(running === null ? [] : cardsRestored(model, running.id, cards)),
-    ...restRestored(
+    ...timersRestored(
       model,
-      rest,
+      { timer, endedRest },
       cards.flatMap((card) => card.sets),
     ),
   ]);

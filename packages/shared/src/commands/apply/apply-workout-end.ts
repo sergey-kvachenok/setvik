@@ -5,16 +5,16 @@ import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import { type Applier, APPLY_PROBLEM } from './apply-result';
 import { cardsRemoved, cardsRestored } from './card-changes';
-import { restRemoved } from './rest-changes';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 import { runningWorkoutOf } from './running-workout-of';
+import { allTimers, timersOfSets, timersRemoved, timersRestored } from './timer-changes';
 
 // How a running workout ends (requirements 5.2, 5.5): with a done set it goes to the history, without one
 // nothing is left of it (decisions/commands.md, "A workout ends in one of two ways").
 
 /**
  * «Завершить тренировку»: an exercise without a done set goes with its sets, the undone sets of the others
- * stay, and the rest that runs goes unrecorded. A clock set back before the start gives no end: which it was is not known.
+ * stay, and the timer that runs goes, a rest or a set unrecorded. A clock set back before the start gives no end: which it was is not known.
  */
 export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (model, command) => {
   const { id, finishedAt } = command.payload;
@@ -31,7 +31,7 @@ export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (m
     finishedAt: isKnown ? finishedAt : null,
   };
   const { changes } = cardsRemoved(model, id, (card) => !begun.has(card.id));
-  const ended = restRemoved(model.getCurrentRest());
+  const ended = timersRemoved(allTimers(model));
   const all = [...ended, ...changes, upsertRow(TABLE_NAME.Workouts, finished)];
   return isKnown ? applied(all) : { ok: true, changes: all, problem: APPLY_PROBLEM.EndBeforeStart };
 };
@@ -42,15 +42,16 @@ export const applyCancelWorkout: Applier<typeof COMMAND_KIND.CancelWorkout> = (m
   const running = runningWorkoutOf(model, id);
   if (!running.ok) return running;
   const { changes, removed } = cardsRemoved(model, id, () => true);
-  if (hasDoneSet(removed.flatMap(({ sets }) => sets))) {
-    return refuse(REFUSAL_REASON.WorkoutSetDone);
-  }
-  return applied([...changes, deleteRow(TABLE_NAME.Workouts, id)], {
+  const sets = removed.flatMap((card) => card.sets);
+  if (hasDoneSet(sets)) return refuse(REFUSAL_REASON.WorkoutSetDone);
+  const timers = timersOfSets(model, sets);
+  return applied([...timersRemoved(timers), ...changes, deleteRow(TABLE_NAME.Workouts, id)], {
     kind: COMMAND_KIND.RestoreWorkout,
     payload: {
       ...workoutSchema.parse(running.workout),
       state: WORKOUT_STATE.Running,
       cards: [...removed],
+      ...timers,
     },
   });
 };
@@ -60,7 +61,7 @@ export const applyRestoreWorkout: Applier<typeof COMMAND_KIND.RestoreWorkout> = 
   model,
   command,
 ) => {
-  const { cards, ...workout } = command.payload;
+  const { cards, timer, endedRest, ...workout } = command.payload;
   if (model.getWorkout(workout.id) !== null) return refuse(REFUSAL_REASON.WorkoutExists);
   if (model.getRunningWorkout() !== null) return refuse(REFUSAL_REASON.ActiveWorkoutExists);
   const own = [...new Set(cards.flatMap(({ exerciseId }) => exerciseId ?? []))];
@@ -71,5 +72,10 @@ export const applyRestoreWorkout: Applier<typeof COMMAND_KIND.RestoreWorkout> = 
   return applied([
     insertRow(TABLE_NAME.Workouts, workout),
     ...cardsRestored(model, workout.id, cards),
+    ...timersRestored(
+      model,
+      { timer, endedRest },
+      cards.flatMap(({ sets }) => sets),
+    ),
   ]);
 };

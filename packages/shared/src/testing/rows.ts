@@ -11,7 +11,8 @@ import {
 import { EXERCISE_TYPE } from '../model/exercise-constants';
 import { type ArchivedGroup, type GroupPlace, NO_GROUP, type OwnGroup } from '../model/group';
 import { initialSettings, type UserSettings } from '../model/user';
-import type { CurrentRest } from '../model/current-rest';
+import type { RestTimer } from '../model/current-timer';
+import type { EndedRest } from '../model/ended-rest';
 import { ONLY_ROW } from '../model/row-fields';
 import {
   NOT_DONE,
@@ -138,10 +139,18 @@ export const makeWorkoutSet = (overrides: Partial<WorkoutSet> = {}): WorkoutSet 
 });
 
 /** The rest after that set, which is to be done at TEST_NOW: it runs for a minute. */
-export const makeCurrentRest = (overrides: Partial<CurrentRest> = {}): CurrentRest => ({
+export const makeRestTimer = (overrides: Partial<RestTimer> = {}): RestTimer => ({
   id: ONLY_ROW.Phone,
   setId: TEST_ID.WorkoutSet,
-  endsAt: testIsoAt(60),
-  endedAt: null,
+  restEndsAt: testIsoAt(60),
+  setStartsAt: null,
+  ...overrides,
+});
+
+/** The rest after that set, which «Начать подход» ended a minute after TEST_NOW. */
+export const makeEndedRest = (overrides: Partial<EndedRest> = {}): EndedRest => ({
+  id: ONLY_ROW.Phone,
+  setId: TEST_ID.WorkoutSet,
+  endedAt: testIsoAt(60),
   ...overrides,
 });

@@ -155,7 +155,8 @@ export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
   getWorkoutExercise: (id) => oneOf(db, TABLE_NAME.WorkoutExercises, id),
   getWorkoutExercises: (workoutId) =>
     placedOf(db, TABLE_NAME.WorkoutExercises, WORKOUT_ID, workoutId),
-  getCurrentRest: () => oneOf(db, TABLE_NAME.CurrentRest, ONLY_ROW.Phone),
+  getCurrentTimer: () => oneOf(db, TABLE_NAME.CurrentTimer, ONLY_ROW.Phone),
+  getEndedRest: () => oneOf(db, TABLE_NAME.EndedRest, ONLY_ROW.Phone),
   getWorkoutSet: (id) => oneOf(db, TABLE_NAME.WorkoutSets, id),
   getWorkoutSets: (cardIds) =>
     placedOf(db, TABLE_NAME.WorkoutSets, WORKOUT_EXERCISE_ID, ...cardIds),

@@ -9,7 +9,7 @@ import {
 import {
   JUMP_ROPE,
   makeCatalog,
-  makeCurrentRest,
+  makeRestTimer,
   makeSettings,
   makeWorkout,
   makeWorkoutExercise,
@@ -165,7 +165,7 @@ describe('a set to be timed', () => {
   it('is only looked at while another exercise rests', () => {
     seedCard(app, 0, SQUAT.slug, [[80, 8]], [0]);
     seedTimed({}, [{ timeSec: 20 }], 1);
-    app.seed({ [TABLE_NAME.CurrentRest]: [makeCurrentRest({ setId: setId(0, 0) })] });
+    app.seed({ [TABLE_NAME.CurrentTimer]: [makeRestTimer({ setId: setId(0, 0) })] });
     open();
     tap(WORKOUT_TEST_ID.card(1));
     expect(find(Locked)).not.toBeNull();

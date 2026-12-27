@@ -299,7 +299,8 @@ describe('RestoreExercise', () => {
       ...exercise,
       sets: sets.map((set, position) => ({ ...set, position })),
       cards: [],
-      rest: null,
+      timer: null,
+      endedRest: null,
     };
     const restore = makeCommand(COMMAND_KIND.RestoreExercise, stored);
     expect(modelOf().execute(restore)).toEqual({ ok: false, refusal: 'exercise_exists' });

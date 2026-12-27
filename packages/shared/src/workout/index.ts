@@ -5,6 +5,7 @@ export * from './entry';
 export * from './past-times';
 export * from './card-sets';
 export * from './turns';
+export * from './current-timer';
 export * from './rest';
 export * from './timed-set';
 export * from './local-day';

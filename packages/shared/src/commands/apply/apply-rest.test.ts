@@ -23,8 +23,15 @@ import { COMMAND_KIND } from '../vocabulary';
 
 // The rest in the commands of a workout (requirements 5.3). The times are seconds since TEST_NOW.
 
-const { UserSettings, Exercises, Workouts, WorkoutExercises, WorkoutSets, CurrentRest } =
-  TABLE_NAME;
+const {
+  UserSettings,
+  Exercises,
+  Workouts,
+  WorkoutExercises,
+  WorkoutSets,
+  CurrentTimer,
+  EndedRest,
+} = TABLE_NAME;
 const refused = (refusal: string) => ({ ok: false, refusal });
 
 const CARD = [testUuid(200), testUuid(201)] as const;
@@ -98,11 +105,11 @@ describe('«Готово»', () => {
   it('begins the rest of its exercise, and records none before the first set', () => {
     const model = workoutOf();
     run(model, complete(set(0, 0), 10));
-    expect(model.getCurrentRest()).toEqual({
+    expect(model.getCurrentTimer()).toEqual({
       id: 'phone',
       setId: set(0, 0),
-      endsAt: testIsoAt(100),
-      endedAt: null,
+      restEndsAt: testIsoAt(100),
+      setStartsAt: null,
     });
     expect(restOf(model, set(0, 0))).toEqual([null, false]);
   });
@@ -113,7 +120,9 @@ describe('«Готово»', () => {
     // Requirements 5.3: a rest of 1:30, «Готово» a minute after +0:40.
     run(model, complete(set(0, 1), 190));
     expect(restOf(model, set(0, 1))).toEqual([190, true]);
-    expect(model.rows(CurrentRest)).toMatchObject([{ setId: set(0, 1), endsAt: testIsoAt(280) }]);
+    expect(model.rows(CurrentTimer)).toMatchObject([
+      { setId: set(0, 1), restEndsAt: testIsoAt(280) },
+    ]);
   });
 
   it('records the one «Начать подход» ended exactly, at whichever exercise is done next', () => {
@@ -121,10 +130,14 @@ describe('«Готово»', () => {
       const model = workoutOf();
       run(model, complete(set(0, 0), 0));
       run(model, begin(set(0, 0), 130));
-      expect(model.getCurrentRest()).toMatchObject({ endedAt: testIsoAt(130) });
+      expect(model.getCurrentTimer()).toBeNull();
+      expect(model.rows(EndedRest)).toEqual([
+        { id: 'phone', setId: set(0, 0), endedAt: testIsoAt(130) },
+      ]);
       run(model, complete(next, 190));
       expect(restOf(model, next)).toEqual([130, false]);
-      expect(model.getCurrentRest()).toMatchObject({ setId: next, endedAt: null });
+      expect(model.getCurrentTimer()).toMatchObject({ setId: next });
+      expect(model.getEndedRest()).toBeNull();
     }
   });
 
@@ -133,30 +146,30 @@ describe('«Готово»', () => {
     run(model, complete(set(0, 1), 0));
     run(model, begin(set(0, 1), 5));
     run(model, complete(set(1, 0), 10));
-    expect(model.getCurrentRest()).not.toBeNull();
+    expect(model.getCurrentTimer()).not.toBeNull();
     run(model, begin(set(1, 0), 20));
     run(model, complete(set(0, 0), 30));
     expect(restOf(model, set(0, 0))).toEqual([10, false]);
-    expect(model.getCurrentRest()).toBeNull();
+    expect([model.getCurrentTimer(), model.getEndedRest()]).toEqual([null, null]);
   });
 
   it('of an exercise with a rest of 0:00 records the one before it and begins none', () => {
     const model = workoutOf({ restSec: [0, 60] });
     run(model, complete(set(0, 0), 0));
-    expect(model.getCurrentRest()).toBeNull();
+    expect(model.getCurrentTimer()).toBeNull();
     run(model, complete(set(1, 0), 10));
     expect(restOf(model, set(1, 0))).toEqual([null, false]);
     run(model, begin(set(1, 0), 25));
     run(model, complete(set(0, 1), 40));
     expect(restOf(model, set(0, 1))).toEqual([15, false]);
-    expect(model.getCurrentRest()).toBeNull();
+    expect(model.getCurrentTimer()).toBeNull();
   });
 
   it('with «Таймер отдыха» off writes no rest', () => {
     const model = workoutOf({ isTimerOn: false });
     run(model, complete(set(0, 0), 0));
     run(model, complete(set(1, 0), 40));
-    expect(model.getCurrentRest()).toBeNull();
+    expect(model.getCurrentTimer()).toBeNull();
     expect(restOf(model, set(1, 0))).toEqual([null, false]);
   });
 
@@ -165,16 +178,16 @@ describe('«Готово»', () => {
     run(model, complete(set(0, 0), 0));
     run(model, complete(set(0, 1), -3600));
     expect(restOf(model, set(0, 1))).toEqual([null, false]);
-    expect(model.getCurrentRest()).toMatchObject({ endsAt: testIsoAt(-3510) });
+    expect(model.getCurrentTimer()).toMatchObject({ restEndsAt: testIsoAt(-3510) });
   });
 
   it('once corrected begins no rest and leaves the one that runs', () => {
     const model = workoutOf();
     run(model, complete(set(0, 0), 0));
     run(model, complete(set(0, 1), 50));
-    const rest = model.getCurrentRest();
+    const rest = model.getCurrentTimer();
     run(model, makeCommand(COMMAND_KIND.EditWorkoutSet, { id: set(0, 1), reps: 7 }));
-    expect(model.getCurrentRest()).toEqual(rest);
+    expect(model.getCurrentTimer()).toEqual(rest);
     expect(restOf(model, set(0, 1))).toEqual([50, true]);
   });
 });
@@ -185,12 +198,12 @@ describe('«−15 с» and «+15 с»', () => {
     run(model, complete(set(0, 0), 0));
     run(model, move(set(0, 0), 15));
     run(model, move(set(0, 0), 15));
-    expect(model.getCurrentRest()?.endsAt).toBe(testIsoAt(120));
+    expect(model.getCurrentTimer()?.restEndsAt).toBe(testIsoAt(120));
     expect(inverseOf(run(model, move(set(0, 0), -15)))).toBeNull();
-    expect(model.getCurrentRest()?.endsAt).toBe(testIsoAt(105));
+    expect(model.getCurrentTimer()?.restEndsAt).toBe(testIsoAt(105));
     run(model, complete(set(0, 1), 100));
     expect(restOf(model, set(0, 1))).toEqual([100, true]);
-    expect(model.getCurrentRest()?.endsAt).toBe(testIsoAt(190));
+    expect(model.getCurrentTimer()?.restEndsAt).toBe(testIsoAt(190));
   });
 
   it('take no other step', () => {
@@ -257,17 +270,17 @@ describe('the lock', () => {
 
 describe('the delete of the set a rest follows', () => {
   it.each([
-    ['runs', null],
-    ['was ended', testIsoAt(20)],
-  ])('takes a rest that %s along, and its «Отменить» brings both back', (_name, endedAt) => {
+    ['runs', CurrentTimer],
+    ['was ended', EndedRest],
+  ])('takes a rest that %s along, and its «Отменить» brings both back', (_name, table) => {
     const model = workoutOf();
     run(model, complete(set(0, 0), 0));
     run(model, move(set(0, 0), 15));
-    if (endedAt !== null) run(model, begin(set(0, 0), 20));
+    if (table === EndedRest) run(model, begin(set(0, 0), 20));
     const { before, result, after } = roundTrip(model, remove(set(0, 0)));
     expect(after).toEqual(before);
     expect(result.ok && result.changes).toContainEqual({
-      table: CurrentRest,
+      table,
       op: 'delete',
       id: 'phone',
     });
@@ -277,9 +290,9 @@ describe('the delete of the set a rest follows', () => {
     const model = workoutOf();
     run(model, complete(set(0, 0), 0));
     run(model, complete(set(0, 1), 60));
-    const rest = model.getCurrentRest();
+    const rest = model.getCurrentTimer();
     run(model, remove(set(0, 0)));
-    expect(model.getCurrentRest()).toEqual(rest);
+    expect(model.getCurrentTimer()).toEqual(rest);
   });
 
   it('is undone beside a newer rest, which stays', () => {
@@ -287,10 +300,10 @@ describe('the delete of the set a rest follows', () => {
     run(model, complete(set(0, 0), 0));
     const undo = undoOf(run(model, remove(set(0, 0))));
     run(model, complete(set(1, 0), 3));
-    const newer = model.getCurrentRest();
+    const newer = model.getCurrentTimer();
     expect(model.execute(undo).ok).toBe(true);
     expect(model.getWorkoutSet(set(0, 0))).toMatchObject({ doneAt: TEST_NOW });
-    expect(model.rows(CurrentRest)).toEqual([newer]);
+    expect(model.rows(CurrentTimer)).toEqual([newer]);
   });
 
   it('is undone without the rest once a set was done, which began none', () => {
@@ -306,7 +319,7 @@ describe('the delete of the set a rest follows', () => {
       run(model, complete(set(1, 0), 3));
       expect(model.execute(undo).ok).toBe(true);
       expect(model.getWorkoutSet(set(0, 0))).toMatchObject({ doneAt: TEST_NOW });
-      expect(model.getCurrentRest()).toBeNull();
+      expect(model.getCurrentTimer()).toBeNull();
       run(model, complete(set(1, 1), 60));
       expect(restOf(model, set(1, 1))).toEqual([null, false]);
     }
@@ -318,7 +331,7 @@ describe('the delete of the set a rest follows', () => {
     const undo = undoOf(run(model, remove(set(0, 0))));
     run(model, timer(false));
     expect(model.execute(undo).ok).toBe(true);
-    expect(model.getCurrentRest()).toBeNull();
+    expect(model.getCurrentTimer()).toBeNull();
   });
 });
 
@@ -330,7 +343,7 @@ describe('the delete of the exercise that rests', () => {
     run(model, complete(set(0, 0), 0));
     const before = model.domainState();
     const undo = undoOf(run(model, drop(0)));
-    expect(model.getCurrentRest()).toBeNull();
+    expect(model.getCurrentTimer()).toBeNull();
     expect(model.execute(undo).ok).toBe(true);
     expect(model.domainState()).toEqual(before);
   });
@@ -338,11 +351,11 @@ describe('the delete of the exercise that rests', () => {
   it('of another one leaves the rest', () => {
     const model = workoutOf();
     run(model, complete(set(0, 0), 0));
-    const rest = model.getCurrentRest();
+    const rest = model.getCurrentTimer();
     const { before, after } = roundTrip(model, drop(1));
     expect(after).toEqual(before);
     run(model, drop(1));
-    expect(model.getCurrentRest()).toEqual(rest);
+    expect(model.getCurrentTimer()).toEqual(rest);
   });
 
   it('an «Отменить» with the rest of another set or card is no command', () => {
@@ -354,8 +367,8 @@ describe('the delete of the exercise that rests', () => {
     for (const undo of undos) {
       expect(parseCommand(undo).ok).toBe(true);
       const { payload } = undo;
-      const rest = { ...model.getCurrentRest(), setId: set(1, 0) };
-      expect(parseCommand({ ...undo, payload: { ...payload, rest } }).ok).toBe(false);
+      const timer = { ...model.getCurrentTimer(), setId: set(1, 0) };
+      expect(parseCommand({ ...undo, payload: { ...payload, timer } }).ok).toBe(false);
     }
   });
 });
@@ -365,9 +378,9 @@ describe('«Таймер отдыха» switched off', () => {
     const model = workoutOf();
     run(model, complete(set(0, 0), 0));
     const undo = undoOf(run(model, timer(false)));
-    expect(model.getCurrentRest()).toBeNull();
+    expect(model.getCurrentTimer()).toBeNull();
     expect(model.execute(undo).ok).toBe(true);
-    expect(model.getCurrentRest()).toBeNull();
+    expect(model.getCurrentTimer()).toBeNull();
     run(model, complete(set(0, 1), 60));
     expect(restOf(model, set(0, 1))).toEqual([null, false]);
   });
@@ -377,12 +390,12 @@ describe('«Таймер отдыха» switched off', () => {
     run(model, complete(set(0, 0), 0));
     run(model, makeCommand(COMMAND_KIND.UpdateSettings, { defaultRestSec: 30 }));
     run(model, timer(true));
-    expect(model.getCurrentRest()).not.toBeNull();
+    expect(model.getCurrentTimer()).not.toBeNull();
     run(model, begin(set(0, 0), 20));
     run(model, timer(false));
     run(model, complete(set(0, 1), 60));
     expect(restOf(model, set(0, 1))).toEqual([20, false]);
-    expect(model.getCurrentRest()).toBeNull();
+    expect(model.getCurrentTimer()).toBeNull();
   });
 });
 
@@ -393,7 +406,7 @@ it('a finished workout has no rest, and the last one is not recorded', () => {
     model,
     makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(30) }),
   );
-  expect(model.rows(CurrentRest)).toEqual([]);
+  expect(model.rows(CurrentTimer)).toEqual([]);
   expect(model.getWorkoutSets([CARD[0]]).map(({ restBeforeSec }) => restBeforeSec)).toEqual([
     null,
     null,

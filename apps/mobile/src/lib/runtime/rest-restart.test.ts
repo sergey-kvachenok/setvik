@@ -36,12 +36,8 @@ const begin = (): StartedApp => {
 };
 const complete = (app: StartedApp, id: string, at: number) =>
   app.run({ kind: COMMAND_KIND.CompleteWorkoutSet, payload: { id, doneAt: testIsoAt(at) } });
-const rest = (setId: string, endsAt: number, endedAt: number | null = null) => ({
-  currentRest: {
-    setId,
-    endsAt: testIsoAt(endsAt),
-    endedAt: endedAt === null ? null : testIsoAt(endedAt),
-  },
+const rest = (setId: string, endsAt: number) => ({
+  currentTimer: { setId, restEndsAt: testIsoAt(endsAt) },
 });
 
 it('runs on with the same end, moved too, and is recorded exactly after «Начать подход»', () => {
@@ -51,7 +47,7 @@ it('runs on with the same end, moved too, and is recorded exactly after «Нач
   app.run({ kind: COMMAND_KIND.MoveRestEnd, payload: { setId: FIRST, bySec: 15 } });
   app = expectKept(app, rest(FIRST, 115));
   app.run({ kind: COMMAND_KIND.EndRest, payload: { setId: FIRST, endedAt: testIsoAt(140) } });
-  app = expectKept(app, rest(FIRST, 115, 140));
+  app = expectKept(app, { currentTimer: null });
   complete(app, SECOND, 200);
   app = expectKept(app, {
     ...rest(SECOND, 290),
@@ -59,7 +55,7 @@ it('runs on with the same end, moved too, and is recorded exactly after «Нач
   });
   complete(app, THIRD, 390);
   expectKept(app, {
-    currentRest: null,
+    currentTimer: null,
     workoutSets: { [THIRD]: { restBeforeSec: 190, isRestApproximate: true } },
   });
 });
@@ -70,8 +66,8 @@ it('comes back with the deleted set it follows, and stays away once the timer is
   const remove = { kind: COMMAND_KIND.DeleteWorkoutSet, payload: { id: FIRST } } as const;
   expectUndone(app, () => app.run(remove));
   app.run(remove);
-  expectKept(app, { currentRest: null });
+  expectKept(app, { currentTimer: null });
   complete(app, SECOND, 20);
   app.run({ kind: COMMAND_KIND.UpdateSettings, payload: { restTimerEnabled: false } });
-  expectKept(app, { currentRest: null });
+  expectKept(app, { currentTimer: null });
 });

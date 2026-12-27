@@ -20,9 +20,9 @@ import { newCard } from './card-changes';
 import { openExerciseOf } from './library-exercise-of';
 import { placeAtEnd } from './place-changes';
 import type { ReadModel } from './read-model';
-import { refusedByRest } from './rest-changes';
 import { applied, insertRow, refuse, upsertRow } from './row-change-builders';
 import { runningWorkoutOf } from './running-workout-of';
+import { refusedByTimer } from './timer-changes';
 
 // The running workout and its cards (requirements 5.1, 5.5); its sets: apply-workout-sets.ts. Which of the
 // gestures have an inverse: decisions/commands.md, "A workout is written by its gestures".
@@ -75,7 +75,7 @@ export const applyAddWorkoutExercise: Applier<typeof COMMAND_KIND.AddWorkoutExer
   return applied(newCard(row, cardSetsOf(exercise, sets, defaults)));
 };
 
-/** A card of the running workout whose settings may change: no other exercise rests. */
+/** A card of the running workout whose settings may change: no timer of another one runs. */
 const settableCardOf = (
   model: ReadModel,
   id: string,
@@ -84,7 +84,7 @@ const settableCardOf = (
   if (card === null) return refuse(REFUSAL_REASON.WorkoutCardNotFound);
   const running = runningWorkoutOf(model, card.workoutId);
   if (!running.ok) return running;
-  return refusedByRest(model, id) ?? { ok: true, card };
+  return refusedByTimer(model, id) ?? { ok: true, card };
 };
 
 /** «Шаг веса» in a workout (requirements 5.2): of this card only, never of the library. */

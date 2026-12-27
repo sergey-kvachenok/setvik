@@ -68,22 +68,23 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   day the workout stands in and not the moment it began (`LastTime`,
   `apps/mobile/src/features/workout/components/last-time.tsx`); a set that was not done is a dash in its
   place. A last time that cannot be read is reported and leaves the line out: the workout goes on.
-- **One current timer**, persisted on the phone. The rest is a table of one row
-  (`packages/shared/src/model/current-rest.ts`): the done set it follows, when it ends, and when
-  «Начать подход» ended it. Everything else is counted, never stored (owner, 26 Dec 2026): it began with
-  the «Готово» of that set, every «−15 с» and «+15 с» is in its end, and its exercise is the one of the
-  set. A killed app resumes from it when reopened; it is not in the file (`backup-file.md`). What the
-  preparation and a timed set need of it comes with step 6b.
-  - The rest recorded with a set is computed from it when the set is done; one that «Начать подход» ended
-    stays in it, exact, until then (requirements 5.3). A clock set back since the rest began leaves it
-    unrecorded: how long it was is not known.
+- **One current timer**, persisted on the phone: a table of one row for a rest or for a set with a time
+  (`packages/shared/src/model/current-timer.ts`), so the database refuses a second timer of either kind. It
+  says which set, and one of two times: when the rest ends, or when the time of the set begins.
+  Everything else is counted, never stored (owner, 26 Dec 2026): a rest began with the «Готово» of its set,
+  every «−15 с» and «+15 с» is in its end, and the exercise is the one of the set. A killed app
+  resumes from it when reopened; it is not in the file (`backup-file.md`).
+  - A rest that was ended before the next set is done waits in a row of its own, with the time it ended
+    (`packages/shared/src/model/ended-rest.ts`): a set may run meanwhile. The rest recorded with a set is
+    computed when the set is done, exact from that row (requirements 5.3). A clock set back since the rest
+    began leaves it unrecorded: how long it was is not known.
   - What deletes the set takes the rest that follows it along, and the finish of the workout ends it.
     «Отменить» of the delete brings both back as if the rest had never stopped (owner, 26 Dec 2026), unless
     a set was done by then: a newer rest stays, and without one none runs. How each command treats it: `commands.md`, "The rest is
     begun and recorded by «Готово»".
 - **While the rest of one exercise runs, another is only looked at** (requirements 5.2
-  «Пока идёт отдых»). One predicate says so to the screen and to the commands (`isLockedByRest`,
-  `packages/shared/src/workout/rest.ts`).
+  «Пока идёт отдых»). One predicate says so to the screen and to the commands (`isCardLocked`,
+  `packages/shared/src/workout/current-timer.ts`).
 - **The bar of the rest stands under the scrolled exercises, not over them** (`RestBar`,
   `apps/mobile/src/features/workout/components/rest-bar.tsx`), so it covers no control of theirs. A second
   renders only what it changes (`RunningRest`, beside it). TalkBack reads the time when it is asked and is

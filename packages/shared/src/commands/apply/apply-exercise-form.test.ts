@@ -102,7 +102,8 @@ describe('the group of an own exercise', () => {
     ...fields,
     sets: sets.map((set, position) => ({ ...set, position })),
     cards: [],
-    rest: null,
+    timer: null,
+    endedRest: null,
   };
   const EXERCISE = { [EXERCISES]: [makeExercise(OWN)] };
   const KNOWN = { [TABLE_NAME.OwnGroups]: [makeOwnGroup()] };

@@ -40,14 +40,14 @@ describe('the workout in the store', () => {
           ({ workoutExerciseId: card }) => h.store.getState().workoutSetIds[card]?.length !== 1,
         ),
       );
-      const { exercises: own, currentRest: rest, settings } = h.store.getState();
+      const { exercises: own, currentTimer: rest, settings } = h.store.getState();
       const exercises = Object.keys(own);
       const locked = h.locked();
       const gesture = pick(18);
       if (undo !== null && gesture < 3) {
         expect(h.dispatch(undo, { undoable: false }).ok).toBe(true);
         undo = null;
-        if (rest === null && h.store.getState().currentRest !== null) seen.restBack += 1;
+        if (rest === null && h.store.getState().currentTimer !== null) seen.restBack += 1;
       } else if (gesture === 0 && exercises.length > 0) {
         undo = h.run(COMMAND_KIND.DeleteExercise, { id: exercises[0] ?? '' }).inverse;
       } else if (gesture < 3 || set === undefined) {
@@ -80,8 +80,8 @@ describe('the workout in the store', () => {
       } else if (gesture === 14) {
         const restTimerEnabled = settings?.restTimerEnabled !== true;
         h.run(COMMAND_KIND.UpdateSettings, { restTimerEnabled });
-        if (rest !== null && h.store.getState().currentRest === null) seen.switchedOff += 1;
-      } else if (rest !== null && rest.endedAt === null) {
+        if (rest !== null && h.store.getState().currentTimer === null) seen.switchedOff += 1;
+      } else if (rest !== null) {
         const { setId } = rest;
         if (gesture === 15) h.run(COMMAND_KIND.MoveRestEnd, { setId, bySec: 15 });
         else h.run(COMMAND_KIND.EndRest, { setId, endedAt: testIsoAt(step) });
@@ -153,17 +153,17 @@ describe('the workout in the store', () => {
     };
     const few = statementsWith(1);
     expect(statementsWith(20)).toEqual(few);
-    const { CurrentRest, WorkoutExercises, WorkoutSets } = TABLE_NAME;
+    const { CurrentTimer, EndedRest, WorkoutExercises, WorkoutSets } = TABLE_NAME;
     expect(few).toMatchObject({
       add: { [`insert ${WorkoutExercises}`]: 1, [`insert ${WorkoutSets}`]: 1 },
       edit: { [`insert ${WorkoutSets}`]: 1 },
-      complete: { [`insert ${WorkoutSets}`]: 1, [`insert ${CurrentRest}`]: 1 },
+      complete: { [`insert ${WorkoutSets}`]: 1, [`insert ${CurrentTimer}`]: 1 },
       correct: { [`insert ${WorkoutSets}`]: 1 },
       addSet: { [`insert ${WorkoutSets}`]: 1 },
       step: { [`insert ${WorkoutExercises}`]: 1 },
-      moveRest: { [`insert ${CurrentRest}`]: 1 },
-      endRest: { [`insert ${CurrentRest}`]: 1 },
-      next: { [`insert ${WorkoutSets}`]: 1, [`insert ${CurrentRest}`]: 1 },
+      moveRest: { [`insert ${CurrentTimer}`]: 1 },
+      endRest: { [`delete ${CurrentTimer}`]: 1, [`insert ${EndedRest}`]: 1 },
+      next: { [`insert ${WorkoutSets}`]: 1, [`insert ${CurrentTimer}`]: 1 },
     });
     expect(few.moveRest).not.toHaveProperty(`select ${WorkoutSets}`);
     expect(few.addSet).not.toHaveProperty(`insert ${WorkoutExercises}`);

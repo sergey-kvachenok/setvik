@@ -217,11 +217,18 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   CHECK (NOT (is_rest_approximate IS 1) OR (rest_before_sec IS NOT NULL)),
   FOREIGN KEY (workout_exercise_id) REFERENCES workout_exercises (id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
 );`,
-  `CREATE TABLE IF NOT EXISTS current_rest (
+  `CREATE TABLE IF NOT EXISTS current_timer (
   id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND id IN ('phone')),
   set_id TEXT NOT NULL CHECK (typeof(set_id) = 'text' AND length(CAST(set_id AS BLOB)) = length(set_id) AND (set_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR set_id GLOB '00000000-0000-0000-0000-000000000000' OR set_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
-  ends_at TEXT NOT NULL CHECK (typeof(ends_at) = 'text' AND ends_at GLOB '[0-9][0-9][0-9][0-9]-*' AND ends_at >= '0001-01-01T00:00:00.000Z' AND ends_at IS strftime('%Y-%m-%dT%H:%M:%fZ', ends_at, '+0 seconds')),
-  ended_at TEXT CHECK (ended_at IS NULL OR (typeof(ended_at) = 'text' AND ended_at GLOB '[0-9][0-9][0-9][0-9]-*' AND ended_at >= '0001-01-01T00:00:00.000Z' AND ended_at IS strftime('%Y-%m-%dT%H:%M:%fZ', ended_at, '+0 seconds'))),
+  rest_ends_at TEXT CHECK (rest_ends_at IS NULL OR (typeof(rest_ends_at) = 'text' AND rest_ends_at GLOB '[0-9][0-9][0-9][0-9]-*' AND rest_ends_at >= '0001-01-01T00:00:00.000Z' AND rest_ends_at IS strftime('%Y-%m-%dT%H:%M:%fZ', rest_ends_at, '+0 seconds'))),
+  set_starts_at TEXT CHECK (set_starts_at IS NULL OR (typeof(set_starts_at) = 'text' AND set_starts_at GLOB '[0-9][0-9][0-9][0-9]-*' AND set_starts_at >= '0001-01-01T00:00:00.000Z' AND set_starts_at IS strftime('%Y-%m-%dT%H:%M:%fZ', set_starts_at, '+0 seconds'))),
+  CHECK ((rest_ends_at IS NOT NULL) + (set_starts_at IS NOT NULL) = 1),
+  FOREIGN KEY (set_id) REFERENCES workout_sets (id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
+);`,
+  `CREATE TABLE IF NOT EXISTS ended_rest (
+  id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND id IN ('phone')),
+  set_id TEXT NOT NULL CHECK (typeof(set_id) = 'text' AND length(CAST(set_id AS BLOB)) = length(set_id) AND (set_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR set_id GLOB '00000000-0000-0000-0000-000000000000' OR set_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
+  ended_at TEXT NOT NULL CHECK (typeof(ended_at) = 'text' AND ended_at GLOB '[0-9][0-9][0-9][0-9]-*' AND ended_at >= '0001-01-01T00:00:00.000Z' AND ended_at IS strftime('%Y-%m-%dT%H:%M:%fZ', ended_at, '+0 seconds')),
   FOREIGN KEY (set_id) REFERENCES workout_sets (id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
 );`,
   `CREATE UNIQUE INDEX IF NOT EXISTS group_places_muscle_group_key ON group_places (muscle_group);`,

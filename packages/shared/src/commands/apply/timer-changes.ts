@@ -1,0 +1,91 @@
+import { isRestTimer, type RestTimer } from '../../model/current-timer';
+import type { EndedRest } from '../../model/ended-rest';
+import { TABLE_NAME } from '../../model/row-change-tables';
+import type { WorkoutSet } from '../../model/workout';
+import { isDone } from '../../workout/card-sets';
+import { cardOfTimer, isCardLocked } from '../../workout/current-timer';
+import { restBeganAt, restEnded } from '../../workout/rest';
+import type { StoredTimers } from '../payloads/timers';
+import { REFUSAL_REASON } from '../refusal';
+import type { ApplyRefusal } from './apply-result';
+import type { ReadModel } from './read-model';
+import type { RowChange } from './row-change';
+import { deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
+
+// What the other gestures of a workout do to its timer and to the rest that waits to be recorded, and what the
+// timer does to them (requirements 5.2, 5.3).
+
+/** Refuses a gesture in the card while the timer of another one runs; null: it may go on. */
+export const refusedByTimer = (model: ReadModel, cardId: string): ApplyRefusal | null => {
+  const timedCardId = cardOfTimer(model.getCurrentTimer(), (id) => model.getWorkoutSet(id));
+  return isCardLocked(cardId, timedCardId) ? refuse(REFUSAL_REASON.WorkoutCardLocked) : null;
+};
+
+/** The rest that runs is over and waits to be recorded. */
+export const restEndedAt = (rest: RestTimer, endedAt: string): readonly RowChange[] => [
+  deleteRow(TABLE_NAME.CurrentTimer, rest.id),
+  upsertRow(TABLE_NAME.EndedRest, restEnded(rest, endedAt)),
+];
+
+/** The rows go, whichever there are. */
+export const timersRemoved = ({ timer, endedRest }: StoredTimers): readonly RowChange[] => [
+  ...(timer === null ? [] : [deleteRow(TABLE_NAME.CurrentTimer, timer.id)]),
+  ...(endedRest === null ? [] : [deleteRow(TABLE_NAME.EndedRest, endedRest.id)]),
+];
+
+export const allTimers = (model: ReadModel): StoredTimers => ({
+  timer: model.getCurrentTimer(),
+  endedRest: model.getEndedRest(),
+});
+
+/** Those of the sets, which go with them. */
+export const timersOfSets = (
+  model: ReadModel,
+  sets: readonly { readonly id: string }[],
+): StoredTimers => {
+  const { timer, endedRest } = allTimers(model);
+  const ofSets = <T extends { readonly setId: string }>(row: T | null): T | null =>
+    sets.some(({ id }) => id === row?.setId) ? row : null;
+  return { timer: ofSets(timer), endedRest: ofSets(endedRest) };
+};
+
+type SetBack = Pick<WorkoutSet, 'id' | 'doneAt'>;
+
+/** Whether no set was done since the rest began: the next one still records it. */
+const isRestNext = (
+  model: ReadModel,
+  rest: Pick<EndedRest, 'setId'>,
+  back: readonly SetBack[],
+): boolean => {
+  const beganAt = restBeganAt(rest, (setId) => back.find(({ id }) => id === setId));
+  if (beganAt === null) return false;
+  const running = model.getRunningWorkout();
+  const cards = running === null ? [] : model.getWorkoutExercises(running.id);
+  return !model
+    .getWorkoutSets(cards.map(({ id }) => id))
+    .some(({ doneAt }) => doneAt !== null && doneAt > beganAt);
+};
+
+/**
+ * Those rows back with their sets, which are among the sets that come `back`, as if nothing had stopped. A newer
+ * timer stays instead, no rest runs while «Таймер отдыха» is off, and none comes back once a set was done
+ * without it: the next set would record it.
+ */
+export const timersRestored = (
+  model: ReadModel,
+  { timer, endedRest }: StoredTimers,
+  back: readonly SetBack[],
+): readonly RowChange[] => {
+  const mayRun = (): boolean => {
+    if (timer === null || model.getCurrentTimer() !== null) return false;
+    return isRestTimer(timer)
+      ? model.getSettings()?.restTimerEnabled === true && isRestNext(model, timer, back)
+      : back.some((set) => set.id === timer.setId && !isDone(set));
+  };
+  const isKept =
+    endedRest !== null && model.getEndedRest() === null && isRestNext(model, endedRest, back);
+  return [
+    ...(timer !== null && mayRun() ? [insertRow(TABLE_NAME.CurrentTimer, timer)] : []),
+    ...(isKept ? [insertRow(TABLE_NAME.EndedRest, endedRest)] : []),
+  ];
+};

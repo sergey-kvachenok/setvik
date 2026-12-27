@@ -226,6 +226,6 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
         ),
       ),
     ],
-    [TABLE_NAME.CurrentRest]: rest === null ? [] : [rest],
+    [TABLE_NAME.CurrentTimer]: rest === null ? [] : [rest],
   };
 };

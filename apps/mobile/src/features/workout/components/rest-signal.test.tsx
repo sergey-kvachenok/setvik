@@ -3,7 +3,7 @@ import { TABLE_NAME } from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
-  makeCurrentRest,
+  makeRestTimer,
   makeSettings,
   makeWorkout,
   SQUAT,
@@ -172,7 +172,7 @@ describe('the phone is told of the rest', () => {
 
   it('at a start of the app, once the rows are read and not before', () => {
     app.seed({
-      [TABLE_NAME.CurrentRest]: [makeCurrentRest({ setId: FIRST, endsAt: testIsoAt(9) })],
+      [TABLE_NAME.CurrentTimer]: [makeRestTimer({ setId: FIRST, restEndsAt: testIsoAt(9) })],
     });
     const read = app.store.getState();
     app.store.setState(app.store.getInitialState(), true);
@@ -193,7 +193,7 @@ describe('the phone is told of the rest', () => {
 describe('late is silent', () => {
   it('at a start of the app after the end', () => {
     app.seed({
-      [TABLE_NAME.CurrentRest]: [makeCurrentRest({ setId: FIRST, endsAt: testIsoAt(9) })],
+      [TABLE_NAME.CurrentTimer]: [makeRestTimer({ setId: FIRST, restEndsAt: testIsoAt(9) })],
     });
     at(10);
     launch();
@@ -207,7 +207,7 @@ describe('late is silent', () => {
       [91, false],
     ] as const) {
       at(0);
-      if (app.rows(TABLE_NAME.CurrentRest).length === 0) toldBy(complete(FIRST, 0));
+      if (app.rows(TABLE_NAME.CurrentTimer).length === 0) toldBy(complete(FIRST, 0));
       const undo = undoOf({ kind: COMMAND_KIND.DeleteWorkoutSet, payload: { id: FIRST } });
       at(back);
       expect(toldBy(undo)).toEqual([ends(90, isSignalled)]);
@@ -234,7 +234,7 @@ describe('a failure of the phone’s own code', () => {
       throw new Error('no service');
     });
     toldBy(complete(FIRST, 0));
-    expect(app.rows(TABLE_NAME.CurrentRest)).toMatchObject([{ setId: FIRST }]);
+    expect(app.rows(TABLE_NAME.CurrentTimer)).toMatchObject([{ setId: FIRST }]);
     expect(sink.reportError.mock.calls).toEqual([
       ['signal', 'the phone was not told of the rest', new Error('no service')],
     ]);

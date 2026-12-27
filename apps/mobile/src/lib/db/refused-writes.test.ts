@@ -46,8 +46,9 @@ const takes = (sql: string, values: readonly SqlValue[]): void => {
 
 const SET = 'UPDATE workout_sets SET';
 const EXERCISE = 'UPDATE exercises SET';
-/** The rest that runs after the one set there is. */
-const CURRENT = 'UPDATE current_rest SET';
+/** The rest that runs after the one set there is; the row of the one that ended follows the same set. */
+const TIMER = 'UPDATE current_timer SET';
+const ENDED = 'UPDATE ended_rest SET';
 const PLANNED_REST = 'UPDATE workout_exercises SET rest_sec = ?';
 const TAKEN_REST = `${SET} rest_before_sec = ?`;
 const REST = 'UPDATE user_settings SET default_rest_sec = ?';
@@ -72,9 +73,9 @@ describe('a value outside its domain is refused', () => {
     ['a rest that took less than nothing', TAKEN_REST, -1],
     ['a rest that took a part of a second', TAKEN_REST, 90.5],
     ['a flag of the rest that is neither', `${SET} is_rest_approximate = 2`],
-    ['a rest that never ends', `${CURRENT} ends_at = NULL`],
-    ['an end of the rest that is a word', `${CURRENT} ends_at = 'soon'`],
-    ['a tap on «Начать подход» in another form', `${CURRENT} ended_at = '10:00'`],
+    ['an end of the rest that is a word', `${TIMER} rest_ends_at = 'soon'`],
+    ['a start of a set in another form', `${TIMER} rest_ends_at = NULL, set_starts_at = '10:00'`],
+    ['a tap on «Начать подход» in another form', `${ENDED} ended_at = '10:00'`],
     ['no repetitions', `${SET} reps = ?`, 0],
     ['a place before the first', `${SET} position = ?`, -1],
     ['a weight of three decimals', `${SET} weight = ?`, 1.005],
@@ -121,10 +122,10 @@ describe('a value outside its domain is refused', () => {
     ['a rest that ended as it began', TAKEN_REST, 0],
     ['a rest shorter than a planned one may be', TAKEN_REST, 4],
     ['an exact rest and one that is not', `${SET} rest_before_sec = 190, is_rest_approximate = 1`],
+    ['a rest that was over before it began', `${TIMER} rest_ends_at = ?`, BEFORE_IT_BEGAN],
     [
-      'a rest that was over before it began',
-      `${CURRENT} ended_at = ends_at, ends_at = ?`,
-      BEFORE_IT_BEGAN,
+      'a set that runs in the place of a rest',
+      `${TIMER} set_starts_at = rest_ends_at, rest_ends_at = NULL`,
     ],
     ['the most of any unit', `${SET} weight = ?`, 2205],
     ['the least added weight', `${SET} weight = ?`, -660],
@@ -167,6 +168,8 @@ describe('columns that contradict each other are refused', () => {
       TEST_ID.Exercise,
     ],
     ['a row of the archive of none', 'UPDATE archived_exercises SET exercise_slug = NULL'],
+    ['a timer of a rest and of a set', `${TIMER} set_starts_at = rest_ends_at`],
+    ['a timer of neither', `${TIMER} rest_ends_at = NULL`],
     ['a place of two groups', "UPDATE group_places SET muscle_group = 'chest'"],
   ])('%s', (_name, { sql, values }) => {
     refuses(sql, values, /CHECK constraint failed/);
@@ -183,7 +186,8 @@ describe('a row that names one that is not there is refused', () => {
     ],
     ['the workout of a card', 'UPDATE workout_exercises SET workout_id = ?', NONE],
     ['the card of a set', `${SET} workout_exercise_id = ?`, NONE],
-    ['the set of the rest', `${CURRENT} set_id = ?`, NONE],
+    ['the set of the timer', `${TIMER} set_id = ?`, NONE],
+    ['the set of the ended rest', `${ENDED} set_id = ?`, NONE],
     ['the exercise of a set', 'UPDATE exercise_sets SET exercise_id = ?', NONE],
     ['the edits of a set', 'UPDATE exercise_edit_sets SET edits_id = ?', NONE],
     ['the exercise of the edits', 'UPDATE exercise_edits SET exercise_slug = ?', 'flying'],
@@ -254,16 +258,17 @@ describe('a row that names one that is not there is refused', () => {
   it('and a deleted workout takes its cards and their sets with it', () => {
     const db = phone();
     db.run('DELETE FROM workouts');
-    const { workout_exercises, workout_sets, current_rest, exercises } = snapshotLocalDb(db);
-    expect([workout_exercises, workout_sets, current_rest]).toEqual([[], [], []]);
+    const { workout_exercises, workout_sets, current_timer, ended_rest, exercises } =
+      snapshotLocalDb(db);
+    expect([workout_exercises, workout_sets, current_timer, ended_rest]).toEqual([[], [], [], []]);
     expect(exercises).toHaveLength(1);
   });
 
-  it('and a deleted set takes the rest that follows it with it', () => {
+  it('and a deleted set takes its timer and the rest that ended after it with it', () => {
     const db = phone();
     db.run('DELETE FROM workout_sets');
-    const { current_rest, workout_exercises } = snapshotLocalDb(db);
-    expect([current_rest, workout_exercises?.length]).toEqual([[], 1]);
+    const { current_timer, ended_rest, workout_exercises } = snapshotLocalDb(db);
+    expect([current_timer, ended_rest, workout_exercises?.length]).toEqual([[], [], 1]);
   });
 });
 
@@ -319,7 +324,7 @@ describe('a second one of what there is one of is refused', () => {
     }).toThrow('UNIQUE constraint failed: exercise_edits.exercise_slug');
   });
 
-  it.each(['user_settings', 'current_rest'])(
+  it.each(['user_settings', 'current_timer', 'ended_rest'])(
     'row of %s, under the key of the first or another',
     (table) => {
       const db = phone();

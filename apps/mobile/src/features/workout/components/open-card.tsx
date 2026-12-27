@@ -5,7 +5,7 @@ import {
   type WorkoutExercise,
   type WorkoutSet,
 } from '@tally/shared/model';
-import { isDone, isLockedByRest } from '@tally/shared/workout';
+import { isCardLocked, isDone } from '@tally/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 
@@ -47,7 +47,7 @@ export const OpenCard = ({ name, card, sets, restingId, onOpenCard, frame }: Pro
   const last = readLastTime(exerciseKeyOf(card) ?? '', card);
   const { setId, isSpread } = useOpenPage(card.workoutId, card.id);
   const { spread, fold, openAt, add } = useStackGestures(card);
-  const isLocked = isLockedByRest(card.id, restingId);
+  const isLocked = isCardLocked(card.id, restingId);
   const at = sets.findIndex(({ id }) => id === setId);
   const set = sets[at];
   const page =

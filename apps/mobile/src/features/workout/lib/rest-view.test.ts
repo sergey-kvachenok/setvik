@@ -5,7 +5,7 @@ import { restView } from './rest-view';
 
 const at = (seconds: number) => Date.parse(testIsoAt(seconds));
 const of = (endsAt: number, now: number) =>
-  restView({ endsAt: testIsoAt(endsAt) }, TEST_NOW, at(now));
+  restView({ restEndsAt: testIsoAt(endsAt) }, TEST_NOW, at(now));
 
 it.each([
   ['at «Готово»', 90, 0, '1:30', 0],
