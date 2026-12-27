@@ -317,6 +317,8 @@ export const MESSAGE_KEY = {
   KeptDoneSetsFew: 'plural.keptDoneSets.few',
   KeptDoneSetsMany: 'plural.keptDoneSets.many',
   ToastWorkoutReplaced: 'toast.workoutReplaced',
+  /** Two or more exercises are done in turns now. */
+  ToastSuperset: 'toast.superset',
   ToastSetSaved: 'toast.setSaved',
   ToastSetDeleted: 'toast.setDeleted',
   ToastSetTooShort: 'toast.setTooShort',

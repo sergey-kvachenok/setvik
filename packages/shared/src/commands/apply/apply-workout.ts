@@ -6,7 +6,7 @@ import { WORKOUT_STATE, type WorkoutSet } from '../../model/workout';
 import { runningSetIdOf } from '../../workout/current-timer';
 import { setsTaking } from '../../workout/taken-numbers';
 import { REFUSAL_REASON } from '../refusal';
-import type { COMMAND_KIND } from '../vocabulary';
+import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { changeableCardOf } from './changeable-of';
 import { newCardOf } from './new-card-of';
@@ -25,13 +25,21 @@ export const applyStartWorkout: Applier<typeof COMMAND_KIND.StartWorkout> = (mod
   return applied([insertRow(TABLE_NAME.Workouts, workout)]);
 };
 
-/** «+ Упражнение»: the exercise as the last card (requirements 5.5). */
+/**
+ * «+ Упражнение»: the exercise as the last card (requirements 5.5). Its inverse is for a gesture that does more
+ * with it («+ Из библиотеки» of a superset, 5.6); by itself it is said without an «Отменить».
+ */
 export const applyAddWorkoutExercise: Applier<typeof COMMAND_KIND.AddWorkoutExercise> = (
   model,
   command,
 ) => {
   const next = newCardOf(model, command.payload);
-  return next.ok ? applied(next.at(placeAtEnd(next.cards)).rows) : next;
+  return next.ok
+    ? applied(next.at(placeAtEnd(next.cards)).rows, {
+        kind: COMMAND_KIND.RemoveWorkoutExercise,
+        payload: { id: command.payload.id },
+      })
+    : next;
 };
 
 /**

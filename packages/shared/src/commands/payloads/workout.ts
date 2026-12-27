@@ -16,6 +16,7 @@ import {
 } from '../../model/workout';
 import { hasNoRepeatedSet } from './exercise-form';
 import { patchPayload } from './fields';
+import { supersetSchema } from './supersets';
 import { isOfSets, storedTimersShape, WRONG_TIMER_MESSAGE } from './timers';
 
 /** StartWorkout: the id of the new workout, when it began and the day it was there (localDayOf). */
@@ -140,13 +141,14 @@ export const storedCardOf = (
 
 /**
  * RestoreWorkoutExercise: a card that was taken out or replaced, with its sets and the timer of one, as they
- * were stored, and the card that came instead of it.
+ * were stored, the card that came instead of it and the superset it was in.
  */
 export const restoreWorkoutExercisePayloadSchema = z
   .strictObject({
     card: storedCardSchema,
     timer: storedTimersShape.timer,
     replacedById: workoutExerciseSchema.shape.id.nullable(),
+    superset: supersetSchema,
   })
   .refine(({ timer, card }) => isOfSets({ timer, endedRest: null }, card.sets), {
     error: WRONG_TIMER_MESSAGE,

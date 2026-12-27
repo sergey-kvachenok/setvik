@@ -314,6 +314,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.KeptDoneSetsFew]: 'zrobione serie zostaną',
   [MESSAGE_KEY.KeptDoneSetsMany]: 'zrobionych serii zostanie',
   [MESSAGE_KEY.ToastWorkoutReplaced]: 'Zamieniono: {name} → {by}',
+  [MESSAGE_KEY.ToastSuperset]: 'Superseria: {names}',
   [MESSAGE_KEY.ToastSetSaved]: 'Zapisano serię {number}',
   [MESSAGE_KEY.ToastSetDeleted]: 'Usunięto serię',
   [MESSAGE_KEY.ToastSetTooShort]: 'Mniej niż {sec} sekund — seria nie została zapisana',

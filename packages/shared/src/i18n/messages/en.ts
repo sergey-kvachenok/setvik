@@ -317,6 +317,7 @@ export const en: Messages = {
   [MESSAGE_KEY.KeptDoneSetsFew]: 'done sets stay',
   [MESSAGE_KEY.KeptDoneSetsMany]: 'done sets stay',
   [MESSAGE_KEY.ToastWorkoutReplaced]: 'Replaced: {name} → {by}',
+  [MESSAGE_KEY.ToastSuperset]: 'Superset: {names}',
   [MESSAGE_KEY.ToastSetSaved]: 'Set {number} saved',
   [MESSAGE_KEY.ToastSetDeleted]: 'Set deleted',
   [MESSAGE_KEY.ToastSetTooShort]: 'Less than {sec} seconds — the set was not recorded',

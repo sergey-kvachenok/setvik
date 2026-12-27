@@ -1,9 +1,11 @@
 import { groupOf, listAfterReturn, WITHOUT_GROUP_LIST } from '../../exercise/groups';
 import { groupName } from '../../i18n/group-names';
 import { MESSAGE_KEY } from '../../i18n/keys';
-import { removedMessage } from '../../i18n/workout-messages';
+import { removedMessage, supersetMessage } from '../../i18n/workout-messages';
 import { FALLBACK_LOCALE, type Locale } from '../../model/constants';
 import { doneCount } from '../../workout/card-sets';
+import { blockWith } from '../../workout/superset';
+import { joinedBlocks, standingBlocks } from '../apply/block-changes';
 import { knownGroups } from '../apply/known-groups';
 import { libraryExerciseOf } from '../apply/library-exercise-of';
 import type { ReadModel } from '../apply/read-model';
@@ -55,6 +57,18 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
     if (!found.ok) return found;
     const message = removedMessage(found.exercise.name, doneCount(model.getWorkoutSets([id])));
     return { ok: true, message };
+  },
+  [K.JoinSuperset]: ({ payload: { id, withId } }, model) => {
+    const card = model.getWorkoutExercise(id);
+    const joined = card && joinedBlocks(standingBlocks(model, card.workoutId), id, withId);
+    if (!joined) return { ok: false, refusal: REFUSAL_REASON.WorkoutCardNotFound };
+    const names: string[] = [];
+    for (const one of blockWith(joined.blocks, id)) {
+      const found = libraryExerciseOf(model, one, localeOf(model));
+      if (!found.ok) return found;
+      names.push(found.exercise.name);
+    }
+    return { ok: true, message: supersetMessage(names) };
   },
   [K.DeleteWorkoutSet]: () => say(M.ToastSetDeleted),
   [K.UnarchiveGroup]: ({ payload }, model) => {

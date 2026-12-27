@@ -312,6 +312,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.KeptDoneSetsFew]: 'сделанных подхода сохранятся',
   [MESSAGE_KEY.KeptDoneSetsMany]: 'сделанных подходов сохранятся',
   [MESSAGE_KEY.ToastWorkoutReplaced]: 'Заменено: {name} → {by}',
+  [MESSAGE_KEY.ToastSuperset]: 'Суперсет: {names}',
   [MESSAGE_KEY.ToastSetSaved]: 'Подход {number} сохранён',
   [MESSAGE_KEY.ToastSetDeleted]: 'Подход удалён',
   [MESSAGE_KEY.ToastSetTooShort]: 'Меньше {sec} секунд — подход не записан',

@@ -21,6 +21,7 @@ import {
 } from './apply-groups';
 import type { Applier } from './apply-result';
 import { applyEndRest, applyMoveRestEnd, applyStopTimerChain } from './apply-rest';
+import { applyJoinSuperset, applyLeaveSuperset, applyUndoJoinSuperset } from './apply-supersets';
 import {
   applyChangeWorkoutTimerMode,
   applyDropTimedSet,
@@ -76,6 +77,9 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.ReplaceWorkoutExercise]: applyReplaceWorkoutExercise,
   [COMMAND_KIND.RestoreWorkoutExercise]: applyRestoreWorkoutExercise,
   [COMMAND_KIND.OrderWorkoutExercises]: applyOrderWorkoutExercises,
+  [COMMAND_KIND.JoinSuperset]: applyJoinSuperset,
+  [COMMAND_KIND.UndoJoinSuperset]: applyUndoJoinSuperset,
+  [COMMAND_KIND.LeaveSuperset]: applyLeaveSuperset,
   [COMMAND_KIND.TakeWorkoutNumbers]: applyTakeWorkoutNumbers,
   [COMMAND_KIND.ChangeWorkoutWeightStep]: applyChangeWorkoutWeightStep,
   [COMMAND_KIND.ChangeWorkoutTimerMode]: applyChangeWorkoutTimerMode,

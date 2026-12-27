@@ -74,6 +74,12 @@ export const replacedMessage = (name: string, by: string): MessageRef => ({
   params: { name, by },
 });
 
+/** «Суперсет: Жим ногами + Подъём на носки стоя», by the names of its exercises in their order. */
+export const supersetMessage = (names: readonly string[]): MessageRef => ({
+  key: MESSAGE_KEY.ToastSuperset,
+  params: { names: names.join(' + ') },
+});
+
 /** The reminder of a begun exercise: «Приседания со штангой · сделан 1 из 5 подходов.» */
 export const begunMessage = (name: string, progress: SetsProgress): MessageRef => ({
   key: MESSAGE_KEY.WorkoutBegun,

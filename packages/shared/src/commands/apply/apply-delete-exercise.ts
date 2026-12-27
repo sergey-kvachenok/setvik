@@ -24,9 +24,9 @@ export const applyDeleteExercise: Applier<typeof COMMAND_KIND.DeleteExercise> = 
   if (model.countFinishedWorkouts(id) > 0) return refuse(REFUSAL_REASON.ExerciseHasHistory);
   const sets = model.getExerciseSets(id);
   const running = model.getRunningWorkout();
-  const { changes, removed } =
+  const { changes, removed, supersets } =
     running === null
-      ? { changes: [], removed: [] }
+      ? { changes: [], removed: [], supersets: [] }
       : cardsRemoved(model, running.id, isCardOfOwn(id));
   const timers = timersOfSets(
     model,
@@ -41,7 +41,7 @@ export const applyDeleteExercise: Applier<typeof COMMAND_KIND.DeleteExercise> = 
     ],
     {
       kind: COMMAND_KIND.RestoreExercise,
-      payload: restoreExercisePayloadOf(found.own, sets, removed, timers),
+      payload: restoreExercisePayloadOf(found.own, sets, { cards: removed, supersets }, timers),
     },
   );
 };
@@ -51,7 +51,7 @@ export const applyRestoreExercise: Applier<typeof COMMAND_KIND.RestoreExercise> 
   model,
   command,
 ) => {
-  const { sets, cards, timer, endedRest, ...exercise } = command.payload;
+  const { sets, cards, supersets, timer, endedRest, ...exercise } = command.payload;
   if (model.getExercise(exercise.id) !== null) return refuse(REFUSAL_REASON.ExerciseExists);
   const running = model.getRunningWorkout();
   if (cards.some(({ workoutId }) => workoutId !== running?.id)) {
@@ -60,7 +60,7 @@ export const applyRestoreExercise: Applier<typeof COMMAND_KIND.RestoreExercise> 
   return applied([
     insertRow(TABLE_NAME.Exercises, exercise),
     ...setChanges(TABLE_NAME.ExerciseSets, { exerciseId: exercise.id }, { sets, stored: [] }),
-    ...(running === null ? [] : cardsRestored(model, running.id, cards)),
+    ...(running === null ? [] : cardsRestored(model, running.id, { removed: cards, supersets })),
     ...timersRestored(
       model,
       { timer, endedRest },

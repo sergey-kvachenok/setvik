@@ -102,6 +102,7 @@ describe('the group of an own exercise', () => {
     ...fields,
     sets: sets.map((set, position) => ({ ...set, position })),
     cards: [],
+    supersets: [],
     timer: null,
     endedRest: null,
   };
