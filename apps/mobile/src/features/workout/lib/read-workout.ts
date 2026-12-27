@@ -19,7 +19,6 @@ import {
   hasOtherToDo,
   isCardLocked,
   isDone,
-  isSuperset,
   nextZeroAt,
   openingCard,
   openingSet,
@@ -28,6 +27,7 @@ import {
   roundsLeft,
   runningSetIdOf,
   setLedTo,
+  supersetWith,
   type TimedCard,
   type TimedRun,
   timedRunOf,
@@ -70,8 +70,7 @@ export const readBlocks = (state: AppState, workoutId: string): readonly Block<W
 /** The exercises of the superset a card is in, itself too, in their order; none of one that stands alone. */
 export const readSuperset = (state: AppState, cardId: string): readonly WorkoutExercise[] => {
   const card = selectCard(state, cardId);
-  const block = card === undefined ? [] : readBlock(state, card);
-  return isSuperset(block) ? block : [];
+  return card === undefined ? [] : supersetWith(readBlocks(state, card.workoutId), cardId);
 };
 
 /** The sets of a card in their order; a new list each time. */

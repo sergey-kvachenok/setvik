@@ -30,6 +30,15 @@ export const blockWith = <C extends WithId>(blocks: readonly Block<C>[], id: str
 /** One exercise is no superset. */
 export const isSuperset = (block: Block<unknown>): boolean => block.length > 1;
 
+/** The superset a card is in, itself too, in its order; empty when it stands alone. */
+export const supersetWith = <C extends WithId>(
+  blocks: readonly Block<C>[],
+  id: string,
+): Block<C> => {
+  const block = blockWith(blocks, id);
+  return isSuperset(block) ? block : [];
+};
+
 /** How many rounds are left: the most sets to do that an exercise of the block has. */
 export const roundsLeft = (block: Block<WithSets>): number =>
   Math.max(0, ...block.map(({ sets }) => sets.filter((set) => !isDone(set)).length));

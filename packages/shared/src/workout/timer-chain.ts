@@ -28,23 +28,26 @@ export type TimedCard = {
   readonly block: Block<RoundCard>;
 };
 
+/** Each set of a superset waits for «Старт» (requirements 5.6): the place is changed between its exercises. */
+const waitsForStart = (block: Block<unknown>): boolean => isSuperset(block);
+
 /**
  * Whether what is timed in the block may go on by itself: through rests only, so not while «Таймер отдыха» is
- * off, and in a superset never (requirements 5.6), since the place is changed between its exercises.
+ * off.
  */
 export const mayGoOn = (block: Block<unknown>, isRestOn: boolean): boolean =>
-  isRestOn && !isSuperset(block);
+  isRestOn && !waitsForStart(block);
 
 /**
  * The set that begins by itself at the end of a rest of the card; null: the rest is an ordinary one, and the
- * set waits for «Старт», as each one of a superset does (requirements 5.6). Asked now and not when the rest
+ * set waits for «Старт». Asked now and not when the rest
  * began: the mode is switched, sets come and go, and so do supersets.
  */
 export const setLedTo = (
   { goesOn }: Pick<RestTimer, 'goesOn'>,
   { card, sets, block }: TimedCard,
 ): WorkoutSet | null => {
-  if (!goesOn || isSuperset(block) || card.timerMode !== SET_TIMER_MODE.Planned) return null;
+  if (!goesOn || waitsForStart(block) || card.timerMode !== SET_TIMER_MODE.Planned) return null;
   const nextId = openingSet([{ ...card, sets }], card.id);
   return sets.find((set) => set.id === nextId && canBeStarted(set)) ?? null;
 };

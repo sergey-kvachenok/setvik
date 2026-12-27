@@ -1,6 +1,6 @@
 import { TABLE_NAME } from '../../model/row-change-tables';
 import type { StandingCard, WorkoutExercise } from '../../model/workout';
-import { type Block, blocksOf, blockWith, isSuperset } from '../../workout/superset';
+import { type Block, blocksOf, blockWith, isSuperset, supersetWith } from '../../workout/superset';
 import { standingIn } from './cards-of-workout';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
@@ -43,11 +43,9 @@ export const withInstead = (
     return [block.flatMap((one) => (one.id !== old.id ? [one] : isAfter ? [one, card] : [card]))];
   });
 
-/** The exercises of the superset a card is in, in their order, itself too; none of one that stands alone. */
-export const supersetIdsOf = (blocks: Blocks<WithId>, id: string): readonly string[] => {
-  const block = blockWith(blocks, id);
-  return isSuperset(block) ? block.map((card) => card.id) : [];
-};
+/** Which cards an «Отменить» carries of the superset a card is in (supersetWith). */
+export const supersetIdsOf = (blocks: Blocks<WithId>, id: string): readonly string[] =>
+  supersetWith(blocks, id).map((card) => card.id);
 
 /**
  * The blocks with a card back that left them. `superset` is the one it was in (supersetIdsOf): the card goes
