@@ -186,8 +186,12 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
     the time stands at the last action in the first case and at that end in the second. What ends by itself is
     never paused: once its 0 is written, that 0 is the last action. `afterChain` (the same file) says ahead where
     «По таймеру» will come to when nobody does anything.
-  - «Продолжить» with such a set running adds no pause, and «Завершить» records the set as planned (`endOf`,
-    `packages/shared/src/commands/apply/apply-workout-end.ts`). The sheet says so, and its count has that set.
+  - «Продолжить» is one gesture on both cards of «Сегодня» (`useContinueWorkout`,
+    `apps/mobile/src/features/workout/hooks/use-continue-workout.ts`): on the running one it answers the question while
+    it stands, and only opens the workout otherwise. What it does to the rest: `commands.md`, "The last action is
+    written in one place".
+  - «Продолжить» with such a set running adds no pause, and «Завершить» records the set as planned (`recordedIfLeft`,
+    `packages/shared/src/workout/activity.ts`). The sheet says so, and its count has that set.
   - A screen waits for the pause with one timer, only while the app is in front (`usePausedSince`,
     `apps/mobile/src/features/workout/hooks/use-paused-since.ts`). «Сегодня» shows the card in place of the
     running one. The screen of the workout leaves to it, as from a workout that ended, also when it is opened by

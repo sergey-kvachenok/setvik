@@ -102,7 +102,10 @@ adds its rules here.
   - In the same place a paused workout refuses every command but `ResumeWorkout`, `FinishWorkout` and
     `CancelWorkout` (`REFUSAL_REASON.WorkoutPaused`).
   - `ResumeWorkout` adds the pause and has no inverse: the requirements give it no «Отменить». Of a workout that
-    is only asked about it adds nothing, nor of one whose set in «До остановки» runs.
+    is only asked about it adds nothing, nor of one whose set in «До остановки» runs. Of either it ends the rest the
+    user left in, and one that waits to be recorded: both rows go, so the next set records none, as after no rest.
+    While a set runs the rows stay, for they are that set's. Of a workout that is neither paused nor asked about it
+    changes nothing.
   - An «Отменить» is an action too, so it brings back every row but this one time.
   - An edit of a finished workout (step 12) is none of the running one, and has to be told apart here.
 - **The rest is begun and recorded by the set that is done** (requirements 5.3;
