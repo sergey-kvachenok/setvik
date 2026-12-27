@@ -161,7 +161,7 @@ export const restMessage = (name: string): MessageRef => ({
   params: { rest: { key: MESSAGE_KEY.Rest }, name },
 });
 
-/** What the rest that runs is called where it is counted: of a superset it is the one after a round. */
+/** What the rest that runs is called, on its bar and where an exercise waits for it: of a superset it is the one after a round. */
 export const runningRestMessage = (name: string, isAfterRound: boolean): MessageRef =>
   isAfterRound ? { key: MESSAGE_KEY.WorkoutRestAfterRound } : restMessage(name);
 
@@ -174,7 +174,7 @@ export const lockedMessage = (restingName: string, isAfterRound: boolean): Messa
   },
 });
 
-/** Why something waits, by the exercise whose timer runs: «Идёт отдых · Планка», «Идёт подход · Планка». */
+/** Why something waits: «Идёт отдых · Планка», of a superset «Идёт отдых после круга», «Идёт подход · Планка». */
 export const restRunsMessage = (name: string, isAfterRound: boolean): MessageRef =>
   isAfterRound
     ? { key: MESSAGE_KEY.WorkoutRestAfterRoundRuns }

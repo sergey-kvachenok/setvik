@@ -183,8 +183,8 @@ export const LAYOUT = {
   /**
    * `labelLeast`: the least width a label has beside the buttons. In a superset on a phone 390 wide 68 is left,
    * enough for «Повторы» and «Вес, кг». A label of several words whose first one has `longFrom` characters or more
-   * («Дистанция,») needs `long`: with less it runs over its edge further than `labelOver` of a row. `tallGap`:
-   * between the buttons under a big number.
+   * needs `long`: with less, one as wide as «Дистанция,» runs over its edge further than `labelOver` of a row. The count
+   * of characters only stands in for the width. `tallGap`: between the buttons under a big number.
    */
   stepper: {
     button: 46,

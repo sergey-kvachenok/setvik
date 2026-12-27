@@ -152,8 +152,9 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
     began leaves it unrecorded: how long it was is not known.
   - What deletes the set takes the rest that follows it along, and the finish of the workout ends it.
     «Отменить» of the delete brings both back as if the rest had never stopped (owner, 26 Dec 2026), unless
-    a set was done by then: a newer rest stays, and without one none runs. How each command treats it: `commands.md`, "The rest is
-    begun and recorded by «Готово»".
+    a set was done by then: a newer rest stays, and without one none runs. «Отменить» of the finish brings the rest
+    back too, as if never interrupted (requirements 5.5). How each command treats it: `commands.md`, "The rest is
+    begun and recorded by the set that is done" and "A workout ends in one of two ways".
 - **While the timer of one exercise runs, another is only looked at; while a set runs, so are the others of its
   exercise** (requirements 5.2 «Пока идёт отдых», «Пока идёт таймер подхода»). One predicate for each says so to
   the screen and to the commands (`isCardLocked`, `isSetLocked`, `packages/shared/src/workout/current-timer.ts`).
