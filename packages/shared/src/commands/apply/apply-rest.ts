@@ -1,7 +1,7 @@
 import { isRestTimer, type RestTimer } from '../../model/current-timer';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import type { WorkoutSet } from '../../model/workout';
-import { isRestOver, withRestMoved } from '../../workout/rest';
+import { isRestOver, restEnded, withRestMoved } from '../../workout/rest';
 import { setInChain, setLedTo } from '../../workout/timer-chain';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
@@ -35,7 +35,8 @@ const ledToBy = (model: ReadModel, rest: RestTimer): WorkoutSet | null => {
 const goneOn = (rest: RestTimer, next: WorkoutSet, endedAt: string): ApplySuccess => {
   const at = isRestOver(rest, Date.parse(endedAt)) ? rest.restEndsAt : endedAt;
   return applied([
-    ...restEndedAt(rest, at),
+    upsertRow(TABLE_NAME.EndedRest, restEnded(rest, at)),
+    // The set takes the row of the rest.
     upsertRow(TABLE_NAME.CurrentTimer, setInChain(next.id, at)),
   ]);
 };

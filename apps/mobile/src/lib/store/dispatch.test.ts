@@ -107,10 +107,10 @@ describe('dispatch', () => {
     db.reset();
     h.dispatch(restTimerOff);
     expect(db.byOp()).toEqual({
-      // describe and apply share one read (readThrough), the writer merges over one read,
+      // describe and apply share one read (readThrough), the writer needs none for one patch,
       // the point update reads the row back once
-      [`select ${TABLE_NAME.UserSettings}`]: 3,
-      [`insert ${TABLE_NAME.UserSettings}`]: 1,
+      [`select ${TABLE_NAME.UserSettings}`]: 2,
+      [`update ${TABLE_NAME.UserSettings}`]: 1,
       // whether a rest runs, which goes with the timer
       [`select ${TABLE_NAME.CurrentTimer}`]: 1,
       savepoint: 1,
@@ -121,7 +121,7 @@ describe('dispatch', () => {
   it('never throws: a failing local apply writes nothing, answers and reports once', () => {
     const db = failingDb(openSettingsDb());
     const h = createHarness(db);
-    db.failOnce(`INSERT INTO ${TABLE_NAME.UserSettings}`);
+    db.failOnce(`UPDATE ${TABLE_NAME.UserSettings}`);
     const result = h.dispatch(restTimerOff);
     expect(result).toMatchObject({ ok: false, reason: DISPATCH_FAILURE.LocalApplyFailed });
     expect(h.db.all(`SELECT ${REST_TIMER_COLUMN} FROM ${TABLE_NAME.UserSettings}`)).toEqual([

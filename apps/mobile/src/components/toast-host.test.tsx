@@ -78,7 +78,7 @@ describe('ToastHost', () => {
   });
 
   // The transaction of the whole undo (that of its command is inside it), and the write of its command.
-  it.each(['RELEASE tx_0', `INSERT INTO ${TABLE_NAME.UserSettings}`])(
+  it.each(['RELEASE tx_0', `UPDATE ${TABLE_NAME.UserSettings}`])(
     'an undo the database could not finish (%s) leaves everything as it was, to be tapped again',
     (statement) => {
       const undo = () => {

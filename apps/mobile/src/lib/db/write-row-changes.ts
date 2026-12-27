@@ -1,14 +1,21 @@
-import { mergeRowChange, type RowWrite, type StoredRow } from '@tally/shared/commands';
-import { type TableName, TABLE_NAMES } from '@tally/shared/model';
+import {
+  mergeRowChange,
+  ROW_CHANGE_OP,
+  type RowWrite,
+  type StoredRow,
+} from '@tally/shared/commands';
+import { TABLE_KEY, type TableName, TABLE_NAMES } from '@tally/shared/model';
 
 import type { LocalDb, SqlValue } from './local-db';
 import { fromSqlRow, toSqlRow } from './row-mapper';
 import { chunked, sqlList } from './sql-list';
 import { primaryKeyOf } from './table-schemas';
+import { updateRow } from './update-row';
 import { upsertRows } from './upsert-rows';
 
 // Writes RowWrite[] (a command's changes, or the rows of a start) with the shared rule
-// (mergeRowChange): per table one read of the current rows, merge in order, one delete and one upsert.
+// (mergeRowChange): per table one read of the current rows, merge in order, one delete and one upsert. A
+// table with one change reads nothing, unless the row is a new one: SQLite needs no more than the change says.
 // Every delete goes before every other write, the children before their parents, and a row that is there
 // before a new one, so what only one row holds is free when the next one takes it. One transaction for
 // the whole list; never a statement per row.
@@ -64,10 +71,25 @@ type TableWrites = {
   readonly gone: readonly string[];
   /** The whole rows to write: those that are stored already, then the new ones. */
   readonly kept: readonly StoredRow[];
+  /** The key and the fields to write of a row that is there. */
+  readonly patch?: StoredRow;
+};
+
+/** The only change of a table, which is of no new row. */
+const writeOfOne = (table: TableName, change: RowWrite): TableWrites => {
+  const row = mergeRowChange({ [TABLE_KEY[table]]: change.id }, change);
+  if (row === undefined) return { table, gone: [change.id], kept: [] };
+  return change.op === ROW_CHANGE_OP.Update
+    ? { table, gone: [], kept: [], patch: row }
+    : { table, gone: [], kept: [row] };
 };
 
 /** One table's changes merged in order over its stored rows, which are read once. */
 const writesOf = (db: LocalDb, table: TableName, changes: readonly RowWrite[]): TableWrites => {
+  const [first] = changes;
+  if (first !== undefined && changes.length === 1 && first.op !== ROW_CHANGE_OP.Insert) {
+    return writeOfOne(table, first);
+  }
   const ids = [...new Set(changes.map((c) => c.id))];
   const stored = readStoredRows(db, table, ids);
   const next = new Map<string, StoredRow | undefined>(stored);
@@ -89,6 +111,17 @@ const writesOf = (db: LocalDb, table: TableName, changes: readonly RowWrite[]): 
   };
 };
 
+const patchOne = (db: LocalDb, table: TableName, patch: StoredRow): void => {
+  const { [primaryKeyOf(table)]: id, ...values } = toSqlRow(patch);
+  const known = columnsOf(db, table);
+  updateRow(
+    db,
+    table,
+    [primaryKeyOf(table), String(id)],
+    Object.fromEntries(Object.entries(values).filter(([column]) => known.includes(column))),
+  );
+};
+
 const deleteAll = (db: LocalDb, { table, gone }: TableWrites): void => {
   for (const piece of chunked(gone)) {
     db.run(`DELETE FROM ${table} WHERE ${primaryKeyOf(table)} IN (${sqlList(piece)})`, piece);
@@ -105,6 +138,9 @@ export const writeRowChanges = (db: LocalDb, changes: readonly RowWrite[]): void
       return list.length === 0 ? [] : [writesOf(db, table, list)];
     });
     for (const write of [...writes].reverse()) deleteAll(db, write);
-    for (const { table, kept } of writes) if (kept.length > 0) upsertAll(db, table, kept);
+    for (const { table, kept, patch } of writes) {
+      if (kept.length > 0) upsertAll(db, table, kept);
+      if (patch !== undefined) patchOne(db, table, patch);
+    }
   });
 };

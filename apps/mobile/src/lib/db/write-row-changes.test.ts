@@ -21,6 +21,7 @@ import { describe, expect, it } from 'vitest';
 
 import { storeShippedCatalog } from './catalog-store';
 import { createSqliteReadModel } from './sqlite-read-model';
+import { countingDb } from './testing/counting-db';
 import { openMigratedNodeDb } from './testing/node-local-db';
 import { seedChanges } from './testing/seed';
 import { writeRowChanges } from './write-row-changes';
@@ -62,6 +63,26 @@ describe('writeRowChanges (through mergeRowChange)', () => {
     };
     writeRowChanges(db, [del, settingsUpdate({ restTimerEnabled: false })]);
     expect(model.getSettings()).toBeNull();
+  });
+
+  it('writes the one change of a table as over a row it has read, and a missing row stays missing', () => {
+    const db = countingDb(openMigratedNodeDb());
+    const model = createSqliteReadModel(db);
+    const table = TABLE_NAME.Exercises;
+    const row = makeExercise();
+    const { id } = row;
+    const write = (change: RowWrite) => {
+      db.reset();
+      writeRowChanges(db, [change]);
+      expect(db.byOp()).not.toHaveProperty(`select ${table}`);
+      return model.rows(table);
+    };
+    expect(write({ table, op: ROW_CHANGE_OP.Update, id, patch: { name: 'Тяга' } })).toEqual([]);
+    expect(write({ table, op: ROW_CHANGE_OP.Delete, id })).toEqual([]);
+    expect(write({ table, op: ROW_CHANGE_OP.Upsert, id, row })).toEqual([row]);
+    const patch = { name: 'Тяга', ownWeightStep: null, usesOwnWeightStep: false };
+    expect(write({ table, op: ROW_CHANGE_OP.Update, id, patch })).toEqual([{ ...row, ...patch }]);
+    expect(write({ table, op: ROW_CHANGE_OP.Delete, id })).toEqual([]);
   });
 
   it('refuses a second row of edits of one catalog exercise, nothing written', () => {
