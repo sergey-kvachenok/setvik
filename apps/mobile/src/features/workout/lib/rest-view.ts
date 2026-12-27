@@ -1,4 +1,5 @@
 import { type CurrentRest, MS_PER_SECOND } from '@tally/shared/model';
+import { isRestOver } from '@tally/shared/workout';
 
 import { formatMinutesSeconds } from '@/lib/number-entry/minutes-seconds';
 
@@ -13,13 +14,13 @@ type RestView = {
 
 /** What the bar of a rest shows at `now`, in ms. The rest began at `beganAt`, the time of the set before it. */
 export const restView = (
-  { endsAt }: Pick<CurrentRest, 'endsAt'>,
+  rest: Pick<CurrentRest, 'endsAt'>,
   beganAt: string,
   now: number,
 ): RestView => {
-  const end = Date.parse(endsAt);
+  const end = Date.parse(rest.endsAt);
   const left = end - now;
-  const isOver = left <= 0;
+  const isOver = isRestOver(rest, now);
   // «−15 с» may have moved the end to before the start.
   const planned = Math.max(end - Date.parse(beganAt), MS_PER_SECOND);
   return {

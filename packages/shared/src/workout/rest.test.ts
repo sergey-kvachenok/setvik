@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeCurrentRest, TEST_ID, TEST_NOW, testIsoAt, testUuid } from '../testing';
-import { isLockedByRest, restAfter, restBefore, restingCardId, withRestMoved } from './rest';
+import {
+  isLockedByRest,
+  isRestOver,
+  restAfter,
+  restBefore,
+  restingCardId,
+  withRestMoved,
+} from './rest';
 
 describe('restAfter', () => {
   it('runs from «Готово» for the planned time', () => {
@@ -25,6 +32,12 @@ describe('withRestMoved', () => {
     expect(shorter.endsAt).toBe('2026-01-05T09:59:55.000Z');
     expect(withRestMoved(shorter, 15)).toEqual(rest);
   });
+});
+
+it('isRestOver from the instant it ends at, whether it runs on or not', () => {
+  const rest = makeCurrentRest({ endsAt: '2026-01-05T10:01:30.000Z' });
+  const at = Date.parse(rest.endsAt);
+  expect([at - 1, at, at + 1].map((now) => isRestOver(rest, now))).toEqual([false, true, true]);
 });
 
 describe('restBefore', () => {

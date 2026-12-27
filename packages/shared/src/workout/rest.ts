@@ -21,6 +21,10 @@ export const withRestMoved = (rest: CurrentRest, bySec: number): CurrentRest => 
   endsAt: movedBy(rest.endsAt, bySec),
 });
 
+/** Whether its time is over at `now`, in ms. It may run on: only «Начать подход» and «Готово» end it. */
+export const isRestOver = ({ endsAt }: Pick<CurrentRest, 'endsAt'>, now: number): boolean =>
+  Date.parse(endsAt) <= now;
+
 /** Whether it still runs, also past its plan; «Начать подход» ends it. */
 export const isRestRunning = ({ endedAt }: Pick<CurrentRest, 'endedAt'>): boolean =>
   endedAt === null;
