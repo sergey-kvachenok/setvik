@@ -17,8 +17,8 @@ import {
   testUuid,
 } from '@tally/shared/testing';
 import { getCalendars } from 'expo-localization';
-import { router } from 'expo-router';
-import { act } from 'react';
+import { router, useNavigation } from 'expo-router';
+import { act, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -128,6 +128,7 @@ beforeEach(() => {
     return { remove: () => listeners.delete(tell) };
   });
   router.setParams = vi.fn();
+  vi.mocked(useNavigation).mockReturnValue(route);
   forgetWorkoutUi();
   app = startAppHarness(makeCatalog(1, SQUAT, PLANK), undefined, systemClock);
   app.seed({ [UserSettings]: [makeSettings()] });
@@ -362,13 +363,45 @@ describe('«Продолжить» of the notification', () => {
   });
 });
 
+/** What the screen says of its own route. */
+const route = { setParams: vi.fn() };
+type Answer = { readonly asked?: string | undefined; readonly end?: string | undefined };
+
+/**
+ * «Сегодня» with the parameters of its route. As in expo-router, `router` drops them until the navigators are mounted,
+ * which is after their screens, and what a screen asks of its own navigation object waits for that.
+ */
+const Route = ({
+  first,
+  onReady,
+}: {
+  first: Answer;
+  onReady: (tap: (to: Answer) => void) => void;
+}) => {
+  const [params, setParams] = useState(first);
+  route.setParams.mockImplementation((change: Answer) => {
+    setParams((now) => ({ ...now, ...change }));
+  });
+  useEffect(() => {
+    vi.mocked(router.setParams).mockImplementation(route.setParams);
+    onReady(setParams);
+  }, [onReady]);
+  return <TodayScreen asked={params.asked} end={params.end} />;
+};
+
 describe('the end the notification offered', () => {
+  let tapAgain: (to: Answer) => void;
   const open = (time: string, asked = ABOUT, end = 'finish') => {
     beAt(time);
     launch(
       <>
         <TimerZero />
-        <TodayScreen asked={asked} end={end} />
+        <Route
+          first={{ asked, end }}
+          onReady={(tapOn) => {
+            tapAgain = tapOn;
+          }}
+        />
       </>,
     );
   };
@@ -380,7 +413,7 @@ describe('the end the notification offered', () => {
   ])('%s opens the sheet, which ends the workout at the last action', (_name, time) => {
     forget();
     open(time);
-    expect(router.setParams).toHaveBeenCalledExactlyOnceWith({
+    expect(route.setParams).toHaveBeenCalledExactlyOnceWith({
       asked: undefined,
       end: undefined,
     });
@@ -460,7 +493,7 @@ describe('the end the notification offered', () => {
     open('20:16:00', about);
     expect(app.rows(CurrentTimer)).toEqual([]);
     expect(app.rows(WorkoutSets)).toMatchObject([{ doneAt: null }]);
-    expect(router.setParams).toHaveBeenCalledTimes(1);
+    expect(route.setParams).toHaveBeenCalledTimes(1);
     expect(app.rows(Workouts)).toMatchObject([{ state: 'running' }]);
     expect(find(FinishSheet)).toBeNull();
     expect(document.body.textContent).not.toContain('Тренировка отменена');
@@ -485,12 +518,23 @@ describe('the end the notification offered', () => {
     expect(app.rows(Workouts)).toEqual(stored);
   });
 
+  it('opens the sheet again on a second equal tap, though the rows were read before the first screen', () => {
+    forget();
+    open('20:16:00');
+    tap(PART_TEST_ID.cancel(FinishSheet));
+    expect(find(FinishSheet)).toBeNull();
+    act(() => {
+      tapAgain({ asked: ABOUT, end: 'finish' });
+    });
+    expect(byTestId(FinishSheet)).toBeTruthy();
+  });
+
   it('waits until the rows are read', () => {
     forget();
     const read = appStore.getState();
     appStore.setState(INITIAL_APP_STATE);
     open('22:00:00');
-    expect(router.setParams).not.toHaveBeenCalled();
+    expect(route.setParams).not.toHaveBeenCalled();
     act(() => {
       appStore.setState(read);
     });

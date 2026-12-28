@@ -41,7 +41,7 @@ vi.mock('expo-router', async () => {
       dismissTo: vi.fn(),
       canGoBack: vi.fn(() => false),
     },
-    useNavigation: () => ({ getParent: () => undefined }),
+    useNavigation: vi.fn(() => ({ getParent: () => undefined })),
     Redirect: () => null,
   };
 });
