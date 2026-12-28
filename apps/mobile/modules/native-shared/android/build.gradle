@@ -12,5 +12,6 @@ android {
 }
 
 dependencies {
-  implementation "androidx.core:core-ktx:1.17.0"
+  // The other modules get it from here.
+  api "androidx.core:core-ktx:1.17.0"
 }
