@@ -11,6 +11,10 @@ import java.io.Serializable
 /**
  * One thing the native code was told, which outlives the process. It is not the user's data, and no backup has
  * it. `unreadable`: what is reported when what is there cannot be read.
+ *
+ * An update of the app reads what the build before it wrote. So every class of `T` has a fixed `serialVersionUID`, and
+ * consumer-rules.pro keeps their names. A field that is added is null or 0 in a file from before, whatever its type
+ * says; a class whose fields change their kind gets another number, and the file goes.
  */
 class KeptFile<T : Serializable>(
   context: Context,

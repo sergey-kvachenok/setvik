@@ -9,6 +9,9 @@ version = '1'
 
 android {
   namespace "app.tally.nativeshared"
+  defaultConfig {
+    consumerProguardFiles "consumer-rules.pro"
+  }
 }
 
 dependencies {
