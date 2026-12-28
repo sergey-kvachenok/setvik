@@ -164,7 +164,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.WorkoutLastSetAt]: 'Ostatnia seria — {time}',
   [MESSAGE_KEY.WorkoutSetRunsSince]: 'Seria trwa od {time}',
   [MESSAGE_KEY.WorkoutNoSetsYet]: 'Nie ma jeszcze żadnej serii',
-  [MESSAGE_KEY.WorkoutIsPaused]: 'Trening jest wstrzymany {since}',
+  [MESSAGE_KEY.WorkoutIsPaused]: 'Trening wstrzymany {since}',
   [MESSAGE_KEY.ForgottenChannel]: 'Zapomniany trening',
   [MESSAGE_KEY.WorkoutEmpty]: 'Pusty trening',
   [MESSAGE_KEY.WorkoutUntitled]: 'Trening',

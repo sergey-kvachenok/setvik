@@ -264,13 +264,13 @@ describe('what the phone is told', () => {
     forget();
     speak(LOCALE.En);
     launch();
-    expect(lines()[1]).toEqual(['The workout has been paused since 19:42', null]);
+    expect(lines()[1]).toEqual(['Workout paused since 19:42', null]);
     goTo('background');
     phone.zone = 60;
     vi.mocked(getCalendars).mockReturnValue([{ uses24hourClock: false }] as never);
     goTo('active');
     pass(1);
-    expect(lines()[1]).toEqual(['The workout has been paused since 8:42 PM', null]);
+    expect(lines()[1]).toEqual(['Workout paused since 8:42 PM', null]);
   });
 
   it('a phone that could not be told is reported, and nothing else fails', async () => {
