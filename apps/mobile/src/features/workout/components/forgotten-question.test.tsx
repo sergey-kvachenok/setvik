@@ -164,7 +164,7 @@ describe('what the phone is told', () => {
       task: 'workout-question-answer',
       about: ABOUT,
       endLabel: 'Завершить',
-      endUrl: `tally-test://(tabs)/today?asked=${ABOUT}`,
+      endUrl: `tally-test://(tabs)/today?asked=${ABOUT}&end=finish`,
     });
     expect(phone.question.stop).not.toHaveBeenCalled();
   });
@@ -180,6 +180,7 @@ describe('what the phone is told', () => {
     expect(moments()).toEqual([at('20:12:00'), at('20:17:00')]);
     expect(texts()[0]).toBe(text);
     expect(told().endLabel).toBe(label);
+    expect(told().endUrl).toBe(`tally-test://(tabs)/today?asked=${ABOUT}&end=cancel`);
   });
 
   it('of a set that runs until «Стоп»: 30 minutes from the end of its plan, and it can be finished', () => {
@@ -361,13 +362,13 @@ describe('«Продолжить» of the notification', () => {
   });
 });
 
-describe('«Завершить» of the notification', () => {
-  const open = (time: string, asked = ABOUT) => {
+describe('the end the notification offered', () => {
+  const open = (time: string, asked = ABOUT, end = 'finish') => {
     beAt(time);
     launch(
       <>
         <TimerZero />
-        <TodayScreen asked={asked} />
+        <TodayScreen asked={asked} end={end} />
       </>,
     );
   };
@@ -379,7 +380,10 @@ describe('«Завершить» of the notification', () => {
   ])('%s opens the sheet, which ends the workout at the last action', (_name, time) => {
     forget();
     open(time);
-    expect(router.setParams).toHaveBeenCalledExactlyOnceWith({ asked: undefined });
+    expect(router.setParams).toHaveBeenCalledExactlyOnceWith({
+      asked: undefined,
+      end: undefined,
+    });
     expect(app.rows(Workouts)).toMatchObject([{ state: 'running' }]);
     tap(FINISH);
     expect(app.rows(Workouts)).toMatchObject([{ state: 'finished', finishedAt: at('19:42:00') }]);
@@ -395,7 +399,7 @@ describe('«Завершить» of the notification', () => {
     launch(
       <>
         <ForgottenQuestion />
-        <TodayScreen asked={ABOUT} />
+        <TodayScreen asked={ABOUT} end="finish" />
       </>,
     );
     const before = [Workouts, WorkoutExercises, WorkoutSets, CurrentTimer].map((table) =>
@@ -434,12 +438,32 @@ describe('«Завершить» of the notification', () => {
     expect(app.rows(WorkoutSets)).toMatchObject([{ timeSec: 1200, doneAt: at('20:02:00') }]);
   });
 
-  it('without a done set cancels at once', () => {
+  it('«Отменить тренировку» cancels at once', () => {
     forget(false);
-    open('20:13:00');
+    open('20:13:00', ABOUT, 'cancel');
     expect(app.rows(Workouts)).toEqual([]);
     expect(find(FinishSheet)).toBeNull();
     expect(document.body.textContent).toContain('Тренировка отменена');
+  });
+
+  it('«Завершить» of a set whose signal never came opens only «Сегодня»: the set is not done, and nothing is cancelled', () => {
+    app.seed({ [Workouts]: [WORKOUT] });
+    seedTimedCard(app, 0, [{ timeSec: 20 }]);
+    app.seed({
+      [CurrentTimer]: [makeSetTimer({ setId: setId(0, 0), setStartsAt: at('19:42:05') })],
+    });
+    launch();
+    expect(told().endLabel).toBe('Завершить');
+    const { about } = told();
+    m?.unmount();
+    phone.timer.hasSounded.mockReturnValue(false);
+    open('20:16:00', about);
+    expect(app.rows(CurrentTimer)).toEqual([]);
+    expect(app.rows(WorkoutSets)).toMatchObject([{ doneAt: null }]);
+    expect(router.setParams).toHaveBeenCalledTimes(1);
+    expect(app.rows(Workouts)).toMatchObject([{ state: 'running' }]);
+    expect(find(FinishSheet)).toBeNull();
+    expect(document.body.textContent).not.toContain('Тренировка отменена');
   });
 
   it.each([

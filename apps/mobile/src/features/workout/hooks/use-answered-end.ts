@@ -9,7 +9,7 @@ import { readAppState, useAppStore } from '@/lib/store/use-app-store';
 import { selectIsStillAsked, selectIsZeroUnwritten, selectZeroAt } from '../lib/read-workout';
 
 /**
- * «Завершить» of the notification, which opened «Сегодня» with what was `asked`: `onEnd` hears of it once, when the
+ * The end the notification offered, which opened «Сегодня» with what was `asked`: `onEnd` hears of it once, when the
  * rows are read and what the timer did by itself is written, and never of a button that is too old.
  */
 export const useAnsweredEnd = (asked: string | undefined, onEnd: () => void): void => {
@@ -25,7 +25,7 @@ export const useAnsweredEnd = (asked: string | undefined, onEnd: () => void): vo
     if (readAppState((state) => selectIsZeroUnwritten(state, now.getTime()))) return;
     taken.current = asked;
     // The next tap on such a button is another answer, also when it says the same.
-    router.setParams({ asked: undefined });
+    router.setParams({ asked: undefined, end: undefined });
     const about = readAskedAbout(asked);
     if (about === null) return;
     if (readAppState((state) => selectIsStillAsked(state, about, now.toISOString()))) onEnd();

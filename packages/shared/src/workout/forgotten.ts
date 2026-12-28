@@ -2,8 +2,15 @@ import { z } from 'zod';
 
 import { timestampSchema, uuidSchema } from '../model/row-fields';
 import type { RunningWorkout, WorkoutSet } from '../model/workout';
-import { ACTIVITY, activityOf, afterChain, untilStoppedOf, type WhatRuns } from './activity';
-import { lastDoneAt, withChangedSets } from './card-sets';
+import {
+  ACTIVITY,
+  activityOf,
+  afterChain,
+  recordedIfLeft,
+  untilStoppedOf,
+  type WhatRuns,
+} from './activity';
+import { hasDoneSet, lastDoneAt, withChangedSets } from './card-sets';
 import type { RunningTimer } from './timer-chain';
 
 // The question of a forgotten workout (requirements 5.8), told ahead: the app may be closed when it comes. When it
@@ -21,6 +28,19 @@ export type SetsSaid =
   | { readonly kind: typeof SETS_SAID.Runs | typeof SETS_SAID.Done; readonly at: string }
   | { readonly kind: typeof SETS_SAID.None };
 
+/** How the question offers to end the workout, beside «Продолжить». */
+export const FORGOTTEN_END = { Finish: 'finish', Cancel: 'cancel' } as const;
+export type ForgottenEnd = (typeof FORGOTTEN_END)[keyof typeof FORGOTTEN_END];
+
+/**
+ * Whether there is something to finish in a workout the user had left: a done set, or one that nobody stopped and that
+ * is recorded then (requirements 5.8). Otherwise it can only be cancelled.
+ */
+export const canFinishLeft = (
+  runs: WhatRuns,
+  sets: readonly Pick<WorkoutSet, 'doneAt'>[],
+): boolean => hasDoneSet(sets) || recordedIfLeft(runs) !== null;
+
 export type Forgotten = {
   readonly asksAt: string;
   readonly pausesAt: string;
@@ -29,6 +49,7 @@ export type Forgotten = {
   /** What the question is about: something done later is an answer to it (isStillAsked). */
   readonly lastActionAt: string;
   readonly sets: SetsSaid;
+  readonly end: ForgottenEnd;
 };
 
 const setsSaid = (runs: WhatRuns, sets: readonly WorkoutSet[]): SetsSaid => {
@@ -53,12 +74,14 @@ export const forgottenOf = (
       : afterChain(lastActionAt, running.timer, running, running.rules);
   const { asksAt, pausesAt, standsAt } = activityOf(over, over.runs, over.lastActionAt);
   if (asksAt === null || pausesAt === null) return null;
+  const setsThen = withChangedSets(sets, over.sets);
   return {
     asksAt,
     pausesAt,
     standsAt,
     lastActionAt: over.lastActionAt,
-    sets: setsSaid(over.runs, withChangedSets(sets, over.sets)),
+    sets: setsSaid(over.runs, setsThen),
+    end: canFinishLeft(over.runs, setsThen) ? FORGOTTEN_END.Finish : FORGOTTEN_END.Cancel,
   };
 };
 

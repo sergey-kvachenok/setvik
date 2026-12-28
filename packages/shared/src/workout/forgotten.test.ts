@@ -38,6 +38,7 @@ describe('what the question says', () => {
       standsAt: at('19:50:00'),
       lastActionAt: at('19:50:00'),
       sets: { kind: 'done', at: LAST },
+      end: 'finish',
     });
   });
 
@@ -49,6 +50,7 @@ describe('what the question says', () => {
       standsAt: LAST,
       lastActionAt: LAST,
       sets: { kind: 'none' },
+      end: 'cancel',
     });
   });
 
@@ -62,6 +64,7 @@ describe('what the question says', () => {
       pausesAt: at('20:37:00'),
       standsAt: at('20:02:00'),
       sets: { kind: 'runs', at: LAST },
+      end: 'finish',
     });
   });
 
@@ -75,6 +78,7 @@ describe('what the question says', () => {
       standsAt: at('19:43:40'),
       lastActionAt: at('19:43:40'),
       sets: { kind: 'done', at: at('19:43:40') },
+      end: 'finish',
     });
   });
 });

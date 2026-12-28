@@ -13,6 +13,7 @@ import {
   type Block,
   blocksOf,
   blockWith,
+  canFinishLeft,
   cardOfTimer,
   doneCount,
   type Forgotten,
@@ -182,9 +183,9 @@ export const selectIsStillAsked = (state: AppState, about: AskedAbout, at: strin
 export const selectTimeIfLeft = (state: AppState): number | null =>
   recordedIfLeft(readWhatRuns(state))?.timeSec ?? null;
 
-/** Whether a workout the user had left can be finished: that set is enough (requirements 5.8). */
+/** Whether there is something to finish in a workout the user had left; otherwise it can be cancelled. */
 export const selectCanFinishLeft = (state: AppState): boolean =>
-  selectCanFinish(state) || selectTimeIfLeft(state) !== null;
+  canFinishLeft(readWhatRuns(state), allSets(state));
 
 /** When something is to be written of the timer by itself; null: only a gesture ends it. */
 export const selectZeroAt = (state: AppState): string | null => {

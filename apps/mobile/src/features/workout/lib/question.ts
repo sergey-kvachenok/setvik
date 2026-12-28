@@ -1,6 +1,6 @@
 import { formatMessage, isPausedMessage, MESSAGE_KEY, stillOnMessage } from '@tally/shared/i18n';
 import { APP_ROUTES, TAB } from '@tally/shared/model';
-import { SETS_SAID, writeAskedAbout } from '@tally/shared/workout';
+import { FORGOTTEN_END, writeAskedAbout } from '@tally/shared/workout';
 import { createURL } from 'expo-linking';
 
 import { timeOfDay } from '@/lib/i18n/time-of-day';
@@ -14,17 +14,20 @@ import { workoutUrl } from './workout-url';
 /** The name of the headless task that «Продолжить» of the notification runs. */
 export const ANSWER_TASK = 'workout-question-answer';
 
+const END_LABEL = {
+  [FORGOTTEN_END.Finish]: MESSAGE_KEY.Finish,
+  [FORGOTTEN_END.Cancel]: MESSAGE_KEY.WorkoutCancel,
+} as const;
+
 /** The question the phone is told of the running workout (requirements 5.8), and the pause in its stead; null: none. */
 export const readQuestion = (state: AppState): WorkoutQuestion | null => {
   const forgotten = readForgotten(state);
   if (state.runningWorkout === null || forgotten === null) return null;
-  const { asksAt, pausesAt, standsAt, lastActionAt, sets } = forgotten;
+  const { asksAt, pausesAt, standsAt, lastActionAt, sets, end } = forgotten;
   const locale = localeOf(state);
   const timeOf = (at: string) => timeOfDay(locale, at);
   const say = (message: Parameters<typeof formatMessage>[1]) => formatMessage(locale, message);
   const about = writeAskedAbout({ workoutId: state.runningWorkout.id, lastActionAt });
-  // Without a done set there is nothing to finish, but for one that runs and is recorded then.
-  const end = sets.kind === SETS_SAID.None ? MESSAGE_KEY.WorkoutCancel : MESSAGE_KEY.Finish;
   return {
     notices: [
       { at: Date.parse(asksAt), text: say(stillOnMessage(sets, timeOf)), url: workoutUrl() },
@@ -38,7 +41,7 @@ export const readQuestion = (state: AppState): WorkoutQuestion | null => {
     continueLabel: say({ key: MESSAGE_KEY.Continue }),
     task: ANSWER_TASK,
     about,
-    endLabel: say({ key: end }),
-    endUrl: createURL(APP_ROUTES.endForgotten(about)),
+    endLabel: say({ key: END_LABEL[end] }),
+    endUrl: createURL(APP_ROUTES.endForgotten({ asked: about, end })),
   };
 };

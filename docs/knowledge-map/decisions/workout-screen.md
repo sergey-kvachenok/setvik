@@ -289,10 +289,13 @@ The question of requirements 5.8 and the pause in its stead are one Android noti
   the screens follow when the app is open. What «По таймеру» did without the app is written first. The task is
   registered in the entry of the bundle (`apps/mobile/index.ts`), since without a screen the layout of the app is never
   loaded. When the database does not open, the notification stays, to be tapped again.
-- **«Завершить» is a link** to «Сегодня» with what was asked (`APP_ROUTES.endForgotten`), and the system asks to unlock.
+- **The other button is a link** to «Сегодня» with what was asked and which end was offered (`APP_ROUTES.endForgotten`), and
+  the system asks to unlock. One predicate says ahead which end that is, and at the tap whether there is something to finish
+  (`canFinishLeft`, `packages/shared/src/workout/forgotten.ts`).
   The screen waits for the rows and for the 0s that passed, takes the answer once (`useAnsweredEnd`,
-  `apps/mobile/src/features/workout/hooks/use-answered-end.ts`), and opens the sheet, or cancels at once a workout with
-  nothing to record.
+  `apps/mobile/src/features/workout/hooks/use-answered-end.ts`). «Отменить тренировку»
+  cancels at once; «Завершить» opens the sheet and never cancels: a set that was counted ahead may not be done after all,
+  when its signal never came, and then only «Сегодня» opens.
 - **A link of a notification is followed once, by a killed app too** (`LinksPackage.kt`, `modules/native-shared`). Without
   it the tap was lost, or an earlier answer was given again, when Android made the activity of a killed app anew: Expo
   drops a link that comes before the app is loaded, and Android keeps the one the activity was first opened by.
