@@ -5,7 +5,7 @@ import { readAppState, useAppStore } from '@/lib/store/use-app-store';
 
 import { useAnsweredEnd } from '../hooks/use-answered-end';
 import { useWorkoutEnd } from '../hooks/use-workout-end';
-import { selectCanFinish, selectTimeIfLeft } from '../lib/read-workout';
+import { selectCanFinishLeft, selectTimeIfLeft } from '../lib/read-workout';
 import { FinishSheet } from './finish-sheet';
 
 type Props = {
@@ -24,11 +24,7 @@ export const AnsweredEnd = ({ asked }: Props) => {
   const leftSec = useAppStore(selectTimeIfLeft);
   const [isAsking, setAsking] = useState(false);
   useAnsweredEnd(asked, () => {
-    // The set that still runs is recorded too, and is enough.
-    const canFinish = readAppState(
-      (state) => selectCanFinish(state) || selectTimeIfLeft(state) !== null,
-    );
-    if (canFinish) setAsking(true);
+    if (readAppState(selectCanFinishLeft)) setAsking(true);
     else cancel();
   });
   if (!isAsking) return null;

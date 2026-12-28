@@ -9,7 +9,7 @@ import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useWorkoutEnd } from '../hooks/use-workout-end';
-import { selectCanFinish, selectTimeIfLeft } from '../lib/read-workout';
+import { selectCanFinish, selectCanFinishLeft, selectTimeIfLeft } from '../lib/read-workout';
 import { FinishButton } from './finish-button';
 import { FinishSheet } from './finish-sheet';
 
@@ -24,9 +24,9 @@ export const WorkoutEnd = ({ workoutId, isPaused = false }: Props) => {
   const t = useMessages();
   const { end } = useTheme().theme.layout.workout;
   const { stopChain, finish, cancel } = useWorkoutEnd(workoutId);
-  // Of a paused workout the set that still runs is recorded too (requirements 5.8), and is enough.
+  // Of a paused workout the set that still runs is recorded too (requirements 5.8).
   const leftSec = useAppStore((state) => (isPaused ? selectTimeIfLeft(state) : null));
-  const canFinish = useAppStore(selectCanFinish) || leftSec !== null;
+  const canFinish = useAppStore(isPaused ? selectCanFinishLeft : selectCanFinish);
   const oneAtATime = useContext(OneAtATimeContext);
   const [isAsking, setAsking] = useState(false);
   return (
