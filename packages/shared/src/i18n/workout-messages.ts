@@ -5,6 +5,7 @@ import {
   type NumbersFrom,
   SET_TIME_MIN_SEC,
 } from '../model/exercise-constants';
+import { SETS_SAID, type SetsSaid } from '../workout/forgotten';
 import { daysBetween } from '../workout/local-day';
 import { dayMessage } from './day-messages';
 import type { MessageRef } from './format';
@@ -232,3 +233,25 @@ export const pausedSinceMessage = ({ time, day, today }: WallTime): MessageRef =
         params: { day: dayMessage(day, today), time },
       };
 };
+
+const SETS_TEXT: Readonly<Record<SetsSaid['kind'], MessageKey>> = {
+  [SETS_SAID.Runs]: MESSAGE_KEY.WorkoutSetRunsSince,
+  [SETS_SAID.Done]: MESSAGE_KEY.WorkoutLastSetAt,
+  [SETS_SAID.None]: MESSAGE_KEY.WorkoutNoSetsYet,
+};
+
+/**
+ * «Тренировка ещё идёт? Последний подход — 19:42» (requirements 5.8): `timeOf` writes a stored time as the clock of
+ * the phone shows it.
+ */
+export const stillOnMessage = (sets: SetsSaid, timeOf: (at: string) => string): MessageRef => {
+  const key = SETS_TEXT[sets.kind];
+  const said = sets.kind === SETS_SAID.None ? { key } : { key, params: { time: timeOf(sets.at) } };
+  return { key: MESSAGE_KEY.WorkoutStillOn, params: { sets: said } };
+};
+
+/** «Тренировка на паузе с 19:42»: told ahead, so it names no day. */
+export const isPausedMessage = (time: string): MessageRef => ({
+  key: MESSAGE_KEY.WorkoutIsPaused,
+  params: { since: { key: MESSAGE_KEY.WorkoutPausedSince, params: { time } } },
+});

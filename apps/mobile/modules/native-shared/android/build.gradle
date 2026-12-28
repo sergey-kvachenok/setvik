@@ -1,0 +1,21 @@
+// What the native modules of this app share; JavaScript sees nothing of it.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.tally'
+version = '1'
+
+android {
+  namespace "app.tally.nativeshared"
+  defaultConfig {
+    consumerProguardFiles "consumer-rules.pro"
+  }
+}
+
+dependencies {
+  // The other modules get it from here.
+  api "androidx.core:core-ktx:1.17.0"
+  implementation 'com.facebook.react:react-android'
+}

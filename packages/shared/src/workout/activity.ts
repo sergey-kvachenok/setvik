@@ -100,20 +100,20 @@ export const activityOf = ({ lastActionAt }: LastAction, runs: WhatRuns, at: str
 };
 
 /**
- * What the last action and what runs will be once all that goes on by itself is over, when nobody does anything:
- * with these activityOf says the moments of a workout whose timer goes on by itself.
+ * What the last action, what runs and the sets of the card will be once all that goes on by itself is over, when
+ * nobody does anything: with the first two activityOf says the moments of a workout whose timer goes on by itself.
  */
 export const afterChain = (
   lastActionAt: string,
   timer: CurrentTimer | null,
   of: TimedCard,
   rules: RestRules,
-): LastAction & { readonly runs: WhatRuns } => {
+): LastAction & { readonly runs: WhatRuns } & Pick<TimedCard, 'sets'> => {
   const next = timer && stepOfChain(timer, of, rules);
   if (next === null) {
     // A rest that leads to nothing is an ordinary one.
     const last = isRestTimer(timer) ? { ...timer, goesOn: false } : timer;
-    return { lastActionAt, runs: whatRunsOf(last, of) };
+    return { lastActionAt, runs: whatRunsOf(last, of), sets: of.sets };
   }
   return afterChain(laterOf(lastActionAt, next.at), next.timer, { ...of, sets: next.sets }, rules);
 };

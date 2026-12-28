@@ -97,7 +97,7 @@ describe('the end of a workout in the store', () => {
           undo = undoOf(h.run(COMMAND_KIND.CancelWorkout, { id: running.id }).inverse);
           seen.cancelled += 1;
         } else {
-          const payload = { id: running.id, finishedAt: testIsoAt(step) };
+          const payload = { id: running.id, finishedAt: testIsoAt(step), isLeft: false };
           undo = undoOf(h.run(COMMAND_KIND.FinishWorkout, payload).inverse);
           seen.finished += 1;
           expect(finished()).toMatchObject({ over: { length: history.over.length + 1 } });
@@ -147,7 +147,7 @@ describe('the end of a workout in the store', () => {
     });
     const before = projectionOf(h.store.getState());
     db.reset();
-    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(9) };
+    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(9), isLeft: false };
     const { inverse } = h.run(COMMAND_KIND.FinishWorkout, finish);
     expect(db.statements()).toBeLessThanOrEqual(cards === 1 ? 14 : 20);
     expect(notified).toBe(1);
@@ -180,7 +180,7 @@ describe('the end of a workout in the store', () => {
       h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + set), doneAt: TEST_NOW });
     }
     expect(counts()).toEqual([2, 0, 0]);
-    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(9) };
+    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(9), isLeft: false };
     const { inverse } = h.run(COMMAND_KIND.FinishWorkout, finish);
     expect(counts()).toEqual([3, 1, 0]);
     if (inverse === null) throw new Error('no «Отменить»');
@@ -197,7 +197,7 @@ describe('the end of a workout in the store', () => {
     expect(before?.sets).toHaveLength(3);
     h.add(FIRST_CARD, SQUAT.slug, 1);
     h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + 1), doneAt: TEST_NOW });
-    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(9) };
+    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(9), isLeft: false };
     const { inverse } = h.run(COMMAND_KIND.FinishWorkout, finish);
     expect(last()?.sets).toHaveLength(1);
     if (inverse === null) throw new Error('no «Отменить»');
@@ -215,7 +215,11 @@ describe('the end of a workout in the store', () => {
     h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + 1), doneAt: TEST_NOW });
     expect(() =>
       h.gesture(() => {
-        h.run(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(9) });
+        h.run(COMMAND_KIND.FinishWorkout, {
+          id: TEST_ID.Workout,
+          finishedAt: testIsoAt(9),
+          isLeft: false,
+        });
         expect(last()).toMatchObject({ localDay: TEST_DAY });
         throw new Error('bug in the gesture');
       }),
@@ -256,7 +260,10 @@ describe('the end of a workout in the store', () => {
     if (undo === null) throw new Error('no «Отменить»');
     tryAll(undo, [...inserts, 'RELEASE']);
     h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + 11), doneAt: TEST_NOW });
-    const finish = { kind: COMMAND_KIND.FinishWorkout, payload: { id, finishedAt: testIsoAt(9) } };
+    const finish = {
+      kind: COMMAND_KIND.FinishWorkout,
+      payload: { id, finishedAt: testIsoAt(9), isLeft: false },
+    };
     const writesOfFinish = [...deletes, ...inserts.slice(1), 'RELEASE'];
     const before = h.store.getState();
     const reopen = tryAll(finish, writesOfFinish);
@@ -275,7 +282,11 @@ describe('the end of a workout in the store', () => {
     h.add(FIRST_CARD, SQUAT.slug, 1);
     h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + 1), doneAt: TEST_NOW });
     expect(h.reported).toEqual([]);
-    h.run(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: testIsoAt(-60) });
+    h.run(COMMAND_KIND.FinishWorkout, {
+      id: TEST_ID.Workout,
+      finishedAt: testIsoAt(-60),
+      isLeft: false,
+    });
     expect(h.reported).toEqual(['settled']);
     expect(createSqliteReadModel(h.db).getWorkout(TEST_ID.Workout)).toMatchObject({
       state: 'finished',
@@ -291,7 +302,7 @@ describe('the end of a workout in the store', () => {
     h.reported.push = () => {
       throw new Error('no log');
     };
-    const payload = { id: TEST_ID.Workout, finishedAt: testIsoAt(-60) };
+    const payload = { id: TEST_ID.Workout, finishedAt: testIsoAt(-60), isLeft: false };
     const answer = h.dispatch({ kind: COMMAND_KIND.FinishWorkout, payload });
     expect(answer.ok).toBe(true);
     expect(createSqliteReadModel(h.db).getWorkout(TEST_ID.Workout)?.state).toBe('finished');

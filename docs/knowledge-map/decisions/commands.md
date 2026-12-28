@@ -88,8 +88,10 @@ adds its rules here.
   once an own exercise of its cards was deleted. An end before the start is not written (`data-model.md`, "What a workout
   is stands apart from its times"): the applier says so with its changes (`APPLY_PROBLEM`), and the dispatch
   reports it.
-  A paused workout ends where its time stands, and the set nobody stopped in it is recorded with its planned
-  time by those same rows; cancelled in a pause it comes back paused (requirements 5.8).
+  A workout the user had left ends where its time stands, and the set nobody stopped in it is recorded with its
+  planned time by those same rows (requirements 5.8). A paused one was left; of one that is only asked about the
+  command says so (`isLeft`), since «Завершить» under the exercises ends it now. Cancelled in a pause it comes back
+  paused.
 - **The last action is written in one place** (`withLastAction`,
   `packages/shared/src/commands/apply/last-action.ts`; requirements 5.8), after the applier of every command:
   one that changed a row of the running workout is an action, whatever its kind. So a new command is one
@@ -107,6 +109,10 @@ adds its rules here.
     that is asked about it ends the rest the user left in, and one that waits to be recorded: both rows go, so the
     next set records none, as after no rest. While a set runs the rows stay, for they are that set's. Of a workout
     that is neither paused nor asked about it changes nothing.
+  - Any other command that changes the workout while the question stands is that answer too, so the same rows go before
+    it (`appliedWithout`, `rest-left.ts` beside the appliers): «Готово» then records no rest. «+15 с» and
+    «Начать подход» of that very rest are no more than the answer. A gesture in an exercise of another block is refused by
+    the lock of that rest, as while it runs, and so is no answer: the user goes back to the rest or taps «Продолжить».
   - An «Отменить» is an action too, so it brings back every row but this one time. That of a finish is none: the
     workout is back as if it had never ended (requirements 5.5), so the question and the pause come when they
     would have come.

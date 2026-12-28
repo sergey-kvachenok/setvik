@@ -1,6 +1,5 @@
 import type { SetsProgress } from '@tally/shared/i18n';
 import {
-  type CurrentTimer,
   isRestTimer,
   isSetTimer,
   type RestTimer,
@@ -9,27 +8,31 @@ import {
   type WorkoutSet,
 } from '@tally/shared/model';
 import {
+  type AskedAbout,
   begunCard,
   type Block,
   blocksOf,
   blockWith,
+  canFinishLeft,
   cardOfTimer,
   doneCount,
+  type Forgotten,
+  forgottenOf,
   hasDoneSet,
   hasOtherToDo,
   isCardLocked,
   isDone,
+  isStillAsked,
   nextZeroAt,
   recordedIfLeft,
   openingCard,
   openingSet,
-  type RestRules,
   restBeganAt,
   roundsLeft,
   runningSetIdOf,
+  type RunningTimer,
   setLedTo,
   supersetWith,
-  type TimedCard,
   type TimedRun,
   timedRunOf,
   type TimerPlan,
@@ -145,11 +148,6 @@ export const readRunningSet = (state: AppState): RunningSet | null => {
   return run && { card, set, run };
 };
 
-type RunningTimer = TimedCard & {
-  readonly timer: CurrentTimer;
-  readonly rules: RestRules;
-};
-
 /** The timer that runs, of a rest or of a set, with what decides how it goes on; null: none does. */
 export const readRunningTimer = (state: AppState): RunningTimer | null => {
   const { currentTimer: timer, settings } = state;
@@ -171,14 +169,34 @@ export const readRunningTimer = (state: AppState): RunningTimer | null => {
 export const readWhatRuns = (state: AppState): WhatRuns =>
   whatRunsOf(state.currentTimer, readRunningTimer(state) ?? undefined);
 
-/** The time the set that still runs is recorded with when a paused workout is finished; null: none is. */
+/** What the phone is told ahead of the running workout, in case nobody touches it again; null: nothing. */
+export const readForgotten = (state: AppState): Forgotten | null => {
+  const { runningWorkout } = state;
+  return runningWorkout && forgottenOf(runningWorkout, allSets(state), readRunningTimer(state));
+};
+
+/** Whether a button of its question still answers it at `at`. */
+export const selectIsStillAsked = (state: AppState, about: AskedAbout, at: string): boolean =>
+  isStillAsked(about, state.runningWorkout, readWhatRuns(state), at);
+
+/** The time the set that still runs is recorded with when a workout the user had left is finished; null: none is. */
 export const selectTimeIfLeft = (state: AppState): number | null =>
   recordedIfLeft(readWhatRuns(state))?.timeSec ?? null;
+
+/** Whether there is something to finish in a workout the user had left; otherwise it can be cancelled. */
+export const selectCanFinishLeft = (state: AppState): boolean =>
+  canFinishLeft(readWhatRuns(state), allSets(state));
 
 /** When something is to be written of the timer by itself; null: only a gesture ends it. */
 export const selectZeroAt = (state: AppState): string | null => {
   const running = readRunningTimer(state);
   return running && nextZeroAt(running.timer, running);
+};
+
+/** Whether a 0 has come by `now`, in ms, and what follows it is not written yet (useTimerZero). */
+export const selectIsZeroUnwritten = (state: AppState, now: number): boolean => {
+  const zeroAt = selectZeroAt(state);
+  return zeroAt !== null && Date.parse(zeroAt) <= now;
 };
 
 /** Whether the next set begins by itself at the end of the rest that runs. */

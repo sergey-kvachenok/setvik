@@ -128,8 +128,9 @@
   `PREVIEW_EXERCISE`). A command goes through the production command builder and the shared appliers
   into that model and the store (`src/lib/preview/preview-dispatcher.ts`), so a saved form leads
   where it does on the phone, a command with an inverse shows its "Undo" toast, and a reload forgets
-  it all. Production logic never branches on the platform; only `.web.ts` files differ, and the way to the
-  signals, which Android alone has (`src/lib/timer-signal/timer-signal-module.android.ts`). Hermes
+  it all. Production logic never branches on the platform; only `.web.ts` files differ, and what Android alone
+  has, in `.android.ts` files: the ways to the signals and to the question of a forgotten workout (`src/lib/timer-signal`,
+  `src/lib/workout-question`) and the task of its button (`register-answer.android.ts`). Hermes
   bytecode is not built in the screenshot path.
 - **Screenshots** are generated, not kept: `docs/screenshots/` is ignored; the script
   (`scripts/screenshots.mjs`) writes every tab × theme × mode, and the library and the form of an

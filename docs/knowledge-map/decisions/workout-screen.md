@@ -171,7 +171,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   `SignalPlayer.kt` there, after the prototype). They are never left to a notification channel, which the
   system mutes ("What the device showed", below). They ask for no audio focus, so the user's music goes on.
   iOS has none of it yet: there no signal comes, the example of the settings included, and nothing else
-  changes. How the forgotten-workout question of 5.8 is delivered is settled in step 8b.
+  changes.
 - **The lock-screen card** (requirements 5.7) is the Android persistent notification first; the iOS
   Live Activity comes with iOS, after it is checked on a device. Its buttons and the notification's
   buttons call the same commands as the screen (CLAUDE.md, "Invariants"). The notification libraries
@@ -183,8 +183,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   (requirements 5.8); nothing finishes a workout automatically.
   - **Nothing runs to pause it and nothing is written.** One function answers from the last action, what runs and
     the clock (`activityOf`, `packages/shared/src/workout/activity.ts`): whether the workout goes on, is asked
-    about or is paused, when each comes, and where the time stands. The screens, the commands and, from step 8b,
-    the notification ask it, so a killed app and one in front agree.
+    about or is paused, when each comes, and where the time stands. The screens, the commands and the notification
+    ("How a forgotten workout is asked about", below) ask it, so a killed app and one in front agree.
   - A rest counts as activity to its end by the plan, and a set in «До остановки» to the end of its planned time;
     the time stands at the last action in the first case and at that end in the second. What ends by itself is
     never paused: once its 0 is written, that 0 is the last action. `afterChain` (the same file) says ahead where
@@ -223,13 +223,13 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   activity, `mediaPlayback` is for media the user plays, `systemExempted` needs the exact alarms.
   Google Play reviews this type: the reason is in the manifest of the module, and the Play Console asks for a
   description and a video before the first release there.
-- **The service keeps the list in a file of its own** (`TimerStore.kt`) and is `START_STICKY`: Android
+- **The service keeps the list in a file of its own** (`TimerStore.kt`, over `KeptFile` of `modules/native-shared`) and is `START_STICKY`: Android
   starts it again about a second after it killed the process, and it goes on from the file. Android
   also offers to hand back what a service was started with, and then waits twice as long as the oldest
   of those starts is old (`ActiveServices.scheduleServiceRestartLocked` in its source; measured below):
-  the app killed at 1:40 of a rest of 3:00 would be back at 5:00. A file that is cut or of another
-  build is reported and thrown away, and no signal comes of it. The file and the next one are not the
-  user's data and not in a backup. What the user stops in the system's list of active apps stays
+  the app killed at 1:40 of a rest of 3:00 would be back at 5:00. A file that is cut, or whose classes are not those
+  of the build that reads it (`KeptFile.kt`), is reported and thrown away, and no signal comes of it. The file and the
+  next one are not the user's data and not in a backup. What the user stops in the system's list of active apps stays
   stopped, with its signals, until the app is opened.
 - **It remembers the last moment it signalled**, but for the short ones: the time that signal was told for, not
   the one it came at, so the app compares it with the times of its rows exactly. A signal that did not begin to
@@ -239,11 +239,13 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   is played. The app never has a signal played that passed before the phone was told of the timer:
   after a start of the app, or an «Отменить» that brings it back. «−15 с» that ends a rest signals at
   once, as in the prototype.
-- **One place tells the native code of the timer** (`useTimerSignals`,
+- **One place tells the native code of a timer that runs** (`useTimerSignals`,
   `apps/mobile/src/features/workout/hooks/use-timer-signals.ts`), whichever screen is open. It follows the
   store, which has only what was written, so a gesture that rolled back changes no signal. Until the rows
   are read, and while a 0 waits to be written, it says nothing, so a start of the app puts no old list over
-  the one that plays. A failure of the native code fails no gesture; it is reported.
+  the one that plays. That none runs is said by one function (`stopWithoutTimer`, beside it), which «Продолжить» of the
+  notification calls too: it ends a rest with no screen that would say so. A failure of the native code fails no gesture;
+  it is reported.
 - **The app and the service meet at each 0.** The app may write it and tell the next list before the
   service has played its signal. So the new list still has the signal that has just come
   (`signalsToTell`, `apps/mobile/src/features/workout/lib/signals-to-tell.ts`), the service leaves out
@@ -253,7 +255,69 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   says, with the time, and «Отдых окончен» after the end of a rest. It has no buttons and no sound, a
   tap opens the workout, and it goes with the timer. It is a makeshift that Android's service needs:
   neither the requirements nor the prototype have it, and the card of step 18 takes its place.
-- **The notifications are asked for once, as the first timer begins.** Refused, only the line is missing.
+- **The notifications are asked for once, as the first timer begins**, or with the rest timer off at the first
+  «Готово», since the question of a forgotten workout needs them too. Refused, the line is missing and that
+  question does not come; the card «На паузе» of «Сегодня» is then all there is.
+
+## How a forgotten workout is asked about
+
+The question of requirements 5.8 and the pause in its stead are one Android notification of the app's own native code
+(`apps/mobile/modules/workout-question`). iOS has none of it yet.
+
+- **The phone is told ahead, and the app need not run when the moment comes.** After every change of what is stored
+  one place (`tellQuestion`, `apps/mobile/src/features/workout/hooks/tell-question.ts`) says what becomes of the workout
+  if nobody touches it again: two moments with a text and a link each, and the two buttons. The moments are those of
+  `activityOf` at the end of all that goes on by itself (`forgottenOf`, `packages/shared/src/workout/forgotten.ts`); the
+  native code knows no workout, no set and no rule. A gesture does not wait for it: the phone is told a second later,
+  once for several gestures, and at once when the app goes to the background.
+- **The alarm is inexact and allowed in idle** (`setAndAllowWhileIdle`). No permission is asked for, and nothing runs in
+  the 30 minutes. Android holds such an alarm back by up to three quarters of the time that was left when it was set,
+  and in idle by all of that (measured below): asked for once, the question could come after 52 minutes, when the pause
+  has taken its place. So the phone is woken a few times on the way, each time at the latest at the moment itself
+  (`wakeAtNext`, `WorkoutQuestions.kt`), and the last step is short. This was proven on Android 16 only. In deep idle
+  Android also limits how often such an alarm comes: on Android 8–11 to about one in 9 minutes, so there the question may
+  be lost and only the pause come. Late is harmless otherwise: the pause is counted from the rows, never from the
+  notification. When both moments have passed, only the pause is shown.
+- **What was told is in a file**, as the timer's is, together with the moment of the notice shown last. From it the
+  alarm is set again, without the app, after a restart of the phone, an update of the app and a change of the clock
+  or of the zone (`QuestionReceiver.kt`). After a restart that begins with a lock, Android tells the app only once the
+  phone is unlocked. After a force stop in the settings of the phone nothing comes until the app is opened. The next
+  build reads the file of the one before it: the classes in it keep their names and numbers (`KeptFile.kt`).
+- **It rings once.** Its channel is its own, of the default importance. The pause that takes the place of a question
+  which was shown comes without a sound, and so does one that the app itself shows when it is opened. A notification
+  the user swiped away does not come back by itself, though the pause still comes after the question. After a restart of
+  the phone or an update of the app it does, without a sound: Android has taken all of them away by then, and does not say
+  which the user had.
+- **It names what it is about**: the workout and the last action (`AskedAbout`, the same shared file). A button answers
+  only while that workout runs, nothing was done in it since, and it is asked about or paused (`isStillAsked`).
+  Otherwise it changes nothing, and the notification goes, or says what is so now.
+- **«Продолжить» runs without a screen**: a headless task (`answerQuestion`,
+  `apps/mobile/src/features/workout/hooks/answer-question.ts`) over the runtime that the screens use too, so the store and
+  the screens follow when the app is open. What «По таймеру» did without the app is written first. The task is
+  registered in the entry of the bundle (`apps/mobile/index.ts`), since without a screen the layout of the app is never
+  loaded. When the database does not open, the notification stays, to be tapped again.
+- **The other button is a link** to «Сегодня» with what was asked and which end was offered (`APP_ROUTES.endForgotten`), and
+  the system asks to unlock. One predicate says ahead which end that is, and at the tap whether there is something to finish
+  (`canFinishLeft`, `packages/shared/src/workout/forgotten.ts`).
+  The screen waits for the rows and for the 0s that passed, takes the answer once (`useAnsweredEnd`,
+  `apps/mobile/src/features/workout/hooks/use-answered-end.ts`). «Отменить тренировку»
+  cancels at once; «Завершить» opens the sheet and never cancels: a set that was counted ahead may not be done after all,
+  when its signal never came, and then only «Сегодня» opens.
+- **A link of a notification is followed once, by a killed app too** (`LinksPackage.kt`, `modules/native-shared`). Without
+  it the tap was lost, or an earlier answer was given again, when Android made the activity of a killed app anew: Expo
+  drops a link that comes before the app is loaded, and Android keeps the one the activity was first opened by, for the
+  list of the recent apps too. The old one is dropped from Android 10 on; before that it may be followed again.
+- **«Отменить» of a finish, or of a cancel in a pause**, gives the workout back with its last action, so the phone is told
+  of the same question again. That of a cancel made while the question stood is an action as any other
+  (`applyRestoreWorkout`): the question comes 30 minutes after it.
+- **The lock screen shows it whole**, for «Продолжить» to be there: it says a time and no more. Once it names the
+  workout (step 10), that is to be weighed again.
+- **Its texts are made when it is told.** The clock and the zone they were made for stay in them until the app is
+  opened again, and the pause names no day.
+- **A failure of the native code** goes the way of the signals' (`SignalFailures`, `modules/native-shared`): to the app
+  while it runs, and to the phone's log always. `modules/native-shared` has all that the two modules share: that, the
+  kept file, the list of the notifications with their channels (`NotificationPlace.kt`), the sign and the opening of a
+  link.
 
 ## What the device showed
 
@@ -314,3 +378,31 @@ each signal once. The chain is 3 × 0:20 with a rest of 0:15, 15 signals, at 2, 
 | The sheet of the finish opened over a set                               | The set was recorded under it, an ordinary rest followed and signalled its end, and no set began                                 |
 | Font at 200%, Russian                                                   | The bar and the switch wrap; taps 9 px from the border between the two options choose each its own                               |
 | A file of the service cut in half (a build made for it), process killed | No crash and no signal; reported                                                                                                 |
+
+Step 8b, 28 Dec 2026: release builds on the same emulator, notifications in English and, once, in Russian. "Late" is from the moment told to
+the app noticing it. But for the real wait the clock was set to about a minute before the moment, so what an alarm
+is late by was measured on its last step only.
+
+| Question                                                                                  | What was seen                                                                                                                                                                                                               |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A real wait: killed, screen off, on battery, in forced deep idle from the 3rd minute      | The question 0.4 s late, the pause in its stead 0.1 s late                                                                                                                                                                  |
+| Question, screen on: in front, in the background, killed                                  | 7.5–8.1 s late                                                                                                                                                                                                              |
+| Question, killed, screen off, locked                                                      | 2.5 s late                                                                                                                                                                                                                  |
+| Pause: in front; in the background                                                        | 15.5 s; 7.8 s late                                                                                                                                                                                                          |
+| The alarm once and not in steps, forced deep idle, killed, screen off                     | Held to the end of its window: 44 s late of 60 s, and the pause 192 s late of 4 min 16 s. Not in idle, the pause came 84 s late of about 4 min. For 30 minutes `dumpsys alarm` showed a window of 22.5 min. Hence the steps |
+| Phone restarted before the question, not opened; killed again                             | The alarm was set again at the start; the question 29 s late                                                                                                                                                                |
+| Phone restarted between the two                                                           | The question stood again, without a sound; the next alarm was set                                                                                                                                                           |
+| Phone off over the pause                                                                  | The pause alone, as soon as the phone had started                                                                                                                                                                           |
+| App updated, not opened                                                                   | The notification stood again                                                                                                                                                                                                |
+| Clock set 36 min ahead, then back, killed                                                 | The pause at once; then no notification, and the alarm set again                                                                                                                                                            |
+| Zone changed, killed                                                                      | The alarm set again for the same moment                                                                                                                                                                                     |
+| Stopped by `am force-stop`, past the moment                                               | Nothing until the app was opened; then without a sound                                                                                                                                                                      |
+| «Продолжить»: in front, in the background, killed; locked, but not in front               | One answer each time, also of two taps; killed and locked, about 0.7 s after the start of the process, and the phone stayed locked                                                                                          |
+| «Завершить»: in front, in the background, killed; locked, but not in front                | «Сегодня» with the sheet, after the PIN where it was locked                                                                                                                                                                 |
+| «Завершить», killed, twice; then opened by the launcher and from the recent apps          | The sheet each time; no sheet when opened otherwise                                                                                                                                                                         |
+| «Завершить» in the sheet, then «Отменить»                                                 | No notification after the first; the same question again after the second                                                                                                                                                   |
+| «Отменить тренировку», killed                                                             | Cancelled at once, with its message                                                                                                                                                                                         |
+| Tap on the text, the workout in front                                                     | The workout; the notification stayed                                                                                                                                                                                        |
+| Notifications refused, then allowed                                                       | Nothing came and nothing was reported; after they were allowed, shown when the app was opened                                                                                                                               |
+| A set in «До остановки» of 0:20, begun 30 minutes before, then «Завершить» and «Отменить» | The question names its start; the sheet, that it will be recorded as 0:20; after «Отменить» it runs again and the question stands                                                                                           |
+| The collapsed line, Russian, and English with 12 hours                                    | The time is cut; opened, the text is whole                                                                                                                                                                                  |

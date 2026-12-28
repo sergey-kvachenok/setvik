@@ -152,7 +152,7 @@ describe('the phone is told of the rest', () => {
     expect(toldBy(settings({ restTimerEnabled: false }))).toEqual(['stop']);
     toldBy(settings({ restTimerEnabled: true }));
     expect(toldBy(complete(setId(1, 0), 200))).toEqual([ends(290)]);
-    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(210) };
+    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(210), isLeft: false };
     expect(toldBy({ kind: COMMAND_KIND.FinishWorkout, payload: finish })).toEqual(['stop']);
   });
 
@@ -350,6 +350,18 @@ describe('the notifications', () => {
     });
     expect(told()).toEqual([ends(90), ends(90), 'stop']);
     toldBy(move(15));
+    expect(phone.askForNotificationsOnce).toHaveBeenCalledTimes(1);
+  });
+
+  it('are asked for at the first «Готово» with the rest timer off, for the question of a forgotten workout', () => {
+    app.seed({ [TABLE_NAME.UserSettings]: [makeSettings({ restTimerEnabled: false })] });
+    launch();
+    toldBy({ kind: COMMAND_KIND.EditWorkoutSet, payload: { id: FIRST, reps: 9 } });
+    expect(phone.askForNotificationsOnce).not.toHaveBeenCalled();
+    toldBy(complete(FIRST, 0));
+    expect(app.rows(TABLE_NAME.CurrentTimer)).toEqual([]);
+    expect(phone.askForNotificationsOnce).toHaveBeenCalledTimes(1);
+    toldBy(complete(SECOND, 60));
     expect(phone.askForNotificationsOnce).toHaveBeenCalledTimes(1);
   });
 });

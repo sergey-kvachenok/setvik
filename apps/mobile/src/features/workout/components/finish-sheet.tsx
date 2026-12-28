@@ -5,8 +5,9 @@ import {
   MESSAGE_KEY,
 } from '@tally/shared/i18n';
 import { WORKOUT_TEST_ID } from '@tally/shared/model';
+import { useContext } from 'react';
 
-import { ConfirmSheet, ICON } from '@/components/ui';
+import { ConfirmSheet, ICON, OneAtATimeContext } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { formatMinutesSeconds } from '@/lib/number-entry/minutes-seconds';
@@ -21,10 +22,14 @@ type Props = {
   readonly onFinish: () => void;
 };
 
-/** What will happen to the workout, as it is now: a set may end by its timer under the sheet (requirements 5.5). */
+/**
+ * What will happen to the workout, as it is now: a set may end by its timer under the sheet (requirements 5.5). Its
+ * «Завершить» may come under the finger that opened it: a second fast tap answers nothing.
+ */
 export const FinishSheet = ({ leftSec, onCancel, onFinish }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
+  const oneAtATime = useContext(OneAtATimeContext);
   const done = useAppStore((state) => readWorkoutProgress(state).done) + (leftSec === null ? 0 : 1);
   const count = useAppStore((state) => readWorkoutProgress(state).count);
   const left = finishLeftMessage({ done, count });
@@ -46,8 +51,15 @@ export const FinishSheet = ({ leftSec, onCancel, onFinish }: Props) => {
         { icon: ICON.History, text: t(MESSAGE_KEY.WorkoutFinishHistory) },
       ]}
       cancelLabel={t(MESSAGE_KEY.Cancel)}
-      onCancel={onCancel}
-      action={{ label: t(MESSAGE_KEY.Finish), onPress: onFinish }}
+      onCancel={() => {
+        oneAtATime(onCancel);
+      }}
+      action={{
+        label: t(MESSAGE_KEY.Finish),
+        onPress: () => {
+          oneAtATime(onFinish);
+        },
+      }}
     />
   );
 };

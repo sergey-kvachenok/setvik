@@ -64,6 +64,9 @@ export type RestRules = {
   readonly hasOtherToDo: () => boolean;
 };
 
+/** A timer that runs, of a rest or of a set, with what decides how it goes on. */
+export type RunningTimer = TimedCard & { readonly timer: CurrentTimer; readonly rules: RestRules };
+
 /** Whether another exercise than the card has a set to do; `sets`: those of the whole workout. */
 export const hasOtherToDo = (sets: readonly WorkoutSet[], cardId: string): boolean =>
   hasSetToDo(sets.filter(({ workoutExerciseId }) => workoutExerciseId !== cardId));

@@ -12,11 +12,18 @@ import { useTheme } from '@/lib/theme/use-theme';
 import { goToWorkout } from '../hooks/go-to-workout';
 import { usePausedSince } from '../hooks/use-paused-since';
 import { useRunningWorkout } from '../hooks/use-running-workout';
+import { AnsweredEnd } from './answered-end';
 import { PausedCard } from './paused-card';
 import { RunningCard } from './running-card';
 
+type Props = {
+  /** What the notification asked about, and the end it offered, when that opened the screen (requirements 5.8). */
+  readonly asked?: string | undefined;
+  readonly end?: string | undefined;
+};
+
 /** «Сегодня» without a program (requirements 5.1): the running workout, which may be paused, or a way to begin an empty one. */
-export const TodayScreen = () => {
+export const TodayScreen = ({ asked, end }: Props) => {
   const t = useMessages();
   const { content, today } = useTheme().theme.layout;
   const workout = useRunningWorkout();
@@ -54,6 +61,7 @@ export const TodayScreen = () => {
             )}
           </View>
         </ScrollView>
+        <AnsweredEnd asked={asked} end={end} />
       </OneAtATimeContext>
     </Screen>
   );

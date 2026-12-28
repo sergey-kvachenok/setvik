@@ -12,6 +12,7 @@ import {
 import { distanceIn, weightIn } from '../exercise/set-editor';
 import type { SetNumbers, SetValues } from '../model/exercise';
 import type { CardSettings, SetDone, WorkoutSet } from '../model/workout';
+import { laterOf } from './stored-times';
 
 // The sets of a card (requirements 5.2). The numbers of a set are in the units of its card.
 
@@ -85,6 +86,15 @@ export const doneCount = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): number =
 /** Whether a workout with the sets of all its cards can be finished; until then it can be cancelled. */
 export const hasDoneSet = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean =>
   sets.some(isDone);
+
+/** When the last of them was done; null: none is. */
+export const lastDoneAt = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): string | null =>
+  sets
+    .flatMap(({ doneAt }) => doneAt ?? [])
+    .reduce<string | null>(
+      (last, doneAt) => (last === null ? doneAt : laterOf(last, doneAt)),
+      null,
+    );
 
 /** Whether one of the sets is still to be done. */
 export const hasSetToDo = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean =>

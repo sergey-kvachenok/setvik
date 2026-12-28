@@ -55,7 +55,10 @@ const complete = (app: StartedApp, id: string) =>
 const beginSet = (app: StartedApp, setId: string) =>
   app.run({ kind: COMMAND_KIND.EndRest, payload: ({ now }) => ({ setId, endedAt: now }) });
 const finish = (app: StartedApp, id: string = TEST_ID.Workout) =>
-  app.run({ kind: COMMAND_KIND.FinishWorkout, payload: ({ now }) => ({ id, finishedAt: now }) });
+  app.run({
+    kind: COMMAND_KIND.FinishWorkout,
+    payload: ({ now }) => ({ id, finishedAt: now, isLeft: false }),
+  });
 const cancel = (app: StartedApp) =>
   app.run({ kind: COMMAND_KIND.CancelWorkout, payload: { id: TEST_ID.Workout } });
 

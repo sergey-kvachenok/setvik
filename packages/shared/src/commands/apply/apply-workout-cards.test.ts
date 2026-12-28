@@ -243,6 +243,7 @@ describe('«Убрать из тренировки»', () => {
       makeCommand(COMMAND_KIND.FinishWorkout, {
         id: TEST_ID.Workout,
         finishedAt: testIsoAt(100),
+        isLeft: false,
       }),
     );
     expect(over.execute(undo)).toEqual(refused('workout_finished'));

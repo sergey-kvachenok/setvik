@@ -1,0 +1,16 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.tally'
+version = '1'
+
+android {
+  namespace "app.tally.workoutquestion"
+}
+
+dependencies {
+  implementation project(':native-shared')
+  implementation 'com.facebook.react:react-android'
+}

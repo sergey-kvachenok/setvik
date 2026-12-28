@@ -1,0 +1,47 @@
+import { formatMessage, isPausedMessage, MESSAGE_KEY, stillOnMessage } from '@tally/shared/i18n';
+import { APP_ROUTES, TAB } from '@tally/shared/model';
+import { FORGOTTEN_END, writeAskedAbout } from '@tally/shared/workout';
+import { createURL } from 'expo-linking';
+
+import { timeOfDay } from '@/lib/i18n/time-of-day';
+import { localeOf } from '@/lib/i18n/use-messages';
+import type { AppState } from '@/lib/store/app-state';
+import type { WorkoutQuestion } from '@/lib/workout-question/workout-question';
+
+import { readForgotten } from './read-workout';
+import { workoutUrl } from './workout-url';
+
+/** The name of the headless task that «Продолжить» of the notification runs. */
+export const ANSWER_TASK = 'workout-question-answer';
+
+const END_LABEL = {
+  [FORGOTTEN_END.Finish]: MESSAGE_KEY.Finish,
+  [FORGOTTEN_END.Cancel]: MESSAGE_KEY.WorkoutCancel,
+} as const;
+
+/** The question the phone is told of the running workout (requirements 5.8), and the pause in its stead; null: none. */
+export const readQuestion = (state: AppState): WorkoutQuestion | null => {
+  const forgotten = readForgotten(state);
+  if (state.runningWorkout === null || forgotten === null) return null;
+  const { asksAt, pausesAt, standsAt, lastActionAt, sets, end } = forgotten;
+  const locale = localeOf(state);
+  const timeOf = (at: string) => timeOfDay(locale, at);
+  const say = (message: Parameters<typeof formatMessage>[1]) => formatMessage(locale, message);
+  const about = writeAskedAbout({ workoutId: state.runningWorkout.id, lastActionAt });
+  return {
+    notices: [
+      { at: Date.parse(asksAt), text: say(stillOnMessage(sets, timeOf)), url: workoutUrl() },
+      {
+        at: Date.parse(pausesAt),
+        text: say(isPausedMessage(timeOf(standsAt))),
+        url: createURL(APP_ROUTES.tab(TAB.Today)),
+      },
+    ],
+    channelName: say({ key: MESSAGE_KEY.ForgottenChannel }),
+    continueLabel: say({ key: MESSAGE_KEY.Continue }),
+    task: ANSWER_TASK,
+    about,
+    endLabel: say({ key: END_LABEL[end] }),
+    endUrl: createURL(APP_ROUTES.endForgotten({ asked: about, end })),
+  };
+};

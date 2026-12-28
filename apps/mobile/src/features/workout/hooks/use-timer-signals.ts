@@ -1,7 +1,5 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { APP_ROUTES } from '@tally/shared/model';
 import type { TimerPlan } from '@tally/shared/workout';
-import { createURL } from 'expo-linking';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { ERROR_KIND } from '@/lib/errors/constants';
@@ -16,13 +14,16 @@ import { timerSignal } from '@/lib/timer-signal/timer-signal-module';
 
 import {
   readTimerPlan,
+  selectCanFinish,
   selectCountOfTimed,
   selectIsTimedInSuperset,
+  selectIsZeroUnwritten,
   selectTimedId,
-  selectZeroAt,
 } from '../lib/read-workout';
 import { endToTell, signalsToTell, type ToldTimer } from '../lib/signals-to-tell';
 import { timerLines } from '../lib/timer-lines';
+import { workoutUrl } from '../lib/workout-url';
+import { stopWithoutTimer } from './stop-without-timer';
 import { useCardName } from './use-card';
 
 /** What failed in the native code by itself, for as long as the app runs. */
@@ -35,11 +36,14 @@ const useSignalFailures = (): void => {
   }, []);
 };
 
-/** Asks for the notifications as the first timer begins; true from when they are allowed. */
-const useNotificationsAsked = (setId: string | undefined): boolean => {
+/**
+ * Asks for the notifications as the first timer begins, and without one at the first «Готово», for the question of a
+ * forgotten workout; true from when they are allowed. `isNeeded`: one may come from now on.
+ */
+const useNotificationsAsked = (isNeeded: boolean): boolean => {
   const [isAllowed, setAllowed] = useState(false);
   useEffect(() => {
-    if (timerSignal === null || setId === undefined) return;
+    if (timerSignal === null || !isNeeded) return;
     timerSignal.askForNotificationsOnce().then(
       (allowed) => {
         if (allowed) setAllowed(true);
@@ -48,7 +52,7 @@ const useNotificationsAsked = (setId: string | undefined): boolean => {
         reportError(ERROR_KIND.Signal, 'the notifications were not asked for', error);
       },
     );
-  }, [setId]);
+  }, [isNeeded]);
   return isAllowed;
 };
 
@@ -73,16 +77,8 @@ const useWords = () => {
   );
 };
 
-const workoutUrl = (): string => createURL(APP_ROUTES.workout());
-
-/** A 0 has come, and what follows it is not written yet (useTimerZero): that is told next. */
-const isZeroUnwritten = (now: number): boolean => {
-  const zeroAt = readAppState(selectZeroAt);
-  return zeroAt !== null && Date.parse(zeroAt) <= now;
-};
-
 /**
- * The one place that tells the phone's own code of the timer (decisions/workout-screen.md, "How the signals of
+ * The one place that tells the phone's own code of a timer that runs (decisions/workout-screen.md, "How the signals of
  * a timer are played"). It follows what the store has, which is what was written: a gesture that rolled back
  * changes nothing here. Until the store is read it says nothing, so a start stops no signal that waits.
  */
@@ -93,18 +89,24 @@ export const useTimerSignals = (): void => {
   const timer = useAppStore(({ currentTimer }) => currentTimer);
   const plan = useTimerPlan();
   // A line that was refused until now is shown once it is told of again.
-  const isAllowed = useNotificationsAsked(timer?.setId);
+  const isAnyDone = useAppStore(selectCanFinish);
+  const isAllowed = useNotificationsAsked(timer !== null || isAnyDone);
   const told = useRef<ToldTimer | null>(null);
   useLayoutEffect(() => {
     const now = systemClock().getTime();
-    if (timerSignal === null || !isRead || isZeroUnwritten(now)) return;
+    if (
+      timerSignal === null ||
+      !isRead ||
+      readAppState((state) => selectIsZeroUnwritten(state, now))
+    )
+      return;
     const before = told.current;
     const { texts, ...rest } = words;
     try {
       if (timer === null || plan === null) {
         told.current = null;
         const end = endToTell(before, now);
-        if (end === null) timerSignal.stop();
+        if (end === null) stopWithoutTimer();
         else timerSignal.follow({ signals: [end], lines: [], ...rest, url: workoutUrl() });
         return;
       }

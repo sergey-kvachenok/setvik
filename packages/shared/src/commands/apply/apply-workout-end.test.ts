@@ -35,7 +35,7 @@ const SQUAT_CARD = namedExerciseOf(SQUAT.slug, false);
 
 /** Twenty minutes after the last action: the workout is not paused. */
 const finish = (finishedAt = testIsoAt(1_200)) =>
-  makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt });
+  makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt, isLeft: false });
 const cancel = makeCommand(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout });
 
 const cardId = (place: number): string => testUuid(210 + place);

@@ -27,10 +27,11 @@ export const useWorkoutEnd = (workoutId: string) => {
     };
     if (gesture(input, { onUndone })) forgetWorkoutUi();
   };
-  const finish = () => {
+  /** `isLeft`: the user had left it, so it ended before (requirements 5.8). */
+  const finish = ({ isLeft }: { readonly isLeft: boolean }) => {
     end({
       kind: COMMAND_KIND.FinishWorkout,
-      payload: ({ now }) => ({ id: workoutId, finishedAt: now }),
+      payload: ({ now }) => ({ id: workoutId, finishedAt: now, isLeft }),
     });
   };
   const cancel = () => {

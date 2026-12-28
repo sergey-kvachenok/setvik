@@ -91,9 +91,9 @@ quarter too: `pnpm deps:check` reads the `package.json` files and the vulnerabil
 neither sees it. The version is the one that Expo brings, which its own `build.gradle` names; it moves with the
 SDK of Expo and not by its latest release. What the packages of npm bring for Gradle comes with their rows.
 
-| Dependency               | Why                                                                                                  | License    | Version                                                       | Latest release      | Checked    |
-| ------------------------ | ---------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------- | ------------------- | ---------- |
-| `androidx.core:core-ktx` | `timer-signal`: one call for every supported version of Android for the notification and the service | Apache-2.0 | that of `node_modules/expo-modules-core/android/build.gradle` | 1.20.0 (2026-12-16) | 2026-12-27 |
+| Dependency               | Why                                                                                                                                                                | License    | Version                                                       | Latest release      | Checked    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------- | ------------------- | ---------- |
+| `androidx.core:core-ktx` | `native-shared`, for all the native modules: one call for every supported version of Android for the notifications and the service, and the links an activity gets | Apache-2.0 | that of `node_modules/expo-modules-core/android/build.gradle` | 1.20.0 (2026-12-16) | 2026-12-27 |
 
 ## Vendored assets (not npm dependencies)
 

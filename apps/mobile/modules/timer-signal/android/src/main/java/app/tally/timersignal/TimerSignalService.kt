@@ -14,6 +14,9 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import app.tally.nativeshared.LOG_TAG
+import app.tally.nativeshared.NotificationPlace
+import app.tally.nativeshared.SignalFailures
 
 /** A signal that comes later than this says nothing any more, so it does not come. */
 private const val LATE_MS = 10_000L
@@ -72,7 +75,7 @@ internal class TimerSignalService : Service() {
   /** After it killed the process Android starts the service again, and says nothing of what it did. */
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = synchronized(Companion) {
     lastStart = startId
-    val next = told ?: store.read()
+    val next = told ?: store.timer.read()
     if (next == null) {
       stopSelf(startId)
       return START_NOT_STICKY
@@ -138,9 +141,9 @@ internal class TimerSignalService : Service() {
     val notification = timerNotification(this, timer, line)
     withoutLosingSignal {
       if (isLast) {
-        notifications(this).notify(TIMER_NOTIFICATION_ID, notification)
+        notifications(this).notify(NotificationPlace.Timer.id, notification)
       } else {
-        ServiceCompat.startForeground(this, TIMER_NOTIFICATION_ID, notification, FOREGROUND_TYPE)
+        ServiceCompat.startForeground(this, NotificationPlace.Timer.id, notification, FOREGROUND_TYPE)
       }
     }
   }
@@ -166,7 +169,7 @@ internal class TimerSignalService : Service() {
 
   private fun leave() {
     val isShown = timer?.lineAt(now())?.text != null
-    store.clear()
+    store.timer.clear()
     awake.release()
     val keep = if (isShown) ServiceCompat.STOP_FOREGROUND_DETACH else ServiceCompat.STOP_FOREGROUND_REMOVE
     ServiceCompat.stopForeground(this, keep)
@@ -178,7 +181,7 @@ internal class TimerSignalService : Service() {
     /** The timer that was told last; null: none runs, or Android started a killed process again. */
     private var told: FollowedTimer? = null
 
-    private fun cancelLine(context: Context) = notifications(context).cancel(TIMER_NOTIFICATION_ID)
+    private fun cancelLine(context: Context) = notifications(context).cancel(NotificationPlace.Timer.id)
 
     @Synchronized
     fun follow(context: Context, timer: FollowedTimer) {
@@ -188,11 +191,11 @@ internal class TimerSignalService : Service() {
       // The clock was set back: that moment is still to come.
       if (store.heardUntil > now) store.heardUntil = 0
       try {
-        store.save(timer)
+        store.timer.save(timer)
       } catch (error: Exception) {
         // The signals come all the same, for as long as the process lives; the timer that was left before is
         // not to be played in the place of this one.
-        store.clear()
+        store.timer.clear()
         SignalFailures.tell("the timer is not kept for a killed process", error)
       }
       told = timer
@@ -202,7 +205,7 @@ internal class TimerSignalService : Service() {
     @Synchronized
     fun stop(context: Context) {
       told = null
-      TimerStore(context).clear()
+      TimerStore(context).timer.clear()
       context.stopService(Intent(context, TimerSignalService::class.java))
       cancelLine(context)
       Log.i(LOG_TAG, "no timer")
@@ -215,7 +218,7 @@ internal class TimerSignalService : Service() {
       val store = TimerStore(context)
       return when {
         store.heardUntil in at..now -> true
-        now - at <= LATE_MS && store.hasTimer -> null
+        now - at <= LATE_MS && store.timer.isThere -> null
         else -> false
       }
     }
