@@ -111,7 +111,8 @@ adds its rules here.
     that is neither paused nor asked about it changes nothing.
   - Any other command that changes the workout while the question stands is that answer too, so the same rows go before
     it (`appliedWithout`, `rest-left.ts` beside the appliers): «Готово» then records no rest. «+15 с» and
-    «Начать подход» of that very rest are no more than the answer.
+    «Начать подход» of that very rest are no more than the answer. A gesture in an exercise of another block is refused by
+    the lock of that rest, as while it runs, and so is no answer: the user goes back to the rest or taps «Продолжить».
   - An «Отменить» is an action too, so it brings back every row but this one time. That of a finish is none: the
     workout is back as if it had never ended (requirements 5.5), so the question and the pause come when they
     would have come.

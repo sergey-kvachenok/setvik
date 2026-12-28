@@ -19,7 +19,8 @@ private const val FILE = "workout-question"
 /**
  * An inexact alarm comes up to three quarters of its time late, and does when nothing else wakes the phone: 30
  * minutes would be 52, and the question would be gone, with the pause in its stead. So the phone is woken on the
- * way, each time at the latest at the moment it waits for.
+ * way, each time at the latest at the moment it waits for. Seen on Android 16. In deep idle Android limits how often such
+ * an alarm comes; on Android 8–11, about one in 9 minutes, the question may still be lost, and the pause comes alone.
  */
 private const val HELD_BACK = 1.75
 

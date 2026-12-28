@@ -227,9 +227,9 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   starts it again about a second after it killed the process, and it goes on from the file. Android
   also offers to hand back what a service was started with, and then waits twice as long as the oldest
   of those starts is old (`ActiveServices.scheduleServiceRestartLocked` in its source; measured below):
-  the app killed at 1:40 of a rest of 3:00 would be back at 5:00. A file that is cut or of another
-  build is reported and thrown away, and no signal comes of it. The file and the next one are not the
-  user's data and not in a backup. What the user stops in the system's list of active apps stays
+  the app killed at 1:40 of a rest of 3:00 would be back at 5:00. A file that is cut, or whose classes are not those
+  of the build that reads it (`KeptFile.kt`), is reported and thrown away, and no signal comes of it. The file and the
+  next one are not the user's data and not in a backup. What the user stops in the system's list of active apps stays
   stopped, with its signals, until the app is opened.
 - **It remembers the last moment it signalled**, but for the short ones: the time that signal was told for, not
   the one it came at, so the app compares it with the times of its rows exactly. A signal that did not begin to
@@ -274,15 +274,20 @@ The question of requirements 5.8 and the pause in its stead are one Android noti
   the 30 minutes. Android holds such an alarm back by up to three quarters of the time that was left when it was set,
   and in idle by all of that (measured below): asked for once, the question could come after 52 minutes, when the pause
   has taken its place. So the phone is woken a few times on the way, each time at the latest at the moment itself
-  (`wakeAtNext`, `WorkoutQuestions.kt`), and the last step is short. Late is harmless otherwise: the pause is counted
-  from the rows, never from the notification. When both moments have passed, only the pause is shown.
+  (`wakeAtNext`, `WorkoutQuestions.kt`), and the last step is short. This was proven on Android 16 only. In deep idle
+  Android also limits how often such an alarm comes: on Android 8–11 to about one in 9 minutes, so there the question may
+  be lost and only the pause come. Late is harmless otherwise: the pause is counted from the rows, never from the
+  notification. When both moments have passed, only the pause is shown.
 - **What was told is in a file**, as the timer's is, together with the moment of the notice shown last. From it the
   alarm is set again, without the app, after a restart of the phone, an update of the app and a change of the clock
   or of the zone (`QuestionReceiver.kt`). After a restart that begins with a lock, Android tells the app only once the
-  phone is unlocked. What the user stops in the system's list of active apps stays silent until the app is opened.
+  phone is unlocked. After a force stop in the settings of the phone nothing comes until the app is opened. The next
+  build reads the file of the one before it: the classes in it keep their names and numbers (`KeptFile.kt`).
 - **It rings once.** Its channel is its own, of the default importance. The pause that takes the place of a question
   which was shown comes without a sound, and so does one that the app itself shows when it is opened. A notification
-  the user swiped away does not come back, except that the pause still comes after the question.
+  the user swiped away does not come back by itself, though the pause still comes after the question. After a restart of
+  the phone or an update of the app it does, without a sound: Android has taken all of them away by then, and does not say
+  which the user had.
 - **It names what it is about**: the workout and the last action (`AskedAbout`, the same shared file). A button answers
   only while that workout runs, nothing was done in it since, and it is asked about or paused (`isStillAsked`).
   Otherwise it changes nothing, and the notification goes, or says what is so now.
@@ -300,16 +305,19 @@ The question of requirements 5.8 and the pause in its stead are one Android noti
   when its signal never came, and then only «Сегодня» opens.
 - **A link of a notification is followed once, by a killed app too** (`LinksPackage.kt`, `modules/native-shared`). Without
   it the tap was lost, or an earlier answer was given again, when Android made the activity of a killed app anew: Expo
-  drops a link that comes before the app is loaded, and Android keeps the one the activity was first opened by.
-- **«Отменить» of a finish or a cancel** gives the workout back with its last action, so the phone is told of the same
-  question again, and a button that was left from before answers it.
+  drops a link that comes before the app is loaded, and Android keeps the one the activity was first opened by, for the
+  list of the recent apps too. The old one is dropped from Android 10 on; before that it may be followed again.
+- **«Отменить» of a finish, or of a cancel in a pause**, gives the workout back with its last action, so the phone is told
+  of the same question again. That of a cancel made while the question stood is an action as any other
+  (`applyRestoreWorkout`): the question comes 30 minutes after it.
 - **The lock screen shows it whole**, for «Продолжить» to be there: it says a time and no more. Once it names the
   workout (step 10), that is to be weighed again.
 - **Its texts are made when it is told.** The clock and the zone they were made for stay in them until the app is
   opened again, and the pause names no day.
 - **A failure of the native code** goes the way of the signals' (`SignalFailures`, `modules/native-shared`): to the app
   while it runs, and to the phone's log always. `modules/native-shared` has all that the two modules share: that, the
-  kept file, the sign and the opening of a link.
+  kept file, the list of the notifications with their channels (`NotificationPlace.kt`), the sign and the opening of a
+  link.
 
 ## What the device showed
 
