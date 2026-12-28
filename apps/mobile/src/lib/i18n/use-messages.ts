@@ -2,6 +2,7 @@ import { type MessageKey, MESSAGES } from '@tally/shared/i18n';
 import { FALLBACK_LOCALE, type Locale, LOCALES } from '@tally/shared/model';
 import { getLocales } from 'expo-localization';
 
+import type { AppState } from '../store/app-state';
 import { selectLocale } from '../store/selectors';
 import { useAppStore } from '../store/use-app-store';
 
@@ -31,8 +32,11 @@ export const refreshLocale = (): boolean => {
   return changed;
 };
 
-/** The language of the interface; a change of the settings re-renders its readers. */
-export const useLocale = (): Locale => useAppStore(selectLocale) ?? current;
+/** The language of the interface, for what is told without a screen. */
+export const localeOf = (state: AppState): Locale => selectLocale(state) ?? current;
+
+/** The same; a change of the settings re-renders its readers. */
+export const useLocale = (): Locale => useAppStore(localeOf);
 
 type Translate = (key: MessageKey) => string;
 

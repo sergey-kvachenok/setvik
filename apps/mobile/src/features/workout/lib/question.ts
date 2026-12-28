@@ -4,9 +4,8 @@ import { SETS_SAID, writeAskedAbout } from '@tally/shared/workout';
 import { createURL } from 'expo-linking';
 
 import { timeOfDay } from '@/lib/i18n/time-of-day';
-import { detectLocale } from '@/lib/i18n/use-messages';
+import { localeOf } from '@/lib/i18n/use-messages';
 import type { AppState } from '@/lib/store/app-state';
-import { selectLocale } from '@/lib/store/selectors';
 import type { WorkoutQuestion } from '@/lib/workout-question/workout-question';
 
 import { readForgotten } from './read-workout';
@@ -20,7 +19,7 @@ export const readQuestion = (state: AppState): WorkoutQuestion | null => {
   const forgotten = readForgotten(state);
   if (state.runningWorkout === null || forgotten === null) return null;
   const { asksAt, pausesAt, standsAt, lastActionAt, sets } = forgotten;
-  const locale = selectLocale(state) ?? detectLocale();
+  const locale = localeOf(state);
   const timeOf = (at: string) => timeOfDay(locale, at);
   const say = (message: Parameters<typeof formatMessage>[1]) => formatMessage(locale, message);
   const about = writeAskedAbout({ workoutId: state.runningWorkout.id, lastActionAt });
