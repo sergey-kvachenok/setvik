@@ -31,7 +31,7 @@ export const useAnsweredEnd = (asked: string | undefined, onEnd: () => void): vo
     if (readAppState((state) => selectIsZeroUnwritten(state, now.getTime()))) return;
     taken.current = asked;
     // The next tap on such a button is another answer, also when it says the same. Not by `router`: that one drops it
-    // while the navigators are mounted, as in the first commit of an app whose rows a task has read already.
+    // until the navigators are mounted, as in the first commit of an app whose rows a task has read already.
     navigation.setParams({ asked: undefined, end: undefined });
     const about = readAskedAbout(asked);
     if (about === null) return;
