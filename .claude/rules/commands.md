@@ -3,7 +3,7 @@ paths:
   - 'packages/shared/src/commands/**'
   - 'apps/mobile/src/features/**'
   - 'apps/mobile/src/lib/voice/**'
-  - 'apps/mobile/src/lib/notifications/**'
+  - 'apps/mobile/src/lib/workout-question/**'
 ---
 
 # Commands — one vocabulary for UI, notification and voice

@@ -266,10 +266,11 @@ The question of requirements 5.8 and the pause in its stead are one Android noti
 
 - **The phone is told ahead, and the app need not run when the moment comes.** After every change of what is stored
   one place (`tellQuestion`, `apps/mobile/src/features/workout/hooks/tell-question.ts`) says what becomes of the workout
-  if nobody touches it again: two moments with a text and a link each, and the two buttons. The moments are those of
-  `activityOf` at the end of all that goes on by itself (`forgottenOf`, `packages/shared/src/workout/forgotten.ts`); the
-  native code knows no workout, no set and no rule. A gesture does not wait for it: the phone is told a second later,
-  once for several gestures, and at once when the app goes to the background.
+  if nobody touches it again: two moments, each with a title, the line under it (the pause has none) and a link, and the
+  two buttons. The moments are those of `activityOf` at the end of all that goes on by itself (`forgottenOf`,
+  `packages/shared/src/workout/forgotten.ts`); the native code knows no workout, no set and no rule. A
+  gesture does not wait for it: the phone is told a second later, once for several gestures, and at once when the app
+  goes to the background.
 - **The alarm is inexact and allowed in idle** (`setAndAllowWhileIdle`). No permission is asked for, and nothing runs in
   the 30 minutes. Android holds such an alarm back by up to three quarters of the time that was left when it was set,
   and in idle by all of that (measured below): asked for once, the question could come after 52 minutes, when the pause
@@ -405,9 +406,10 @@ is late by was measured on its last step only.
 | Tap on the text, the workout in front                                                     | The workout; the notification stayed                                                                                                                                                                                        |
 | Notifications refused, then allowed                                                       | Nothing came and nothing was reported; after they were allowed, shown when the app was opened                                                                                                                               |
 | A set in «До остановки» of 0:20, begun 30 minutes before, then «Завершить» and «Отменить» | The question names its start; the sheet, that it will be recorded as 0:20; after «Отменить» it runs again and the question stands                                                                                           |
-| The collapsed line, Russian, and English with 12 hours                                    | The time is cut; opened, the text is whole                                                                                                                                                                                  |
+| The question in two lines, and the pause, collapsed                                       | The time is whole: of both in Russian and in English with 12 hours, of the pause in Polish too. Opened, the pause has it at a 200% font too                                                                                 |
 | `92ea267`, a real wait: killed, phone restarted, app never opened, screen off             | The question 0.04 s late, the pause 0.01 s late; then the card «На паузе» with the right time                                                                                                                               |
 | `92ea267`: installed over a build whose question was shown (`install -r`)                 | The question came back without a sound. The first update from a build before `7e12869` lost the one that waited, until the app was opened                                                                                   |
+| The two lines installed over `92ea267`, whose question of one line was shown              | It came back as it was, on one line; the two lines stood once the app was opened                                                                                                                                            |
 | `92ea267`: «Продолжить», «Завершить», «Отменить тренировку», killed                       | The workout went on; the sheet; cancelled at once                                                                                                                                                                           |
 | `92ea267`: «Завершить», «Отмена», Back, then opened from the recent apps                  | No second sheet                                                                                                                                                                                                             |
 | «Продолжить», killed; at the next question «Завершить», «Отмена», «Завершить»             | The EAS build of `a8097bb`: the second «Завершить» opened nothing. `14eae9f`: the sheet each time                                                                                                                           |

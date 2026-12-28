@@ -241,13 +241,12 @@ const SETS_TEXT: Readonly<Record<SetsSaid['kind'], MessageKey>> = {
 };
 
 /**
- * «Тренировка ещё идёт? Последний подход — 19:42» (requirements 5.8): `timeOf` writes a stored time as the clock of
- * the phone shows it.
+ * What stands under «Тренировка ещё идёт?» (requirements 5.8): «Последний подход — 19:42». `timeOf` writes a stored
+ * time as the clock of the phone shows it.
  */
-export const stillOnMessage = (sets: SetsSaid, timeOf: (at: string) => string): MessageRef => {
+export const setsSaidMessage = (sets: SetsSaid, timeOf: (at: string) => string): MessageRef => {
   const key = SETS_TEXT[sets.kind];
-  const said = sets.kind === SETS_SAID.None ? { key } : { key, params: { time: timeOf(sets.at) } };
-  return { key: MESSAGE_KEY.WorkoutStillOn, params: { sets: said } };
+  return sets.kind === SETS_SAID.None ? { key } : { key, params: { time: timeOf(sets.at) } };
 };
 
 /** «Тренировка на паузе с 19:42»: told ahead, so it names no day. */

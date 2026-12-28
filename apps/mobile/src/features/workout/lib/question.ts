@@ -1,4 +1,4 @@
-import { formatMessage, isPausedMessage, MESSAGE_KEY, stillOnMessage } from '@tally/shared/i18n';
+import { formatMessage, isPausedMessage, MESSAGE_KEY, setsSaidMessage } from '@tally/shared/i18n';
 import { APP_ROUTES, TAB } from '@tally/shared/model';
 import { FORGOTTEN_END, writeAskedAbout } from '@tally/shared/workout';
 import { createURL } from 'expo-linking';
@@ -30,10 +30,16 @@ export const readQuestion = (state: AppState): WorkoutQuestion | null => {
   const about = writeAskedAbout({ workoutId: state.runningWorkout.id, lastActionAt });
   return {
     notices: [
-      { at: Date.parse(asksAt), text: say(stillOnMessage(sets, timeOf)), url: workoutUrl() },
+      {
+        at: Date.parse(asksAt),
+        title: say({ key: MESSAGE_KEY.WorkoutStillOn }),
+        text: say(setsSaidMessage(sets, timeOf)),
+        url: workoutUrl(),
+      },
       {
         at: Date.parse(pausesAt),
-        text: say(isPausedMessage(timeOf(standsAt))),
+        title: say(isPausedMessage(timeOf(standsAt))),
+        text: null,
         url: createURL(APP_ROUTES.tab(TAB.Today)),
       },
     ],

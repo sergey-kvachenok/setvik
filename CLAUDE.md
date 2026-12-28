@@ -164,12 +164,14 @@ Violating one is a correctness bug.
 ```
 packages/shared/src/   model/ commands/ i18n/ testing/
 apps/mobile/
+  index.ts             the entry of the bundle: the screens, and what must run without one
   app/                 expo-router screens only, thin
   src/features/<d>/    components/ hooks/ lib/ constants.ts index.ts
   src/lib/             app-wide non-domain code (store, db, errors, i18n, theme, runtime, …)
   src/components/ui/   design-system components: no domain words
   src/config/env.ts    the runtime reader of EXPO_PUBLIC_*
-  modules/             our own native code (Expo modules, Android and iOS): no workout rules
+  modules/             our own native code (Expo modules, Android and iOS): no workout rules;
+                       what the modules share is native-shared
 ```
 
 - `packages/shared` imports nothing from apps and no framework (react, react-native, expo-*).

@@ -17,6 +17,7 @@ internal fun questionNotification(
   isSilent: Boolean
 ): Notification {
   return NotificationPlace.ForgottenWorkout.builder(context, question.channelName)
+    .setContentTitle(notice.title)
     .setContentText(notice.text)
     .setStyle(NotificationCompat.BigTextStyle().bigText(notice.text))
     .setWhen(notice.at)
