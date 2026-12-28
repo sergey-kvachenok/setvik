@@ -104,7 +104,12 @@ export default tseslint.config(
         },
         { type: 'mobile-lib', pattern: 'apps/mobile/src/lib/**', partialMatch: false },
         { type: 'mobile-config', pattern: 'apps/mobile/src/config/**', partialMatch: false },
-        { type: 'mobile-root', pattern: 'apps/mobile/*.{ts,tsx,js,mjs}', partialMatch: false },
+      ],
+      // An element is a folder, so the files beside them are told by their names: the entry of the bundle, and what
+      // configures the build.
+      'boundaries/files': [
+        { category: 'mobile-entry', pattern: 'apps/mobile/index.ts' },
+        { category: 'mobile-build', pattern: 'apps/mobile/!(index).{ts,tsx,js,mjs}' },
       ],
     },
     rules: {
@@ -178,14 +183,17 @@ export default tseslint.config(
               allow: { to: { element: { type: ['mobile-config', 'shared'] } } },
             },
             {
-              from: { element: { type: 'mobile-root' } },
+              from: { file: { categories: 'mobile-entry' } },
               allow: {
-                to: {
-                  element: {
-                    type: ['mobile-root', 'mobile-config', 'mobile-lib', 'mobile-feature'],
-                  },
-                },
+                to: { element: { type: ['mobile-config', 'mobile-lib', 'mobile-feature'] } },
               },
+            },
+            {
+              from: { file: { categories: 'mobile-build' } },
+              allow: [
+                { to: { file: { categories: 'mobile-build' } } },
+                { to: { element: { type: 'mobile-config' } } },
+              ],
             },
           ],
         },
