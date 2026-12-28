@@ -352,4 +352,16 @@ describe('the notifications', () => {
     toldBy(move(15));
     expect(phone.askForNotificationsOnce).toHaveBeenCalledTimes(1);
   });
+
+  it('are asked for at the first «Готово» with the rest timer off, for the question of a forgotten workout', () => {
+    app.seed({ [TABLE_NAME.UserSettings]: [makeSettings({ restTimerEnabled: false })] });
+    launch();
+    toldBy({ kind: COMMAND_KIND.EditWorkoutSet, payload: { id: FIRST, reps: 9 } });
+    expect(phone.askForNotificationsOnce).not.toHaveBeenCalled();
+    toldBy(complete(FIRST, 0));
+    expect(app.rows(TABLE_NAME.CurrentTimer)).toEqual([]);
+    expect(phone.askForNotificationsOnce).toHaveBeenCalledTimes(1);
+    toldBy(complete(SECOND, 60));
+    expect(phone.askForNotificationsOnce).toHaveBeenCalledTimes(1);
+  });
 });
