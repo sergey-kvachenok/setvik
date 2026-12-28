@@ -57,7 +57,7 @@ Parts not listed (1, 2a, 2b, 12a, 17v) are proved by their own rows.
 | 7b   | 2026-12-27 | pending    | n/a (U)    | pending    | n/a (T)    | n/a (5) | 2026-12-27 | pending    |
 | 7v   | 2026-12-27 | pending    | 2026-12-27 | pending    | 2026-12-27 | n/a (5) | 2026-12-27 | pending    |
 | 8a   | 2026-12-27 | pending    | n/a (U)    | pending    | 2026-12-27 | n/a (5) | 2026-12-27 | pending    |
-| 8b   | n/a (D)    | n/a (D)    | 2026-12-28 | pending    | n/a (T)    | n/a (5) | pending    | pending    |
+| 8b   | n/a (D)    | n/a (D)    | 2026-12-28 | pending    | n/a (T)    | n/a (5) | 2026-12-28 | pending    |
 | 8v   | 2026-12-28 | pending    | 2026-12-28 | pending    | n/a (T)    | n/a (5) | 2026-12-28 | pending    |
 | 9a   | pending    | pending    | pending    | pending    | pending    | n/a (5) | pending    | pending    |
 | 9b   | pending    | pending    | pending    | pending    | pending    | n/a (5) | pending    | pending    |
@@ -164,6 +164,7 @@ Parts not listed (1, 2a, 2b, 12a, 17v) are proved by their own rows.
 | 8b   | The two notifications of requirements 5.8 and their buttons: the texts, the moments, an old button that changes nothing, with the app killed                                                                                                                                                                                                                                                                      | `dev`   | `merge`  | 2026-12-28 |
 | 8b   | One real wait on the phone: the notification and the card of «Сегодня»                                                                                                                                                                                                                                                                                                                                            | `owner` | `live`   | pending    |
 | 8v   | «Отменить» of «Завершить» (requirements 5.5): the workout is as it was before the finish, a paused one paused, and nothing of it is left in the history                                                                                                                                                                                                                                                           | `dev`   | `merge`  | 2026-12-28 |
+| 8v   | The same on the phone (until step 17v the emulator, 28 Dec 2026, build of `2a2b29e`: a superset, an undone exercise, a rest and the moment of the question as before; so with a set that ran by either timer, from the card «На паузе», and with the app stopped after the «Отменить» or under its message; two fast taps were one; refused while another workout ran; «− / +» under the label at a font of 200%) | `owner` | `live`   | pending    |
 
 ## Stage 3 — Program
 
