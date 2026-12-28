@@ -5,7 +5,7 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import androidx.core.app.OnNewIntentProvider
+import com.facebook.react.ReactActivity
 import expo.modules.core.interfaces.ApplicationLifecycleListener
 import expo.modules.core.interfaces.Package
 
@@ -23,15 +23,18 @@ class LinksPackage : Package {
     })
 }
 
-/** Leaves in the intent of an activity the link that JavaScript is to follow, and no other. */
+/** Leaves in the intent of the app's own screen the link that JavaScript is to follow, and no other. */
 private object NewestLink : Application.ActivityLifecycleCallbacks {
   /** Android 10 and later; before it an old link may be followed again. */
   override fun onActivityPreCreated(activity: Activity, savedInstanceState: Bundle?) {
-    if (savedInstanceState != null) activity.intent = Intent(activity.intent).setData(null)
+    if (activity !is ReactActivity) return
+    // Opened from the recent apps after «Back», the activity is new and has what the task was begun with.
+    val isFromRecent = activity.intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+    if (savedInstanceState != null || isFromRecent) activity.intent = Intent(activity.intent).setData(null)
   }
 
   override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-    (activity as? OnNewIntentProvider)?.addOnNewIntentListener { activity.intent = it }
+    if (activity is ReactActivity) activity.addOnNewIntentListener { activity.intent = it }
   }
 
   override fun onActivityStarted(activity: Activity) = Unit
