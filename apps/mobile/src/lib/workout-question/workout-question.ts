@@ -5,8 +5,10 @@
 /** What the notification says from `at` on, in the place of the one before it. */
 export type Notice = {
   readonly at: number;
-  readonly text: string;
-  /** What a tap on the text opens. */
+  readonly title: string;
+  /** The line under it; null: there is none. */
+  readonly text: string | null;
+  /** What a tap on it opens. */
   readonly url: string;
 };
 

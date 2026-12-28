@@ -164,7 +164,7 @@ export const en: Messages = {
   [MESSAGE_KEY.WorkoutPausedSince]: 'since {time}',
   [MESSAGE_KEY.WorkoutPausedSinceYesterday]: 'since yesterday, {time}',
   [MESSAGE_KEY.WorkoutPausedSinceDay]: 'since {day}, {time}',
-  [MESSAGE_KEY.WorkoutStillOn]: 'Is the workout still on? {sets}',
+  [MESSAGE_KEY.WorkoutStillOn]: 'Is the workout still on?',
   [MESSAGE_KEY.WorkoutLastSetAt]: 'Last set at {time}',
   [MESSAGE_KEY.WorkoutSetRunsSince]: 'A set has been running since {time}',
   [MESSAGE_KEY.WorkoutNoSetsYet]: 'No sets yet',

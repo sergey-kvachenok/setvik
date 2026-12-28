@@ -111,7 +111,8 @@ const told = (): WorkoutQuestion => {
   if (last === undefined) throw new Error('nothing was told');
   return last[0];
 };
-const texts = () => told().notices.map(({ text }) => text);
+/** The lines of the question, and of the pause in its stead. */
+const lines = () => told().notices.map(({ title, text }) => [title, text]);
 const moments = () => told().notices.map((notice) => new Date(notice.at).toISOString());
 
 beforeEach(() => {
@@ -151,12 +152,14 @@ describe('what the phone is told', () => {
       notices: [
         {
           at: ms('20:15:00'),
-          text: 'Тренировка ещё идёт? Последний подход — 19:42',
+          title: 'Тренировка ещё идёт?',
+          text: 'Последний подход — 19:42',
           url: 'tally-test://workout',
         },
         {
           at: ms('20:20:00'),
-          text: 'Тренировка на паузе с 19:42',
+          title: 'Тренировка на паузе с 19:42',
+          text: null,
           url: 'tally-test://(tabs)/today',
         },
       ],
@@ -171,15 +174,15 @@ describe('what the phone is told', () => {
   });
 
   it.each([
-    [LOCALE.Ru, 'Тренировка ещё идёт? Подходов пока нет', 'Отменить тренировку'],
-    [LOCALE.En, 'Is the workout still on? No sets yet', 'Cancel workout'],
-    [LOCALE.Pl, 'Trening jeszcze trwa? Nie ma jeszcze żadnej serii', 'Anuluj trening'],
-  ])('without a done set the end is a cancel (%s)', (locale, text, label) => {
+    [LOCALE.Ru, 'Тренировка ещё идёт?', 'Подходов пока нет', 'Отменить тренировку'],
+    [LOCALE.En, 'Is the workout still on?', 'No sets yet', 'Cancel workout'],
+    [LOCALE.Pl, 'Trening jeszcze trwa?', 'Nie ma jeszcze żadnej serii', 'Anuluj trening'],
+  ])('without a done set the end is a cancel (%s)', (locale, title, text, label) => {
     forget(false);
     speak(locale);
     launch();
     expect(moments()).toEqual([at('20:12:00'), at('20:17:00')]);
-    expect(texts()[0]).toBe(text);
+    expect(lines()[0]).toEqual([title, text]);
     expect(told().endLabel).toBe(label);
     expect(told().endUrl).toBe(`tally-test://(tabs)/today?asked=${ABOUT}&end=cancel`);
   });
@@ -192,9 +195,9 @@ describe('what the phone is told', () => {
     });
     launch();
     expect(moments()).toEqual([at('20:32:00'), at('20:37:00')]);
-    expect(texts()).toEqual([
-      'Тренировка ещё идёт? Подход идёт с 19:42',
-      'Тренировка на паузе с 20:02',
+    expect(lines()).toEqual([
+      ['Тренировка ещё идёт?', 'Подход идёт с 19:42'],
+      ['Тренировка на паузе с 20:02', null],
     ]);
     expect(told().endLabel).toBe('Завершить');
   });
@@ -207,7 +210,7 @@ describe('what the phone is told', () => {
     });
     launch();
     expect(moments()).toEqual([at('20:13:45'), at('20:18:45')]);
-    expect(texts()[0]).toBe('Тренировка ещё идёт? Последний подход — 19:43');
+    expect(lines()[0]).toEqual(['Тренировка ещё идёт?', 'Последний подход — 19:43']);
   });
 
   it('anew a second after a gesture, once for several, and at once when the app goes; of a finished one that there is nothing', () => {
@@ -228,7 +231,7 @@ describe('what the phone is told', () => {
     expect(phone.question.follow).not.toHaveBeenCalled();
     pass(1);
     expect(phone.question.follow).toHaveBeenCalledTimes(1);
-    expect(texts()[0]).toBe('Тренировка ещё идёт? Последний подход — 19:43');
+    expect(lines()[0]).toEqual(['Тренировка ещё идёт?', 'Последний подход — 19:43']);
     act(() => {
       app.dispatch(
         {
@@ -261,13 +264,13 @@ describe('what the phone is told', () => {
     forget();
     speak(LOCALE.En);
     launch();
-    expect(texts()[1]).toBe('The workout has been paused since 19:42');
+    expect(lines()[1]).toEqual(['The workout has been paused since 19:42', null]);
     goTo('background');
     phone.zone = 60;
     vi.mocked(getCalendars).mockReturnValue([{ uses24hourClock: false }] as never);
     goTo('active');
     pass(1);
-    expect(texts()[1]).toBe('The workout has been paused since 8:42 PM');
+    expect(lines()[1]).toEqual(['The workout has been paused since 8:42 PM', null]);
   });
 
   it('a phone that could not be told is reported, and nothing else fails', async () => {

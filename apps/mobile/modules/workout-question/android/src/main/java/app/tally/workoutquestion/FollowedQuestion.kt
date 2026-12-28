@@ -14,9 +14,15 @@ internal class FollowedNotice : Record, Serializable {
   @Required
   val at: Long = 0
 
+  /** Null only in a file of a build that told no title: its `text` says it all. JavaScript always tells one. */
   @Field
   @Required
-  val text: String = ""
+  val title: String? = null
+
+  /** Null: there is none. It is told as null and not left out, so a name that differs is still refused. */
+  @Field
+  @Required
+  val text: String? = null
 
   @Field
   @Required

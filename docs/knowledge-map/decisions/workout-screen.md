@@ -266,10 +266,11 @@ The question of requirements 5.8 and the pause in its stead are one Android noti
 
 - **The phone is told ahead, and the app need not run when the moment comes.** After every change of what is stored
   one place (`tellQuestion`, `apps/mobile/src/features/workout/hooks/tell-question.ts`) says what becomes of the workout
-  if nobody touches it again: two moments with a text and a link each, and the two buttons. The moments are those of
-  `activityOf` at the end of all that goes on by itself (`forgottenOf`, `packages/shared/src/workout/forgotten.ts`); the
-  native code knows no workout, no set and no rule. A gesture does not wait for it: the phone is told a second later,
-  once for several gestures, and at once when the app goes to the background.
+  if nobody touches it again: two moments, each with a title, the line under it (the pause has none) and a link, and the
+  two buttons. The moments are those of `activityOf` at the end of all that goes on by itself (`forgottenOf`,
+  `packages/shared/src/workout/forgotten.ts`); the native code knows no workout, no set and no rule. A
+  gesture does not wait for it: the phone is told a second later, once for several gestures, and at once when the app
+  goes to the background.
 - **The alarm is inexact and allowed in idle** (`setAndAllowWhileIdle`). No permission is asked for, and nothing runs in
   the 30 minutes. Android holds such an alarm back by up to three quarters of the time that was left when it was set,
   and in idle by all of that (measured below): asked for once, the question could come after 52 minutes, when the pause

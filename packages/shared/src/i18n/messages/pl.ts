@@ -160,7 +160,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.WorkoutPausedSince]: 'od {time}',
   [MESSAGE_KEY.WorkoutPausedSinceYesterday]: 'od wczoraj, {time}',
   [MESSAGE_KEY.WorkoutPausedSinceDay]: 'od {day}, {time}',
-  [MESSAGE_KEY.WorkoutStillOn]: 'Trening jeszcze trwa? {sets}',
+  [MESSAGE_KEY.WorkoutStillOn]: 'Trening jeszcze trwa?',
   [MESSAGE_KEY.WorkoutLastSetAt]: 'Ostatnia seria — {time}',
   [MESSAGE_KEY.WorkoutSetRunsSince]: 'Seria trwa od {time}',
   [MESSAGE_KEY.WorkoutNoSetsYet]: 'Nie ma jeszcze żadnej serii',
