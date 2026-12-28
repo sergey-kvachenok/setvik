@@ -6,7 +6,7 @@ import android.content.Intent
 import android.net.Uri
 
 /** The sign of the approved logo in one colour: the layer of the app's own launcher icon (app.config.ts). */
-fun signOf(context: Context): Int =
+internal fun signOf(context: Context): Int =
   context.resources.getIdentifier("ic_launcher_monochrome", "mipmap", context.packageName)
 
 /** A tap opens the screen at `url` in this app: "Tally" and "Tally Dev" may both be on the phone. */

@@ -2,18 +2,13 @@ package app.tally.workoutquestion
 
 import android.app.Notification
 import android.content.Context
-import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
+import app.tally.nativeshared.NotificationPlace
 import app.tally.nativeshared.openingScreen
-import app.tally.nativeshared.signOf
-
-private const val CHANNEL_ID = "forgotten-workout"
 
 /**
- * One notice of the question with its two buttons (requirements 5.8). The channel may be heard, and its name
- * follows the language of the app. The lock screen shows it whole, so that «Продолжить» is there: it names no
- * more than a time.
+ * One notice of the question with its two buttons (requirements 5.8). The lock screen shows it whole, so that
+ * «Продолжить» is there: it names no more than a time.
  */
 internal fun questionNotification(
   context: Context,
@@ -21,13 +16,7 @@ internal fun questionNotification(
   notice: FollowedNotice,
   isSilent: Boolean
 ): Notification {
-  NotificationManagerCompat.from(context).createNotificationChannel(
-    NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-      .setName(question.channelName)
-      .build()
-  )
-  return NotificationCompat.Builder(context, CHANNEL_ID)
-    .setSmallIcon(signOf(context))
+  return NotificationPlace.ForgottenWorkout.builder(context, question.channelName)
     .setContentText(notice.text)
     .setStyle(NotificationCompat.BigTextStyle().bigText(notice.text))
     .setWhen(notice.at)

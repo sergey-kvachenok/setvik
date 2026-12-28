@@ -9,10 +9,11 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.tally.nativeshared.KeptFile
 import app.tally.nativeshared.LOG_TAG
+import app.tally.nativeshared.NotificationPlace
 import app.tally.nativeshared.SignalFailures
 
 /** Another than the one of the timer: both may stand. */
-private const val NOTIFICATION_ID = 2
+private val NOTIFICATION_ID = NotificationPlace.ForgottenWorkout.id
 private const val FILE = "workout-question"
 
 /**

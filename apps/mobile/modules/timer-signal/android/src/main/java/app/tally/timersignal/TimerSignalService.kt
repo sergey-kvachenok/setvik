@@ -15,6 +15,7 @@ import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.tally.nativeshared.LOG_TAG
+import app.tally.nativeshared.NotificationPlace
 import app.tally.nativeshared.SignalFailures
 
 /** A signal that comes later than this says nothing any more, so it does not come. */
@@ -140,9 +141,9 @@ internal class TimerSignalService : Service() {
     val notification = timerNotification(this, timer, line)
     withoutLosingSignal {
       if (isLast) {
-        notifications(this).notify(TIMER_NOTIFICATION_ID, notification)
+        notifications(this).notify(NotificationPlace.Timer.id, notification)
       } else {
-        ServiceCompat.startForeground(this, TIMER_NOTIFICATION_ID, notification, FOREGROUND_TYPE)
+        ServiceCompat.startForeground(this, NotificationPlace.Timer.id, notification, FOREGROUND_TYPE)
       }
     }
   }
@@ -180,7 +181,7 @@ internal class TimerSignalService : Service() {
     /** The timer that was told last; null: none runs, or Android started a killed process again. */
     private var told: FollowedTimer? = null
 
-    private fun cancelLine(context: Context) = notifications(context).cancel(TIMER_NOTIFICATION_ID)
+    private fun cancelLine(context: Context) = notifications(context).cancel(NotificationPlace.Timer.id)
 
     @Synchronized
     fun follow(context: Context, timer: FollowedTimer) {
