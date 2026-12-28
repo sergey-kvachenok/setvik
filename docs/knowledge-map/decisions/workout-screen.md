@@ -239,11 +239,13 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   is played. The app never has a signal played that passed before the phone was told of the timer:
   after a start of the app, or an «Отменить» that brings it back. «−15 с» that ends a rest signals at
   once, as in the prototype.
-- **One place tells the native code of the timer** (`useTimerSignals`,
+- **One place tells the native code of a timer that runs** (`useTimerSignals`,
   `apps/mobile/src/features/workout/hooks/use-timer-signals.ts`), whichever screen is open. It follows the
   store, which has only what was written, so a gesture that rolled back changes no signal. Until the rows
   are read, and while a 0 waits to be written, it says nothing, so a start of the app puts no old list over
-  the one that plays. A failure of the native code fails no gesture; it is reported.
+  the one that plays. That none runs is said by one function (`stopWithoutTimer`, beside it), which «Продолжить» of the
+  notification calls too: it ends a rest with no screen that would say so. A failure of the native code fails no gesture;
+  it is reported.
 - **The app and the service meet at each 0.** The app may write it and tell the next list before the
   service has played its signal. So the new list still has the signal that has just come
   (`signalsToTell`, `apps/mobile/src/features/workout/lib/signals-to-tell.ts`), the service leaves out

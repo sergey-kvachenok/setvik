@@ -23,6 +23,7 @@ import {
 import { endToTell, signalsToTell, type ToldTimer } from '../lib/signals-to-tell';
 import { timerLines } from '../lib/timer-lines';
 import { workoutUrl } from '../lib/workout-url';
+import { stopWithoutTimer } from './stop-without-timer';
 import { useCardName } from './use-card';
 
 /** What failed in the native code by itself, for as long as the app runs. */
@@ -77,7 +78,7 @@ const useWords = () => {
 };
 
 /**
- * The one place that tells the phone's own code of the timer (decisions/workout-screen.md, "How the signals of
+ * The one place that tells the phone's own code of a timer that runs (decisions/workout-screen.md, "How the signals of
  * a timer are played"). It follows what the store has, which is what was written: a gesture that rolled back
  * changes nothing here. Until the store is read it says nothing, so a start stops no signal that waits.
  */
@@ -105,7 +106,7 @@ export const useTimerSignals = (): void => {
       if (timer === null || plan === null) {
         told.current = null;
         const end = endToTell(before, now);
-        if (end === null) timerSignal.stop();
+        if (end === null) stopWithoutTimer();
         else timerSignal.follow({ signals: [end], lines: [], ...rest, url: workoutUrl() });
         return;
       }

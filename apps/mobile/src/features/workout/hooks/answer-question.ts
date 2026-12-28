@@ -7,11 +7,11 @@ import { startRuntimeOnce } from '@/lib/runtime/start-runtime';
 import { systemClock } from '@/lib/runtime/system-clock';
 import { readAppState } from '@/lib/store/use-app-store';
 import { applyGesture } from '@/lib/store/use-gesture';
-import { timerSignal } from '@/lib/timer-signal/timer-signal-module';
 import type { Answered } from '@/lib/workout-question/workout-question';
 
 import { selectIsStillAsked } from '../lib/read-workout';
 import { passZeros } from './pass-zeros';
+import { stopWithoutTimer } from './stop-without-timer';
 import { tellQuestion } from './tell-question';
 
 /** «Продолжить», if it still answers the question. */
@@ -24,7 +24,7 @@ const goOn = (text: string): void => {
     payload: (at) => ({ id: about.workoutId, resumedAt: at.now }),
   });
   // The rest it ended may have left its line, and there may be no screen to take that away (useTimerSignals).
-  if (readAppState(({ currentTimer }) => currentTimer) === null) timerSignal?.stop();
+  stopWithoutTimer();
 };
 
 /**

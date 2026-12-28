@@ -2,7 +2,7 @@ import { systemClock } from '@/lib/runtime/system-clock';
 import { readAppState } from '@/lib/store/use-app-store';
 import type { Gesture } from '@/lib/store/use-gesture';
 
-import { selectZeroAt } from '../lib/read-workout';
+import { selectIsZeroUnwritten, selectZeroAt } from '../lib/read-workout';
 import { hasSounded } from './has-sounded';
 import { passZero } from './pass-zero';
 
@@ -12,7 +12,8 @@ import { passZero } from './pass-zero';
  */
 export const passZeros = (gesture: Gesture): void => {
   const zeroAt = readAppState(selectZeroAt);
-  if (zeroAt === null || Date.parse(zeroAt) > systemClock().getTime()) return;
+  const now = systemClock().getTime();
+  if (zeroAt === null || !readAppState((state) => selectIsZeroUnwritten(state, now))) return;
   const isHeard = hasSounded(Date.parse(zeroAt));
   if (isHeard === null) return;
   passZero(gesture, isHeard);
