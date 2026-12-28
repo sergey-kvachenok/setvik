@@ -307,7 +307,7 @@ describe('the question of a forgotten workout', () => {
 
   it.each([
     ['ru', 'Тренировка ещё идёт? Подходов пока нет', 'Тренировка на паузе с 19:42'],
-    ['en', 'Is the workout still on? No sets yet', 'The workout is paused since 19:42'],
+    ['en', 'Is the workout still on? No sets yet', 'The workout has been paused since 19:42'],
     ['pl', 'Trening jeszcze trwa? Nie ma jeszcze żadnej serii', 'Trening jest wstrzymany od 19:42'],
   ] as const)('%s, without a set, and the pause in its stead', (locale, asked, paused) => {
     expect(
