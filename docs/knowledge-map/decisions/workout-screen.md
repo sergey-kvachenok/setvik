@@ -269,9 +269,11 @@ The question of requirements 5.8 and the pause in its stead are one Android noti
   native code knows no workout, no set and no rule. A gesture does not wait for it: the phone is told a second later,
   once for several gestures, and at once when the app goes to the background.
 - **The alarm is inexact and allowed in idle** (`setAndAllowWhileIdle`). No permission is asked for, and nothing runs in
-  the 30 minutes. Android may hold such an alarm back by up to three quarters of the time that was left when it was
-  set; how late it came is measured below. Late is harmless: the pause is counted from the rows, never from the
-  notification. When both moments have passed, only the pause is shown.
+  the 30 minutes. Android holds such an alarm back by up to three quarters of the time that was left when it was set,
+  and in idle by all of that (measured below): asked for once, the question could come after 52 minutes, when the pause
+  has taken its place. So the phone is woken a few times on the way, each time at the latest at the moment itself
+  (`wakeAtNext`, `WorkoutQuestions.kt`), and the last step is short. Late is harmless otherwise: the pause is counted
+  from the rows, never from the notification. When both moments have passed, only the pause is shown.
 - **What was told is in a file**, as the timer's is, together with the moment of the notice shown last. From it the
   alarm is set again, without the app, after a restart of the phone, an update of the app and a change of the clock
   or of the zone (`QuestionReceiver.kt`). After a restart that begins with a lock, Android tells the app only once the
