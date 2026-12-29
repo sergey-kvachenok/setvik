@@ -7,6 +7,7 @@ import { EXERCISE_RULES, exerciseSchema, exerciseSetSchema, PLANNED_SET_RULES } 
 import { CATALOG_EDITS_RULES, exerciseEditSetSchema, exerciseEditsSchema } from '../exercise-edits';
 import { archivedGroupSchema, GROUP_ROW_RULES, groupPlaceSchema, ownGroupSchema } from '../group';
 import { NAMED_EXERCISE_RULES } from '../named-exercise';
+import { programSchema, programWorkoutSchema } from '../program';
 import { userSettingsSchema } from '../user';
 import {
   WORKOUT_EXERCISE_RULES,
@@ -34,6 +35,8 @@ export const ROW_SCHEMAS = {
   exercise_edits: exerciseEditsSchema,
   exercise_edit_sets: exerciseEditSetSchema,
   archived_exercises: archivedExerciseSchema,
+  programs: programSchema,
+  program_workouts: programWorkoutSchema,
   workouts: workoutSchema,
   workout_exercises: workoutExerciseSchema,
   workout_sets: workoutSetSchema,

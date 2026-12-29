@@ -1355,7 +1355,7 @@ describe('an own exercise', () => {
       sheet.tap(CONFIRM);
       expect(stored()).toEqual({ exercises: [], sets: [] });
       m.unmount();
-      expect(toast()).toBe('toast.exerciseDeleted Тяга в Смите');
+      expect(toast()).toBe('toast.deleted Тяга в Смите');
       m = mount(<ToastHost />);
     });
 
@@ -1375,7 +1375,7 @@ describe('an own exercise', () => {
       expect(stored()).toEqual({ exercises: [], sets: [] });
       expect(h.applied()).toBe(1);
       expect(router.dismissTo).toHaveBeenCalledExactlyOnceWith('/(tabs)/library/lats');
-      expect(toast()).toBe('toast.exerciseDeleted Тяга в Смите');
+      expect(toast()).toBe('toast.deleted Тяга в Смите');
       expect(rowIn('lats', ROW.id)).toBeNull();
       undo();
       expect(stored()).toEqual({ exercises: [ROW], sets: [FIRST, SECOND] });

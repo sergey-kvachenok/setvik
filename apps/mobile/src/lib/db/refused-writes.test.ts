@@ -49,6 +49,8 @@ const EXERCISE = 'UPDATE exercises SET';
 /** The rest that runs after the one set there is; the row of the one that ended follows the same set. */
 const TIMER = 'UPDATE current_timer SET';
 const ENDED = 'UPDATE ended_rest SET';
+const PROGRAM = 'UPDATE programs SET';
+const PROGRAM_WORKOUT = 'UPDATE program_workouts SET';
 const PLANNED_REST = 'UPDATE workout_exercises SET rest_sec = ?';
 const TAKEN_REST = `${SET} rest_before_sec = ?`;
 const CARD_PLACE = 'UPDATE workout_exercises SET position = ?';
@@ -99,6 +101,13 @@ describe('a value outside its domain is refused', () => {
     ['a name with a NUL in it', `${EXERCISE} name = ?`, 'a\u0000b'],
     ['a name that is bytes', `${EXERCISE} name = ?`, bytes],
     ['no name', `${EXERCISE} name = ?`, null],
+    ['a blank name of a program', `${PROGRAM} name = ?`, '  '],
+    ['a name of a program of 41 characters', `${PROGRAM} name = ?`, 'а'.repeat(41)],
+    ['a name of its workout of 41 characters', `${PROGRAM_WORKOUT} name = ?`, 'а'.repeat(41)],
+    ['no place of a program', `${PROGRAM} position = ?`, null],
+    ['a place of its workout before the first', `${PROGRAM_WORKOUT} position = ?`, -1],
+    ['a program neither active nor not', `${PROGRAM} is_active = 2`],
+    ['a workout of it neither next nor not', `${PROGRAM_WORKOUT} is_next = ?`, null],
     ['an id that is a word', ID, 'chest'],
     ['an id of no version', ID, '00000000-0000-0000-8000-000000000001'],
     ['an id of version 9', ID, '00000000-0000-9000-8000-000000000001'],
@@ -150,6 +159,7 @@ describe('a value outside its domain is refused', () => {
     ['the least added weight', `${SET} weight = ?`, -660],
     ['two decimals', `${SET} weight = ?`, 102.35],
     ['a name of 60 characters', `${EXERCISE} name = ?`, '💪'.repeat(60)],
+    ['a name of a program of 40 characters', `${PROGRAM} name = ?`, '💪'.repeat(40)],
     ['the last moment there is', START, '9999-12-31T23:59:59.999Z'],
     ['the first one', START, '0001-01-01T00:00:00.000Z'],
     ['an id in capitals', ID, 'ABCDEF00-0000-7000-B000-00000000000A'],
@@ -210,6 +220,7 @@ describe('a row that names one that is not there is refused', () => {
     ],
     ['the workout of a card', 'UPDATE workout_exercises SET workout_id = ?', NONE],
     ['the card of a set', `${SET} workout_exercise_id = ?`, NONE],
+    ['the program of a workout in it', `${PROGRAM_WORKOUT} program_id = ?`, NONE],
     ['the set of the timer', `${TIMER} set_id = ?`, NONE],
     ['the set of the ended rest', `${ENDED} set_id = ?`, NONE],
     ['the exercise of a set', 'UPDATE exercise_sets SET exercise_id = ?', NONE],
@@ -288,6 +299,13 @@ describe('a row that names one that is not there is refused', () => {
     expect(exercises).toHaveLength(1);
   });
 
+  it('and a deleted program takes its workouts with it, and nothing of the workouts there were', () => {
+    const db = phone();
+    const before = snapshotLocalDb(db);
+    db.run('DELETE FROM programs');
+    expect(snapshotLocalDb(db)).toEqual({ ...before, programs: [], program_workouts: [] });
+  });
+
   it('and a deleted set takes its timer and the rest that ended after it with it', () => {
     const db = phone();
     db.run('DELETE FROM workout_sets');
@@ -305,6 +323,12 @@ describe('a second one of what there is one of is refused', () => {
     [
       'running workout',
       again('workouts', 'state, started_at, local_day, paused_sec, last_action_at'),
+      NEW,
+    ],
+    ['active program', again('programs', 'name, position, is_active'), NEW],
+    [
+      'next workout of a program',
+      again('program_workouts', 'program_id, name, position, is_next'),
       NEW,
     ],
     ['place of a group', again('group_places', 'muscle_group, own_group_id, position'), NEW],
@@ -365,6 +389,15 @@ describe('a second one of what there is one of is refused', () => {
       expect(insert).toThrow('CHECK constraint failed');
     },
   );
+
+  it('but another program is there beside the active one, with a next workout of its own and others', () => {
+    const db = phone();
+    db.run("INSERT INTO programs (id, name, position, is_active) VALUES (?, 'x', 1, 0)", [NEW]);
+    const insert =
+      'INSERT INTO program_workouts (id, program_id, name, position, is_next) VALUES (?, ?, ?, ?, ?)';
+    db.run(insert, [testUuid(900), NEW, 'x', 0, 1]);
+    for (const n of [1, 2]) db.run(insert, [testUuid(900 + n), NEW, 'x', n, 0]);
+  });
 
   it('but a finished workout stands beside the running one, and places without that kind of group', () => {
     const db = phone();

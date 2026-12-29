@@ -3,6 +3,7 @@ import { TABLE_NAME } from '@tally/shared/model';
 
 import type { AppState } from './app-state';
 import { exerciseSlices } from './exercise-slices';
+import { programSlices } from './program-slices';
 import { reuseRow } from './stable-rows';
 import type { TouchedRow } from './touched-rows';
 import { workoutSlices } from './workout-slices';
@@ -23,6 +24,7 @@ export const applyTouched = (
   return {
     settings,
     ...exerciseSlices(model, state, rows),
+    ...programSlices(model, state, rows),
     ...workoutSlices(model, state, rows),
   };
 };

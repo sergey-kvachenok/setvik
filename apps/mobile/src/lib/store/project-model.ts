@@ -2,6 +2,7 @@ import type { ReadModel } from '@tally/shared/commands';
 
 import type { AppState } from './app-state';
 import { exerciseSlices } from './exercise-slices';
+import { programSlices } from './program-slices';
 import { reuseRow } from './stable-rows';
 import { workoutSlices } from './workout-slices';
 
@@ -11,5 +12,6 @@ import { workoutSlices } from './workout-slices';
 export const projectModel = (model: ReadModel, previous: AppState): AppState => ({
   settings: reuseRow(previous.settings, model.getSettings()),
   ...exerciseSlices(model, previous),
+  ...programSlices(model, previous),
   ...workoutSlices(model, previous),
 });

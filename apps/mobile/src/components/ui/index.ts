@@ -11,6 +11,7 @@ export { OwnChip } from './own-chip';
 export { PictureChoice } from './picture-choice';
 export { Switch } from './switch';
 export { TextField } from './text-field';
+export { TitleField } from './title-field';
 export { TapArea } from './tap-area';
 export { touchGrowth } from './touch-growth';
 export { Screen } from './screen';

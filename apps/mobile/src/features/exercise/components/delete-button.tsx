@@ -40,7 +40,7 @@ export const DeleteButton = ({ id, name, onDelete }: Props) => {
       {isAsking ? (
         <ConfirmSheet
           testID={EXERCISE_TEST_ID.DeleteSheet}
-          title={format({ key: MESSAGE_KEY.ExerciseDeleteTitle, params: { name } })}
+          title={format({ key: MESSAGE_KEY.DeleteTitle, params: { name } })}
           lines={[
             { icon: ICON.Trash, text: t(MESSAGE_KEY.ExerciseDeleteForever) },
             ...(doneInWorkout === null

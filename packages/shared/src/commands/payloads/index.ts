@@ -19,6 +19,15 @@ import {
   unarchiveGroupPayloadSchema,
 } from './groups';
 import {
+  activateProgramPayloadSchema,
+  addProgramWorkoutPayloadSchema,
+  createProgramPayloadSchema,
+  deleteProgramPayloadSchema,
+  orderProgramWorkoutsPayloadSchema,
+  renameProgramPayloadSchema,
+  restoreProgramPayloadSchema,
+} from './programs';
+import {
   endRestPayloadSchema,
   moveRestEndPayloadSchema,
   stopTimerChainPayloadSchema,
@@ -103,6 +112,13 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.MoveRestEnd]: moveRestEndPayloadSchema,
   [COMMAND_KIND.EndRest]: endRestPayloadSchema,
   [COMMAND_KIND.StopTimerChain]: stopTimerChainPayloadSchema,
+  [COMMAND_KIND.CreateProgram]: createProgramPayloadSchema,
+  [COMMAND_KIND.RenameProgram]: renameProgramPayloadSchema,
+  [COMMAND_KIND.ActivateProgram]: activateProgramPayloadSchema,
+  [COMMAND_KIND.DeleteProgram]: deleteProgramPayloadSchema,
+  [COMMAND_KIND.RestoreProgram]: restoreProgramPayloadSchema,
+  [COMMAND_KIND.AddProgramWorkout]: addProgramWorkoutPayloadSchema,
+  [COMMAND_KIND.OrderProgramWorkouts]: orderProgramWorkoutsPayloadSchema,
 } as const;
 
 export type ImplementedKind = keyof typeof COMMAND_PAYLOADS;

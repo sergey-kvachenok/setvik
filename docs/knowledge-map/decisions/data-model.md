@@ -163,6 +163,18 @@ database is opened, checked and migrated: `local-data.md`.
     was, and the history reads the exercises one by one, without it.
   - The places of the cards and of the sets are not unique in the tables: they are the commands' rule
     (`commands.md`, "Cards stay at positions 0..n-1").
+- **A program is a row and its workouts are rows** (`programs`, `program_workouts`;
+  `packages/shared/src/model/program.ts`; owner, 29 Dec 2026). Each has its name, as the user typed it or as
+  the app gave it in the language of that moment, and its place in its list. A deleted program takes its
+  workouts with it (requirements 6.1), and what a later step adds to a program workout goes the same way.
+  - **Which is active and which is next are marks** on the rows themselves (`isActive`, `isNext`), never a
+    column of a parent that names its child: two tables that name each other would need an order of writes and
+    of deletes. The tables refuse a second active program and a second next workout of one program
+    (`oneWhile` in `TABLE_FACTS`). That there is one whenever there is a program is the commands' rule
+    (`commands.md`, "One program is active and each has a next workout"): no check of a row sees other rows.
+  - **History does not hang on a program.** A finished workout keeps the id of its program workout and both
+    names (step 10), and that id is no reference: a delete of the program is neither refused by the history
+    nor changes it.
 - **Programs store differences only.** A program workout names the exercise as "A catalog
   exercise is referred to directly" says and stores only what differs from the library
   (requirements 3.2, 6.3). Each program keeps its own place in its round and the round's done

@@ -18,6 +18,8 @@ export const TEST_ID = {
   ExerciseEdits: testUuid(80),
   ExerciseEditSet: testUuid(90),
   ArchivedExercise: testUuid(95),
+  Program: testUuid(30),
+  ProgramWorkout: testUuid(31),
   Workout: testUuid(20),
   WorkoutExercise: testUuid(21),
   WorkoutSet: testUuid(22),

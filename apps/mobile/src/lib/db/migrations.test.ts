@@ -70,8 +70,9 @@ const declaredReferences = ({ references }: TableSpec): readonly ReferenceSpec[]
 
 /** The value of a column a partial index is for, from the statement that made it. */
 const whereOf = (db: LocalDb, index: string): IndexSpec['where'] => {
-  const [, column = '', is = ''] = /WHERE (\w+) = '(\w+)'$/.exec(madeBy(db, index)) ?? [];
-  return { column, is };
+  const [, column = '', text, flag] =
+    /WHERE (\w+) = (?:'(\w+)'|([01]))$/.exec(madeBy(db, index)) ?? [];
+  return { column, is: text ?? flag === '1' };
 };
 
 const replayedIndexes = (db: LocalDb, table: string) =>

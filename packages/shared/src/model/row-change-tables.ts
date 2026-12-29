@@ -44,7 +44,7 @@ export const TABLE_UNIQUE = perTable((table): readonly (readonly string[])[] => 
   return 'unique' in facts ? facts.unique : [];
 });
 
-/** What only one row of the table holds; null: no such rule. */
+/** What only one row of the table, or of those with the same parent, holds; null: no such rule. */
 export const TABLE_ONE_WHILE = perTable((table): OneWhile | null => {
   const facts = TABLE_FACTS[table];
   return 'oneWhile' in facts ? facts.oneWhile : null;

@@ -19,6 +19,14 @@ import {
   applyRenameGroup,
   applyUnarchiveGroup,
 } from './apply-groups';
+import { applyAddProgramWorkout, applyOrderProgramWorkouts } from './apply-program-workouts';
+import {
+  applyActivateProgram,
+  applyCreateProgram,
+  applyDeleteProgram,
+  applyRenameProgram,
+  applyRestoreProgram,
+} from './apply-programs';
 import type { Applier } from './apply-result';
 import { applyEndRest, applyMoveRestEnd, applyStopTimerChain } from './apply-rest';
 import { applyJoinSuperset, applyLeaveSuperset, applyUndoJoinSuperset } from './apply-supersets';
@@ -96,4 +104,11 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.MoveRestEnd]: applyMoveRestEnd,
   [COMMAND_KIND.EndRest]: applyEndRest,
   [COMMAND_KIND.StopTimerChain]: applyStopTimerChain,
+  [COMMAND_KIND.CreateProgram]: applyCreateProgram,
+  [COMMAND_KIND.RenameProgram]: applyRenameProgram,
+  [COMMAND_KIND.ActivateProgram]: applyActivateProgram,
+  [COMMAND_KIND.DeleteProgram]: applyDeleteProgram,
+  [COMMAND_KIND.RestoreProgram]: applyRestoreProgram,
+  [COMMAND_KIND.AddProgramWorkout]: applyAddProgramWorkout,
+  [COMMAND_KIND.OrderProgramWorkouts]: applyOrderProgramWorkouts,
 };

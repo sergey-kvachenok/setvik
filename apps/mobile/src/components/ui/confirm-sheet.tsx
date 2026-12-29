@@ -99,6 +99,6 @@ export const ConfirmSheet = ({ title, lines, cancelLabel, onCancel, action, test
 
 const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'flex-start' },
-  lineText: { flex: 1 },
+  lineText: { flex: 1, minWidth: 0 },
   buttons: { flexDirection: 'row', flexWrap: 'wrap' },
 });

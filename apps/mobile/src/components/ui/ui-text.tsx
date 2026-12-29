@@ -4,6 +4,8 @@ import { type StyleProp, Text, type TextStyle } from 'react-native';
 import type { Palette, Theme } from '@/lib/theme/tokens';
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { typeStyle } from './type-style';
+
 type TextSize = keyof Theme['type'];
 type TextWeight = keyof Theme['fonts'];
 type TextTone = keyof Pick<
@@ -44,7 +46,6 @@ export const UiText = ({
   style,
 }: Props) => {
   const { theme } = useTheme();
-  const { size: fontSize, line, tracking } = theme.type[size];
   return (
     <Text
       testID={testID}
@@ -55,10 +56,7 @@ export const UiText = ({
         {
           color: theme.colors[tone],
           fontFamily: theme.fonts[weight],
-          fontSize,
-          lineHeight: fontSize * line,
-          letterSpacing: fontSize * tracking,
-          includeFontPadding: false,
+          ...typeStyle(theme.type[size]),
         },
         AS_DRAWN.has(weight) ? null : TABULAR,
         style,

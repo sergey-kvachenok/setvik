@@ -54,6 +54,14 @@ export const REFUSAL_REASON = {
   TimedSetNotFound: 'timed_set_not_found',
   /** The timer the gesture is about does not run any more. */
   TimerNotFound: 'timer_not_found',
+  ProgramNotFound: 'program_not_found',
+  ProgramExists: 'program_exists',
+  /** The program to make active is active already. */
+  ProgramActive: 'program_active',
+  /** The only program is not deleted. */
+  ProgramOnly: 'program_only',
+  ProgramWorkoutNotFound: 'program_workout_not_found',
+  ProgramWorkoutExists: 'program_workout_exists',
   /** The exercise records no such number, or not in these bounds; the same of a weight step. */
   ValueNotRecorded: 'value_not_recorded',
   /** A new order names each of what it orders once: one is named again, or not at all. */
