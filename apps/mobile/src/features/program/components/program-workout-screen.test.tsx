@@ -330,7 +330,7 @@ describe('the exercises', () => {
     expect(stored()).toBe('squat +plank own');
     tapEach(menuOf(0), LIST.SupersetLeave);
     expect(stored()).toBe('plank squat own');
-    expect(said()).not.toBe('');
+    expect(said()).toBe('Убрано из суперсета');
   });
 
   it('«Убрать из тренировки» removes one for two fast taps, and «Отменить» puts it back in its place', () => {

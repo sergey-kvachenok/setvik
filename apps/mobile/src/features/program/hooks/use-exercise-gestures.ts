@@ -1,9 +1,8 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { useMemo } from 'react';
 
 import { takeFocusedField } from '@/components/ui';
-import { showDone } from '@/lib/store/show-message';
+import { leaveSuperset } from '@/features/exercise-list';
 import { useGesture } from '@/lib/store/use-gesture';
 
 /** What is done to the exercises of a program workout; all is saved at once (requirements 6.2). */
@@ -25,8 +24,7 @@ export const useExerciseGestures = (programWorkoutId: string) => {
       },
       /** «Убрать из суперсета». */
       leave: (id: string): void => {
-        if (gesture({ kind: COMMAND_KIND.LeaveProgramSuperset, payload: { id } }))
-          showDone({ key: MESSAGE_KEY.ToastSupersetLeft });
+        leaveSuperset({ kind: COMMAND_KIND.LeaveProgramSuperset, payload: { id } });
       },
       /** «Убрать из тренировки». */
       remove: (id: string): void => {
