@@ -1,22 +1,13 @@
-import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { tellWindow } from '@/testing/android-window';
 import { mount, type Mounted } from '@/testing/render-harness';
 
 // The order of the events only: whether Android then shows the keyboard, a device says.
 
-const native = vi.hoisted(() => {
-  const handlers: Record<string, () => void> = {};
-  const addEventListener = (event: string, handler: () => void) => {
-    handlers[event] = handler;
-    return { remove: () => undefined };
-  };
-  return { handlers, addEventListener };
-});
 vi.mock('react-native', async (original) => ({
   ...(await original<object>()),
-  Platform: { OS: 'android' },
-  AppState: { addEventListener: native.addEventListener },
+  ...(await import('@/testing/android-window')).ANDROID_WINDOW,
 }));
 
 const { useWindowTurn } = await import('./window-turn');
@@ -26,14 +17,11 @@ const Probe = ({ hasField }: { readonly hasField: boolean }) => {
   const { isVisible, onShow } = useWindowTurn(hasField, onShown);
   return `${isVisible ? 'shown' : 'waits'}${onShow === onShown ? ', asks Modal' : ''}`;
 };
-const tell = (event: 'focus' | 'blur') => {
-  act(() => native.handlers[event]?.());
-};
 
 let m: Mounted;
 const said = () => m.container.textContent;
 beforeEach(() => {
-  tell('focus');
+  tellWindow('focus');
   onShown.mockReset();
 });
 afterEach(() => {
@@ -45,25 +33,25 @@ describe('a window with a field', () => {
     m = mount(<Probe hasField />);
     expect(said()).toBe('shown');
     expect(onShown).not.toHaveBeenCalled();
-    tell('blur');
+    tellWindow('blur');
     expect(onShown).toHaveBeenCalledOnce();
   });
 
   it('after another window waits until the app has the focus again', () => {
-    tell('blur');
+    tellWindow('blur');
     m = mount(<Probe hasField />);
     expect(said()).toBe('waits');
-    tell('focus');
+    tellWindow('focus');
     expect(said()).toBe('shown');
     expect(onShown).not.toHaveBeenCalled();
-    tell('blur');
+    tellWindow('blur');
     expect(said()).toBe('shown');
     expect(onShown).toHaveBeenCalledOnce();
   });
 });
 
 it('a window without a field waits for nothing', () => {
-  tell('blur');
+  tellWindow('blur');
   m = mount(<Probe hasField={false} />);
   expect(said()).toBe('shown, asks Modal');
 });

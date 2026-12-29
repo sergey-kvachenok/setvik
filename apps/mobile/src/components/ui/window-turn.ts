@@ -26,6 +26,9 @@ const subscribe = (listener: () => void): (() => void) => {
 };
 const isInFront = (): boolean => isAppInFront;
 
+/** Whether the app's own window is the one the keyboard may come to; true where nothing tells of it. */
+export const useIsAppInFront = (): boolean => useSyncExternalStore(subscribe, isInFront);
+
 type WindowTurn = {
   /**
    * False while another window is still over the app: the focus would go from one to the other, and
@@ -39,7 +42,7 @@ type WindowTurn = {
 /** When a window with a field may be shown, and `onShown` once its field may ask for the keyboard. */
 export const useWindowTurn = (hasField: boolean, onShown: (() => void) | undefined): WindowTurn => {
   const isWaiting = hasField && hasEvents();
-  const isFront = useSyncExternalStore(subscribe, isInFront);
+  const isFront = useIsAppInFront();
   const [isTurn, setTurn] = useState(isFront);
   if (isFront && !isTurn) setTurn(true);
   const hasFocus = isWaiting && isTurn && !isFront;

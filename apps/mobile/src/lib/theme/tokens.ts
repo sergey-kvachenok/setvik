@@ -325,7 +325,8 @@ export const LAYOUT = {
   /** The figure's box at the head of a list, and the number of its rows beside it. */
   listHead: { side: 20, bottom: 12, gap: 14, box: { width: 72, height: 80 } },
   /** A small filled button in a box that says something. */
-  smallAction: { side: 10, padding: 6 },
+  /** `tall`: the one that is the main action of what is on the screen. */
+  smallAction: { inText: { side: 10, padding: 6 }, tall: { side: 14, padding: 9 } },
   /** A bordered button across the screen; `reasonGap` is above the reason it is inactive. */
   outlinedButton: { minHeight: 52, gap: 8, reasonGap: 8 },
   /**

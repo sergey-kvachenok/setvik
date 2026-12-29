@@ -4,6 +4,7 @@ import { TextInput } from 'react-native';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { GROWING_INPUT } from './growing-input';
+import { inOneParagraph } from './in-one-paragraph';
 import { useIsReadOnly } from './read-only';
 import { useFocusWhen } from './use-focus-when';
 
@@ -22,8 +23,6 @@ type Props = {
   readonly onSubmit?: () => void;
   readonly testID: string;
 };
-
-const NEW_LINE = /\r?\n/g;
 
 /** A bordered field, as high as its text or of one line. In a title Enter ends the typing or is the caller's, and there is no new line. */
 export const TextField = ({
@@ -63,7 +62,7 @@ export const TextField = ({
       returnKeyType={isTitle ? 'done' : 'default'}
       value={value}
       onChangeText={(text) => {
-        onChangeText(isTitle ? text.replace(NEW_LINE, ' ') : text);
+        onChangeText(isTitle ? inOneParagraph(text) : text);
       }}
       onFocus={() => {
         setFocused(true);

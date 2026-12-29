@@ -1,9 +1,8 @@
-import { useRef, useState } from 'react';
 import { type KeyboardTypeOptions, TextInput, useWindowDimensions } from 'react-native';
 
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { useFocusedField } from './focused-field';
+import { useTypedOnce } from './use-typed-once';
 
 type Props = {
   readonly initial: string;
@@ -30,13 +29,7 @@ export const ChipField = ({
 }: Props) => {
   const { theme } = useTheme();
   const { fontScale } = useWindowDimensions();
-  const [text, setText] = useState(initial);
-  const isTaken = useRef(false);
-  const { input, onFocus, onBlur } = useFocusedField(() => {
-    if (isTaken.current) return true;
-    isTaken.current = true;
-    return onTyped(text.trim());
-  });
+  const { text, setText, input, onFocus, onBlur } = useTypedOnce(initial, onTyped);
   const { chip, chipField, border } = theme.layout;
   const scale = Math.max(fontScale, 1);
   // As high as its touch zone; the margins give back what the chips beside it do not take.
