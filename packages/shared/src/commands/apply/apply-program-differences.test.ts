@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { weightIn } from '../../exercise/set-editor';
+import { cardioFlagsOf } from '../../model/cardio-fields';
 import { plannedSetOf } from '../../model/exercise';
 import { type ProgramDifferences, NO_PROGRAM_DIFFERENCES } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
@@ -122,6 +123,28 @@ describe('SaveProgramExercise', () => {
     expect(seeded().execute(save({}, [{ ...set(500), timeSec: 30 }]))).toEqual(invalid);
     const plank = { [TABLE_NAME.Exercises]: [makeExercise({ type: 'time' })] };
     expect(seeded(plank).execute(save({ changesEquipment: true }, []))).toEqual(invalid);
+  });
+
+  it('leaves what waits for a field of cardio in the row, and lets nothing new wait there', () => {
+    const waits = { distanceUnit: 'mi', restSec: 60 } as const;
+    const model = seeded({
+      [TABLE_NAME.Exercises]: [makeExercise({ type: 'cardio', ...cardioFlagsOf(['time']) })],
+      [TABLE_NAME.ProgramExercises]: [makeProgramExercise(waits)],
+    });
+    expect(model.execute(save({ ...waits, restSec: 30 }, [])).ok).toBe(true);
+    expect(model.rows(TABLE_NAME.ProgramExercises)).toEqual([
+      makeProgramExercise({ ...waits, restSec: 30 }),
+    ]);
+    expect(model.execute(save({ distanceUnit: 'km' }, []))).toEqual(refusal('invalid_payload'));
+    expect(model.execute(save({}, [])).ok).toBe(true);
+    expect(model.rows(TABLE_NAME.ProgramExercises)).toEqual([makeProgramExercise()]);
+  });
+
+  it('writes nothing when nothing differs from the row', () => {
+    const model = seeded();
+    model.execute(save({ restSec: 60 }));
+    const again = model.execute(save({ restSec: 60 }));
+    expect(again.ok && again.changes).toEqual([]);
   });
 
   it('is no command with a step that is not offered, or a flag that is not said', () => {

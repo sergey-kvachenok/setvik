@@ -15,6 +15,7 @@ import {
   isSame,
   keysOf,
   picked,
+  saysAnything,
   withEquipmentOfType,
 } from './exercise-parts';
 import { DEFAULT_SET_TIMER_MODE, NO_WEIGHT_STEP } from './exercise-settings';
@@ -166,10 +167,6 @@ export const withoutGroup = (edits: CatalogEdits): CatalogEdits => ({
 export const resetEdits = (isCatalogGroupArchived: boolean): CatalogEdits =>
   isCatalogGroupArchived ? withoutGroup(NO_CATALOG_EDITS) : NO_CATALOG_EDITS;
 
-/** Whether the edits or the sets the user gave a catalog exercise say anything over the catalog. */
-export const saysAnything = (edits: CatalogEdits, sets: { readonly length: number }): boolean =>
-  sets.length > 0 || !isSameEdits(edits, NO_CATALOG_EDITS);
-
 /**
  * Whether anything of a catalog exercise is edited, so that there is something to reset (requirements
  * 4.7). While its group in the catalog is in the archive, "without a group" is no edit; once the group is
@@ -180,5 +177,5 @@ export const hasCatalogEdits = (
   sets: { readonly length: number },
   isCatalogGroupArchived: boolean,
 ): boolean =>
-  saysAnything(edits, sets) &&
+  saysAnything(edits, NO_CATALOG_EDITS, sets) &&
   !(sets.length === 0 && isSameEdits(edits, resetEdits(isCatalogGroupArchived)));

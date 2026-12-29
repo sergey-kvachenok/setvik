@@ -1,9 +1,7 @@
-import { hasEquipment, recordingOf } from '../../exercise/exercise-type';
-import { foreignFields } from '../../exercise/recorded-form';
-import { EMPTY_EXERCISE_SETTINGS, type ExerciseFields } from '../../model/exercise';
-import { NO_GROUP } from '../../model/group';
+import { keysOf } from '../../exercise/exercise-parts';
+import type { ExerciseFields } from '../../model/exercise';
 import type { ProgramDifferences } from '../../model/program';
-import { exerciseInProgram } from '../../program/program-exercise';
+import { absentDifferences, exerciseInProgram } from '../../program/program-exercise';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
@@ -13,16 +11,15 @@ import { programExerciseWritten, storedProgramExercise } from './program-exercis
 import { applied, refuse } from './row-change-builders';
 import { placed } from './set-changes';
 
-/** Whether the exercise has everything that is said to differ. */
-const mayDiffer = (exercise: ExerciseFields, differences: ProgramDifferences): boolean => {
-  const said = {
-    ...EMPTY_EXERCISE_SETTINGS,
-    ...NO_GROUP,
-    ...differences,
-    ...recordingOf(exercise),
-  };
-  return (
-    foreignFields(said).length === 0 && (!differences.changesEquipment || hasEquipment(exercise))
+/** Whether what is said to differ is of the exercise; what is not may only stay as the row has it, for the day it is. */
+const mayDiffer = (
+  exercise: ExerciseFields,
+  differences: ProgramDifferences,
+  row: ProgramDifferences,
+): boolean => {
+  const absent = absentDifferences(exercise);
+  return keysOf(absent).every(
+    (field) => differences[field] === absent[field] || differences[field] === row[field],
   );
 };
 
@@ -44,7 +41,9 @@ export const applySaveProgramExercise: Applier<typeof COMMAND_KIND.SaveProgramEx
   const { sets, ...differences } = payload;
   const { exercise } = library;
   const isWhole = isForm(exerciseInProgram(exercise, differences, defaults), payload);
-  if (!isWhole || !mayDiffer(exercise, differences)) return refuse(REFUSAL_REASON.InvalidPayload);
+  if (!isWhole || !mayDiffer(exercise, differences, found.exercise)) {
+    return refuse(REFUSAL_REASON.InvalidPayload);
+  }
   return applied(
     programExerciseWritten(found.exercise, { ...differences, sets: [...placed(sets)] }),
   );

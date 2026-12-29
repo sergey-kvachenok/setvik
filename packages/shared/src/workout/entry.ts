@@ -1,4 +1,4 @@
-import { areNewSets, newExerciseSets } from '../exercise/exercise-form';
+import { areNewSets, setsOrNew } from '../exercise/exercise-form';
 import { type SettingDefaults, resolveSettings, resolveSteps } from '../exercise/exercise-settings';
 import { type Recording, recordingOf, setFieldsOf } from '../exercise/exercise-type';
 import { EMPTY_SET_VALUES } from '../exercise/set-editor';
@@ -100,9 +100,9 @@ export const startSets = (
   const sets = (numbersFrom === null ? null : past[numbersFrom])?.sets ?? own;
   return {
     numbersFrom,
-    sets:
-      sets.length === 0
-        ? newExerciseSets(newId).map((set) => ({ id: set.id, ...setValuesSchema.parse(set) }))
-        : givenSets(sets, newId),
+    sets: givenSets(
+      setsOrNew(sets, () => ''),
+      newId,
+    ),
   };
 };

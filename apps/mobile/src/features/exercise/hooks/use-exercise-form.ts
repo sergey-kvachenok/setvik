@@ -30,6 +30,8 @@ import { useFormEnd } from './use-form-end';
 import { useTakeLibrary } from './use-take-library';
 
 type FormState = {
+  /** What it was opened with, or with nothing of the program's own since «Взять настройки из библиотеки». */
+  readonly opened: OpenedForm;
   readonly draft: ExerciseDraft;
   /** Which set is open. */
   readonly openSet: number;
@@ -47,13 +49,14 @@ const withDraft =
 /** The form of one exercise: what it holds and its changes; how it ends is `useFormEnd`. */
 export const useExerciseForm = (given: OpenedForm, inArchive: InArchive | null) => {
   // What it was opened with: a change behind it changes nothing here.
-  const [opened] = useState(given);
-  const [state, setState] = useState<FormState>({
-    draft: opened.draft,
+  const [state, setState] = useState<FormState>(() => ({
+    opened: given,
+    draft: given.draft,
     openSet: 0,
-    keepsSetCount: opened.stored.length > 0,
+    keepsSetCount: given.stored.length > 0,
     isRestEmpty: false,
-  });
+  }));
+  const { opened } = state;
   // A save reads what the field it has just taken has changed, before the next render.
   const latest = useRef(state);
   const change = useCallback((make: Change) => {
@@ -133,9 +136,15 @@ export const useExerciseForm = (given: OpenedForm, inArchive: InArchive | null) 
 
   const takeLibrary = useTakeLibrary(() => {
     const was = latest.current;
-    const draft = asInLibrary(opened, was.draft);
-    if (draft === null) return null;
-    change((now) => ({ ...now, draft, openSet: 0, isRestEmpty: false }));
+    const inLibrary = asInLibrary(was.opened, was.draft);
+    if (inLibrary === null) return null;
+    change((now) => ({
+      ...now,
+      opened: inLibrary,
+      draft: inLibrary.draft,
+      openSet: 0,
+      isRestEmpty: false,
+    }));
     return () => {
       change(() => was);
     };
@@ -145,9 +154,10 @@ export const useExerciseForm = (given: OpenedForm, inArchive: InArchive | null) 
   const inGroupOf = (draft: ExerciseDraft, groups: readonly Group[]): ExerciseDraft =>
     inArchive === null ? withOfferedGroup(draft, groups) : draft;
   const draft = inGroupOf(state.draft, useGroups());
-  const end = useFormEnd(opened, inArchive, () =>
-    inGroupOf(latest.current.draft, readAppState(groupsOf)),
-  );
+  const end = useFormEnd(opened, inArchive, () => ({
+    opened: latest.current.opened,
+    draft: inGroupOf(latest.current.draft, readAppState(groupsOf)),
+  }));
 
   return {
     state: { ...state, draft },
@@ -161,7 +171,7 @@ export const useExerciseForm = (given: OpenedForm, inArchive: InArchive | null) 
     chooseDistanceUnit,
     toggleField,
     changeRest,
-    /** Null: nothing differs from the library, or it is the form of the library. */
+    /** Null: a save would leave nothing of its own there, or it is the form of the library. */
     takeLibrary: asInLibrary(opened, draft) === null ? null : takeLibrary,
     sets: { openSet, changeSet, addSet: addOneSet, removeSet: removeOneSet },
     ...end,

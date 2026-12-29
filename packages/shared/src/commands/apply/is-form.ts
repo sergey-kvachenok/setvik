@@ -1,4 +1,4 @@
-import { newExerciseSets } from '../../exercise/exercise-form';
+import { setsOrNew } from '../../exercise/exercise-form';
 import type { ExerciseFields, PlannedSet } from '../../model/exercise';
 import { exerciseFormPayloadSchema } from '../payloads/exercise-form';
 
@@ -13,5 +13,5 @@ export const isForm = (
   exerciseFormPayloadSchema.safeParse({
     ...exercise,
     id,
-    sets: sets.length === 0 ? newExerciseSets(() => id) : sets,
+    sets: setsOrNew(sets, () => id),
   }).success;

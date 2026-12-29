@@ -49,6 +49,13 @@ export const withEquipmentOfType = <E extends ExerciseSettings & Pick<Recording,
 export const isSame = <T extends object>(a: T, b: T, fields: readonly (keyof T)[]): boolean =>
   fields.every((field) => a[field] === b[field]);
 
+/** Whether a row or the sets of its own say anything over what the exercise is without them; `none`: a row that does not. */
+export const saysAnything = <T extends object>(
+  row: T,
+  none: T,
+  sets: { readonly length: number },
+): boolean => sets.length > 0 || !isSame(row, none, keysOf(none));
+
 /** The `fields` of `from`, and nothing else of it. */
 export const picked = <T extends object>(from: T, fields: readonly (keyof T)[]): Partial<T> =>
   Object.fromEntries(fields.map((field) => [field, from[field]])) as Partial<T>;

@@ -1,8 +1,9 @@
+import { isSame, keysOf } from '../../exercise/exercise-parts';
 import { type ProgramExercise, programExerciseSchema } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { isCardOfOwn } from '../../workout/entry';
 import { blocksOf } from '../../workout/superset';
-import type { OwnInProgram } from '../../program/program-exercise';
+import { differencesOf, type OwnInProgram } from '../../program/program-exercise';
 import { type StoredProgramExercise, storedProgramExerciseOf } from '../payloads/program-exercises';
 import type { StoredSet } from '../payloads/stored-sets';
 import { REFUSAL_REASON } from '../refusal';
@@ -85,18 +86,38 @@ export const programExercisesInserted = (
     ),
   ]);
 
-/** A row with other differences, in its place; `was`: as it is stored. */
+/** What an exercise of a program has of its own, as it is stored. */
+export type Own = OwnInProgram<StoredSet>;
+
+export const ownOf = (place: StoredProgramExercise): Own => ({
+  ...differencesOf(place),
+  sets: place.sets,
+});
+
+export const isSameOwn = (a: Own, b: Own): boolean =>
+  isSame(a, b, keysOf(differencesOf(a))) &&
+  a.sets.length === b.sets.length &&
+  a.sets.every((set, at) => {
+    const other = b.sets[at];
+    return other !== undefined && isSame(set, other, keysOf(set));
+  });
+
+/** A row with other differences, in its place, and nothing when they are the same; `was`: as it is stored. */
 export const programExerciseWritten = (
   was: StoredProgramExercise,
-  { sets, ...differences }: OwnInProgram<StoredSet>,
-): readonly RowChange[] => [
-  ...programExercisesWritten([{ ...rowOf(was), ...differences }]),
-  ...setChanges(
-    TABLE_NAME.ProgramExerciseSets,
-    { programExerciseId: was.id },
-    { sets, stored: was.sets },
-  ),
-];
+  own: Own,
+): readonly RowChange[] => {
+  if (isSameOwn(ownOf(was), own)) return [];
+  const { sets, ...differences } = own;
+  return [
+    ...programExercisesWritten([{ ...rowOf(was), ...differences }]),
+    ...setChanges(
+      TABLE_NAME.ProgramExerciseSets,
+      { programExerciseId: was.id },
+      { sets, stored: was.sets },
+    ),
+  ];
+};
 
 export const programExercisesDeleted = (
   exercises: readonly StoredProgramExercise[],

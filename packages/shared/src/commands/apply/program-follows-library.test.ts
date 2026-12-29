@@ -1,17 +1,20 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import { describe, expect, it } from 'vitest';
 
 import { cardioFlagsOf } from '../../model/cardio-fields';
 import { type ExerciseFields, type PlannedSet, plannedSetOf } from '../../model/exercise';
 import { EXERCISE_TYPE } from '../../model/exercise-constants';
-import { type ProgramDifferences, NO_PROGRAM_DIFFERENCES } from '../../model/program';
+import { NO_PROGRAM_DIFFERENCES } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { type UserSettings } from '../../model/user';
 import {
+  savedSets,
   setsAsRecorded,
   switchDistanceUnit,
   switchType,
   switchWeightUnit,
-  newExerciseSets,
+  setsOrNew,
 } from '../../exercise/exercise-form';
 import {
   resolveSettings,
@@ -53,10 +56,12 @@ import {
   testUuid,
 } from '../../testing';
 import type { Command } from '../command';
+import type { RowChange } from './row-change';
 import { COMMAND_KIND } from '../vocabulary';
 
 // Whatever is saved in the library, in the programs and in the settings of the app, in any order, an exercise of a
-// program is the library's with the differences over it, and only a difference is stored (requirements 3.2, 6.3).
+// program is the library's with the differences over it, and a save there changes only what the user changed
+// (requirements 3.2, 6.3).
 
 const PLACES = [TEST_ID.ProgramExercise, testUuid(201)] as const;
 type Form = ExerciseFields & { readonly sets: readonly PlannedSet[] };
@@ -86,7 +91,7 @@ const readAs = (exercise: ExerciseFields, sets: readonly PlannedSet[], defaults:
   const { equipment, usesOwnEquipment, ownEquipment } = exercise;
   const shown = setsAsRecorded(
     exercise,
-    sets.length === 0 ? newExerciseSets(() => '') : sets,
+    setsOrNew(sets, () => ''),
     defaults,
   );
   return {
@@ -152,24 +157,30 @@ const saveLibrary = (model: MemoryModel, pick: Pick, newId: () => string): void 
   const own = makeExerciseForm({ ...fieldsOf, sets: sets.map(plannedSetOf) });
   run(model, makeCommand(COMMAND_KIND.SaveExercise, own));
 };
-/** Each stored difference, and the sets, taken away alone. */
-const without = (own: OwnInProgram<PlannedSet>): readonly OwnInProgram<PlannedSet>[] => {
-  const groups: readonly (readonly (keyof ProgramDifferences)[])[] = [
-    ['weightUnit'],
-    ['distanceUnit'],
-    ['timerMode'],
-    ['restSec'],
-    ['weightStep', 'weightStepUnit', 'ownWeightStep', 'usesOwnWeightStep'],
-    ['equipment', 'ownEquipment', 'usesOwnEquipment', 'changesEquipment'],
-  ];
-  const left = groups
-    .filter((fields) => fields.some((field) => own[field] !== NO_PROGRAM_DIFFERENCES[field]))
-    .map((fields) => ({
-      ...own,
-      ...Object.fromEntries(fields.map((field) => [field, NO_PROGRAM_DIFFERENCES[field]])),
-    }));
-  return own.sets.length === 0 ? left : [...left, { ...own, sets: [] }];
-};
+type Part = keyof OwnInProgram<PlannedSet>;
+const NONE: OwnInProgram<PlannedSet> = { ...NO_PROGRAM_DIFFERENCES, sets: [] };
+/** The differences that go together. */
+const PARTS: readonly (readonly Part[])[] = [
+  ['weightUnit'],
+  ['distanceUnit'],
+  ['timerMode'],
+  ['restSec'],
+  ['weightStep', 'weightStepUnit', 'ownWeightStep', 'usesOwnWeightStep'],
+  ['equipment', 'ownEquipment', 'usesOwnEquipment', 'changesEquipment'],
+  ['sets'],
+];
+type Own = OwnInProgram<PlannedSet>;
+const partOf = (own: Own, part: readonly Part[]) => part.map((field) => own[field]);
+/** The parts the save changed, that say something now. */
+const changedParts = (own: Own, before: Own) =>
+  PARTS.filter((part) => {
+    const said = JSON.stringify(partOf(own, part));
+    return [before, NONE].every((other) => said !== JSON.stringify(partOf(other, part)));
+  });
+const without = (own: Own, part: readonly Part[]): Own => ({
+  ...own,
+  ...Object.fromEntries(part.map((field) => [field, NONE[field]])),
+});
 
 describe('an exercise of a program', () => {
   /** What has to come up among the random gestures of all the seeds. */
@@ -177,40 +188,52 @@ describe('an exercise of a program', () => {
 
   const saveProgram = (model: MemoryModel, id: string, pick: Pick, newId: () => string): void => {
     const defaults = settingsOf(model);
-    const library = libraryOf(model);
-    const { sets, ...own } = ownOf(model, id);
+    const inLibrary = libraryOf(model);
+    // Its sets get ids of their own, as they may be stored in the program.
+    const sets = inLibrary.sets.map((set) => ({ ...plannedSetOf(set), id: newId() }));
+    const library = { ...inLibrary, sets: setsOrNew(sets, newId) };
+    const before = ownOf(model, id);
+    // «Взять настройки из библиотеки»: the form is one of a program with nothing of its own.
+    const isTaken = pick(6) === 0;
+    const own = isTaken ? NONE : { ...before, sets: before.sets.map(plannedSetOf) };
     const exercise = exerciseInProgram(library, own, defaults);
-    const inProgram = setsInProgram(library.sets, sets);
-    const opened: Form = {
-      ...exercise,
-      sets: setsAsRecorded(exercise, inProgram, defaults).map((set) => ({
-        ...plannedSetOf(set),
-        id: newId(),
-      })),
+    const inProgram = setsInProgram(library.sets, own.sets);
+    const opened = { ...exercise, sets: setsAsRecorded(exercise, inProgram, defaults) };
+    const save = (form: Form): readonly RowChange[] => {
+      const { sets, ...differences } = programDifferencesOf(library, own, form, defaults);
+      const payload = { id, ...differences, sets: [...sets] };
+      const result = model.execute(makeCommand(COMMAND_KIND.SaveProgramExercise, payload));
+      if (!result.ok) throw new Error(result.refusal);
+      return result.changes;
     };
-    // «Взять настройки из библиотеки», or a change or two.
-    const isReset = pick(5) === 0;
-    const form = isReset
-      ? { ...library, sets: library.sets.map((set) => ({ ...plannedSetOf(set), id: newId() })) }
-      : changed(changed(opened, pick, defaults, newId), pick, defaults, newId);
-    const saved = recordedForm(form);
-    const differences = programDifferencesOf(library, saved, defaults);
-    run(
-      model,
-      makeCommand(COMMAND_KIND.SaveProgramExercise, {
-        id,
-        ...differences,
-        sets: [...differences.sets],
-      }),
-    );
-    const stored = ownOf(model, id);
+    // A form nobody changed writes nothing, or takes everything with the settings of the library.
+    const written = save(recordedForm(opened));
+    expect(ownOf(model, id)).toEqual(isTaken ? NONE : before);
+    if (!isTaken) expect(written).toEqual([]);
+    const isKept = (part: readonly Part[]) =>
+      isDeepStrictEqual(
+        readInProgram(library, own, defaults),
+        readInProgram(library, without(own, part), defaults),
+      ) && partOf(own, part).some((value, at) => value !== partOf(NONE, part)[at]);
+    for (const part of PARTS) if (isKept(part)) seen.add(`${part[0] ?? ''} that changes nothing`);
+
+    const once = changed(opened, pick, defaults, newId);
+    const form = pick(2) === 0 ? once : changed(once, pick, defaults, newId);
+    const saved = recordedForm({ ...form, sets: savedSets(exercise, inProgram, defaults, form) });
+    save(saved);
+    const after = ownOf(model, id);
+    const stored = { ...after, sets: after.sets.map(plannedSetOf) };
     const read = readInProgram(library, stored, defaults);
-    // What was saved is what is read, and each thing that is stored changes something of the library's.
+    // What was saved is what is read, and each thing that the save says anew changes something of the library's.
     expect(read).toEqual(readAs(saved, saved.sets, defaults));
-    for (const less of without(stored)) {
-      expect(readInProgram(library, less, defaults)).not.toEqual(read);
+    for (const part of changedParts(stored, own)) {
+      expect(readInProgram(library, without(stored, part), defaults)).not.toEqual(read);
     }
-    if (isReset) expect(stored).toEqual({ ...NO_PROGRAM_DIFFERENCES, sets: [] });
+    // A part that is read as before is the row's as it was: these three depend on nothing else.
+    for (const field of ['restSec', 'timerMode', 'distanceUnit'] as const) {
+      const [was, is] = [exercise, saved].map((one) => resolveSettings(one, defaults)[field]);
+      if (was === is) expect(stored[field]).toBe(own[field]);
+    }
     for (const field of Object.keys(stored) as (keyof typeof stored)[]) {
       const none =
         field === 'sets'
@@ -253,7 +276,7 @@ describe('an exercise of a program', () => {
   };
 
   it('is the library with what differs over it, after any saves of both and of the settings', () => {
-    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    for (let seed = 1; seed <= 24; seed += 1) {
       const pick = seededPick(seed);
       let last = 1000;
       const newId = () => testUuid((last += 1));
@@ -292,6 +315,11 @@ describe('an exercise of a program', () => {
         }
       }
     }
-    expect([...seen].sort()).toEqual([...Object.keys(NO_PROGRAM_DIFFERENCES), 'sets'].sort());
+    expect(seen).toEqual(
+      new Set([
+        ...Object.keys(NONE),
+        ...PARTS.map(([field = '']) => `${field} that changes nothing`),
+      ]),
+    );
   });
 });

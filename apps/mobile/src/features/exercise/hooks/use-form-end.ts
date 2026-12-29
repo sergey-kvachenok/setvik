@@ -55,13 +55,13 @@ const savedMessage = (origin: OpenedForm['origin'], name: string): MessageRef =>
 
 /**
  * How the form of an exercise ends: its one save, the reset of the user's edits, or the exercise
- * leaving the library or coming back to it. `draft` reads the form as it is now, with what the field
+ * leaving the library or coming back to it. `read` gives the form as it is now, with what the field
  * taken a moment ago has changed.
  */
 export const useFormEnd = (
   opened: OpenedForm,
   inArchive: InArchive | null,
-  draft: () => ExerciseDraft,
+  read: () => { readonly opened: OpenedForm; readonly draft: ExerciseDraft },
 ) => {
   const gesture = useGesture();
   const groups = useGroups();
@@ -84,14 +84,16 @@ export const useFormEnd = (
     endAt(APP_ROUTES.libraryGroup(listed));
   };
   const save = () => {
-    if (isDone.current || !takeFocusedField() || isBlank(draft().name)) return;
-    const saved = savedDraft(opened, draft());
+    if (isDone.current || !takeFocusedField()) return;
+    const now = read();
+    if (isBlank(now.draft.name)) return;
+    const saved = savedDraft(now.opened, now.draft);
     if (place !== null) {
       if (place.create(saved)) endAt(place.path);
       return;
     }
     // Each save is one kind's own shape; the union of them joins Dispatch's generic.
-    const input = { ...saveOf(opened, saved) } as DispatchInput;
+    const input = { ...saveOf(now.opened, saved) } as DispatchInput;
     if (!gesture(input, { undoable: false })) return;
     if (returnTo === null) leave(true);
     else endAt(returnTo);

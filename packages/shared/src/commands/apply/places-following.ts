@@ -1,9 +1,13 @@
-import { isSame, keysOf } from '../../exercise/exercise-parts';
 import type { ExerciseFields } from '../../model/exercise';
-import { differencesLeft, differencesOf, type OwnInProgram } from '../../program/program-exercise';
+import { differencesLeft } from '../../program/program-exercise';
 import type { StoredProgramExercise } from '../payloads/program-exercises';
-import type { StoredSet } from '../payloads/stored-sets';
-import { programExerciseWritten, storedInPrograms } from './program-exercises';
+import {
+  isSameOwn,
+  type Own,
+  ownOf,
+  programExerciseWritten,
+  storedInPrograms,
+} from './program-exercises';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 
@@ -13,21 +17,6 @@ import type { RowChange } from './row-change';
 
 /** The exercise as the library had it, and as it has it now. */
 type Change = { readonly before: ExerciseFields; readonly after: ExerciseFields };
-type Own = OwnInProgram<StoredSet>;
-
-const ownOf = (place: StoredProgramExercise): Own => ({
-  ...differencesOf(place),
-  sets: place.sets,
-});
-
-const isSameOwn = (a: Own, b: Own): boolean =>
-  isSame(a, b, keysOf(differencesOf(a))) &&
-  a.sets.length === b.sets.length &&
-  a.sets.every((set, at) => {
-    const other = b.sets[at];
-    return other !== undefined && isSame(set, other, keysOf(set));
-  });
-
 const leftOf = (place: StoredProgramExercise, { before, after }: Change): Own =>
   differencesLeft(ownOf(place), before, after);
 

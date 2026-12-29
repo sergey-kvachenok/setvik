@@ -31,6 +31,12 @@ const NEW_SETS_COUNT = 1;
 export const newExerciseSets = (newId: () => string): readonly PlannedSet[] =>
   Array.from({ length: NEW_SETS_COUNT }, () => newSet(newId()));
 
+/** The sets of an exercise; when nobody gave it any, those a new one begins with. */
+export const setsOrNew = <S extends SetValues>(
+  sets: readonly S[],
+  newId: () => string,
+): readonly (S | PlannedSet)[] => (sets.length === 0 ? newExerciseSets(newId) : sets);
+
 /** Whether the sets are what an exercise nobody gave any has: as many, and nothing entered. */
 export const areNewSets = (sets: readonly SetValues[]): boolean =>
   sets.length === NEW_SETS_COUNT &&

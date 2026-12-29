@@ -1,9 +1,6 @@
-import {
-  exerciseAsEdited,
-  hasCatalogEdits,
-  resetEdits,
-  saysAnything,
-} from '../../exercise/catalog-edits';
+import { exerciseAsEdited, hasCatalogEdits, resetEdits } from '../../exercise/catalog-edits';
+import { saysAnything } from '../../exercise/exercise-parts';
+import { NO_CATALOG_EDITS } from '../../model/exercise-edits';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import type { PayloadOf } from '../command';
 import { restoreCatalogExercisePayloadOf } from '../payloads/catalog-edits';
@@ -33,7 +30,7 @@ const editsWritten = (model: ReadModel, { sets, ...edits }: StoredEdits): readon
   const { id } = row ?? edits;
   const stored = row === null ? [] : model.getExerciseEditSets(id);
   const setRows = setChanges(TABLE_NAME.ExerciseEditSets, { editsId: id }, { sets, stored });
-  if (saysAnything(edits, sets)) {
+  if (saysAnything(edits, NO_CATALOG_EDITS, sets)) {
     const written = row === null ? insertRow : upsertRow;
     return [written(TABLE_NAME.ExerciseEdits, { ...edits, id }), ...setRows];
   }

@@ -61,7 +61,7 @@ database is opened, checked and migrated: `local-data.md`.
   (requirements 3.2); a set names its card only. The user's edits of a catalog exercise are one
   separate user row, keyed by the catalog exercise: one per exercise (requirements 2.3). It holds
   only the changed fields of requirements 2.3 and exists only while it holds one
-  (`saysAnything`, `packages/shared/src/exercise/catalog-edits.ts`): the first edit writes it, a
+  (`saysAnything`, `packages/shared/src/exercise/exercise-parts.ts`): the first edit writes it, a
   reset and the last edit taken back delete it, and each inverse restores what was there. A reset
   that has to leave the exercise without a group (requirements 4.7) leaves that one edit.
 - **Ready programs** are reference data that ships in the app (`local-data.md`, "The catalog");
@@ -192,19 +192,23 @@ database is opened, checked and migrated: `local-data.md`.
     lays a layer over an exercise by the function that lays the user's edits over the catalog (`laidOver`,
     `packages/shared/src/exercise/laid-over.ts`). So a change of the library is in every program at once and writes
     nothing to it, and no screen asks what a column of the row says.
-  - **A value equal to the library's is no difference**, however it came there, so it follows the library from then on.
-    Two values are compared as they apply: «Как в приложении» in kilograms and a chosen kilogram are one, a step is
-    compared with the one the exercise would have there without a step of the program's, and the sets as they are read
-    in the units of the program.
+  - **A save in a program changes only what the user changed in the form**. A part the form still shows as it was
+    opened keeps what its row had, also when the library came to the same value since, and a save of the library
+    takes no value either: the user chose it there. A part the user changed to what the library has is no difference,
+    is not stored, and follows the library from then on. «Взять настройки из библиотеки» and a save leave nothing of
+    the program's own, what waits (below) too. The parts are each unit, the timer, the rest, the step, the equipment
+    and the sets together. Two values are compared as they apply: «Как в приложении» in kilograms and a chosen
+    kilogram are one, a step is compared with the one the exercise would have there without a step of the program's,
+    and the sets as they are read in the units of the program.
   - **A number of the program says what it was typed as**: a set keeps the unit of its weight and of its distance, as
     every set does, so a change of the units in the library changes how it is read and not what is stored. A step says
-    nothing in another unit than its own: while the exercise is in the other one, the program's step waits and the
-    library's applies.
+    nothing in another unit than its own: while the exercise is in the other one, the program's step waits in its row
+    and the library's applies. It waits through a save too, until the user chooses a step or a unit there.
   - **Only what the exercise does not have any more is taken from a program** (requirements 3.2 «Тип в истории»; owner,
     29 Dec 2026; `differencesLeft`). Another type in the library takes the sets, which are the library's then, and the
     settings the new type does not have; the others stay. A field that cardio records no more takes its number from
-    every set, and the rest of them stays with the program; the unit of a distance and the timer wait until the field is
-    back.
+    every set, and the rest of them stays with the program; the unit of a distance and the timer wait in the row until
+    the field is back, through a save in the program too.
   - The differences go with the row: a deleted program, program workout or own exercise takes them, and their
     «Отменить» brings back the very rows. A finished workout has a copy of what its cards began with ("A workout is a
     row") and names neither.

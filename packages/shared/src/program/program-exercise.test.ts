@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { withEquipment, withStepChange } from '../exercise/exercise-settings';
-import { switchWeightUnit } from '../exercise/exercise-form';
+import { setsAsRecorded, setsOrNew, switchWeightUnit } from '../exercise/exercise-form';
 import { chosenOwnStep, chosenStep } from '../exercise/step-change';
 import { cardioFlagsOf } from '../model/cardio-fields';
 import { type PlannedSet, plannedSetOf } from '../model/exercise';
@@ -13,6 +13,7 @@ import {
   exerciseInProgram,
   type OwnInProgram,
   programDifferencesOf,
+  setsInProgram,
 } from './program-exercise';
 
 const DEFAULTS = initialSettings('ru');
@@ -26,14 +27,25 @@ const SQUATS = makeExercise({ equipment: 'barbell', restSec: 120 });
 const FIVE = Array.from({ length: 5 }, () => kg(100, 5));
 const library = { ...SQUATS, sets: FIVE };
 
-type Form = Parameters<typeof programDifferencesOf<PlannedSet>>[1];
-const differences = (form: Partial<Form>, from: Form = library) =>
-  programDifferencesOf(from, { ...from, ...form }, DEFAULTS);
+type Form = Parameters<typeof programDifferencesOf<PlannedSet>>[2];
 const own = (over: Partial<OwnInProgram<PlannedSet>>) => ({
   ...NO_PROGRAM_DIFFERENCES,
   sets: [],
   ...over,
 });
+/** Of a form that was opened with nothing of the program's own. */
+const differences = (form: Partial<Form>, from: Form = library) =>
+  programDifferencesOf(from, own({}), { ...from, ...form }, DEFAULTS);
+/** The form of an exercise that has `row` of its own, and what differs once it is saved with a change. */
+const savedOver = (
+  row: OwnInProgram<PlannedSet>,
+  change: (form: Form) => Form = (form) => form,
+  from: Form = library,
+) => {
+  const exercise = exerciseInProgram(from, row, DEFAULTS);
+  const sets = setsAsRecorded(exercise, setsInProgram(from.sets, row.sets), DEFAULTS);
+  return programDifferencesOf(from, row, change({ ...exercise, sets }), DEFAULTS);
+};
 
 describe('what differs in a program', () => {
   it('nothing of a form that is saved as it was opened', () => {
@@ -57,7 +69,7 @@ describe('what differs in a program', () => {
   });
 
   it('a set that is not there in the library is one empty set there', () => {
-    const none = { ...SQUATS, sets: [] };
+    const none = { ...SQUATS, sets: setsOrNew<PlannedSet>([], () => testUuid(400)) };
     expect(differences({ sets: [set({})] }, none).sets).toEqual([]);
     expect(differences({ sets: [set({}), set({})] }, none).sets).toHaveLength(2);
   });
@@ -100,15 +112,84 @@ describe('what differs in a program', () => {
 
   it('no equipment over one of the library, and the timer as planned over «До остановки», are said', () => {
     expect(differences(withEquipment(library, null))).toEqual(own({ changesEquipment: true }));
-    const plank = { ...makeExercise({ type: 'time', timerMode: 'until_stopped' }), sets: [] };
+    const plank = {
+      ...makeExercise({ type: 'time', timerMode: 'until_stopped' }),
+      sets: [set({})],
+    };
     expect(differences({ timerMode: null }, plank)).toEqual(own({ timerMode: 'planned' }));
   });
 
   it('nothing that the exercise does not have, whatever the form still holds of it', () => {
-    const push = { ...makeExercise({ type: 'bodyweight' }), sets: [] };
+    const push = { ...makeExercise({ type: 'bodyweight' }), sets: [set({})] };
     expect(
       differences({ equipment: 'cable', timerMode: 'until_stopped', distanceUnit: 'mi' }, push),
     ).toEqual(own({}));
+  });
+});
+
+describe('a save changes only what the user changed', () => {
+  // Everything is as the library has it by now, or says nothing in the unit it is in.
+  const SAME = own({
+    sets: FIVE,
+    restSec: 120,
+    weightUnit: 'kg',
+    equipment: 'barbell',
+    changesEquipment: true,
+    weightStep: 10,
+    weightStepUnit: 'lb',
+  });
+
+  it('nothing changed: the row stays as it is', () => {
+    expect(savedOver(SAME)).toEqual(SAME);
+    expect(savedOver(own({}))).toEqual(own({}));
+  });
+
+  it('one part changed: the others stay as they are', () => {
+    expect(savedOver(SAME, (form) => ({ ...form, restSec: 60 }))).toEqual({ ...SAME, restSec: 60 });
+    const sets = [...FIVE, kg(100, 5)];
+    expect(savedOver(SAME, (form) => ({ ...form, sets }))).toEqual({ ...SAME, sets });
+    expect(savedOver(SAME, (form) => withStepChange(form, chosenStep(5), 'kg'))).toEqual({
+      ...SAME,
+      weightStep: 5,
+      weightStepUnit: 'kg',
+    });
+    expect(savedOver(SAME, (form) => withEquipment(form, 'machine'))).toMatchObject({
+      equipment: 'machine',
+      restSec: 120,
+      sets: FIVE,
+    });
+  });
+
+  it('a value the user changed to that of the library is no difference', () => {
+    const row = own({ restSec: 60, equipment: 'cable', changesEquipment: true, sets: [kg(90, 5)] });
+    expect(savedOver(row, (form) => ({ ...form, restSec: 120 }))).toEqual({
+      ...row,
+      restSec: null,
+    });
+    expect(savedOver(row, (form) => withEquipment(form, 'barbell'))).toEqual(
+      own({ restSec: 60, sets: row.sets }),
+    );
+    expect(savedOver(row, (form) => ({ ...form, sets: FIVE })).sets).toEqual([]);
+  });
+
+  it('another unit takes the step of the program, and leaves its sets in what they were typed in', () => {
+    const row = own({ weightStep: 5, weightStepUnit: 'kg', sets: [kg(90, 5)] });
+    expect(savedOver(row, (form) => switchWeightUnit(form, 'lb', DEFAULTS))).toEqual(
+      own({ weightUnit: 'lb', sets: row.sets }),
+    );
+    // One that waited in the other unit does not come back by itself when that unit is chosen.
+    const waits = own({ weightUnit: 'lb', weightStep: 5, weightStepUnit: 'kg' });
+    expect(savedOver(waits, (form) => switchWeightUnit(form, 'kg', DEFAULTS))).toEqual(own({}));
+  });
+
+  it('what waits for a field of cardio stays', () => {
+    const timed = { ...makeExercise({ type: 'cardio', ...cardioFlagsOf(['reps']) }), sets: FIVE };
+    const row = own({ distanceUnit: 'mi', timerMode: 'until_stopped', restSec: 60 });
+    expect(savedOver(row, undefined, timed)).toEqual(row);
+    expect(savedOver(row, (form) => ({ ...form, restSec: 30 }), timed)).toEqual({
+      ...row,
+      restSec: 30,
+    });
   });
 });
 

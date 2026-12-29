@@ -276,18 +276,20 @@ adds its rules here.
   of the archive stays and comes back as it stood, but none enters (requirements 4.9). `DeleteProgram` carries the
   exercises of its workouts in its inverse; one of the user's own that was deleted between the two does not come
   back with the program, as it is in no program any more.
-- **What differs in a program is saved whole** (`SaveProgramExercise`; requirements 6.3). The form says all that differs
-  (`programDifferencesOf`; `data-model.md`, "Programs store differences only"), and the command writes the row and its
-  sets so. It has no «Отменить», as a save of the library has none. An exercise of the archive is saved like any other
-  (owner, 29 Dec 2026). A difference the exercise does not have is refused. Every inverse that brings back an exercise of
-  a program carries it with its sets as one thing (`storedProgramExerciseOf`).
+- **What differs in a program is saved whole** (`SaveProgramExercise`; requirements 6.3). The form says all that
+  differs (`programDifferencesOf`; `data-model.md`, "Programs store differences only"), and the command writes the
+  row and its sets so. It has no «Отменить», as a save of the library has none. An exercise of the archive is saved
+  like any other (owner, 29 Dec 2026). A difference the exercise does not have is refused, unless it is the one that
+  waits in the row (`absentDifferences`). Every inverse that brings back an exercise of a program carries it with its
+  sets as one thing (`storedProgramExerciseOf`).
 - **The form of an exercise is one, and whose exercise it is says what it may change** (`OpenedForm.origin`,
   `apps/mobile/src/features/exercise/lib/exercise-draft.ts`; requirements 4.6, 4.7, 6.3): of one in a program the
   settings and the sets, which are the same sections there as of one of the library. It keeps the library's settings it
   was opened with. «Взять настройки из библиотеки» puts them into the form and saves nothing, so its «Отменить» has no
   command: the form itself gives the values from before the tap back (`showUndoable`,
   `apps/mobile/src/lib/store/show-message.ts`), and the message goes with the form. The button is there only while
-  something in the form differs by `programDifferencesOf`, the rule of the save.
+  a save would leave something of the program's own by `programDifferencesOf`, the rule of the save; after the tap the
+  form is one that was opened with nothing of its own.
 - **A change of the library writes to the programs what they lose by it, in its own transaction**
   (`placesFollowing`, `packages/shared/src/commands/apply/places-following.ts`; what that is: `data-model.md`, "Programs
   store differences only"). `SaveExercise`, `SaveCatalogExercise` and `ResetCatalogExercise` ask it with the exercise as

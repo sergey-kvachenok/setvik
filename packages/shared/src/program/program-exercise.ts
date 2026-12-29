@@ -1,4 +1,4 @@
-import { newExerciseSets, setsAsRecorded } from '../exercise/exercise-form';
+import { setsAsRecorded } from '../exercise/exercise-form';
 import { EXERCISE_PART, isSame, keysOf, picked } from '../exercise/exercise-parts';
 import {
   NO_WEIGHT_STEP,
@@ -74,67 +74,128 @@ const equipmentInUse = ({ equipment, usesOwnEquipment, ownEquipment }: ExerciseF
   ownEquipment: usesOwnEquipment ? ownEquipment : null,
 });
 
-const equipmentDifference = (
-  library: ExerciseFields,
-  form: ExerciseFields,
-): Partial<ProgramDifferences> => {
-  const [was, now] = [equipmentInUse(library), equipmentInUse(form)];
-  return isSame(now, was, keysOf(now)) ? {} : { ...now, changesEquipment: true };
+/** What a save compares: the exercise in the library, in the program when the form was opened, and as the form has it. */
+type Versions = {
+  readonly library: ExerciseFields;
+  readonly own: ProgramDifferences;
+  readonly opened: ExerciseFields;
+  readonly now: ExerciseFields;
+  readonly defaults: SettingDefaults;
 };
 
-/** The step in use, when it is not the one the exercise would have with the `others` alone. */
+const equipmentDifference = ({
+  library,
+  own,
+  opened,
+  now,
+}: Versions): Partial<ProgramDifferences> => {
+  const inUse = equipmentInUse(now);
+  const isAsIn = (other: ExerciseFields) => isSame(inUse, equipmentInUse(other), keysOf(inUse));
+  if (isAsIn(opened)) return picked(own, [...EQUIPMENT_FIELDS, 'changesEquipment']);
+  return isAsIn(library) ? {} : { ...inUse, changesEquipment: true };
+};
+
+const STEP_FIELDS = keysOf(NO_WEIGHT_STEP);
+
+/**
+ * The step. The user chose none while the form shows the one that the exercise comes to with the step of the row, in the
+ * unit it had. Another one is a difference when it is not the step the exercise has with the `others` alone.
+ */
 const stepDifference = (
-  library: ExerciseFields,
+  { library, own, opened, now, defaults }: Versions,
   others: ProgramDifferences,
-  form: ExerciseFields,
-  defaults: SettingDefaults,
 ): Partial<ProgramDifferences> => {
-  const now = resolveSteps(form, defaults);
-  const step = stepInUse(now);
-  const without = resolveSteps(exerciseInProgram(library, others, defaults), defaults);
-  if (step === stepInUse(without)) return {};
-  const chosen = now.usesOwnWeightStep
+  const stepsWith = (step: Partial<ProgramDifferences>) =>
+    resolveSteps(exerciseInProgram(library, { ...others, ...step }, defaults), defaults);
+  const steps = resolveSteps(now, defaults);
+  const step = stepInUse(steps);
+  const ofRow = picked<ProgramDifferences>(own, STEP_FIELDS);
+  const kept = stepsWith(ofRow);
+  const isUntouched =
+    steps.weightUnit === resolveSteps(opened, defaults).weightUnit &&
+    steps.usesOwnWeightStep === kept.usesOwnWeightStep &&
+    step === stepInUse(kept);
+  if (isUntouched) return ofRow;
+  if (step === stepInUse(stepsWith({}))) return {};
+  const chosen = steps.usesOwnWeightStep
     ? { ownWeightStep: step, usesOwnWeightStep: true }
     : { weightStep: step };
-  return { ...chosen, weightStepUnit: now.weightUnit };
+  return { ...chosen, weightStepUnit: steps.weightUnit };
 };
 
-/** Whether anything differs, the sets too. */
-export const hasDifferences = ({ sets, ...own }: OwnInProgram): boolean =>
-  sets.length > 0 || !isSame(own, NO_PROGRAM_DIFFERENCES, keysOf(NO_PROGRAM_DIFFERENCES));
-
-const VALUES = ['weightUnit', 'distanceUnit', 'timerMode', 'restSec'] as const;
+type OtherField = (typeof EQUIPMENT_FIELDS)[number] | keyof typeof NO_WEIGHT_STEP;
+/** A difference that is one field alone. */
+type FieldAlone = Exclude<keyof ProgramDifferences, OtherField | 'changesEquipment'>;
+const IN_PARTS: ReadonlySet<keyof ProgramDifferences> = new Set([
+  ...EQUIPMENT_FIELDS,
+  ...STEP_FIELDS,
+  'changesEquipment',
+] as const);
+const FIELDS_ALONE = keysOf(NO_PROGRAM_DIFFERENCES).filter(
+  (field): field is FieldAlone => !IN_PARTS.has(field),
+);
 
 /** Whether both are read as the same numbers; which set was changed by itself is not one of them. */
 const isSameSets = (a: readonly SetValues[], b: readonly SetValues[]): boolean =>
   a.length === b.length &&
   a.every((set, at) => SET_FIELDS.every((field) => set[field] === b[at]?.[field]));
 
+const fieldDifferences = ({
+  library,
+  own,
+  opened,
+  now,
+  defaults,
+}: Versions): Partial<ProgramDifferences> => {
+  const ofLibrary = resolveSettings(library, defaults);
+  const was = resolveSettings(opened, defaults);
+  const is = resolveSettings(now, defaults);
+  const valueOf = (field: FieldAlone) => {
+    if (is[field] === was[field]) return own[field];
+    return is[field] === ofLibrary[field] ? null : is[field];
+  };
+  return Object.fromEntries(FIELDS_ALONE.map((field) => [field, valueOf(field)]));
+};
+
 /**
- * What differs in a program by the form that is saved there. Two values are compared as they apply: with what an empty
- * one follows, and the sets as the exercise shows them in the program. So what equals the library's is no difference,
- * whoever wrote it there, and follows the library again.
+ * What differs in a program once the form of it is saved. `own`: what differed when it was opened. A save changes only
+ * what the user changed: a part the form still shows as it was opened keeps what its row said, though the library came to
+ * the same since, and though it says nothing now, as a step in the other unit. A part that was changed to what the
+ * library has is no difference, and follows it again. Values are compared as they apply: with what an empty one follows,
+ * and the sets as the exercise shows them in the program. The library has at least one set, an empty one of none.
  */
 export const programDifferencesOf = <S extends SetValues>(
   library: WithSets<SetValues>,
+  own: OwnInProgram<S>,
   form: WithSets<S>,
   defaults: SettingDefaults,
 ): OwnInProgram<S> => {
-  const [base, now] = [recordedExercise(library), recordedExercise(form)];
-  const [was, is] = [resolveSettings(base, defaults), resolveSettings(now, defaults)];
-  const others: ProgramDifferences = {
+  const base = recordedExercise(library);
+  const opened = exerciseInProgram(base, own, defaults);
+  const now = recordedExercise(form);
+  const versions = { library: base, own, opened, now, defaults };
+  const others = {
     ...NO_PROGRAM_DIFFERENCES,
-    ...Object.fromEntries(
-      VALUES.flatMap((field) => (is[field] === was[field] ? [] : [[field, is[field]]])),
-    ),
-    ...equipmentDifference(base, now),
+    ...fieldDifferences(versions),
+    ...equipmentDifference(versions),
   };
-  const differences = { ...others, ...stepDifference(base, others, now, defaults) };
+  const differences = { ...others, ...stepDifference(versions, others) };
   const shown = exerciseInProgram(base, differences, defaults);
   const read = (sets: readonly SetValues[]) => setsAsRecorded(shown, sets, defaults);
-  const inLibrary = library.sets.length === 0 ? newExerciseSets(() => '') : library.sets;
-  return { ...differences, sets: isSameSets(read(form.sets), read(inLibrary)) ? [] : form.sets };
+  const isAsForm = (sets: readonly SetValues[]) => isSameSets(read(form.sets), read(sets));
+  if (isAsForm(setsInProgram<SetValues>(library.sets, own.sets))) {
+    return { ...differences, sets: own.sets };
+  }
+  return { ...differences, sets: isAsForm(library.sets) ? [] : form.sets };
 };
+
+/** What a row may not say anew, as the exercise does not have it: each field with what it holds then. */
+export const absentDifferences = (exercise: ExerciseFields): Partial<ProgramDifferences> => ({
+  ...Object.fromEntries(
+    Object.entries(absentFrom(exercise)).filter(([field]) => field in NO_PROGRAM_DIFFERENCES),
+  ),
+  ...(hasEquipment(exercise) ? {} : { changesEquipment: false }),
+});
 
 /**
  * What is left of the differences once the library has the exercise as `after` (requirements 3.2 «Тип в истории»).
@@ -146,14 +207,7 @@ export const differencesLeft = <S extends SetValues>(
   after: ExerciseFields,
 ): OwnInProgram<S> => {
   if (before.type !== after.type) {
-    const absent = absentFrom(after);
-    const kept = keysOf(own).filter((field) => !(field in absent));
-    return {
-      ...NO_PROGRAM_DIFFERENCES,
-      ...picked<ProgramDifferences>(own, kept),
-      changesEquipment: own.changesEquipment && hasEquipment(after),
-      sets: [],
-    };
+    return { ...own, ...absentDifferences(after), sets: [] };
   }
   const isLess = setFieldsOf(before).some((field) => !setFieldsOf(after).includes(field));
   return { ...own, sets: isLess ? recordedSets(after, sets) : sets };

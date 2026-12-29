@@ -1,31 +1,44 @@
-import {
-  newExerciseSets,
-  openedSets,
-  recordedForm,
-  type SettingDefaults,
-} from '@tally/shared/exercise';
+import { openedSets, recordedForm, saysAnything, setsOrNew } from '@tally/shared/exercise';
 import {
   type ExerciseFields,
+  NO_PROGRAM_DIFFERENCES,
   type PlannedSet,
   plannedSetOf,
   type ProgramExercise,
 } from '@tally/shared/model';
 import {
+  differencesOf,
   exerciseInProgram,
-  hasDifferences,
   programDifferencesOf,
   type SetsOfEach,
   setsInProgram,
 } from '@tally/shared/program';
 
-import type { ExerciseDraft, NewId, OpenedForm } from './exercise-draft';
+import type { ExerciseDraft, NewId, OpenedForm, OriginOf } from './exercise-draft';
 
-type InProgram = {
+type Shown = Pick<OpenedForm, 'defaults' | 'returnTo'> & {
+  readonly id: string;
+  readonly origin: OriginOf<'program'>;
+};
+/** The form of what the program has: the library's with its own over it. */
+const formOf = ({ id, origin, defaults, returnTo }: Shown): OpenedForm => {
+  const { library, own } = origin;
+  const stored = setsInProgram(library.sets, own.sets);
+  const exercise = exerciseInProgram(library, own, defaults);
+  return {
+    returnTo,
+    origin,
+    draft: { ...exercise, id, sets: [...openedSets(exercise, stored, defaults)] },
+    stored,
+    defaults,
+  };
+};
+
+type InProgram = Pick<Shown, 'defaults'> & {
   readonly row: ProgramExercise;
   readonly workoutName: string;
   readonly library: ExerciseFields;
   readonly sets: SetsOfEach<PlannedSet>;
-  readonly defaults: SettingDefaults;
   readonly newId: NewId;
   readonly returnTo: string;
 };
@@ -36,36 +49,34 @@ export const openInProgram = ({
   workoutName,
   library,
   sets,
-  defaults,
   newId,
-  returnTo,
+  ...form
 }: InProgram): OpenedForm => {
-  const inLibrary =
-    sets.library.length === 0
-      ? newExerciseSets(newId)
-      : sets.library.map((set) => ({ ...plannedSetOf(set), id: newId() }));
-  const stored = setsInProgram(inLibrary, sets.own).map(plannedSetOf);
-  const exercise = exerciseInProgram(library, row, defaults);
-  return {
-    returnTo,
-    origin: { kind: 'program', workoutName, library: { ...library, sets: inLibrary } },
-    draft: { ...exercise, id: row.id, sets: [...openedSets(exercise, stored, defaults)] },
-    stored,
-    defaults,
-  };
+  const inLibrary = sets.library.map((set) => ({ ...plannedSetOf(set), id: newId() }));
+  return formOf({
+    ...form,
+    id: row.id,
+    origin: {
+      kind: 'program',
+      workoutName,
+      library: { ...library, sets: setsOrNew(inLibrary, newId) },
+      own: { ...differencesOf(row), sets: sets.own.map(plannedSetOf) },
+    },
+  });
 };
 
 /**
- * The draft of a form of a program with the settings of the library (requirements 6.3); null: it has them, or it is
- * the form of the library itself.
+ * The form as if the program had nothing of its own (requirements 6.3), so that its save leaves nothing there; null:
+ * it would leave nothing now either, or it is the form of the library itself.
  */
 export const asInLibrary = (
-  { origin, defaults }: OpenedForm,
+  { origin, defaults, returnTo }: OpenedForm,
   draft: ExerciseDraft,
-): ExerciseDraft | null => {
+): OpenedForm | null => {
   if (origin.kind !== 'program') return null;
-  const { library } = origin;
-  return hasDifferences(programDifferencesOf(library, recordedForm(draft), defaults))
-    ? { ...draft, ...library, id: draft.id, sets: [...openedSets(library, library.sets, defaults)] }
-    : null;
+  const { library, own } = origin;
+  const { sets, ...left } = programDifferencesOf(library, own, recordedForm(draft), defaults);
+  if (!saysAnything(left, NO_PROGRAM_DIFFERENCES, sets)) return null;
+  const none = { ...NO_PROGRAM_DIFFERENCES, sets: [] };
+  return formOf({ id: draft.id, origin: { ...origin, own: none }, defaults, returnTo });
 };

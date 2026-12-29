@@ -279,6 +279,32 @@ describe('«Сохранить»', () => {
     });
   });
 
+  it('of a form nobody changed keeps a value the library came to, and what waits for a unit or a field', () => {
+    const runs = { type: 'cardio', ...cardioFlagsOf(['time']), ...NO_GROUP } as const;
+    const same = { restSec: 120, weightStep: 10, weightStepUnit: 'lb' } as const;
+    const waits = { distanceUnit: 'mi', timerMode: 'until_stopped' } as const;
+    app.seed({ [TABLE_NAME.ProgramExercises]: [pressRow(same)] });
+    open();
+    tap(Save);
+    expect(stored()).toEqual({ ...same, sets: [] });
+    m.unmount();
+    app.seed({
+      [TABLE_NAME.Exercises]: [{ ...PRESS, ...EMPTY_EXERCISE_SETTINGS, ...runs }],
+      [TABLE_NAME.ProgramExercises]: [pressRow(waits)],
+    });
+    open();
+    enter(REST, '0:45');
+    tap(Save);
+    expect(stored()).toEqual({ ...waits, restSec: 45, sets: [] });
+    // «Взять настройки из библиотеки» takes them all.
+    m.unmount();
+    open();
+    tap(TakeLibrary);
+    expect(find(TakeLibrary)).toBeNull();
+    tap(Save);
+    expect(stored()).toEqual(NOTHING);
+  });
+
   it('is one for two fast taps, and takes what is typed in a field', () => {
     open();
     typeIn(REST, '0:45');
