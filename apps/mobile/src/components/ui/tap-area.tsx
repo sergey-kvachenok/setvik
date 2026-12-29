@@ -25,7 +25,8 @@ export type TapAreaProps = {
   /** The system took the touch away (a scroll began). */
   readonly onTouchCancel?: () => void;
   readonly onLayout?: (event: LayoutChangeEvent) => void;
-  readonly accessibilityRole?: 'button' | 'checkbox' | 'tab' | 'adjustable' | 'menuitem';
+  /** `header`: a heading that takes a tap too; not called a button then, so its label says what the tap does. */
+  readonly accessibilityRole?: 'button' | 'checkbox' | 'tab' | 'adjustable' | 'menuitem' | 'header';
   readonly accessibilityState?: {
     readonly selected?: boolean;
     readonly checked?: boolean;

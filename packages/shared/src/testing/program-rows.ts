@@ -1,4 +1,4 @@
-import type { Program, ProgramWorkout } from '../model/program';
+import type { Program, ProgramExercise, ProgramWorkout } from '../model/program';
 import { TEST_ID } from './ids';
 
 // Rows of the programs for tests and for the previews of the web.
@@ -34,3 +34,14 @@ export const makeProgramWorkouts = (
     if (id === undefined) throw new Error(`no id for ${name}`);
     return makeProgramWorkout({ id, programId, name, position, isNext: position === next });
   });
+
+/** The own exercise nobody set (makeExercise) as the first exercise of that workout. */
+export const makeProgramExercise = (overrides: Partial<ProgramExercise> = {}): ProgramExercise => ({
+  id: TEST_ID.ProgramExercise,
+  programWorkoutId: TEST_ID.ProgramWorkout,
+  position: 0,
+  isWithPrevious: false,
+  exerciseSlug: null,
+  exerciseId: TEST_ID.Exercise,
+  ...overrides,
+});

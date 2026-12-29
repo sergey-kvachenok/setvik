@@ -97,6 +97,12 @@ export const supersetMessage = (names: readonly string[]): MessageRef => ({
   params: { names: names.join(' + ') },
 });
 
+/** «3 круга»: how many rounds a superset of a program has. */
+export const roundsMessage = (rounds: number): MessageRef => ({
+  key: MESSAGE_KEY.SupersetRounds,
+  params: { count: rounds, rounds: { count: rounds, word: ROUNDS } },
+});
+
 /** «остался 1 круг», «осталось 3 круга»; null: every set of the superset is done. */
 export const roundsLeftMessage = (rounds: number): MessageRef | null =>
   rounds === 0
@@ -249,8 +255,16 @@ export const setsSaidMessage = (sets: SetsSaid, timeOf: (at: string) => string):
   return sets.kind === SETS_SAID.None ? { key } : { key, params: { time: timeOf(sets.at) } };
 };
 
-/** «Тренировка на паузе с 19:42»: told ahead, so it names no day. */
-export const isPausedMessage = (time: string): MessageRef => ({
-  key: MESSAGE_KEY.WorkoutIsPaused,
-  params: { since: { key: MESSAGE_KEY.WorkoutPausedSince, params: { time } } },
-});
+/** The question of a forgotten workout, by its name in a program (requirements 5.8); null: it is from none. */
+export const stillOnMessage = (name: string | null): MessageRef =>
+  name === null
+    ? { key: MESSAGE_KEY.WorkoutStillOn }
+    : { key: MESSAGE_KEY.WorkoutNamedStillOn, params: { name } };
+
+/** What takes its place, the same way: since when the workout is paused. Told ahead, so it names no day. */
+export const isPausedMessage = (name: string | null, time: string): MessageRef => {
+  const since = { key: MESSAGE_KEY.WorkoutPausedSince, params: { time } };
+  return name === null
+    ? { key: MESSAGE_KEY.WorkoutIsPaused, params: { since } }
+    : { key: MESSAGE_KEY.WorkoutNamedIsPaused, params: { name, since } };
+};

@@ -1,4 +1,5 @@
-import { type NamedExercise, namedExerciseOf } from '@tally/shared/model';
+import { exerciseKeyOf, type NamedExercise, namedExerciseOf } from '@tally/shared/model';
+import { type ProgramWith, programsWith } from '@tally/shared/program';
 import { doneCount, isCardOfOwn } from '@tally/shared/workout';
 
 import type { AppState } from './app-state';
@@ -33,6 +34,10 @@ export const readCatalogEditSets = (state: AppState, slug: string) =>
     (setId) => state.exerciseEditSets[setId] ?? [],
   );
 
+/** The sets the library has of an exercise of either kind, by its id there; none that the user gave it. */
+export const readLibrarySets = (state: AppState, key: string) =>
+  key in selectOwnExercises(state) ? readOwnSets(state, key) : readCatalogEditSets(state, key);
+
 export const selectRunningWorkout = (state: AppState) => state.runningWorkout;
 
 /**
@@ -47,3 +52,11 @@ export const selectDoneInRunning = (state: AppState, exerciseId: string): number
     Object.values(state.workoutSets).filter(({ workoutExerciseId }) => ids.has(workoutExerciseId)),
   );
 };
+
+/** The programs with the exercise that the library has under `key`; a new list each time. */
+export const readProgramsWith = (state: AppState, key: string): readonly ProgramWith[] =>
+  programsWith(
+    Object.values(state.programExercises).filter((row) => exerciseKeyOf(row) === key),
+    Object.values(state.programWorkouts),
+    Object.values(state.programs),
+  );

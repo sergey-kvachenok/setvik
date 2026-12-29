@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-import { programSchema, programWorkoutSchema } from '../../model/program';
+import { type ProgramExercise, programSchema, programWorkoutSchema } from '../../model/program';
+import {
+  storedProgramExercisesOf,
+  storedProgramExercisesSchema,
+  WRONG_WORKOUT_MESSAGE,
+} from './program-exercises';
 
 /** CreateProgram: the new program, and its first workout, which is its next one. */
 export const createProgramPayloadSchema = z.strictObject({
@@ -23,28 +28,26 @@ export const deleteProgramPayloadSchema = z.strictObject(whichProgram);
 
 const storedWorkoutSchema = programWorkoutSchema.omit({ programId: true });
 
-/** RestoreProgram: a program with its workouts, as they were stored. */
-export const restoreProgramPayloadSchema = z.strictObject({
-  ...programSchema.shape,
-  workouts: z.array(z.strictObject(storedWorkoutSchema.shape)),
-});
+/** RestoreProgram: a program with its workouts and their exercises, as they were stored. */
+export const restoreProgramPayloadSchema = z
+  .strictObject({
+    ...programSchema.shape,
+    workouts: z.array(z.strictObject(storedWorkoutSchema.shape)),
+    exercises: storedProgramExercisesSchema,
+  })
+  .refine(
+    ({ workouts, exercises }) =>
+      exercises.every(({ programWorkoutId }) => workouts.some(({ id }) => id === programWorkoutId)),
+    { error: WRONG_WORKOUT_MESSAGE },
+  );
 
 /** The payload that brings a program back. */
 export const restoreProgramPayloadOf = (
   program: z.input<typeof programSchema>,
   workouts: readonly z.input<typeof programWorkoutSchema>[],
+  exercises: readonly ProgramExercise[],
 ): z.infer<typeof restoreProgramPayloadSchema> => ({
   ...programSchema.parse(program),
   workouts: workouts.map((workout) => storedWorkoutSchema.parse(workout)),
-});
-
-/** AddProgramWorkout: a new empty workout, and of which program it is. */
-export const addProgramWorkoutPayloadSchema = z.strictObject(
-  programWorkoutSchema.pick({ id: true, programId: true, name: true }).shape,
-);
-
-/** OrderProgramWorkouts: which program, and every workout of it, in the new order. */
-export const orderProgramWorkoutsPayloadSchema = z.strictObject({
-  programId: programSchema.shape.id,
-  order: z.array(programWorkoutSchema.shape.id),
+  exercises: storedProgramExercisesOf(exercises),
 });

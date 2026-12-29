@@ -3,11 +3,9 @@ import { isDone } from '@tally/shared/workout';
 import { View } from 'react-native';
 
 import { Icon, ICON, UiText } from '@/components/ui';
-import type { SetFieldLook } from '@/features/exercise';
+import { type SetFieldLook, SET_SEPARATOR, setText } from '@/features/exercise';
 import { useLocale } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
-
-import { SET_SEPARATOR, setText } from '../lib/set-text';
 
 const DoneSet = ({ text }: { readonly text: string }) => {
   const { theme } = useTheme();

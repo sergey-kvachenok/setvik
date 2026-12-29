@@ -52,6 +52,23 @@ it('a workout that runs has its card, which leads back to it', () => {
   expect(vi.mocked(router.push).mock.calls).toEqual([['/workout']]);
 });
 
+it('a workout from a program is called as the workout of the program was', () => {
+  app.seed({
+    [TABLE_NAME.Workouts]: [
+      makeWorkout({
+        programWorkoutId: testUuid(50),
+        programWorkoutName: 'Ноги А',
+        programName: 'Мой сплит',
+      }),
+    ],
+  });
+  m = mountWithToasts(<TodayScreen />);
+  const card = byTestId(WORKOUT_TEST_ID.Running);
+  expect(card.getAttribute('aria-label')).toBe('Идёт тренировка. Ноги А. Продолжить');
+  expect(card.textContent).toContain('Ноги А');
+  expect(card.textContent).not.toContain('Тренировка');
+});
+
 it('a finished workout is not on it', () => {
   app.seed({
     [TABLE_NAME.Workouts]: [makeFinishedWorkout({ id: testUuid(9) })],

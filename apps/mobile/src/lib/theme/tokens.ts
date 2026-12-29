@@ -434,7 +434,8 @@ export const LAYOUT = {
     menu: {
       noteTop: 8,
       numbers: { top: 12, titleBottom: 8, gap: 6, hintBottom: 14 },
-      actions: { gap: 10, hintBottom: 14 },
+      /** `top`: under the name, when nothing stands between them. */
+      actions: { top: 12, gap: 10, hintBottom: 14 },
     },
     /** The lime edge at the left: of the exercise whose timer runs, and of a superset. */
     edge: { timer: 3, superset: 7 },
@@ -475,6 +476,11 @@ export const LAYOUT = {
     card: { over: 12, top: 8, right: 14, bottom: 8, left: 14, gap: 10, textGap: 3 },
     next: { vertical: 2, side: 8 },
     add: { top: 22, bottom: 12 },
+    /** An exercise of a workout as a row, and as a line of a superset, which has the padding of `member` around it. */
+    line: { minHeight: 60, memberMinHeight: 50, vertical: 8, right: 4, gap: 10, textGap: 1 },
+    member: { left: 18, bottom: 0 },
+    /** «Начать эту тренировку»: under the hint, and over what is missing. */
+    start: { top: 12, reasonGap: 6, side: 4 },
     /** Between the actions of «⋯», and under their title. */
     menu: { top: 12, gap: 10 },
     /** «Мои программы»: over its hint and under it, and around «+ Новая программа». */

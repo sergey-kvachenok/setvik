@@ -5,6 +5,7 @@ import { DISTANCE_UNIT, WEIGHT_UNIT } from './constants';
 import { OWN_STEP_RULE, setNumbersShape, setPlaceSchema, weightStepSchema } from './exercise';
 import { EXERCISE_TYPE, NUMBERS_FROM, SET_TIMER_MODE } from './exercise-constants';
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from './named-exercise';
+import { STARTED_FROM_RULES, startedFromShape } from './program';
 import {
   localDaySchema,
   pausedSecondsSchema,
@@ -14,6 +15,7 @@ import {
   timestampSchema,
   uuidSchema,
 } from './row-fields';
+import { SUPERSET_MARK_RULE, supersetMarkShape } from './superset-mark';
 import type { RowRule } from './table-shape/row-rules';
 
 // A workout, the exercises in it and their sets as they are stored (requirements 3.2;
@@ -37,6 +39,7 @@ export const workoutSchema = z.object({
   pausedSec: pausedSecondsSchema,
   /** When something was last done in it; it is asked only of the one that runs (workout/activity.ts). */
   lastActionAt: timestampSchema.nullable(),
+  ...startedFromShape,
 });
 export type Workout = z.infer<typeof workoutSchema>;
 
@@ -70,6 +73,7 @@ export const WORKOUT_RULES: readonly RowRule<keyof Workout>[] = [
   { when: RUNNING.field, is: RUNNING.is, field: 'lastActionAt', must: 'set' },
   { when: FINISHED.field, is: FINISHED.is, field: 'lastActionAt', must: 'empty' },
   { field: 'finishedAt', notBefore: 'startedAt' },
+  ...STARTED_FROM_RULES,
 ];
 
 /**
@@ -102,11 +106,7 @@ export const workoutExerciseSchema = z.object({
    * the history (isStanding). In a finished workout every card has a place.
    */
   position: placeSchemaOf(WRONG_CARD_PLACE_MESSAGE).nullable(),
-  /**
-   * It is done in turns with the exercise of the place before it: the two are of one superset (requirements
-   * 5.6). All else about supersets is counted from this (workout/superset.ts).
-   */
-  isWithPrevious: z.boolean(),
+  ...supersetMarkShape,
   ...namedExerciseShape,
   ...cardSettingsShape,
   /** Where its numbers were taken from last, whatever was changed in them since; null: from no such time. */
@@ -123,8 +123,7 @@ export const isStanding = (card: WorkoutExercise): card is StandingCard => card.
 export const WORKOUT_EXERCISE_RULES: readonly RowRule<keyof WorkoutExercise>[] = [
   ...NAMED_EXERCISE_RULES,
   OWN_STEP_RULE,
-  // There is one before it: it is neither the first nor without a place.
-  { when: 'isWithPrevious', field: 'position', above: 0 },
+  SUPERSET_MARK_RULE,
 ];
 
 /** A set of a card: its numbers, in the units of the card, when it was done and the rest before it. */

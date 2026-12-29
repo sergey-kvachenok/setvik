@@ -1,7 +1,8 @@
 import type { Locale, SetNumbers } from '@tally/shared/model';
 
 import { NO_NUMBER } from '@/components/ui';
-import type { SetFieldLook } from '@/features/exercise';
+
+import type { SetFieldLook } from './set-fields';
 
 /** Between the sets of a line. */
 export const SET_SEPARATOR = ' · ';

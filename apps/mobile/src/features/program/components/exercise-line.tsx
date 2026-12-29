@@ -1,0 +1,88 @@
+import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
+import { memo } from 'react';
+import { View } from 'react-native';
+
+import { ICON, IconButton, SignBox, UiText } from '@/components/ui';
+import { LetterBox, useExerciseName } from '@/features/exercise-list';
+import { TYPE_ICON, useExerciseField } from '@/features/library';
+import { useMessages } from '@/lib/i18n/use-messages';
+import { useRenderProbe } from '@/lib/perf/render-probe';
+import { useAppStore } from '@/lib/store/use-app-store';
+import { useTheme } from '@/lib/theme/use-theme';
+
+import { useExercisePlan } from '../hooks/use-exercise-plan';
+import { selectExerciseKey } from '../lib/read-program-workout';
+
+type Props = {
+  readonly id: string;
+  /** Its place in the workout, for its testIDs. */
+  readonly place: number;
+  /** Its letter in its superset, in the place of the icon of its type; null: it stands alone. */
+  readonly letter: string | null;
+  readonly onMenu: (id: string) => void;
+};
+
+/** An exercise of a program workout: its sign, its name, what is planned of it, and «⋯» (requirements 6.2). */
+export const ExerciseLine = memo(function ExerciseLine({ id, place, letter, onMenu }: Props) {
+  useRenderProbe('ExerciseLine');
+  const t = useMessages();
+  const { line } = useTheme().theme.layout.program;
+  const key = useAppStore((state) => selectExerciseKey(state, id)) ?? '';
+  const name = useExerciseName(key);
+  const type = useExerciseField(key, 'type');
+  const plan = useExercisePlan(key);
+  const said = [letter === null ? name : `${letter}. ${name}`, ...(plan === null ? [] : [plan])];
+  return (
+    <View
+      style={{
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: line.gap,
+        paddingRight: line.right,
+      }}
+    >
+      <View
+        testID={EXERCISE_LIST_TEST_ID.card(place)}
+        accessible
+        accessibilityLabel={said.join(', ')}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: line.gap,
+          minHeight: letter === null ? line.minHeight : line.memberMinHeight,
+          paddingVertical: line.vertical,
+        }}
+      >
+        {letter === null ? (
+          type === undefined ? null : (
+            <SignBox sign={TYPE_ICON[type]} />
+          )
+        ) : (
+          <LetterBox letter={letter} />
+        )}
+        <View style={{ flex: 1, minWidth: 0, gap: line.textGap }}>
+          <UiText size="item" weight="bold">
+            {name}
+          </UiText>
+          {plan === null ? null : (
+            <UiText size="caption" tone="textSecondary">
+              {plan}
+            </UiText>
+          )}
+        </View>
+      </View>
+      <IconButton
+        testID={EXERCISE_LIST_TEST_ID.within(place, EXERCISE_LIST_TEST_ID.Menu)}
+        icon={ICON.More}
+        label={`${t(MESSAGE_KEY.MenuOpen)}, ${name}`}
+        onPress={() => {
+          onMenu(id);
+        }}
+      />
+    </View>
+  );
+});

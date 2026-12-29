@@ -1,17 +1,9 @@
 import type { Group } from '@tally/shared/exercise';
 import { MESSAGE_KEY, type MessageRef } from '@tally/shared/i18n';
-import { APP_ROUTES, WORKOUT_TEST_ID } from '@tally/shared/model';
-import { router } from 'expo-router';
-import { useCallback, useContext, useMemo, useState } from 'react';
+import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
+import { useCallback, useMemo, useState } from 'react';
 
-import {
-  ICON,
-  LinkButton,
-  ListSheet,
-  OneAtATimeContext,
-  SearchField,
-  UiText,
-} from '@/components/ui';
+import { ICON, LinkButton, ListSheet, SearchField, UiText, useCloseThen } from '@/components/ui';
 import {
   CreateNamed,
   EmptyList,
@@ -27,8 +19,7 @@ import {
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 
-import { useCardName } from '../hooks/use-card';
-import { useEnterWorkout } from '../hooks/use-enter-workout';
+import { useExerciseName } from '../hooks/use-exercise-name';
 import { useFolds } from '../hooks/use-folds';
 import type { EntryPlace } from '../lib/entry-place';
 import { offeredLists } from '../lib/offered';
@@ -53,26 +44,34 @@ const NOTHING: readonly FoundExercise[] = [];
 const idOf = ({ id }: FoundExercise): string => id;
 
 type Props = {
-  readonly workoutId: string;
   /** Where the chosen one comes: «+ Упражнение», «Заменить упражнение», or «Суперсет с…». */
   readonly entry: EntryPlace;
+  /** What the library lists the exercise under that is replaced, or gets a partner; null: there is none. */
+  readonly exerciseKey: string | null;
   readonly onClose: () => void;
+  readonly onPick: (id: string, name: string) => void;
+  /** «Создать «…»»: opens the form of a new one. */
+  readonly onCreate: (typed: string) => void;
 };
 
 /**
  * «Добавить упражнение», and the same for «Заменить упражнение» and «Суперсет с…» (requirements 5.5, 5.6): the groups of the library,
- * folded, or what a search finds in them. A tap puts the exercise into the workout and closes the sheet;
+ * folded, or what a search finds in them. A tap puts the exercise into the list and closes the sheet;
  * «Создать «…»» leaves it for the form of a new one.
  */
-const Offered = ({ library, workoutId, entry, onClose }: Props & { readonly library: Library }) => {
+const Offered = ({
+  library,
+  entry,
+  exerciseKey,
+  onClose,
+  onPick,
+  onCreate,
+}: Props & { readonly library: Library }) => {
   const t = useMessages();
   const format = useFormatMessage();
   const nameOf = useGroupName();
-  const { add } = useEnterWorkout(workoutId, entry);
-  const { replacedId, partnerId } = entry;
-  const name = useCardName(replacedId ?? partnerId ?? '');
-  // The sheet goes away under the finger: a second fast tap is not for the workout.
-  const oneAtATime = useContext(OneAtATimeContext);
+  const name = useExerciseName(exerciseKey);
+  const closeThen = useCloseThen(onClose);
   const [query, setQuery] = useState('');
   // The keyboard comes for a field of a window that is on the screen.
   const [isShown, setShown] = useState(false);
@@ -94,30 +93,20 @@ const Offered = ({ library, workoutId, entry, onClose }: Props & { readonly libr
       }));
   const pick = useCallback(
     (id: string, name: string) => {
-      oneAtATime(() => {
-        // As with the gestures of «⋯»: what is said of a refused one would stand under the sheet.
-        onClose();
-        add(id, name);
+      closeThen(() => {
+        onPick(id, name);
       });
     },
-    [add, onClose, oneAtATime],
+    [onPick, closeThen],
   );
   const create = (typed: string) => {
-    oneAtATime(() => {
-      onClose();
-      router.push(
-        APP_ROUTES.newWorkoutExercise({
-          workoutId,
-          name: typed,
-          replacedId: replacedId ?? undefined,
-          partnerId: partnerId ?? undefined,
-        }),
-      );
+    closeThen(() => {
+      onCreate(typed);
     });
   };
   return (
     <ListSheet<FoundExercise, Section>
-      testID={WORKOUT_TEST_ID.AddSheet}
+      testID={EXERCISE_LIST_TEST_ID.AddSheet}
       closeLabel={t(MESSAGE_KEY.Cancel)}
       onClose={onClose}
       onShown={() => {
@@ -130,17 +119,17 @@ const Offered = ({ library, workoutId, entry, onClose }: Props & { readonly libr
             {format(titleOf(entry, name))}
           </UiText>
           <SearchField
-            testID={WORKOUT_TEST_ID.AddSearch}
+            testID={EXERCISE_LIST_TEST_ID.AddSearch}
             place="sheet"
             value={query}
             onChangeText={setQuery}
-            label={t(MESSAGE_KEY.LibrarySearch)}
+            label={t(MESSAGE_KEY.WorkoutAddSearch)}
             clearLabel={t(MESSAGE_KEY.LibrarySearchClear)}
             autoFocus={isShown}
           />
           {isSearching ? null : (
             <LinkButton
-              testID={WORKOUT_TEST_ID.FoldAll}
+              testID={EXERCISE_LIST_TEST_ID.FoldAll}
               label={t(folds.isAllOpen ? MESSAGE_KEY.FoldAll : MESSAGE_KEY.UnfoldAll)}
               icon={folds.isAllOpen ? ICON.Fold : ICON.Unfold}
               onPress={folds.toggleAll}
@@ -150,13 +139,13 @@ const Offered = ({ library, workoutId, entry, onClose }: Props & { readonly libr
       }
       empty={
         <EmptyList
-          testID={WORKOUT_TEST_ID.NothingFound}
+          testID={EXERCISE_LIST_TEST_ID.NothingFound}
           text={t(MESSAGE_KEY.LibraryNothingFound)}
         />
       }
       footer={
         isSearching ? (
-          <CreateNamed testID={WORKOUT_TEST_ID.Create} query={query} onCreate={create} />
+          <CreateNamed testID={EXERCISE_LIST_TEST_ID.Create} query={query} onCreate={create} />
         ) : undefined
       }
       sections={sections}

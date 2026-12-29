@@ -1,0 +1,240 @@
+import { COMMAND_KIND } from '@tally/shared/commands';
+import { EMPTY_SET_VALUES, weightIn } from '@tally/shared/exercise';
+import { namedExerciseOf, TABLE_NAME } from '@tally/shared/model';
+import { PLANK, TEST_DAY, TEST_ID, testIsoAt, testUuid } from '@tally/shared/testing';
+import { blocksOf, blockWith } from '@tally/shared/workout';
+import { describe, expect, it } from 'vitest';
+
+import { countingDb } from '../db/testing/counting-db';
+import type { AppState } from './app-state';
+import { openSettingsDb } from './testing/harness';
+import { expectProjected, seededPick } from './testing/projected';
+import { EXERCISES, runningApp, SLUGS } from './testing/running-app';
+
+const { ProgramExercises, ProgramWorkouts, Workouts, WorkoutExercises, WorkoutSets } = TABLE_NAME;
+const LIBRARY = [...SLUGS, PLANK.slug, ...EXERCISES];
+const LEGS = TEST_ID.ProgramWorkout;
+
+/** An app with a program of `count` workouts, the first of LEGS, and with no workout that runs. */
+const programApp = (count: number, db = openSettingsDb()) => {
+  const h = runningApp(db);
+  const { run } = h;
+  run(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout });
+  run(COMMAND_KIND.CreateProgram, {
+    id: TEST_ID.Program,
+    name: 'Мой сплит',
+    workout: { id: LEGS, name: 'Ноги А' },
+  });
+  for (let at = 1; at < count; at += 1) {
+    run(COMMAND_KIND.AddProgramWorkout, {
+      id: testUuid(300 + at),
+      programId: TEST_ID.Program,
+      name: `Тренировка ${String(at + 1)}`,
+    });
+  }
+  const named = (key: string) =>
+    namedExerciseOf(
+      key,
+      EXERCISES.some((own) => own === key),
+    );
+  const add = (n: number, programWorkoutId: string, key: string) =>
+    run(COMMAND_KIND.AddProgramExercise, { id: testUuid(n), programWorkoutId, ...named(key) });
+  const idsIn = (workoutId: string) => h.store.getState().programExerciseIds[workoutId] ?? [];
+  /** Begins the workout with a set of each exercise, the ids of all from `n`; gives the id of the first set. */
+  const start = (n: number, programWorkoutId: string): string => {
+    const cards = idsIn(programWorkoutId).map((programExerciseId, at) => {
+      const isTimed =
+        h.store.getState().programExercises[programExerciseId]?.exerciseSlug === PLANK.slug;
+      const values = isTimed ? { timeSec: 20 } : { ...weightIn(60, 'kg'), reps: 5 };
+      const sets = [{ id: testUuid(n + 500 + at), ...EMPTY_SET_VALUES, ...values }];
+      return { id: testUuid(n + 1 + at), programExerciseId, sets };
+    });
+    run(COMMAND_KIND.StartProgramWorkout, {
+      id: testUuid(n),
+      startedAt: testIsoAt(n),
+      localDay: TEST_DAY,
+      programWorkoutId,
+      cards,
+    });
+    return testUuid(n + 500);
+  };
+  return { ...h, named, add, idsIn, start };
+};
+type App = ReturnType<typeof programApp>;
+
+/** What the tables alone do not hold: places without gaps, a first one that is with none, one that is next. */
+const expectWhole = (state: AppState): void => {
+  const workouts = Object.values(state.programWorkouts);
+  expect(workouts.filter(({ isNext }) => isNext)).toHaveLength(1);
+  for (const { id } of workouts) {
+    const rows = (state.programExerciseIds[id] ?? []).flatMap(
+      (one) => state.programExercises[one] ?? [],
+    );
+    expect(rows.map(({ position }) => position)).toEqual(rows.map((_, place) => place));
+    expect(rows[0]?.isWithPrevious ?? false).toBe(false);
+  }
+};
+
+/** The exercises that are a superset with the one of `id`, it too. */
+const togetherWith = (
+  { programExercises }: AppState,
+  ids: readonly string[],
+  id: string,
+): readonly string[] =>
+  blockWith(blocksOf(ids.flatMap((one) => programExercises[one] ?? [])), id).map((row) => row.id);
+
+describe('the exercises of program workouts in the store', () => {
+  /** What has to come up among the random gestures of all the seeds. */
+  const seen = new Map<string, number>();
+
+  // The approved comparison of the point updates with the full projection (decisions/
+  // deliberate-twins.md, "Store projection"), over gestures a fixed seed picks.
+  const play = (seed: number): void => {
+    const h = programApp(4);
+    const { run } = h;
+    const pick = seededPick(seed);
+    const trained = new Set<string>();
+    const any = <T>(of: readonly T[]): T | undefined => of[pick(Math.max(of.length, 1))];
+    for (let step = 0; step < 80; step += 1) {
+      const n = 10_000 + step * 1000;
+      const before = h.store.getState();
+      const workoutId = any(Object.keys(before.programWorkouts)) ?? LEGS;
+      const ids = h.idsIn(workoutId);
+      const id = any(ids);
+      const other = any(ids.filter((one) => one !== id));
+      const key =
+        any(
+          LIBRARY.filter((one) => one in before.exercises || !EXERCISES.some((own) => own === one)),
+        ) ?? '';
+      const isNext = before.programWorkouts[workoutId]?.isNext === true;
+      const gestures: Readonly<Record<string, () => ReturnType<typeof run> | null>> = {
+        add: () => h.add(n, workoutId, key),
+        addAgain: () => h.add(n, workoutId, key),
+        remove: () => (id === undefined ? null : run(COMMAND_KIND.RemoveProgramExercise, { id })),
+        replace: () =>
+          id === undefined
+            ? null
+            : run(COMMAND_KIND.ReplaceProgramExercise, {
+                id: testUuid(n),
+                replacedId: id,
+                ...h.named(key),
+              }),
+        order: () => {
+          if (id === undefined || other === undefined) return null;
+          // Those of a superset go together, and stand before the others of the one they come to.
+          const moved = togetherWith(before, ids, id);
+          const rest = ids.filter((one) => !moved.includes(one));
+          const [first] = togetherWith(before, rest, other);
+          const order = rest.flatMap((one) => (one === first ? [...moved, one] : [one]));
+          if (moved.includes(other)) return null;
+          return run(COMMAND_KIND.OrderProgramExercises, { programWorkoutId: workoutId, order });
+        },
+        join: () =>
+          id === undefined || other === undefined || togetherWith(before, ids, id).includes(other)
+            ? null
+            : run(COMMAND_KIND.JoinProgramSuperset, { id, withId: other }),
+        leave: () =>
+          id === undefined || togetherWith(before, ids, id).length < 2
+            ? null
+            : run(COMMAND_KIND.LeaveProgramSuperset, { id }),
+        next: () => (isNext ? null : run(COMMAND_KIND.MakeProgramWorkoutNext, { id: workoutId })),
+        rename: () =>
+          run(COMMAND_KIND.RenameProgramWorkout, { id: workoutId, name: `Имя ${String(step)}` }),
+        deleteWorkout: () =>
+          Object.keys(before.programWorkouts).length === 1
+            ? null
+            : run(COMMAND_KIND.DeleteProgramWorkout, { id: workoutId }),
+        deleteExercise: () => {
+          // One with a done set is not deleted (requirements 4.7).
+          const [own] = EXERCISES;
+          if (!(own in before.exercises) || trained.has(own)) return null;
+          return run(COMMAND_KIND.DeleteExercise, { id: own });
+        },
+        finish: () => {
+          if (ids.length === 0) return null;
+          const setId = h.start(n, workoutId);
+          expectProjected(h);
+          // A set for time is recorded by its timer; such a workout is cancelled.
+          if (before.programExercises[ids[0] ?? '']?.exerciseSlug === PLANK.slug) {
+            run(COMMAND_KIND.CancelWorkout, { id: testUuid(n) });
+            return null;
+          }
+          trained.add(before.programExercises[ids[0] ?? '']?.exerciseId ?? '');
+          run(COMMAND_KIND.CompleteWorkoutSet, { id: setId, doneAt: testIsoAt(n + 1) });
+          run(COMMAND_KIND.FinishWorkout, {
+            id: testUuid(n),
+            finishedAt: testIsoAt(n + 2),
+            isLeft: false,
+          });
+          return null;
+        },
+      };
+      const name = any(Object.keys(gestures)) ?? '';
+      const done = gestures[name]?.() ?? null;
+      if (done !== null || name === 'finish') seen.set(name, (seen.get(name) ?? 0) + 1);
+      expectProjected(h);
+      expectWhole(h.store.getState());
+      if (done !== null && done.inverse !== null && pick(2) === 0) {
+        run(done.inverse.kind, done.inverse.payload);
+        expect(h.store.getState()).toEqual(before);
+        expectProjected(h);
+        seen.set('undone', (seen.get('undone') ?? 0) + 1);
+      }
+    }
+  };
+
+  it('point updates give what the full projection does, and «Отменить» the store as it was', () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) play(seed);
+    expect([...seen.keys()].sort()).toEqual(
+      ['add', 'addAgain', 'deleteExercise', 'deleteWorkout', 'finish', 'join', 'leave', 'next']
+        .concat('order', 'remove', 'rename', 'replace', 'undone')
+        .sort(),
+    );
+  });
+});
+
+describe('the statements', () => {
+  const PLACES = 60;
+  /** What a gesture reads and writes in an app whose program workout has `count` exercises. */
+  const statementsWith = (count: number, act: (app: App) => void): Record<string, number> => {
+    const db = countingDb(openSettingsDb());
+    const app = programApp(3, db);
+    for (let at = 0; at < count; at += 1) {
+      app.add(2000 + at, LEGS, LIBRARY[at % LIBRARY.length] ?? '');
+    }
+    // The first gesture on a table also reads its columns.
+    act(app);
+    app.run(COMMAND_KIND.CancelWorkout, { id: testUuid(50_000) });
+    db.reset();
+    app.start(60_000, LEGS);
+    return db.byOp();
+  };
+
+  it('of a start are the same, however many the exercises', () => {
+    const begin = (app: App) => void app.start(50_000, LEGS);
+    const few = statementsWith(LIBRARY.length, begin);
+    expect(statementsWith(PLACES, begin)).toEqual(few);
+    expect(few).toMatchObject({
+      [`insert ${Workouts}`]: 1,
+      [`insert ${WorkoutExercises}`]: 1,
+      [`insert ${WorkoutSets}`]: 1,
+    });
+    expect(few).not.toHaveProperty(`insert ${ProgramWorkouts}`);
+    expect(few).not.toHaveProperty(`insert ${ProgramExercises}`);
+  });
+});
+
+describe('the gestures of a running workout', () => {
+  it('neither read nor write a row of a program', () => {
+    const db = countingDb(openSettingsDb());
+    const app = programApp(3, db);
+    for (const [at, key] of LIBRARY.entries()) app.add(2000 + at, LEGS, key);
+    const setId = app.start(50_000, LEGS);
+    const { programExercises, programWorkouts } = app.store.getState();
+    db.reset();
+    app.run(COMMAND_KIND.CompleteWorkoutSet, { id: setId, doneAt: testIsoAt(50_001) });
+    expect(Object.keys(db.byOp()).filter((op) => op.includes('program'))).toEqual([]);
+    expect(app.store.getState().programExercises).toBe(programExercises);
+    expect(app.store.getState().programWorkouts).toBe(programWorkouts);
+  });
+});

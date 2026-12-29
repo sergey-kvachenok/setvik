@@ -1,10 +1,13 @@
 import { z } from 'zod';
 
+import { NAMED_EXERCISE_RULES, namedExerciseShape } from './named-exercise';
 import { placeSchemaOf, uuidSchema } from './row-fields';
+import { SUPERSET_MARK_RULE, supersetMarkShape } from './superset-mark';
+import type { RowRule } from './table-shape/row-rules';
 import { filledTextSchema } from './table-shape/scalar-domain';
 
-// The programs of the user and the workouts of each, gone through in a circle (requirements 6). Which program
-// is active and which workout is next are marks on their own rows, so no two rows name each other
+// The programs of the user, the workouts of each, gone through in a circle, and the exercises of each workout
+// (requirements 6). Which program is active and which workout is next are marks on their own rows, so no two rows name each other
 // (decisions/data-model.md, "Which is active and which is next are marks").
 
 /** Of the name of a program and of a workout in it (requirements 6.1). */
@@ -12,9 +15,13 @@ export const PROGRAM_NAME_MAX_LENGTH = 40;
 
 const WRONG_PROGRAM_MESSAGE = { Name: 'wrong_program_name', Place: 'wrong_program_place' } as const;
 
+const nameSchema = filledTextSchema(
+  { maxLength: PROGRAM_NAME_MAX_LENGTH },
+  WRONG_PROGRAM_MESSAGE.Name,
+);
 /** What a program and a workout of it have alike: a name, and a place in the list each stands in. */
 const nameAndPlaceShape = {
-  name: filledTextSchema({ maxLength: PROGRAM_NAME_MAX_LENGTH }, WRONG_PROGRAM_MESSAGE.Name),
+  name: nameSchema,
   position: placeSchemaOf(WRONG_PROGRAM_MESSAGE.Place),
 };
 
@@ -36,3 +43,46 @@ export const programWorkoutSchema = z.object({
   isNext: z.boolean(),
 });
 export type ProgramWorkout = z.infer<typeof programWorkoutSchema>;
+
+/**
+ * An exercise of a workout of a program. It says which one of the library it is and nothing of what it is
+ * there: all of that is the library's (decisions/data-model.md, "Programs store differences only").
+ */
+export const programExerciseSchema = z.object({
+  id: uuidSchema,
+  programWorkoutId: uuidSchema,
+  position: placeSchemaOf(WRONG_PROGRAM_MESSAGE.Place),
+  ...supersetMarkShape,
+  ...namedExerciseShape,
+});
+export type ProgramExercise = z.infer<typeof programExerciseSchema>;
+
+export const PROGRAM_EXERCISE_RULES: readonly RowRule<keyof ProgramExercise>[] = [
+  ...NAMED_EXERCISE_RULES,
+  SUPERSET_MARK_RULE,
+];
+
+/**
+ * What a workout keeps of the workout of a program it was started from (requirements 3.2): its id, which is no
+ * reference, and both names as they were that day. All of it outlives the program.
+ */
+export const startedFromShape = {
+  programWorkoutId: uuidSchema.nullable(),
+  programWorkoutName: nameSchema.nullable(),
+  programName: nameSchema.nullable(),
+};
+export type StartedFrom = z.infer<z.ZodObject<typeof startedFromShape>>;
+
+/** Of a workout that was started without one. */
+export const STARTED_FROM_NONE = {
+  programWorkoutId: null,
+  programWorkoutName: null,
+  programName: null,
+} as const satisfies StartedFrom;
+
+/** All of it is there, or nothing: each field asks for the next one. */
+export const STARTED_FROM_RULES: readonly RowRule<keyof StartedFrom>[] = [
+  { when: 'programWorkoutId', field: 'programWorkoutName', must: 'set' },
+  { when: 'programWorkoutName', field: 'programName', must: 'set' },
+  { when: 'programName', field: 'programWorkoutId', must: 'set' },
+];

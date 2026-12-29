@@ -60,7 +60,6 @@ export const WorkoutEnd = ({ workoutId, isPaused = false }: Props) => {
             setAsking(false);
           }}
           onFinish={() => {
-            setAsking(false);
             finish({ isLeft: isPaused });
           }}
         />

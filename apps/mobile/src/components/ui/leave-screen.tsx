@@ -5,8 +5,8 @@ type Props = {
   readonly onLeave: () => void;
 };
 
-/** In place of the workout once none runs: it was finished, cancelled or paused, or there was none to open. */
-export const WorkoutOver = ({ onLeave }: Props) => {
+/** In place of a screen once what it is of is gone, or was never there: it leaves by itself. */
+export const LeaveScreen = ({ onLeave }: Props) => {
   useFocusEffect(onLeave);
   return null;
 };

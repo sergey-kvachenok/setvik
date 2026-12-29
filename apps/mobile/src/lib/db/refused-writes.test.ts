@@ -51,6 +51,9 @@ const TIMER = 'UPDATE current_timer SET';
 const ENDED = 'UPDATE ended_rest SET';
 const PROGRAM = 'UPDATE programs SET';
 const PROGRAM_WORKOUT = 'UPDATE program_workouts SET';
+const PROGRAM_EXERCISE = 'UPDATE program_exercises SET';
+const STARTED_FROM =
+  'UPDATE workouts SET program_workout_id = ?, program_workout_name = ?, program_name = ?';
 const PLANNED_REST = 'UPDATE workout_exercises SET rest_sec = ?';
 const TAKEN_REST = `${SET} rest_before_sec = ?`;
 const CARD_PLACE = 'UPDATE workout_exercises SET position = ?';
@@ -108,6 +111,12 @@ describe('a value outside its domain is refused', () => {
     ['a place of its workout before the first', `${PROGRAM_WORKOUT} position = ?`, -1],
     ['a program neither active nor not', `${PROGRAM} is_active = 2`],
     ['a workout of it neither next nor not', `${PROGRAM_WORKOUT} is_next = ?`, null],
+    ['no place of an exercise in it', `${PROGRAM_EXERCISE} position = ?`, null],
+    [
+      'an exercise in it neither with the one before nor not',
+      `${PROGRAM_EXERCISE} is_with_previous = 2`,
+    ],
+    ['a kept name of 41 characters', STARTED_FROM, NONE, 'а'.repeat(41), 'Мой сплит'],
     ['an id that is a word', ID, 'chest'],
     ['an id of no version', ID, '00000000-0000-0000-8000-000000000001'],
     ['an id of version 9', ID, '00000000-0000-9000-8000-000000000001'],
@@ -169,6 +178,11 @@ describe('a value outside its domain is refused', () => {
     ['an end at the start', END, testIsoAt(0)],
     ['a finished workout whose end is unknown', END, null],
     ['the second card with the one before it', `${CARD_PLACE}, is_with_previous = 1`, 1],
+    [
+      'the second exercise of a program workout with the one before it',
+      `${PROGRAM_EXERCISE} position = 1, is_with_previous = 1`,
+    ],
+    ['the workout of a program there is not, with both names', STARTED_FROM, NONE, 'А', 'Б'],
     ['a leap day of a workout', DAY, '2028-02-29'],
     ['the first day there is', DAY, '0001-01-01'],
   ])('and taken inside it: %s', (_name, { sql, values }) => {
@@ -196,6 +210,15 @@ describe('columns that contradict each other are refused', () => {
     ['the first card with the one before it', `${CARD_PLACE}, is_with_previous = 1`, 0],
     ['a card without a place with it', `${CARD_PLACE}, is_with_previous = 1`, null],
     ['a card of none', 'UPDATE workout_exercises SET exercise_id = NULL'],
+    ['an exercise of a program of two', `${PROGRAM_EXERCISE} exercise_slug = 'squat'`],
+    ['an exercise of a program of none', `${PROGRAM_EXERCISE} exercise_id = NULL`],
+    [
+      'the first of a program workout with the one before',
+      `${PROGRAM_EXERCISE} is_with_previous = 1`,
+    ],
+    ['the workout of a program without its name', STARTED_FROM, NONE, null, 'Б'],
+    ['its name without that of the program', STARTED_FROM, NONE, 'А', null],
+    ['both names without the workout of a program', STARTED_FROM, null, 'А', 'Б'],
     [
       'a row of the archive of two exercises',
       'UPDATE archived_exercises SET exercise_id = ?',
@@ -221,6 +244,13 @@ describe('a row that names one that is not there is refused', () => {
     ['the workout of a card', 'UPDATE workout_exercises SET workout_id = ?', NONE],
     ['the card of a set', `${SET} workout_exercise_id = ?`, NONE],
     ['the program of a workout in it', `${PROGRAM_WORKOUT} program_id = ?`, NONE],
+    ['the workout of an exercise of a program', `${PROGRAM_EXERCISE} program_workout_id = ?`, NONE],
+    ['the own exercise of a program', `${PROGRAM_EXERCISE} exercise_id = ?`, NONE],
+    [
+      'the catalog exercise of a program',
+      `${PROGRAM_EXERCISE} exercise_id = NULL, exercise_slug = ?`,
+      'flying',
+    ],
     ['the set of the timer', `${TIMER} set_id = ?`, NONE],
     ['the set of the ended rest', `${ENDED} set_id = ?`, NONE],
     ['the exercise of a set', 'UPDATE exercise_sets SET exercise_id = ?', NONE],
@@ -275,6 +305,7 @@ describe('a row that names one that is not there is refused', () => {
   it('and an own exercise in the archive is not deleted, nor is there twice', () => {
     const db = phone();
     db.run('DELETE FROM workouts');
+    db.run('DELETE FROM programs');
     db.run('UPDATE archived_exercises SET exercise_slug = NULL, exercise_id = ?', [
       TEST_ID.Exercise,
     ]);
@@ -299,11 +330,27 @@ describe('a row that names one that is not there is refused', () => {
     expect(exercises).toHaveLength(1);
   });
 
+  it('and an exercise a program names is not deleted, though no card names it', () => {
+    const db = phone();
+    db.run('DELETE FROM workouts');
+    expect(() => {
+      db.run('DELETE FROM exercises');
+    }).toThrow('FOREIGN KEY constraint failed');
+    db.run('DELETE FROM program_exercises');
+    db.run('DELETE FROM exercises');
+  });
+
   it('and a deleted program takes its workouts with it, and nothing of the workouts there were', () => {
     const db = phone();
+    db.run(STARTED_FROM, [TEST_ID.ProgramWorkout, 'Ноги А', 'Мой сплит']);
     const before = snapshotLocalDb(db);
     db.run('DELETE FROM programs');
-    expect(snapshotLocalDb(db)).toEqual({ ...before, programs: [], program_workouts: [] });
+    expect(snapshotLocalDb(db)).toEqual({
+      ...before,
+      programs: [],
+      program_workouts: [],
+      program_exercises: [],
+    });
   });
 
   it('and a deleted set takes its timer and the rest that ended after it with it', () => {
@@ -402,7 +449,8 @@ describe('a second one of what there is one of is refused', () => {
   it('but a finished workout stands beside the running one, and places without that kind of group', () => {
     const db = phone();
     const start = '2026-01-01T10:00:00.000Z';
-    const insert = "INSERT INTO workouts VALUES (?, 'finished', ?, ?, '2026-01-01', 0, NULL)";
+    const insert =
+      "INSERT INTO workouts VALUES (?, 'finished', ?, ?, '2026-01-01', 0, NULL, NULL, NULL, NULL)";
     db.run(insert, [NEW, start, '2026-01-01T11:00:00.000Z']);
     // Nor does an end that is unknown make a workout run.
     db.run(insert, [NONE, start, null]);

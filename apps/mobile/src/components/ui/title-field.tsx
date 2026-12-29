@@ -16,6 +16,8 @@ type Props = {
   readonly maxLength: number;
   /** The text once the field is left, by Enter too, called once; false when it is refused. */
   readonly onTyped: (text: string) => boolean;
+  /** Of a screen opened from another one it is smaller. */
+  readonly size?: 'title' | 'innerTitle';
   readonly testID: string;
 };
 
@@ -23,7 +25,14 @@ type Props = {
  * A title turned into a field in its place: it has the focus at once, all of it is chosen, and it lasts until it
  * is left. It is as high as its text, and Enter adds no line.
  */
-export const TitleField = ({ initial, label, maxLength, onTyped, testID }: Props) => {
+export const TitleField = ({
+  initial,
+  label,
+  maxLength,
+  onTyped,
+  size = 'title',
+  testID,
+}: Props) => {
   const { theme } = useTheme();
   const { text, setText, take, input, onFocus, onBlur } = useTypedOnce(initial, onTyped);
   useOnLeave(take);
@@ -53,7 +62,7 @@ export const TitleField = ({ initial, label, maxLength, onTyped, testID }: Props
           borderColor: theme.colors.text,
           color: theme.colors.text,
           fontFamily: theme.fonts.heading,
-          ...typeStyle(theme.type.title),
+          ...typeStyle(theme.type[size]),
           textAlignVertical: 'top',
           // The web preview's own focus ring.
           outlineStyle: 'solid',

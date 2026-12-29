@@ -2,7 +2,7 @@ import { hasWeight } from '../../exercise/exercise-type';
 import { isWithinBounds } from '../../exercise/recorded-form';
 import { mayStepBy } from '../../exercise/step-change';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { WORKOUT_STATE, type WorkoutSet } from '../../model/workout';
+import type { WorkoutSet } from '../../model/workout';
 import { runningSetIdOf } from '../../workout/current-timer';
 import { setsTaking } from '../../workout/taken-numbers';
 import { REFUSAL_REASON } from '../refusal';
@@ -13,23 +13,9 @@ import { newCardOf } from './new-card-of';
 import { placeAtEnd } from './place-changes';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 
-// The running workout and its cards (requirements 5.1, 5.5); its sets: apply-workout-sets.ts,
-// a card taken out or replaced: apply-workout-cards.ts. Which of the
+// The cards of the running workout (requirements 5.5); how it begins: apply-start-workout.ts, its sets:
+// apply-workout-sets.ts, a card taken out or replaced: apply-workout-cards.ts. Which of the
 // gestures have an inverse: decisions/commands.md, "A workout is written by its gestures".
-
-/** «Пустая тренировка». One workout runs at a time; the table's unique index says the same. */
-export const applyStartWorkout: Applier<typeof COMMAND_KIND.StartWorkout> = (model, command) => {
-  if (model.getWorkout(command.payload.id) !== null) return refuse(REFUSAL_REASON.WorkoutExists);
-  if (model.getRunningWorkout() !== null) return refuse(REFUSAL_REASON.ActiveWorkoutExists);
-  const workout = {
-    ...command.payload,
-    state: WORKOUT_STATE.Running,
-    finishedAt: null,
-    pausedSec: 0,
-    lastActionAt: command.payload.startedAt,
-  };
-  return applied([insertRow(TABLE_NAME.Workouts, workout)]);
-};
 
 /**
  * «+ Упражнение»: the exercise as the last card (requirements 5.5). Its inverse is for a gesture that does more

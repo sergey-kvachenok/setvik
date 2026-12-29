@@ -1,4 +1,10 @@
-import { APP_ROUTES, EXERCISE_TEST_ID, TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import {
+  APP_ROUTES,
+  EXERCISE_TEST_ID,
+  TABLE_NAME,
+  EXERCISE_LIST_TEST_ID,
+  WORKOUT_TEST_ID,
+} from '@tally/shared/model';
 import {
   makeCatalog,
   makeExercise,
@@ -34,7 +40,8 @@ import { WorkoutScreen } from './workout-screen';
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
 const { Archive, Delete, Reset, Name, Note, Save, Sets, Screen } = EXERCISE_TEST_ID;
-const { Menu, MenuSheet, MenuNote, EditInLibrary, Line, card } = WORKOUT_TEST_ID;
+const { Menu, MenuSheet, EditInLibrary, card } = EXERCISE_LIST_TEST_ID;
+const { MenuNote, Line } = WORKOUT_TEST_ID;
 const WORKOUT = APP_ROUTES.workout();
 
 let app: AppHarness;

@@ -1,4 +1,4 @@
-import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -42,6 +42,8 @@ vi.mock('expo-router', async () => {
   return { useFocusEffect, router: {}, Redirect: () => null };
 });
 
+const { Menu, SupersetHead, SupersetWith, partner, card, handle, superset, within } =
+  EXERCISE_LIST_TEST_ID;
 const {
   Set: SET,
   Complete,
@@ -49,19 +51,11 @@ const {
   RestOpen,
   RestEnd,
   Rows,
-  Menu,
   Locked,
   ToTimer,
   StartTimer,
   StopTimer,
   RunningTime,
-  SupersetHead,
-  SupersetWith,
-  partner,
-  card,
-  handle,
-  superset,
-  within,
 } = WORKOUT_TEST_ID;
 const SETS = [
   [80, 8],
@@ -105,7 +99,7 @@ const restart = () => {
 };
 /** The open set: its exercise and what it is called. */
 const openSet = () => {
-  const own = all('workout-card-').find((element) =>
+  const own = all('exercises-card-').find((element) =>
     element.querySelector(`[data-testid="${SET}"]`),
   );
   // Its name stands first; what waits for a rest names another one after it.
@@ -424,7 +418,7 @@ it('the rest is called after the round only while its exercise is in a superset'
   expect(byTestId(RestOpen).textContent).toBe('Отдых после круга');
   expect(labelOf(byTestId(RestOpen))).toBe('Отдых после круга. Открыть: Становая тяга');
   tapSlowly(Menu);
-  tapSlowly(WORKOUT_TEST_ID.Remove);
+  tapSlowly(EXERCISE_LIST_TEST_ID.Remove);
   expect(find(TOAST_TEST_ID)?.textContent).toContain('Убрано: Присед');
   expect(byTestId(RestOpen).textContent).toBe('Отдых · Становая тяга');
   tapSlowly(PART_TEST_ID.action(TOAST_TEST_ID));

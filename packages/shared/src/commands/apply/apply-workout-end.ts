@@ -10,11 +10,12 @@ import { ACTIVITY, activityOf, recordedIfLeft, whatRunsOf } from '../../workout/
 import { hasDoneSet, isDone, withChangedSets } from '../../workout/card-sets';
 import { endedByTimer } from '../../workout/timed-set';
 import type { Command } from '../command';
-import type { StoredCard } from '../payloads/workout';
+import type { MovedNext, StoredCard } from '../payloads/workout';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import { type Applier, APPLY_PROBLEM } from './apply-result';
 import { cardsRemoved, newCard } from './card-changes';
+import { circleAfter, circleBefore } from './program-circle';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
@@ -41,6 +42,7 @@ const restoreOf = (
   model: ReadModel,
   workout: RunningWorkout,
   cards: readonly StoredCard[],
+  movedNext: MovedNext = null,
 ): Command => ({
   kind: COMMAND_KIND.RestoreWorkout,
   payload: {
@@ -52,6 +54,7 @@ const restoreOf = (
       model,
       cards.flatMap(({ sets }) => sets),
     ),
+    movedNext,
   },
 });
 
@@ -90,7 +93,7 @@ const settledSets = (
  * stay, one that was taken out with done sets gets a place after the others, and the timer goes: a rest and a
  * set that still runs are not recorded, a set the timer had ended by then is. A clock set back before the
  * start gives no end: which it was is not known. One the user had left ended before (endOf), and a set that was left
- * to run in it is recorded.
+ * to run in it is recorded. The circle of its program goes on (program-circle.ts).
  */
 export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (model, command) => {
   const { id, isLeft } = command.payload;
@@ -109,6 +112,7 @@ export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (m
     finishedAt: isKnown ? finishedAt : null,
     lastActionAt: null,
   };
+  const circle = circleAfter(model, workout.programWorkoutId);
   const isAny = () => true;
   const { changes } = cardsRemoved(model, id, (card) => !begun.has(card.id), isAny);
   const all = [
@@ -116,12 +120,14 @@ export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (m
     ...due.map((row) => upsertRow(TABLE_NAME.WorkoutSets, row)),
     ...changes,
     upsertRow(TABLE_NAME.Workouts, finished),
+    ...circle.changes,
   ];
-  const result = applied(all, restoreOf(model, workout, wholeWorkout(model, id).cards));
+  const { cards } = wholeWorkout(model, id);
+  const result = applied(all, restoreOf(model, workout, cards, circle.movedNext));
   return isKnown ? result : { ...result, problem: APPLY_PROBLEM.EndBeforeStart };
 };
 
-/** «Отменить тренировку»: nothing was done, so the workout goes with its cards and their sets. */
+/** «Отменить тренировку»: nothing was done, so the workout goes with its cards and their sets. No circle goes on. */
 export const applyCancelWorkout: Applier<typeof COMMAND_KIND.CancelWorkout> = (model, command) => {
   const { id } = command.payload;
   const running = runningWorkoutOf(model, id);
@@ -146,7 +152,7 @@ export const applyRestoreWorkout: Applier<typeof COMMAND_KIND.RestoreWorkout> = 
   command,
   at,
 ) => {
-  const { cards, timer, endedRest, ...workout } = command.payload;
+  const { cards, timer, endedRest, movedNext, ...workout } = command.payload;
   const finished = model.getWorkout(workout.id);
   if (finished !== null && isRunning(finished)) return refuse(REFUSAL_REASON.WorkoutExists);
   if (model.getRunningWorkout() !== null) return refuse(REFUSAL_REASON.ActiveWorkoutExists);
@@ -172,5 +178,6 @@ export const applyRestoreWorkout: Applier<typeof COMMAND_KIND.RestoreWorkout> = 
       { timer, endedRest },
       cards.flatMap(({ sets }) => sets),
     ),
+    ...circleBefore(model, movedNext),
   ]);
 };

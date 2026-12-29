@@ -1,14 +1,14 @@
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
+import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
 import { type ComponentRef, memo, type RefObject } from 'react';
 import type { View } from 'react-native';
 
+import { CardFrame } from '@/features/exercise-list';
 import { useRenderProbe } from '@/lib/perf/render-probe';
 
 import { useCard, useCardName } from '../hooks/use-card';
 import { useCardTimer } from '../hooks/use-card-timer';
 import { ClosedCard } from './closed-card';
 import { OpenCard } from './open-card';
-import { CardFrame } from './card-frame';
 
 type Props = {
   readonly id: string;
@@ -57,7 +57,7 @@ export const WorkoutCard = memo(function WorkoutCard({
   }
   return (
     <CardFrame
-      testID={WORKOUT_TEST_ID.card(place)}
+      testID={EXERCISE_LIST_TEST_ID.card(place)}
       edge={timerKey === null ? null : 'timer'}
       isLifted={isLifted}
     >

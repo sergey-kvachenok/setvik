@@ -22,8 +22,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   stack them under, so they are shown spread. All of it goes when the workout is finished or cancelled, and
   comes back with the «Отменить» of either (`useWorkoutEnd`,
   `apps/mobile/src/features/workout/hooks/use-workout-end.ts`).
-- **A workout that ends takes its screen along** (`WorkoutOver`,
-  `apps/mobile/src/features/workout/components/workout-over.tsx`): the screen leaves to «Сегодня» once no
+- **A workout that ends takes its screen along** (`LeaveScreen`,
+  `apps/mobile/src/components/ui/leave-screen.tsx`): the screen leaves to «Сегодня» once no
   workout runs, and no gesture leads there by itself. «Завершить тренировку» and «Отменить тренировку»
   take the number that is being typed first, as every control does. The sheet of the first counts the sets as
   they are, for one may end by its timer under it (requirements 5.5). The «Отменить» of either end opens the workout again.
@@ -82,6 +82,19 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   and is not wholly visible then**, and at once when the phone asks for less motion; a changed number, or
   the screen being opened, moves nothing. While an exercise is dragged only the drag scrolls: a set that
   opens meanwhile is shown once the finger is up.
+- **What a list of exercises is does not know whose it is**: a workout of a program shows the same list as the running
+  one (requirements 6.2). The feed with its drag, the frame of a superset, the sheets that add an exercise and join one
+  to a superset, the lines of «⋯» and how an exercise enters are in `apps/mobile/src/features/exercise-list`, which reads
+  no row of a workout. The running workout and the workout of a program give it their blocks, what they draw of one, and
+  their commands. The workout and the program import nothing of each other.
+- **A workout of a program shows what one begun from it would start with** (requirements 3.2, 6.2): the sets the library
+  has now, never the best or the last time (`programSets`, `packages/shared/src/program/planned-sets.ts`). Its rows, the
+  rounds of its supersets and «Начать эту тренировку» ask that one function, so what a program is to change of an
+  exercise (step 9v) enters there. A row takes no tap until then.
+- **A workout of a program is a screen in the tab «Программа»**, and the forms it opens stand over the tabs. Only another
+  tab brings «Программа» back to the active program and closes the workout (`popToTopOnBlur`,
+  `apps/mobile/app/(tabs)/_layout.tsx`). Each sheet over it keeps the id of the exercise or the workout it was opened
+  for (`useListSheets`), and once the workout is gone the screen leaves by itself (`LeaveScreen`).
 - **The exercises are put in another order by ⠿** (requirements 5.2; `useOrderCards`,
   `apps/mobile/src/features/workout/hooks/use-order-cards.ts`; the command: `commands.md`, "A new order is one
   command per completed drag"; the drag itself: `platform.md`, "One drag, two ways to lay the elements out").
@@ -311,8 +324,13 @@ The question of requirements 5.8 and the pause in its stead are one Android noti
 - **«Отменить» of a finish, or of a cancel in a pause**, gives the workout back with its last action, so the phone is told
   of the same question again. That of a cancel made while the question stood is an action as any other
   (`applyRestoreWorkout`): the question comes 30 minutes after it.
-- **The lock screen shows it whole**, for «Продолжить» to be there: it says a time and no more. Once it names the
-  workout (step 10), that is to be weighed again.
+- **The lock screen shows it whole**, for «Продолжить» to be there. It says a time, and what a workout from a program is
+  called, as requirements 5.8 write it. The name is no secret of that screen: the live card of requirements 5.7 is to
+  show it there with the exercise and its numbers.
+- **What a workout is called one hook says** (`useWorkoutName`,
+  `apps/mobile/src/features/workout/hooks/use-workout-name.ts`): the name the workout of a program had when it was
+  started, which its row keeps (`data-model.md`), and without one «Тренировка». The notifications have a text of their
+  own for each (`stillOnMessage`, `isPausedMessage`).
 - **Its texts are made when it is told.** The clock and the zone they were made for stay in them until the app is
   opened again, and the pause names no day.
 - **A failure of the native code** goes the way of the signals' (`SignalFailures`, `modules/native-shared`): to the app

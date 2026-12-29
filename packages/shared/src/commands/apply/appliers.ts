@@ -19,7 +19,24 @@ import {
   applyRenameGroup,
   applyUnarchiveGroup,
 } from './apply-groups';
-import { applyAddProgramWorkout, applyOrderProgramWorkouts } from './apply-program-workouts';
+import {
+  applyAddProgramExercise,
+  applyJoinProgramSuperset,
+  applyLeaveProgramSuperset,
+  applyOrderProgramExercises,
+  applyRemoveProgramExercise,
+  applyReplaceProgramExercise,
+  applyRestoreProgramExercise,
+  applyUndoJoinProgramSuperset,
+} from './apply-program-exercises';
+import {
+  applyAddProgramWorkout,
+  applyDeleteProgramWorkout,
+  applyMakeProgramWorkoutNext,
+  applyOrderProgramWorkouts,
+  applyRenameProgramWorkout,
+  applyRestoreProgramWorkout,
+} from './apply-program-workouts';
 import {
   applyActivateProgram,
   applyCreateProgram,
@@ -38,10 +55,10 @@ import {
 } from './apply-timed-set';
 import { applyResumeWorkout } from './apply-resume-workout';
 import { applyUpdateSettings } from './apply-update-settings';
+import { applyStartProgramWorkout, applyStartWorkout } from './apply-start-workout';
 import {
   applyAddWorkoutExercise,
   applyChangeWorkoutWeightStep,
-  applyStartWorkout,
   applyTakeWorkoutNumbers,
 } from './apply-workout';
 import {
@@ -78,6 +95,7 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.UnarchiveGroup]: applyUnarchiveGroup,
   [COMMAND_KIND.OrderGroups]: applyOrderGroups,
   [COMMAND_KIND.StartWorkout]: applyStartWorkout,
+  [COMMAND_KIND.StartProgramWorkout]: applyStartProgramWorkout,
   [COMMAND_KIND.ResumeWorkout]: applyResumeWorkout,
   [COMMAND_KIND.FinishWorkout]: applyFinishWorkout,
   [COMMAND_KIND.CancelWorkout]: applyCancelWorkout,
@@ -111,4 +129,16 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.RestoreProgram]: applyRestoreProgram,
   [COMMAND_KIND.AddProgramWorkout]: applyAddProgramWorkout,
   [COMMAND_KIND.OrderProgramWorkouts]: applyOrderProgramWorkouts,
+  [COMMAND_KIND.RenameProgramWorkout]: applyRenameProgramWorkout,
+  [COMMAND_KIND.MakeProgramWorkoutNext]: applyMakeProgramWorkoutNext,
+  [COMMAND_KIND.DeleteProgramWorkout]: applyDeleteProgramWorkout,
+  [COMMAND_KIND.RestoreProgramWorkout]: applyRestoreProgramWorkout,
+  [COMMAND_KIND.AddProgramExercise]: applyAddProgramExercise,
+  [COMMAND_KIND.RemoveProgramExercise]: applyRemoveProgramExercise,
+  [COMMAND_KIND.ReplaceProgramExercise]: applyReplaceProgramExercise,
+  [COMMAND_KIND.RestoreProgramExercise]: applyRestoreProgramExercise,
+  [COMMAND_KIND.OrderProgramExercises]: applyOrderProgramExercises,
+  [COMMAND_KIND.JoinProgramSuperset]: applyJoinProgramSuperset,
+  [COMMAND_KIND.UndoJoinProgramSuperset]: applyUndoJoinProgramSuperset,
+  [COMMAND_KIND.LeaveProgramSuperset]: applyLeaveProgramSuperset,
 };

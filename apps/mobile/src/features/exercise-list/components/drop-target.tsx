@@ -1,5 +1,5 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
+import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
 import { StyleSheet, View } from 'react-native';
 
 import { UiText } from '@/components/ui';
@@ -17,7 +17,7 @@ export const DropTarget = ({ isCard }: { readonly isCard: boolean }) => {
   const inset = (isCard ? open.outside : 0) - around;
   return (
     <View
-      testID={WORKOUT_TEST_ID.DropTarget}
+      testID={EXERCISE_LIST_TEST_ID.DropTarget}
       style={[
         StyleSheet.absoluteFill,
         {

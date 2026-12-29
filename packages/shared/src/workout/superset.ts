@@ -39,9 +39,35 @@ export const supersetWith = <C extends WithId>(
   return isSuperset(block) ? block : [];
 };
 
+/** An exercise of a list that another one may be put in a superset with. */
+type Partner<C> = {
+  readonly row: C;
+  /** Its place in the list. */
+  readonly place: number;
+  /** Its place in the superset it is in, for its letter; null: it stands alone. */
+  readonly index: number | null;
+};
+
+/** The exercises of `rows`, given in their order, that the one of `id` may join: all but those of its own superset. */
+export const partnersOf = <C extends Marked & WithId>(
+  rows: readonly C[],
+  id: string,
+): readonly Partner<C>[] => {
+  const blocks = blocksOf(rows);
+  const own = blockWith(blocks, id);
+  return rows.flatMap((row, place) => {
+    if (own.length === 0 || own.includes(row)) return [];
+    const at = supersetWith(blocks, row.id).indexOf(row);
+    return [{ row, place, index: at < 0 ? null : at }];
+  });
+};
+
+/** How many rounds there are in a block, by how many sets each of its exercises has: the most of them. */
+export const roundsOf = (counts: readonly number[]): number => Math.max(0, ...counts);
+
 /** How many rounds are left: the most sets to do that an exercise of the block has. */
 export const roundsLeft = (block: Block<WithSets>): number =>
-  Math.max(0, ...block.map(({ sets }) => sets.filter((set) => !isDone(set)).length));
+  roundsOf(block.map(({ sets }) => sets.filter((set) => !isDone(set)).length));
 
 /** The block from the exercise after `id` on, and round to that one again. */
 export const roundAfter = <C extends WithId>(block: Block<C>, id: string): Block<C> => {

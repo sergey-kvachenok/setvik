@@ -1,13 +1,13 @@
-import { inPlaceOrder } from '../../exercise/place-order';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { isStanding, type WorkoutExercise, type WorkoutSet } from '../../model/workout';
-import { blocksOf, isSuperset } from '../../workout/superset';
+import { blocksOf } from '../../workout/superset';
 import { type StoredCard, storedCardOf } from '../payloads/workout';
-import { movedBlocks, standingBlocks, withCardBack, withoutCards } from './block-changes';
+import { supersetsWith, withCardsBack, withoutCards } from './block-changes';
 import { movedToPlace } from './place-changes';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { deleteRow, insertRow, upsertRow } from './row-change-builders';
+import { movedBlocks, standingBlocks } from './workout-blocks';
 
 // A card that enters a workout or leaves it, with its sets.
 
@@ -60,9 +60,7 @@ export const cardsRemoved = (
         sets.filter(({ workoutExerciseId }) => workoutExerciseId === card.id),
       ),
     ),
-    supersets: blocks
-      .filter((block) => isSuperset(block) && block.some(goes))
-      .map((block) => block.map(({ id }) => id)),
+    supersets: supersetsWith(blocks, goes),
   };
 };
 
@@ -74,14 +72,7 @@ export const cardsRestored = (
 ): readonly RowChange[] => {
   if (removed.length === 0) return [];
   const back = removed.map(({ sets, ...card }) => ({ card, sets }));
-  const blocks = back
-    .map(({ card }) => card)
-    .filter(isStanding)
-    .sort(inPlaceOrder)
-    .reduce(
-      (others, card) =>
-        withCardBack(others, card, supersets.find((ids) => ids.includes(card.id)) ?? []),
-      standingBlocks(model, workoutId),
-    );
+  const standing = back.map(({ card }) => card).filter(isStanding);
+  const blocks = withCardsBack(standingBlocks(model, workoutId), standing, supersets);
   return [...back.flatMap(({ card, sets }) => newCard(card, sets)), ...movedBlocks(blocks)];
 };

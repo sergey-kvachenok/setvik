@@ -4,6 +4,7 @@ import {
   SET_TIMER_MODE,
   type SetTimerMode,
   TABLE_NAME,
+  EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
 } from '@tally/shared/model';
 import {
@@ -48,6 +49,7 @@ vi.mock('expo-router', async () => {
 });
 
 const { Planned, UntilStopped } = SET_TIMER_MODE;
+const { card } = EXERCISE_LIST_TEST_ID;
 const {
   Set: SET,
   Complete,
@@ -63,7 +65,6 @@ const {
   Rows,
   Finish,
   FinishSheet,
-  card,
 } = WORKOUT_TEST_ID;
 const DELETE = PART_TEST_ID.delete(SET);
 const TIME = `${SET}-timeSec`;

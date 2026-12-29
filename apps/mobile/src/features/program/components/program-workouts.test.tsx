@@ -66,14 +66,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it('a workout says all of itself to TalkBack, is no button, and its handle has a name', () => {
+it('a workout says all of itself to TalkBack, and its handle has a name', () => {
   expect(shown()).toEqual([
     'Ноги А, Пусто',
     'Следующая, Верх А, Пусто',
     'Ноги Б, Пусто',
     'Верх Б, Пусто',
   ]);
-  expect(byTestId(workout(LEGS_A)).getAttribute('role')).toBeNull();
+  expect(byTestId(workout(LEGS_A)).getAttribute('role')).toBe('button');
   expect(labelOf(byTestId(handle(LEGS_A)))).toBe('Перетащить');
 });
 

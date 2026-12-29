@@ -76,16 +76,20 @@ export const readCatalog = (db: LocalDb): Catalog =>
     [CATALOG_TABLE.Synonyms]: viewRows(db, CATALOG_TABLE.Synonyms),
   });
 
-/** One stored exercise as the catalog has it, a retired one too. */
-export const readCatalogEntry = (db: LocalDb, slug: string): CatalogEntry | null => {
+/** Stored exercises as the catalog has them, retired ones too: two statements per SQL_LIST_CHUNK of `slugs`. */
+export const readCatalogEntries = (
+  db: LocalDb,
+  slugs: readonly string[],
+): readonly CatalogEntry[] => {
   const names = CATALOG_TABLE.Names;
   const { exerciseSlug } = columnNamesOf(CATALOG_TABLES[names].schema);
-  const [entry] = catalogOf({
-    [EXERCISES]: viewRows(db, EXERCISES, `WHERE ${E.slug} = ?`, [slug]),
-    [names]: viewRows(db, names, `WHERE ${exerciseSlug} = ?`, [slug]),
-    [CATALOG_TABLE.Synonyms]: [],
-  });
-  return entry ?? null;
+  return chunked(slugs).flatMap((piece) =>
+    catalogOf({
+      [EXERCISES]: viewRows(db, EXERCISES, `WHERE ${E.slug} IN (${sqlList(piece)})`, piece),
+      [names]: viewRows(db, names, `WHERE ${exerciseSlug} IN (${sqlList(piece)})`, piece),
+      [CATALOG_TABLE.Synonyms]: [],
+    }),
+  );
 };
 
 /** The catalog as the app ships it: a catalogSeedSchema document, parsed only when it is stored. */

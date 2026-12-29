@@ -16,7 +16,7 @@ import { type PastTime, readInCard, unitsOfCard } from '@tally/shared/workout';
 import { View } from 'react-native';
 
 import { ChoiceRow, SectionTitle, UiText } from '@/components/ui';
-import { useSetLooks } from '@/features/exercise';
+import { useSetLooks, setsText } from '@/features/exercise';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useLocale, useMessages } from '@/lib/i18n/use-messages';
 import { readShownTimes } from '@/lib/store/history-reader';
@@ -25,7 +25,6 @@ import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useNumbersLock } from '../hooks/use-numbers-lock';
-import { setsText } from '../lib/set-text';
 
 /** The times that may be chosen, in the order of the sheet. */
 const OFFERED: readonly NumbersFrom[] = [NUMBERS_FROM.Last, NUMBERS_FROM.Best];

@@ -5,9 +5,13 @@ import type { AppState } from './app-state';
 import { readAgain, withIds } from './read-again';
 import type { TouchedRow } from './touched-rows';
 
-// The slices of the programs and of the workouts of each: all of them are held, as there are few.
+// The slices of the programs, of the workouts of each and of their exercises: all of them are held, as there are
+// few.
 
-export type ProgramSlices = Pick<AppState, 'programs' | 'programWorkouts' | 'programWorkoutIds'>;
+export type ProgramSlices = Pick<
+  AppState,
+  'programs' | 'programWorkouts' | 'programWorkoutIds' | 'programExercises' | 'programExerciseIds'
+>;
 
 /** The slices after the `touched` rows were written; without them, of every row there is. */
 export const programSlices = (
@@ -20,9 +24,16 @@ export const programSlices = (
     ({ programId }) => programId,
     { rows: previous.programWorkouts, ids: previous.programWorkoutIds },
   );
+  const exercises = withIds(
+    readAgain(model, TABLE_NAME.ProgramExercises, previous.programExercises, touched),
+    ({ programWorkoutId }) => programWorkoutId,
+    { rows: previous.programExercises, ids: previous.programExerciseIds },
+  );
   return {
     programs: readAgain(model, TABLE_NAME.Programs, previous.programs, touched),
     programWorkouts: workouts.rows,
     programWorkoutIds: workouts.ids,
+    programExercises: exercises.rows,
+    programExerciseIds: exercises.ids,
   };
 };

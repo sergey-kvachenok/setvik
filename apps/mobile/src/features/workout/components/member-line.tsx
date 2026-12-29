@@ -1,10 +1,11 @@
 import { type MessageKey, setsDoneMessage } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
+import { EXERCISE_LIST_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
 import { unitsOfCard } from '@tally/shared/workout';
 import { View } from 'react-native';
 
 import { TapArea } from '@/components/ui';
 import { useSetLooks } from '@/features/exercise';
+import { LetterBox } from '@/features/exercise-list';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
@@ -12,7 +13,6 @@ import { useTheme } from '@/lib/theme/use-theme';
 import { useSetsSaid } from '../hooks/use-sets-said';
 import { progressOf } from '../lib/read-workout';
 import { FoldArrow } from './fold-arrow';
-import { LetterBox } from './letter-box';
 import { NameAndDots } from './name-and-dots';
 import { SetsInLine } from './sets-in-line';
 
@@ -53,7 +53,7 @@ export const MemberLine = ({
   ].join(', ');
   return (
     <TapArea
-      testID={WORKOUT_TEST_ID.card(place)}
+      testID={EXERCISE_LIST_TEST_ID.card(place)}
       accessibilityLabel={isSpreadable ? `${said}. ${saidOf(sets, looks)}` : said}
       {...(isSpreadable && { accessibilityState: { expanded: false } })}
       onPress={onPress}

@@ -10,6 +10,7 @@ import {
 } from '../model/exercise-edits';
 import { EXERCISE_TYPE } from '../model/exercise-constants';
 import { type ArchivedGroup, type GroupPlace, NO_GROUP, type OwnGroup } from '../model/group';
+import { STARTED_FROM_NONE } from '../model/program';
 import { initialSettings, type UserSettings } from '../model/user';
 import type { RestTimer, SetTimer } from '../model/current-timer';
 import type { EndedRest } from '../model/ended-rest';
@@ -112,6 +113,7 @@ export const makeWorkout = (overrides: Partial<Workout> = {}): Workout => ({
   localDay: TEST_DAY,
   pausedSec: 0,
   lastActionAt: TEST_NOW,
+  ...STARTED_FROM_NONE,
   ...overrides,
 });
 

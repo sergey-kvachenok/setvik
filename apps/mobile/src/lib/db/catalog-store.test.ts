@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   readCatalog,
-  readCatalogEntry,
+  readCatalogEntries,
   storedCatalogVersion,
   storeShippedCatalog,
 } from './catalog-store';
@@ -197,13 +197,13 @@ describe('one exercise of the stored catalog', () => {
     const db = openMigratedNodeDb();
     storeShippedCatalog(db, makeCatalog(1, SQUAT, DEADLIFT));
     storeShippedCatalog(db, makeCatalog(2, SQUAT, RETIRED_DEADLIFT));
-    expect(readCatalogEntry(db, 'deadlift')).toMatchObject({
+    expect(readCatalogEntries(db, ['deadlift', 'flying'])[0]).toMatchObject({
       type: 'weight_reps',
       equipment: 'barbell',
       muscleGroup: 'hamstrings',
       recordsTime: false,
       names: { ru: 'Становая тяга', en: 'Deadlift', pl: 'Martwy ciąg' },
     });
-    expect(readCatalogEntry(db, 'flying')).toBeNull();
+    expect(readCatalogEntries(db, ['flying'])).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 import type { Group } from '@tally/shared/exercise';
 import { exerciseCountMessage } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
+import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
 
 import { ListFold } from '@/components/ui';
 import { GroupPicture, useGroupName } from '@/features/library';
@@ -19,7 +19,7 @@ export const OfferedGroup = ({ group, count, isOpen, onToggle }: Props) => {
   const name = useGroupName()(group);
   return (
     <ListFold
-      testID={WORKOUT_TEST_ID.group(group.key)}
+      testID={EXERCISE_LIST_TEST_ID.group(group.key)}
       sign={<GroupPicture group={group} size="row" />}
       title={name}
       count={count}

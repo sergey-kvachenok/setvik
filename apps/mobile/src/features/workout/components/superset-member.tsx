@@ -1,5 +1,5 @@
 import { MESSAGE_KEY, supersetLetter } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
+import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
 import { type ComponentRef, memo, type RefObject } from 'react';
 import { View } from 'react-native';
 
@@ -79,7 +79,7 @@ export const SupersetMember = memo(function SupersetMember({
     );
   }
   return (
-    <View testID={WORKOUT_TEST_ID.card(place)} importantForAccessibility="no">
+    <View testID={EXERCISE_LIST_TEST_ID.card(place)} importantForAccessibility="no">
       {/* A line over it says where the sets of the one before end. */}
       {isUnderOpen || isUnderSpread ? <DashedLine /> : null}
       <OpenCard

@@ -6,6 +6,10 @@ type Placed = { readonly position: number };
 /** The place of one more row, after all of them. */
 export const placeAtEnd = (rows: readonly Placed[]): number => rows.length;
 
+/** The place a row comes back to: the one it had, or the last once the list is too short for it. */
+export const placeOfReturn = ({ position }: Placed, rows: readonly Placed[]): number =>
+  Math.min(position, rows.length);
+
 /** The rows whose place in the list is not the one they have, at the place of the list. */
 export const movedToPlace = <T extends Placed>(rows: readonly T[]): readonly T[] =>
   rows.flatMap((row, position) => (row.position === position ? [] : [{ ...row, position }]));

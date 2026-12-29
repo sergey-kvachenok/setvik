@@ -1,4 +1,9 @@
-import { EXERCISE_TEST_ID, TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import {
+  EXERCISE_TEST_ID,
+  TABLE_NAME,
+  EXERCISE_LIST_TEST_ID,
+  WORKOUT_TEST_ID,
+} from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -27,7 +32,7 @@ import { seedCard, seedSuperset, seedTimedCard, setId } from '@/testing/workout-
 import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
-import { inSupersetWith } from '../lib/entry-place';
+import { inSupersetWith } from '@/features/exercise-list';
 import { NewWorkoutExercise } from './new-workout-exercise';
 import { WorkoutScreen } from './workout-screen';
 
@@ -37,7 +42,6 @@ import { WorkoutScreen } from './workout-screen';
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
 const {
-  Set: SET,
   Menu,
   SupersetWith,
   SupersetLeave,
@@ -50,7 +54,8 @@ const {
   offered,
   partner,
   card,
-} = WORKOUT_TEST_ID;
+} = EXERCISE_LIST_TEST_ID;
+const { Set: SET } = WORKOUT_TEST_ID;
 const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
 const SETS = [
   [80, 8],
@@ -123,7 +128,7 @@ describe('«Суперсет с…»', () => {
     openMenu(squat, SupersetWith);
     expect(byTestId(SupersetSheet).textContent).toContain('Суперсет: «Присед» +…');
     expect(byTestId(SupersetSheet).textContent).toContain('по очереди: А1, Б1, А2, Б2…');
-    expect(all('workout-superset-with-').map(labelOf)).toEqual([
+    expect(all('exercises-superset-with-').map(labelOf)).toEqual([
       'А. Становая тяга, в суперсете',
       'Б. Планка, в суперсете',
     ]);
@@ -152,7 +157,7 @@ describe('«Суперсет с…»', () => {
     seedTimedCard(app, 2, [{ timeSec: 20 }]);
     seedSuperset(app, [squat, deadlift]);
     openMenu(squat, SupersetWith);
-    expect(all('workout-superset-with-').map(labelOf)).toEqual(['Планка']);
+    expect(all('exercises-superset-with-').map(labelOf)).toEqual(['Планка']);
   });
 
   it('with nothing to join is the search of the library at once, and one tap adds and joins', () => {
@@ -240,6 +245,6 @@ describe('«Убрать из суперсета»', () => {
     seedSuperset(app, [squat, deadlift]);
     openMenu(deadlift, SupersetLeave);
     expect(stored()).toBe('squat deadlift');
-    expect(find(WORKOUT_TEST_ID.SupersetHead)).toBeNull();
+    expect(find(EXERCISE_LIST_TEST_ID.SupersetHead)).toBeNull();
   });
 });

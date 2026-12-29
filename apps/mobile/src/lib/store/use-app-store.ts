@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useStore } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -23,6 +24,15 @@ export const useAppStore = <T>(selector: (state: AppState) => T): T => useStore(
 /** Several stored rows; re-renders when one of them changes, comes or goes. */
 export const useAppRows = <T>(selector: (state: AppState) => readonly T[]): readonly T[] =>
   useAppStore(useShallow(selector));
+
+/**
+ * Something made of the rows, a new object each time, of plain data: the same object until what it says changes. It is
+ * compared as text, so it is for the few things of one screen.
+ */
+export const useAppValue = <T>(read: (state: AppState) => T): T => {
+  const text = useAppStore((state) => JSON.stringify(read(state)));
+  return useMemo(() => JSON.parse(text) as T, [text]);
+};
 
 /** What the store has now, for a screen that opens with it and does not follow it afterwards. */
 export const readAppState = <T>(selector: (state: AppState) => T): T =>

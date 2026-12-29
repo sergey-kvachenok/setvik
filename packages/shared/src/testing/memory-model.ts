@@ -44,11 +44,14 @@ export const createMemoryModel = (
         .rows(TABLE_NAME.ExerciseSets)
         .filter((set) => set.exerciseId === exerciseId)
         .sort(inPlaceOrder),
-    getCatalogEntry: (slug) => {
-      const row = rows.find((entry) => entry.slug === slug);
-      const names = catalog?.exercises.find((entry) => entry.slug === slug)?.names;
-      return row === undefined || names === undefined ? null : { ...row, names };
-    },
+    getCatalogEntry: (slug) => model.getCatalogEntries([slug])[0] ?? null,
+    getCatalogEntries: (slugs) =>
+      rows
+        .filter(({ slug }) => slugs.includes(slug))
+        .flatMap((row) => {
+          const names = catalog?.exercises.find(({ slug }) => slug === row.slug)?.names;
+          return names === undefined ? [] : [{ ...row, names }];
+        }),
     getExerciseEdits: (exerciseSlug) =>
       store.rows(TABLE_NAME.ExerciseEdits).find((row) => row.exerciseSlug === exerciseSlug) ?? null,
     getExerciseEditSets: (editsId) =>
@@ -63,6 +66,13 @@ export const createMemoryModel = (
         .rows(TABLE_NAME.ProgramWorkouts)
         .filter((workout) => workout.programId === programId)
         .sort(inPlaceOrder),
+    getProgramExercises: (workoutIds) =>
+      store
+        .rows(TABLE_NAME.ProgramExercises)
+        .filter((row) => workoutIds.includes(row.programWorkoutId))
+        .sort(inPlaceOrder),
+    getPlacesInPrograms: (key) =>
+      store.rows(TABLE_NAME.ProgramExercises).filter((row) => exerciseKeyOf(row) === key),
     getWorkout: (id) => store.one(TABLE_NAME.Workouts, id),
     getRunningWorkout: () => store.rows(TABLE_NAME.Workouts).find(isRunning) ?? null,
     countFinishedWorkouts: (key) =>

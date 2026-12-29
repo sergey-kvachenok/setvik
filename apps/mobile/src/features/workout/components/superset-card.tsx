@@ -1,12 +1,11 @@
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
+import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
 import { type ComponentRef, memo, type RefObject } from 'react';
 import type { View } from 'react-native';
 
+import { type BlockIds, CardFrame } from '@/features/exercise-list';
 import { useRenderProbe } from '@/lib/perf/render-probe';
 
-import type { BlockIds } from '../hooks/use-blocks';
-import { CardFrame } from './card-frame';
-import { SupersetHead } from './superset-head';
+import { RoundsHead } from './rounds-head';
 import { SupersetMember } from './superset-member';
 
 type Props = {
@@ -39,8 +38,8 @@ export const SupersetCard = memo(function SupersetCard({
   useRenderProbe('SupersetCard');
   const [firstId = ''] = ids;
   return (
-    <CardFrame testID={WORKOUT_TEST_ID.superset(place)} edge="superset" isLifted={isLifted}>
-      <SupersetHead firstId={firstId} place={place} onOpen={openId === null ? onOpen : null} />
+    <CardFrame testID={EXERCISE_LIST_TEST_ID.superset(place)} edge="superset" isLifted={isLifted}>
+      <RoundsHead firstId={firstId} place={place} onOpen={openId === null ? onOpen : null} />
       {ids.map((id, index) => (
         <SupersetMember
           key={id}

@@ -9,7 +9,13 @@ export { LibraryScreen } from './components/library-screen';
 export { TYPE_ICON, TYPE_LABEL } from './constants';
 export { markAgain, markExercise } from './hooks/library-ui-store';
 export { useExerciseRow } from './hooks/use-exercise-row';
-export { useExerciseField, useGroups, useInArchive, useLibrary } from './hooks/use-library';
+export {
+  useExerciseField,
+  useExerciseFields,
+  useGroups,
+  useInArchive,
+  useLibrary,
+} from './hooks/use-library';
 export { useGroupName } from './hooks/use-group-name';
 export { EXERCISE_TYPES } from './lib/filter';
 export {

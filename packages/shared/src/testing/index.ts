@@ -7,6 +7,7 @@ export * from './program-rows';
 export * from './history';
 export * from './orders';
 export * from './commands';
+export * from './superset-shape';
 export * from './domain-state';
 export * from './memory-store';
 export * from './memory-model';

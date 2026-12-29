@@ -4,6 +4,7 @@ import {
   LIBRARY_TEST_ID,
   TABLE_NAME,
   WEIGHT_UNIT,
+  EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
 } from '@tally/shared/model';
 import {
@@ -38,7 +39,7 @@ import { seedCard, seedTimedCard, setId } from '@/testing/workout-cards';
 import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
-import { insteadOf } from '../lib/entry-place';
+import { insteadOf } from '@/features/exercise-list';
 import { NewWorkoutExercise } from './new-workout-exercise';
 import { WorkoutScreen } from './workout-screen';
 
@@ -46,8 +47,9 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { Menu, MenuSheet, Replace, AddSheet, AddSearch, Create, Complete, Line, offered, card } =
-  WORKOUT_TEST_ID;
+const { Menu, MenuSheet, Replace, AddSheet, AddSearch, Create, offered, card } =
+  EXERCISE_LIST_TEST_ID;
+const { Complete, Line } = WORKOUT_TEST_ID;
 const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
 const FIVE = Array.from({ length: 5 }, () => [100, 5] as const);
 const FRONT = {
@@ -92,7 +94,7 @@ const openReplace = () => {
 };
 const replaceBy = (slug: string) => {
   openReplace();
-  tapSlowly(WORKOUT_TEST_ID.FoldAll);
+  tapSlowly(EXERCISE_LIST_TEST_ID.FoldAll);
   tapTwice(offered(slug));
   later();
 };
@@ -202,7 +204,7 @@ describe('one of the library', () => {
     squat = seedCard(app, 0, SQUAT.slug, FIVE);
     const before = stored();
     openReplace();
-    tapSlowly(WORKOUT_TEST_ID.FoldAll);
+    tapSlowly(EXERCISE_LIST_TEST_ID.FoldAll);
     disk.failOnce(`INTO ${TABLE_NAME.WorkoutSets}`);
     tapSlowly(offered(FRONT.slug));
     expect(find(AddSheet)).toBeNull();

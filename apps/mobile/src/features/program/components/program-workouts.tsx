@@ -1,6 +1,7 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { PROGRAM_TEST_ID } from '@tally/shared/model';
-import { useContext } from 'react';
+import { APP_ROUTES, PROGRAM_TEST_ID } from '@tally/shared/model';
+import { router } from 'expo-router';
+import { useCallback, useContext } from 'react';
 import { View } from 'react-native';
 
 import { AddButton, OneAtATimeContext, SortableColumn, takeFocusedField } from '@/components/ui';
@@ -13,12 +14,9 @@ import { useProgramGestures } from '../hooks/use-program-gestures';
 import { selectWorkoutIds } from '../lib/read-programs';
 import { ProgramWorkoutCard } from './program-workout-card';
 
-const renderCard = (id: string, isLifted: boolean) => (
-  <ProgramWorkoutCard id={id} isLifted={isLifted} />
-);
 const neverLined = (): boolean => false;
 
-/** The workouts of a program in their circle, each dragged by its ⠿, and «+ Тренировка» (requirements 6.1). */
+/** The workouts of a program in their circle, each dragged by its ⠿ and opened by a tap, and «+ Тренировка» (requirements 6.1). */
 export const ProgramWorkouts = ({ programId }: { readonly programId: string }) => {
   const t = useMessages();
   const { add } = useTheme().theme.layout.program;
@@ -26,6 +24,20 @@ export const ProgramWorkouts = ({ programId }: { readonly programId: string }) =
   const order = useOrderWorkouts(programId);
   const { addWorkout } = useProgramGestures();
   const oneAtATime = useContext(OneAtATimeContext);
+  const open = useCallback(
+    (id: string) => {
+      oneAtATime(() => {
+        if (takeFocusedField()) router.push(APP_ROUTES.programWorkout(id));
+      });
+    },
+    [oneAtATime],
+  );
+  const renderCard = useCallback(
+    (id: string, isLifted: boolean) => (
+      <ProgramWorkoutCard id={id} isLifted={isLifted} onOpen={open} />
+    ),
+    [open],
+  );
   return (
     // The list is at the top of a view of its own (SortableColumn).
     <>
@@ -40,7 +52,10 @@ export const ProgramWorkouts = ({ programId }: { readonly programId: string }) =
           accessibilityLabel={t(MESSAGE_KEY.ProgramWorkoutAddTitle)}
           onPress={() => {
             oneAtATime(() => {
-              if (takeFocusedField()) addWorkout(programId);
+              if (!takeFocusedField()) return;
+              const id = addWorkout(programId);
+              // Its name is there to be typed at once.
+              if (id !== null) router.push(APP_ROUTES.programWorkout(id, { isNew: true }));
             });
           }}
         />

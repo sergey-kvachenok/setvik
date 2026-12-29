@@ -19,11 +19,27 @@ import {
   unarchiveGroupPayloadSchema,
 } from './groups';
 import {
-  activateProgramPayloadSchema,
+  addProgramExercisePayloadSchema,
+  joinProgramSupersetPayloadSchema,
+  leaveProgramSupersetPayloadSchema,
+  orderProgramExercisesPayloadSchema,
+  removeProgramExercisePayloadSchema,
+  replaceProgramExercisePayloadSchema,
+  restoreProgramExercisePayloadSchema,
+  undoJoinProgramSupersetPayloadSchema,
+} from './program-exercises';
+import {
   addProgramWorkoutPayloadSchema,
+  deleteProgramWorkoutPayloadSchema,
+  makeProgramWorkoutNextPayloadSchema,
+  orderProgramWorkoutsPayloadSchema,
+  renameProgramWorkoutPayloadSchema,
+  restoreProgramWorkoutPayloadSchema,
+} from './program-workouts';
+import {
+  activateProgramPayloadSchema,
   createProgramPayloadSchema,
   deleteProgramPayloadSchema,
-  orderProgramWorkoutsPayloadSchema,
   renameProgramPayloadSchema,
   restoreProgramPayloadSchema,
 } from './programs';
@@ -60,6 +76,7 @@ import {
   restoreWorkoutPayloadSchema,
   restoreWorkoutSetPayloadSchema,
   resumeWorkoutPayloadSchema,
+  startProgramWorkoutPayloadSchema,
   startWorkoutPayloadSchema,
   takeWorkoutNumbersPayloadSchema,
 } from './workout';
@@ -86,6 +103,7 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.UnarchiveGroup]: unarchiveGroupPayloadSchema,
   [COMMAND_KIND.OrderGroups]: orderGroupsPayloadSchema,
   [COMMAND_KIND.StartWorkout]: startWorkoutPayloadSchema,
+  [COMMAND_KIND.StartProgramWorkout]: startProgramWorkoutPayloadSchema,
   [COMMAND_KIND.ResumeWorkout]: resumeWorkoutPayloadSchema,
   [COMMAND_KIND.FinishWorkout]: finishWorkoutPayloadSchema,
   [COMMAND_KIND.CancelWorkout]: cancelWorkoutPayloadSchema,
@@ -119,6 +137,18 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.RestoreProgram]: restoreProgramPayloadSchema,
   [COMMAND_KIND.AddProgramWorkout]: addProgramWorkoutPayloadSchema,
   [COMMAND_KIND.OrderProgramWorkouts]: orderProgramWorkoutsPayloadSchema,
+  [COMMAND_KIND.RenameProgramWorkout]: renameProgramWorkoutPayloadSchema,
+  [COMMAND_KIND.MakeProgramWorkoutNext]: makeProgramWorkoutNextPayloadSchema,
+  [COMMAND_KIND.DeleteProgramWorkout]: deleteProgramWorkoutPayloadSchema,
+  [COMMAND_KIND.RestoreProgramWorkout]: restoreProgramWorkoutPayloadSchema,
+  [COMMAND_KIND.AddProgramExercise]: addProgramExercisePayloadSchema,
+  [COMMAND_KIND.RemoveProgramExercise]: removeProgramExercisePayloadSchema,
+  [COMMAND_KIND.ReplaceProgramExercise]: replaceProgramExercisePayloadSchema,
+  [COMMAND_KIND.RestoreProgramExercise]: restoreProgramExercisePayloadSchema,
+  [COMMAND_KIND.OrderProgramExercises]: orderProgramExercisesPayloadSchema,
+  [COMMAND_KIND.JoinProgramSuperset]: joinProgramSupersetPayloadSchema,
+  [COMMAND_KIND.UndoJoinProgramSuperset]: undoJoinProgramSupersetPayloadSchema,
+  [COMMAND_KIND.LeaveProgramSuperset]: leaveProgramSupersetPayloadSchema,
 } as const;
 
 export type ImplementedKind = keyof typeof COMMAND_PAYLOADS;

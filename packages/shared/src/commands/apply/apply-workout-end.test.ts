@@ -91,6 +91,9 @@ describe('FinishWorkout', () => {
         localDay: '2026-01-05',
         pausedSec: 0,
         lastActionAt: null,
+        programWorkoutId: null,
+        programWorkoutName: null,
+        programName: null,
       },
     ]);
     const cards = model.getWorkoutExercises(TEST_ID.Workout);

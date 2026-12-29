@@ -1,4 +1,10 @@
-import { TABLE_NAME, TABLE_NAMES, WEIGHT_UNIT, WORKOUT_TEST_ID } from '@tally/shared/model';
+import {
+  TABLE_NAME,
+  TABLE_NAMES,
+  WEIGHT_UNIT,
+  EXERCISE_LIST_TEST_ID,
+  WORKOUT_TEST_ID,
+} from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -51,9 +57,9 @@ const tapSlowly = (id: string) => {
   });
 };
 const add = (id: string) => {
-  tap(WORKOUT_TEST_ID.Add);
-  tap(WORKOUT_TEST_ID.FoldAll);
-  tapSlowly(WORKOUT_TEST_ID.offered(id));
+  tap(EXERCISE_LIST_TEST_ID.Add);
+  tap(EXERCISE_LIST_TEST_ID.FoldAll);
+  tapSlowly(EXERCISE_LIST_TEST_ID.offered(id));
 };
 
 it('started, two exercises added, a number changed, a set done: exactly these rows', () => {
@@ -112,6 +118,9 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
       localDay: '2026-01-05',
       pausedSec: 0,
       lastActionAt: testIsoAt(5),
+      programWorkoutId: null,
+      programWorkoutName: null,
+      programName: null,
     },
   ]);
   expect(rows.workout_exercises).toEqual([

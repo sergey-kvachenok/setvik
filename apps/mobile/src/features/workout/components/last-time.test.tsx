@@ -4,6 +4,7 @@ import {
   namedExerciseOf,
   TABLE_NAME,
   WEIGHT_UNIT,
+  EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
 } from '@tally/shared/model';
 import {
@@ -214,10 +215,10 @@ describe('the history', () => {
       gestures();
       expect(line()).toBe('Прошлый раз, 3 янв: 100×5');
       expect(asked).toHaveLength(1);
-      tapSlowly(WORKOUT_TEST_ID.card(1));
+      tapSlowly(EXERCISE_LIST_TEST_ID.card(1));
       expect(asked).toHaveLength(2);
-      tapSlowly(WORKOUT_TEST_ID.card(0));
-      tapSlowly(WORKOUT_TEST_ID.card(1));
+      tapSlowly(EXERCISE_LIST_TEST_ID.card(0));
+      tapSlowly(EXERCISE_LIST_TEST_ID.card(1));
       tapSlowly(PART_TEST_ID.more(`${WORKOUT_TEST_ID.Set}-weight`));
       expect(asked).toHaveLength(2);
     };
@@ -242,9 +243,9 @@ describe('the history', () => {
     show(<TodayScreen />);
     tapSlowly(WORKOUT_TEST_ID.Start);
     show();
-    tapSlowly(WORKOUT_TEST_ID.Add);
-    tapSlowly(WORKOUT_TEST_ID.FoldAll);
-    tapSlowly(WORKOUT_TEST_ID.offered(OWN.id));
+    tapSlowly(EXERCISE_LIST_TEST_ID.Add);
+    tapSlowly(EXERCISE_LIST_TEST_ID.FoldAll);
+    tapSlowly(EXERCISE_LIST_TEST_ID.offered(OWN.id));
     // It starts from the best time, one set, and the last one is what was just finished.
     tapSlowly(Complete);
     expect(line()).toBe('Прошлый раз, 5 янв: 60×8');

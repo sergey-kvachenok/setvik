@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { type ExercisePlace, NewExercise } from '@/features/exercise';
 
 import { useEnterWorkout } from '../hooks/use-enter-workout';
-import type { EntryPlace } from '../lib/entry-place';
+import type { EntryPlace } from '@/features/exercise-list';
 
 type Props = {
   readonly workoutId: string;

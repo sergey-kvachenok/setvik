@@ -27,9 +27,9 @@ export const REFUSAL_REASON = {
   WorkoutCardExists: 'workout_card_exists',
   WorkoutCardNotFound: 'workout_card_not_found',
   /** The two exercises are of one superset already. */
-  WorkoutCardsTogether: 'workout_cards_together',
+  ExercisesTogether: 'exercises_together',
   /** The exercise to leave a superset is in none. */
-  WorkoutCardAlone: 'workout_card_alone',
+  ExerciseAlone: 'exercise_alone',
   WorkoutSetNotFound: 'workout_set_not_found',
   WorkoutSetExists: 'workout_set_exists',
   /** The set is done; or, of a workout to cancel, one of its sets. */
@@ -62,6 +62,14 @@ export const REFUSAL_REASON = {
   ProgramOnly: 'program_only',
   ProgramWorkoutNotFound: 'program_workout_not_found',
   ProgramWorkoutExists: 'program_workout_exists',
+  /** The workout to make next is next already. */
+  ProgramWorkoutNext: 'program_workout_next',
+  /** A workout of a program without an exercise is not begun. */
+  ProgramWorkoutEmpty: 'program_workout_empty',
+  /** The only workout of a program is not deleted. */
+  ProgramWorkoutOnly: 'program_workout_only',
+  ProgramExerciseNotFound: 'program_exercise_not_found',
+  ProgramExerciseExists: 'program_exercise_exists',
   /** The exercise records no such number, or not in these bounds; the same of a weight step. */
   ValueNotRecorded: 'value_not_recorded',
   /** A new order names each of what it orders once: one is named again, or not at all. */

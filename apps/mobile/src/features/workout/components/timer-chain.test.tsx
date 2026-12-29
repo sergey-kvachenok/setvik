@@ -1,4 +1,9 @@
-import { SET_TIMER_MODE, TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import {
+  SET_TIMER_MODE,
+  TABLE_NAME,
+  EXERCISE_LIST_TEST_ID,
+  WORKOUT_TEST_ID,
+} from '@tally/shared/model';
 import {
   makeCatalog,
   makeSettings,
@@ -50,6 +55,7 @@ vi.mock('expo-router', async () => {
 });
 
 const { Planned, UntilStopped } = SET_TIMER_MODE;
+const { card } = EXERCISE_LIST_TEST_ID;
 const {
   Set: SET,
   StartTimer,
@@ -64,7 +70,6 @@ const {
   RestEnd,
   Finish,
   FinishSheet,
-  card,
 } = WORKOUT_TEST_ID;
 
 let app: AppHarness;

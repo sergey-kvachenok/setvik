@@ -4,6 +4,7 @@ import {
   MUSCLE_GROUP,
   TABLE_NAME,
   WEIGHT_UNIT,
+  EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
 } from '@tally/shared/model';
 import {
@@ -41,7 +42,8 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { AddSheet, AddSearch, Create, FoldAll, NothingFound, offered, group } = WORKOUT_TEST_ID;
+const { AddSheet, AddSearch, Create, FoldAll, NothingFound, offered, group } =
+  EXERCISE_LIST_TEST_ID;
 const PAUSED = makeExercise({
   id: testUuid(301),
   name: 'Приседания с паузой',
@@ -80,7 +82,7 @@ beforeEach(() => {
     [TABLE_NAME.ArchivedExercises]: [makeArchivedExercise({ exerciseSlug: ARCHIVED.slug })],
   });
   m = mountWithToasts(<WorkoutScreen />);
-  tap(WORKOUT_TEST_ID.Add);
+  tap(EXERCISE_LIST_TEST_ID.Add);
 });
 afterEach(() => {
   m.unmount();
@@ -173,7 +175,7 @@ it('a tap puts the exercise into the workout once, closes the sheet and opens it
     { workoutId: TEST_ID.Workout, exerciseId: PAUSED.id, exerciseSlug: null, position: 0 },
   ]);
   expect(app.rows(TABLE_NAME.WorkoutSets)).toMatchObject([{ weight: 60, reps: 5, doneAt: null }]);
-  const card = byTestId(WORKOUT_TEST_ID.card(0));
+  const card = byTestId(EXERCISE_LIST_TEST_ID.card(0));
   expect(card.contains(byTestId(WORKOUT_TEST_ID.Set))).toBe(true);
   expect(card.textContent).toContain('Приседания с паузой');
   expect(byTestId(TOAST_TEST_ID).textContent).toContain('Добавлено: Приседания с паузой');
