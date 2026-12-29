@@ -7,6 +7,7 @@ import { doneCount } from '../../workout/card-sets';
 import { blockWith } from '../../workout/superset';
 import { joinedBlocks, standingBlocks } from '../apply/block-changes';
 import { knownGroups } from '../apply/known-groups';
+import { knownProgram } from '../apply/known-programs';
 import { libraryExerciseOf } from '../apply/library-exercise-of';
 import type { ReadModel } from '../apply/read-model';
 import type { ImplementedKind } from '../payloads';
@@ -36,7 +37,7 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
     const exercise = model.getExercise(id);
     return exercise === null
       ? { ok: false, refusal: REFUSAL_REASON.ExerciseNotFound }
-      : say(M.ToastExerciseDeleted, { name: exercise.name });
+      : say(M.ToastDeleted, { name: exercise.name });
   },
   [K.ArchiveExercise]: ({ payload }, model) => {
     const found = libraryExerciseOf(model, payload, localeOf(model));
@@ -48,6 +49,14 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
     const list = listAfterReturn(found.list);
     const group = list === WITHOUT_GROUP_LIST ? { key: M.GroupNotChosen } : groupName(list);
     return say(M.ToastExerciseReturned, { name: found.exercise.name, group });
+  },
+  [K.ActivateProgram]: ({ payload: { id } }, model) => {
+    const found = knownProgram(model, id);
+    return found.ok ? say(M.ToastProgramActive, { name: found.program.name }) : found;
+  },
+  [K.DeleteProgram]: ({ payload: { id } }, model) => {
+    const found = knownProgram(model, id);
+    return found.ok ? say(M.ToastDeleted, { name: found.program.name }) : found;
   },
   [K.FinishWorkout]: () => say(M.ToastWorkoutSaved),
   [K.CancelWorkout]: () => say(M.ToastWorkoutCancelled),

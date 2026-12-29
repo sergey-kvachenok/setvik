@@ -334,7 +334,8 @@ export const MESSAGE_KEY = {
   ToastExerciseCreated: 'toast.exerciseCreated',
   ToastExerciseSaved: 'toast.exerciseSaved',
   ToastAsInCatalog: 'toast.asInCatalog',
-  ToastExerciseDeleted: 'toast.exerciseDeleted',
+  /** An exercise or a program is deleted. */
+  ToastDeleted: 'toast.deleted',
   ToastExerciseArchived: 'toast.exerciseArchived',
   ToastGroupCreated: 'toast.groupCreated',
   ToastGroupArchived: 'toast.groupArchived',
@@ -358,6 +359,7 @@ export const MESSAGE_KEY = {
   ToastStopSetFirst: 'toast.stopSetFirst',
   ToastWorkoutSaved: 'toast.workoutSaved',
   ToastWorkoutCancelled: 'toast.workoutCancelled',
+  ToastProgramActive: 'toast.programActive',
 } as const;
 export type MessageKey = (typeof MESSAGE_KEY)[keyof typeof MESSAGE_KEY];
 

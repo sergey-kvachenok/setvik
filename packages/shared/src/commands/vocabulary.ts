@@ -46,4 +46,11 @@ export const COMMAND_KIND = {
   MoveRestEnd: 'MoveRestEnd',
   EndRest: 'EndRest',
   StopTimerChain: 'StopTimerChain',
+  CreateProgram: 'CreateProgram',
+  RenameProgram: 'RenameProgram',
+  ActivateProgram: 'ActivateProgram',
+  DeleteProgram: 'DeleteProgram',
+  RestoreProgram: 'RestoreProgram',
+  AddProgramWorkout: 'AddProgramWorkout',
+  OrderProgramWorkouts: 'OrderProgramWorkouts',
 } as const;

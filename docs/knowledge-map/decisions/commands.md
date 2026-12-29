@@ -232,14 +232,29 @@ adds its rules here.
   neither saved, reset, archived nor deleted, and nothing is put into such a group: the appliers refuse.
   `CreateGroup` writes the group and its place together and has no inverse, as `RenameGroup` (the
   requirements give them no «Отменить»).
+- **One program is active and each has a next workout** (requirements 6.1; owner, 29 Dec 2026; the marks:
+  `data-model.md`, "A program is a row and its workouts are rows"). While there is a program one is active, and
+  the commands keep it so: `CreateProgram` writes the program with its first workout, which is its next one, and
+  makes it active; `ActivateProgram` moves the mark; `DeleteProgram` of the active one gives it to the first of
+  the others (`activeWithout`, `packages/shared/src/program/programs.ts`, which the sheet asks too) and refuses the only
+  program, whose menu has no such entry. The programs, and the workouts of each, stand at places 0..n-1. The
+  row that loses a mark is written before the one that gets it (`programsListed`), or the table refuses.
+  `RestoreProgram` brings back the rows of a deleted program: its place, its workouts, the next one, and the active
+  mark if it had it. `CreateProgram`, `RenameProgram`, `AddProgramWorkout` and `OrderProgramWorkouts` have no
+  inverse: the requirements give them no «Отменить».
+- **A new thing in a numbered list is named by one function** (`newNumberedName`,
+  `packages/shared/src/program/new-name.ts`): «Программа 3», «Тренировка 5». The number is the next one by the
+  count, and a name that is taken is passed over (requirements 6.1). The name is stored as it was given: the
+  language of the app does not translate it later.
 - **A new order is one command per completed drag.** `OrderGroups` names every group outside the
   archive once, in the new order, and brings the ids for the places that have no row yet;
-  `OrderWorkoutExercises` names every exercise that stands in the running workout once. The applier refuses
+  `OrderWorkoutExercises` names every exercise that stands in the running workout once, and
+  `OrderProgramWorkouts` every workout of a program. The applier refuses
   what there is not or what has no place (a group in the archive, an exercise that was taken out with done
   sets), one named twice, one left out and an order that tears a superset: the list on the screen was another one then
   (`packages/shared/src/commands/apply/partial-order.ts`). It writes only the places that change
   (`data-model.md`, "The place of a group is a row of its own"), so the order they already have writes
-  nothing. Neither has an inverse: the requirements give the order no «Отменить» («4.1а», 5.2). An exercise
+  nothing. None has an inverse: the requirements give the order no «Отменить» («4.1а», 5.2, 6.1). An exercise
   that comes back by the «Отменить» of its own menu after a drag stands at the number it had, and the others
   keep the new order.
 - **What the form shows is not what it saves.** A weight stored in the other unit is shown converted and

@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+
+import { makeProgram, TEST_ID, testUuid } from '../testing';
+import { newNumberedName } from './new-name';
+import { activeProgramOf, activeWithout } from './programs';
+
+const ACTIVE = makeProgram();
+const SECOND = makeProgram({ id: testUuid(100), name: 'Фулбади', position: 1, isActive: false });
+const THIRD = makeProgram({ id: testUuid(101), name: 'Дома', position: 2, isActive: false });
+
+describe('the active program', () => {
+  it('is the one that says so, and there is none without programs', () => {
+    expect(activeProgramOf([SECOND, ACTIVE])).toBe(ACTIVE);
+    expect(activeProgramOf([])).toBeNull();
+  });
+
+  it('after a delete is the same, or the first of the others when it went; the only one does not go', () => {
+    const all = [ACTIVE, SECOND, THIRD];
+    expect(activeWithout(all, TEST_ID.Program)).toBe(SECOND);
+    expect(activeWithout(all, SECOND.id)).toBe(ACTIVE);
+    expect(activeWithout([ACTIVE], TEST_ID.Program)).toBeNull();
+  });
+});
+
+describe('the name of one more', () => {
+  const nameOf = (number: number) => `Тренировка ${String(number)}`;
+
+  it.each([
+    [[], 'Тренировка 1'],
+    [['Ноги А', 'Верх А'], 'Тренировка 3'],
+    [['Тренировка 2'], 'Тренировка 3'],
+    [['Тренировка 3', 'Тренировка 4'], 'Тренировка 5'],
+    [['Тренировка 1', 'Тренировка 3', 'Ноги А'], 'Тренировка 4'],
+  ])('after %j is %s', (names, name) => {
+    expect(newNumberedName(names, nameOf)).toBe(name);
+  });
+});

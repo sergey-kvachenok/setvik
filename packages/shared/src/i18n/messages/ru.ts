@@ -327,7 +327,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.ToastExerciseCreated]: 'Создано: {name}',
   [MESSAGE_KEY.ToastExerciseSaved]: 'Сохранено: {name}',
   [MESSAGE_KEY.ToastAsInCatalog]: 'Как в каталоге: {name}',
-  [MESSAGE_KEY.ToastExerciseDeleted]: 'Удалено: {name}',
+  [MESSAGE_KEY.ToastDeleted]: 'Удалено: {name}',
   [MESSAGE_KEY.ToastExerciseArchived]: 'В архиве: {name}',
   [MESSAGE_KEY.ToastGroupCreated]: 'Группа создана: {name}',
   [MESSAGE_KEY.ToastGroupArchived]: 'В архиве: {name} ({count})',
@@ -350,4 +350,5 @@ export const ru: Messages = {
   [MESSAGE_KEY.ToastStopSetFirst]: 'Сначала остановите подход',
   [MESSAGE_KEY.ToastWorkoutSaved]: 'Тренировка сохранена',
   [MESSAGE_KEY.ToastWorkoutCancelled]: 'Тренировка отменена',
+  [MESSAGE_KEY.ToastProgramActive]: 'Активная: {name}',
 };

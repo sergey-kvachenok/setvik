@@ -170,8 +170,8 @@ database is opened, checked and migrated: `local-data.md`.
   - **Which is active and which is next are marks** on the rows themselves (`isActive`, `isNext`), never a
     column of a parent that names its child: two tables that name each other would need an order of writes and
     of deletes. The tables refuse a second active program and a second next workout of one program
-    (`oneWhile` in `TABLE_FACTS`). That there is one whenever there is a program is the commands' rule:
-    no check of a row sees other rows.
+    (`oneWhile` in `TABLE_FACTS`). That there is one whenever there is a program is the commands' rule
+    (`commands.md`, "One program is active and each has a next workout"): no check of a row sees other rows.
   - **History does not hang on a program.** A finished workout keeps the id of its program workout and both
     names (step 10), and that id is no reference: a delete of the program is neither refused by the history
     nor changes it.

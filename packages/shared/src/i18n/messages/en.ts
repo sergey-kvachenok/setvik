@@ -332,7 +332,7 @@ export const en: Messages = {
   [MESSAGE_KEY.ToastExerciseCreated]: 'Created: {name}',
   [MESSAGE_KEY.ToastExerciseSaved]: 'Saved: {name}',
   [MESSAGE_KEY.ToastAsInCatalog]: 'As in the catalog: {name}',
-  [MESSAGE_KEY.ToastExerciseDeleted]: 'Deleted: {name}',
+  [MESSAGE_KEY.ToastDeleted]: 'Deleted: {name}',
   [MESSAGE_KEY.ToastExerciseArchived]: 'Archived: {name}',
   [MESSAGE_KEY.ToastGroupCreated]: 'Group created: {name}',
   [MESSAGE_KEY.ToastGroupArchived]: 'Archived: {name} ({count})',
@@ -355,4 +355,5 @@ export const en: Messages = {
   [MESSAGE_KEY.ToastStopSetFirst]: 'Stop the set first',
   [MESSAGE_KEY.ToastWorkoutSaved]: 'Workout saved',
   [MESSAGE_KEY.ToastWorkoutCancelled]: 'Workout cancelled',
+  [MESSAGE_KEY.ToastProgramActive]: 'Active: {name}',
 };

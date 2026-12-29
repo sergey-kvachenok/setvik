@@ -9,6 +9,7 @@
     "./catalog.json": "./src/catalog/catalog.json",
     "./exercise": "./src/exercise/index.ts",
     "./workout": "./src/workout/index.ts",
+    "./program": "./src/program/index.ts",
     "./commands": "./src/commands/index.ts",
     "./i18n": "./src/i18n/index.ts",
     "./testing": "./src/testing/index.ts"
