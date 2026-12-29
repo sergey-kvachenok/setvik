@@ -130,6 +130,8 @@ export const TYPE_SCALE = {
   /** The name on a tile, and the number in its corner. */
   tile: { size: 13.5, line: 1.15, tracking: 0 },
   tileCorner: { size: 12, line: 1.25, tracking: 0 },
+  /** «Следующая» on a workout of a program. */
+  badge: { size: 11, line: 1.3, tracking: 0 },
   /** The label under the icon of a segment. */
   segment: { size: 12, line: 1.3, tracking: 0 },
   tab: { size: 11, line: 1.3, tracking: 0 },
@@ -460,6 +462,19 @@ export const LAYOUT = {
       progress: { height: 6, radius: 3 },
       button: { height: 46, radius: 12, padding: 6, shares: { step: 1, end: 1.5 } },
     },
+  },
+  /** «Программа»: over the name of the program, and its workouts one under another. */
+  program: {
+    head: { side: 4, bottom: 4, gap: 4, nameGap: 6, arrowTop: 4 },
+    /** What a program that is not active says; with less than `labelLeast` for the text the button goes under it. */
+    inactive: { top: 8, vertical: 10, left: 12, right: 4, radius: 12, gap: 10, labelLeast: 130 },
+    card: { over: 12, top: 8, right: 14, bottom: 8, left: 14, gap: 10, textGap: 3 },
+    next: { vertical: 2, side: 8 },
+    add: { top: 22, bottom: 12 },
+    /** Between the actions of «⋯», and under their title. */
+    menu: { top: 12, gap: 10 },
+    /** «Мои программы»: over its hint and under it, and around «+ Новая программа». */
+    list: { hintTop: 4, hintBottom: 14, addTop: 10, addBottom: 12 },
   },
   /** What a screen's «⋯» opens, under the header's buttons. */
   menu: { right: 14, minWidth: 210, padding: 6, item: { gap: 10, side: 12, radius: 12 } },
