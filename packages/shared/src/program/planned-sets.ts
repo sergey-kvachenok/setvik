@@ -1,15 +1,17 @@
-import type { SetValues } from '../model/exercise';
-import { startSets } from '../workout/entry';
-import { NO_PAST_TIMES } from '../workout/past-times';
+import { areNewSets } from '../exercise/exercise-form';
+import type { Recording } from '../exercise/exercise-type';
+import { type PlannedSet, plannedSetOf, type SetValues } from '../model/exercise';
+import { setsForAnother, startSets, takesReplaced } from '../workout/entry';
+import { NO_PAST_TIMES, type PastTimes } from '../workout/past-times';
 import { roundsOf } from '../workout/superset';
 import { setsInProgram } from './program-exercise';
 
-type PlannedSet = SetValues & { readonly id: string };
+type StartingSet = SetValues & { readonly id: string };
 
 /** The sets the library has of an exercise, and those it has of its own in a program. */
-export type SetsOfEach = {
-  readonly library: readonly SetValues[];
-  readonly own: readonly SetValues[];
+export type SetsOfEach<S extends SetValues = SetValues> = {
+  readonly library: readonly S[];
+  readonly own: readonly S[];
 };
 
 /**
@@ -19,9 +21,31 @@ export type SetsOfEach = {
 export const programSets = (
   { library, own }: SetsOfEach,
   newId: () => string,
-): readonly PlannedSet[] =>
+): readonly StartingSet[] =>
   startSets({ past: NO_PAST_TIMES, library: setsInProgram(library, own) }, newId).sets;
 
 /** How many rounds a superset of a program has, by the sets of each of its exercises. */
 export const programRounds = (exercises: readonly SetsOfEach[]): number =>
   roundsOf(exercises.map((sets) => programSets(sets, () => '').length));
+
+/** An exercise that enters in place of another: what it records, its times in the history, its sets in the library. */
+type Entering = {
+  readonly exercise: Recording;
+  readonly past: PastTimes;
+  readonly library: readonly SetValues[];
+};
+
+/**
+ * The sets of its own that an exercise has in a program where it replaces another (requirements 5.5, 6.2): as many as
+ * that one has there, with their repetitions, when nobody ever gave it any. None: they are the library's.
+ */
+export const setsOfReplaced = (
+  replaced: { readonly exercise: Recording; readonly sets: SetsOfEach<PlannedSet> },
+  { exercise, past, library }: Entering,
+  newId: () => string,
+): readonly PlannedSet[] => {
+  if (!takesReplaced({ past, library })) return [];
+  const { library: inLibrary, own } = replaced.sets;
+  const taken = setsForAnother(replaced.exercise, setsInProgram(inLibrary, own), exercise);
+  return areNewSets(taken) ? [] : taken.map((set) => ({ ...plannedSetOf(set), id: newId() }));
+};

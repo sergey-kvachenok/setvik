@@ -1,6 +1,12 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
 import { EMPTY_SET_VALUES, newSet, weightIn } from '@tally/shared/exercise';
-import { namedExerciseOf, TABLE_NAME, WORKOUT_STATE } from '@tally/shared/model';
+import {
+  namedExerciseOf,
+  NO_CATALOG_EDITS,
+  NO_PROGRAM_DIFFERENCES,
+  TABLE_NAME,
+  WORKOUT_STATE,
+} from '@tally/shared/model';
 import { DEADLIFT, makeExerciseForm, SQUAT, TEST_ID, testUuid } from '@tally/shared/testing';
 import { describe, expect, it } from 'vitest';
 
@@ -27,6 +33,20 @@ const add =
     });
 const join: Gesture = ({ run }) =>
   run({ kind: COMMAND_KIND.JoinProgramSuperset, payload: { id: PULL, withId: PRESS } });
+
+/** A rest and two sets of its own for one of them. */
+const differ =
+  (id: string, restSec: number): Gesture =>
+  ({ run }) =>
+    run({
+      kind: COMMAND_KIND.SaveProgramExercise,
+      payload: {
+        id,
+        ...NO_PROGRAM_DIFFERENCES,
+        restSec,
+        sets: [0, 1].map((at) => ({ ...newSet(testUuid(200 + restSec + at)), reps: 12 - at })),
+      },
+    });
 
 /** «Мой сплит» with «Ноги А», which has three exercises, and «Верх А»; before it an own exercise and another program. */
 const BUILDING: readonly Gesture[] = [
@@ -58,6 +78,20 @@ const BUILDING: readonly Gesture[] = [
   add(PRESS, OWN),
   add(PULL, DEADLIFT.slug),
   join,
+  // «Присед» is «Свой вес» in the library, and two of the exercises have something of their own in the program.
+  ({ run }) =>
+    run({
+      kind: COMMAND_KIND.SaveCatalogExercise,
+      payload: {
+        id: testUuid(180),
+        exerciseSlug: SQUAT.slug,
+        ...NO_CATALOG_EDITS,
+        type: 'bodyweight',
+        sets: [],
+      },
+    }),
+  differ(SQUATS, 60),
+  differ(PRESS, 45),
 ];
 
 const start: Gesture = ({ run }) =>
@@ -159,6 +193,7 @@ describe('a workout of a program', () => {
             replacedId: PRESS,
             exerciseSlug: SQUAT.slug,
             exerciseId: null,
+            sets: [{ ...newSet(testUuid(126)), reps: 5 }],
           },
         }),
     ],
@@ -172,6 +207,15 @@ describe('a workout of a program', () => {
       'another workout made next',
       [],
       ({ run }) => run({ kind: COMMAND_KIND.MakeProgramWorkoutNext, payload: { id: UPPER } }),
+    ],
+    [
+      'a reset of a catalog exercise that gives its type back',
+      [],
+      ({ run }) =>
+        run({
+          kind: COMMAND_KIND.ResetCatalogExercise,
+          payload: { exerciseSlug: SQUAT.slug },
+        }),
     ],
     ['a delete of the workout that is next', [], removeWorkout],
     ['a delete of the program', [], removeProgram],

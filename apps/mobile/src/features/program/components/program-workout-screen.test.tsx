@@ -399,6 +399,27 @@ describe('the exercises', () => {
     expect(stored()).toBe('squat +own plank');
   });
 
+  it('one that nobody ever gave any sets takes those of the other one: as many, no weight', () => {
+    open();
+    tapEach(menuOf(1), LIST.Replace);
+    typeIn(LIST.AddSearch, 'стан');
+    tapEach(LIST.offered(DEADLIFT.slug));
+    const taken = app.rows(TABLE_NAME.ProgramExerciseSets);
+    expect(taken.map(({ weight, reps }) => [weight, reps])).toEqual([
+      [null, 5],
+      [null, 5],
+      [null, 5],
+    ]);
+    expect(lines()[1]).toContain('3 × —×5');
+    // The press has sets in the library, and nothing of its own is written then.
+    tapEach(menuOf(1), LIST.Replace);
+    typeIn(LIST.AddSearch, 'гири');
+    tapEach(LIST.offered(PRESS.id));
+    expect(app.rows(TABLE_NAME.ProgramExerciseSets)).toEqual([]);
+    tap(UNDO);
+    expect(app.rows(TABLE_NAME.ProgramExerciseSets)).toEqual(taken);
+  });
+
   it('«Создать» opens the form of a new one for the place the sheet was opened for', () => {
     open();
     tapEach(menuOf(1), LIST.Replace);

@@ -4,6 +4,7 @@ import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { rowsInBlocks, supersetIdsOf, withCardBack, withoutCards } from './block-changes';
+import { isForm } from './is-form';
 import { knownProgramWorkout } from './known-programs';
 import { libraryExerciseOf, openExerciseOf } from './library-exercise-of';
 import { rowsJoined, rowsLeft, rowsOrdered, rowsUnjoined } from './list-gestures';
@@ -19,10 +20,11 @@ import {
   storedProgramExercise,
 } from './program-exercises';
 import { applied, refuse } from './row-change-builders';
+import { placed } from './set-changes';
 
 // The exercises of a workout of a program (requirements 6.2): each names one of the library, its place and what differs
-// there, which goes and comes back with it (apply-program-differences.ts writes it). The gestures are those of the running workout (list-gestures.ts), and nothing in
-// a workout changes with them.
+// there, which goes and comes back with it (apply-program-differences.ts writes it). The gestures are those of the
+// running workout (list-gestures.ts), and nothing in a workout changes with them.
 
 /** «+ Упражнение»: the last one. Its inverse is for «+ Из библиотеки» of a superset, as in a workout. */
 export const applyAddProgramExercise: Applier<typeof COMMAND_KIND.AddProgramExercise> = (
@@ -66,12 +68,15 @@ export const applyRemoveProgramExercise: Applier<typeof COMMAND_KIND.RemoveProgr
   );
 };
 
-/** «Заменить упражнение»: the new one takes the place and the superset of the old one, and nothing else of it. */
+/**
+ * «Заменить упражнение»: the new one takes the place and the superset of the old one, and the sets the gesture says.
+ * What else the old one had of its own goes with it.
+ */
 export const applyReplaceProgramExercise: Applier<typeof COMMAND_KIND.ReplaceProgramExercise> = (
   model,
   { payload },
 ) => {
-  const { replacedId, ...entering } = payload;
+  const { replacedId, sets, ...entering } = payload;
   const found = storedProgramExercise(model, replacedId);
   if (!found.ok) return found;
   if (model.rows(TABLE_NAME.ProgramExercises, [entering.id]).length > 0) {
@@ -79,13 +84,16 @@ export const applyReplaceProgramExercise: Applier<typeof COMMAND_KIND.ReplacePro
   }
   const next = openExerciseOf(model, entering);
   if (!next.ok) return next;
+  if (!isForm(next.exercise, payload)) return refuse(REFUSAL_REASON.InvalidPayload);
   const { exercise, blocks } = found;
   const { programWorkoutId, position, isWithPrevious } = exercise;
   const place = { programWorkoutId, position, isWithPrevious };
   return applied(
     [
       ...programExercisesDeleted([exercise]),
-      ...programExercisesInserted([{ ...entering, ...place, ...NO_PROGRAM_DIFFERENCES, sets: [] }]),
+      ...programExercisesInserted([
+        { ...entering, ...place, ...NO_PROGRAM_DIFFERENCES, sets: [...placed(sets)] },
+      ]),
     ],
     {
       kind: COMMAND_KIND.RestoreProgramExercise,

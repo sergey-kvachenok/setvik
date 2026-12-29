@@ -266,7 +266,11 @@ adds its rules here.
 - **An exercise of a program is written by its own commands** (requirements 6.2; owner, 29 Dec 2026).
   `AddProgramExercise`, `RemoveProgramExercise`, `ReplaceProgramExercise`, `OrderProgramExercises`,
   `JoinProgramSuperset` and `LeaveProgramSuperset` are saved at once, touch no workout and are refused by no timer.
-  The one that replaces another takes its place and its superset, and nothing else of it. `RestoreProgramExercise`
+  The one that replaces another takes its place and its superset. When it was never done and nobody gave it any sets in
+  the library, it takes the sets of the other one too, as many and with their repetitions, as in a running workout
+  (requirements 5.5; `takesReplaced`, `packages/shared/src/workout/entry.ts`); in a program they are a difference
+  (`setsOfReplaced`, `packages/shared/src/program/planned-sets.ts`). The gesture chooses them and the command carries
+  them, as `AddWorkoutExercise` does. Nothing else that differed there passes to it. `RestoreProgramExercise`
   is the «Отменить» of a removal and of a replacement: the row as it was, in its superset wherever that stands by
   then. It is refused once the program workout, the own exercise or the one that came instead is gone. An exercise
   of the archive stays and comes back as it stood, but none enters (requirements 4.9). `DeleteProgram` carries the

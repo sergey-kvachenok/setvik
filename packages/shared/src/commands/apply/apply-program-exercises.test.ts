@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { newSet } from '../../exercise/set-editor';
 import { formatMessage } from '../../i18n/format';
+import type { PlannedSet } from '../../model/exercise';
 import { NO_GROUP } from '../../model/group';
 import { NO_PROGRAM_DIFFERENCES } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
@@ -120,11 +122,12 @@ const add = (
 ) => makeCommand(COMMAND_KIND.AddProgramExercise, { id, programWorkoutId: LEGS, ...named });
 const remove = (letter: string) =>
   makeCommand(COMMAND_KIND.RemoveProgramExercise, { id: legs(letter) });
-const replace = (letter: string) =>
+const replace = (letter: string, sets: readonly PlannedSet[] = []) =>
   makeCommand(COMMAND_KIND.ReplaceProgramExercise, {
     id: legs('N'),
     ...N,
     replacedId: legs(letter),
+    sets: [...sets],
   });
 const join = (letter: string, withLetter: string) =>
   makeCommand(COMMAND_KIND.JoinProgramSuperset, { id: legs(letter), withId: legs(withLetter) });
@@ -257,6 +260,23 @@ describe('ReplaceProgramExercise', () => {
       expect(shapeOf(model)).toBe(shape);
     },
   );
+
+  it('comes with the sets the gesture says and with nothing else of its own', () => {
+    const model = programsOf({ legs: 'AB' });
+    const sets = [5, 3].map((reps, at) => ({ ...newSet(testUuid(700 + at)), reps }));
+    const { before, after } = roundTrip(model, replace('A', sets));
+    expect(after).toEqual(before);
+    run(model, replace('A', sets));
+    expect(model.rows(TABLE_NAME.ProgramExercises, [legs('N')])).toMatchObject([
+      { position: 0, ...N, ...NO_PROGRAM_DIFFERENCES },
+    ]);
+    expect(model.getProgramExerciseSets([legs('N')]).map(({ reps }) => reps)).toEqual([5, 3]);
+    expect(model.getProgramExerciseSets([legs('A')])).toEqual([]);
+    const timed = programsOf({ legs: 'A' });
+    expect(timed.execute(replace('A', [{ ...newSet(testUuid(700)), timeSec: 30 }]))).toEqual(
+      refusal('invalid_payload'),
+    );
+  });
 
   it('is not undone once what came instead is gone', () => {
     const model = programsOf({ legs: 'AB' });

@@ -1,4 +1,4 @@
-import { exerciseKeyOf, type ProgramExercise } from '@tally/shared/model';
+import { exerciseKeyOf, type PlannedSet, type ProgramExercise } from '@tally/shared/model';
 import { programRounds, type SetsOfEach } from '@tally/shared/program';
 import { type Block, blocksOf, partnersOf, supersetWith } from '@tally/shared/workout';
 
@@ -51,7 +51,7 @@ export const readOwnSetsOf = (state: AppState, id: string) =>
   );
 
 /** Those and the library's: what programSets makes the sets of the exercise of. */
-export const readSetsOfEach = (state: AppState, id: string): SetsOfEach => ({
+export const readSetsOfEach = (state: AppState, id: string): SetsOfEach<PlannedSet> => ({
   library: readLibrarySets(state, selectExerciseKey(state, id) ?? ''),
   own: readOwnSetsOf(state, id),
 });

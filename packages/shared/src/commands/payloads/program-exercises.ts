@@ -24,9 +24,14 @@ export const addProgramExercisePayloadSchema = z
   })
   .superRefine(keepsRowRules(NAMED_EXERCISE_RULES));
 
-/** ReplaceProgramExercise: which row goes, the id of the new one and its exercise. */
+/** ReplaceProgramExercise: which row goes, the id of the new one, its exercise and the sets of its own (setsOfReplaced). */
 export const replaceProgramExercisePayloadSchema = z
-  .strictObject({ ...whichExercise, ...namedExerciseShape, replacedId: exerciseId })
+  .strictObject({
+    ...whichExercise,
+    ...namedExerciseShape,
+    replacedId: exerciseId,
+    sets: formSetsSchema,
+  })
   .superRefine(keepsRowRules(NAMED_EXERCISE_RULES));
 
 /** RemoveProgramExercise: which row. */

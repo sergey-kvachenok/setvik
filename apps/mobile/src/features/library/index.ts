@@ -27,5 +27,6 @@ export {
   listKeyIn,
   liveLists,
 } from './lib/library';
+export { readLibraryExercise } from './lib/read-library-exercise';
 export { type FoundExercise, isSearch, search } from './lib/search';
 export { returnExercise, returnGroup } from './lib/return-commands';

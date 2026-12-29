@@ -1,8 +1,9 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import type { ExerciseSet } from '../model/exercise';
-import { makeExerciseSet, testUuid } from '../testing';
-import { programRounds, programSets } from './planned-sets';
+import type { ExerciseSet, SetValues } from '../model/exercise';
+import { makeExercise, makeExerciseSet, testUuid } from '../testing';
+import { NO_PAST_TIMES } from '../workout/past-times';
+import { programRounds, programSets, setsOfReplaced } from './planned-sets';
 
 const ids = () => {
   let count = 0;
@@ -34,4 +35,52 @@ it('a superset has as many rounds as its longest exercise has sets, one at the l
     programRounds([ofLibrary(set(100, 5)), ofLibrary(set(40, 10), set(40, 10), set(40, 10))]),
   ).toBe(3);
   expect(programRounds([ofLibrary(), ofLibrary()])).toBe(1);
+});
+
+describe('the sets of an exercise that replaces another', () => {
+  const [squat, plank] = [makeExercise(), makeExercise({ type: 'time' })];
+  const fives = Array.from({ length: 5 }, () => set(100, 5));
+  const taken = (
+    replaced: Parameters<typeof setsOfReplaced>[0],
+    entering: Partial<Parameters<typeof setsOfReplaced>[1]> = {},
+  ) =>
+    setsOfReplaced(
+      replaced,
+      { exercise: squat, past: NO_PAST_TIMES, library: [], ...entering },
+      ids(),
+    ).map(({ id, weight, reps }) => [id, weight, reps]);
+
+  it('are as many as that one has in the program, with its repetitions and no weight', () => {
+    // The example of requirements 5.5: squats 5 × 100×5.
+    const five = [1, 2, 3, 4, 5].map((n) => [testUuid(n), null, 5]);
+    expect(taken({ exercise: squat, sets: ofLibrary(...fives) })).toEqual(five);
+    const own = { library: fives, own: [set(60, 12), set(60, 10)] };
+    expect(taken({ exercise: squat, sets: own })).toEqual([
+      [testUuid(1), null, 12],
+      [testUuid(2), null, 10],
+    ]);
+    expect(taken({ exercise: plank, sets: own })).toEqual([
+      [testUuid(1), null, null],
+      [testUuid(2), null, null],
+    ]);
+  });
+
+  it('are the library’s when it was done before, or has sets there, or there is nothing to take', () => {
+    const replaced = { exercise: squat, sets: ofLibrary(...fives) };
+    const values: SetValues = set(40, 8);
+    const last = {
+      workoutId: testUuid(9),
+      startedAt: '',
+      localDay: '',
+      sets: [{ ...values, position: 0 }],
+    };
+    expect(taken(replaced, { past: { ...NO_PAST_TIMES, last } })).toEqual([]);
+    expect(taken(replaced, { library: [values] })).toEqual([]);
+    // One empty set is what a new exercise has: nobody gave it any.
+    expect(taken(replaced, { library: [makeExerciseSet()] })).toHaveLength(5);
+    expect(taken({ exercise: squat, sets: ofLibrary() })).toEqual([]);
+    expect(taken({ exercise: plank, sets: ofLibrary(makeExerciseSet({ timeSec: 30 })) })).toEqual(
+      [],
+    );
+  });
 });

@@ -1,5 +1,6 @@
 import { COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
-import type { Locale } from '@tally/shared/model';
+import type { Locale, PlannedSet } from '@tally/shared/model';
+import { setsOfReplaced } from '@tally/shared/program';
 import { useMemo } from 'react';
 
 import {
@@ -8,12 +9,15 @@ import {
   readExerciseName,
   writeEntry,
 } from '@/features/exercise-list';
+import { readLibraryExercise } from '@/features/library';
 import { useLocale } from '@/lib/i18n/use-messages';
+import type { AppState } from '@/lib/store/app-state';
+import { knowNoPastTimes, readPastTimes } from '@/lib/store/history-reader';
 import { newUuid } from '@/lib/store/new-uuid';
-import { readNamedExercise } from '@/lib/store/selectors';
+import { readLibrarySets, readNamedExercise } from '@/lib/store/selectors';
 import { readAppState } from '@/lib/store/use-app-store';
 
-import { readSupersetOf, selectExerciseKey } from '../lib/read-program-workout';
+import { readSetsOfEach, readSupersetOf, selectExerciseKey } from '../lib/read-program-workout';
 
 type NewExercise = PayloadOf<typeof COMMAND_KIND.CreateExercise>;
 
@@ -22,6 +26,22 @@ const nameOf = (id: string, locale: Locale): string =>
     readAppState((state) => selectExerciseKey(state, id)),
     locale,
   );
+
+/** The sets of its own that the exercise under `key` takes in the place of another one. */
+const setsInPlaceOf = (
+  state: AppState,
+  replacedId: string,
+  key: string,
+  newId: () => string,
+): readonly PlannedSet[] => {
+  const replaced = {
+    exercise: readLibraryExercise(state, selectExerciseKey(state, replacedId) ?? ''),
+    sets: readSetsOfEach(state, replacedId),
+  };
+  const exercise = readLibraryExercise(state, key);
+  const past = readPastTimes(key, exercise);
+  return setsOfReplaced(replaced, { exercise, past, library: readLibrarySets(state, key) }, newId);
+};
 
 /** What writes the exercise the library has under `key` into a program workout, as the row `id`. */
 const writerOf = (
@@ -37,10 +57,15 @@ const writerOf = (
       kind: COMMAND_KIND.AddProgramExercise,
       payload: () => ({ id, programWorkoutId, ...named() }),
     },
-    // It takes the place and the superset of the other one; what it does is the library's (requirements 6.2).
+    // It takes the place and the superset of the other one, and its sets when it has none of anywhere.
     replace: (replacedId) => ({
       kind: COMMAND_KIND.ReplaceProgramExercise,
-      payload: () => ({ id, replacedId, ...named() }),
+      payload: ({ newId }) => ({
+        id,
+        replacedId,
+        ...named(),
+        sets: [...readAppState((state) => setsInPlaceOf(state, replacedId, key, newId))],
+      }),
     }),
     join: (partnerId) => ({
       kind: COMMAND_KIND.JoinProgramSuperset,
@@ -69,7 +94,10 @@ export const useEnterProgram = (
       /** One of the library. */
       add: (key: string, name: string): boolean => enter(key, name, null),
       /** A new one, for the library too. */
-      create: (exercise: NewExercise): boolean => enter(exercise.id, exercise.name, exercise),
+      create: (exercise: NewExercise): boolean => {
+        knowNoPastTimes(exercise.id, exercise);
+        return enter(exercise.id, exercise.name, exercise);
+      },
     };
   }, [locale, partnerId, programWorkoutId, replacedId]);
 };

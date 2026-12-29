@@ -50,7 +50,7 @@ const replace =
   ({ run }) =>
     run({
       kind: COMMAND_KIND.ReplaceProgramExercise,
-      payload: { id, replacedId, exerciseSlug: SQUAT.slug, exerciseId: null },
+      payload: { id, replacedId, exerciseSlug: SQUAT.slug, exerciseId: null, sets: [] },
     });
 const orderExercises =
   (...order: string[]): Gesture =>

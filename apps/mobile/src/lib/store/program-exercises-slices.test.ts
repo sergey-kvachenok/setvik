@@ -133,6 +133,7 @@ describe('the exercises of program workouts in the store', () => {
                 id: testUuid(n),
                 replacedId: id,
                 ...h.named(key),
+                sets: Array.from({ length: pick(3) }, (_, at) => newSet(testUuid(n + 1 + at))),
               }),
         save: () => {
           const row = before.programExercises[id ?? ''];
