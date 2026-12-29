@@ -29,12 +29,13 @@ export const ROW_CHANGE_OP = {
 } as const;
 type RowChangeOp = (typeof ROW_CHANGE_OP)[keyof typeof ROW_CHANGE_OP];
 
-/** Only one row of the table holds the text `is` in `field`. */
-export type OneWhile<F extends string = string, V = string> = {
+/** Only one row holds `is` in `field`: of the table, or of its rows with the same `per`. */
+export type OneWhile<F extends string = string, V = string | boolean> = {
   /** The name of its index. */
   readonly index: string;
   readonly field: F;
   readonly is: V;
+  readonly per?: F;
 };
 
 /** What a delete of the row a reference names does: its rows go too, or it is refused. */
@@ -53,7 +54,9 @@ type TableFacts<T extends TableName> = {
   readonly ops: readonly RowChangeOp[];
   /** Each list: the fields only one row holds together, besides the key. */
   readonly unique?: readonly (readonly FieldOf<T>[])[];
-  readonly oneWhile?: { [F in FieldOf<T>]: OneWhile<F, StoredRowOf<T>[F]> }[FieldOf<T>];
+  readonly oneWhile?: {
+    [F in FieldOf<T>]: Omit<OneWhile<F, StoredRowOf<T>[F]>, 'per'> & { readonly per?: FieldOf<T> };
+  }[FieldOf<T>];
   readonly references?: readonly Reference<FieldOf<T>>[];
   /** Each field a query finds the rows by that no key and no rule above finds them by. */
   readonly foundBy?: readonly FieldOf<T>[];
@@ -120,6 +123,23 @@ export const TABLE_FACTS = {
     ops: [Insert, Delete],
     unique: ONCE_PER_EXERCISE,
     references: [CATALOG_EXERCISE, OWN_EXERCISE],
+  },
+  programs: {
+    key: 'id',
+    ops: [Insert, Upsert, Delete],
+    oneWhile: { index: 'programs_active_idx', field: 'isActive', is: true },
+  },
+  program_workouts: {
+    key: 'id',
+    ops: [Insert, Upsert, Delete],
+    oneWhile: {
+      index: 'program_workouts_next_idx',
+      per: 'programId',
+      field: 'isNext',
+      is: true,
+    },
+    references: [{ field: 'programId', to: 'programs', onDelete: Cascade }],
+    foundBy: ['programId'],
   },
   workouts: {
     key: 'id',

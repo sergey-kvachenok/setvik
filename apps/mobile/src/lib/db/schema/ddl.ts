@@ -68,7 +68,7 @@ export type IndexSpec = {
   readonly table: string;
   readonly columns: readonly string[];
   readonly unique: boolean;
-  readonly where?: { readonly column: string; readonly is: string };
+  readonly where?: { readonly column: string; readonly is: string | boolean };
 };
 
 /** What an index without columns holds in every row. */
@@ -76,7 +76,7 @@ const CONSTANT = '(1)';
 
 /** The rows a partial index has. A query finds them through it only when it says the same words. */
 export const whereSql = ({ column, is }: NonNullable<IndexSpec['where']>): string =>
-  `WHERE ${column} = ${sqlText(is)}`;
+  `WHERE ${column} = ${typeof is === 'string' ? sqlText(is) : String(Number(is))}`;
 
 export const createIndexSql = (index: IndexSpec): string =>
   `CREATE ${index.unique ? 'UNIQUE ' : ''}INDEX IF NOT EXISTS ${index.name} ON ${index.table} (${index.columns.length === 0 ? CONSTANT : index.columns.join(', ')})${index.where === undefined ? '' : ` ${whereSql(index.where)}`};`;

@@ -13,6 +13,7 @@ export * from './catalog-exercise-row';
 export * from './exercise-edits';
 export * from './named-exercise';
 export * from './archived-exercise';
+export * from './program';
 export * from './workout';
 export * from './current-timer';
 export * from './ended-rest';

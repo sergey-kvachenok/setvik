@@ -66,12 +66,13 @@ export const LOCAL_TABLES: readonly TableSpec[] = [
   })),
 ];
 
-/** The index that lets one row of the table hold a value, when there is such a rule. */
+/** The index that lets one row of the table, or of each parent, hold a value, when there is such a rule. */
 const oneRowIndexOf = (table: TableName): readonly IndexSpec[] => {
   const rule = TABLE_ONE_WHILE[table];
   if (rule === null) return [];
   const where = { column: snakeOf(rule.field), is: rule.is };
-  return [{ name: rule.index, table, columns: [], unique: true, where }];
+  const columns = rule.per === undefined ? [] : [snakeOf(rule.per)];
+  return [{ name: rule.index, table, columns, unique: true, where }];
 };
 
 /** What only one row of the table holds: always, or while a column holds a value. */
