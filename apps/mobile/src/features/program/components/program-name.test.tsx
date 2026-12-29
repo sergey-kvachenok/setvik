@@ -68,6 +68,10 @@ afterEach(() => {
 
 describe('«Переименовать»', () => {
   beforeEach(() => {
+    // As a tap does in a browser: the sheet gives the focus back to it when it closes, and the field keeps its own.
+    act(() => {
+      byTestId(MENU).focus();
+    });
     tapEach(MENU, PROGRAM_TEST_ID.Rename);
   });
 
