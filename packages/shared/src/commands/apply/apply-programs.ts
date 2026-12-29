@@ -73,14 +73,18 @@ export const applyDeleteProgram: Applier<typeof COMMAND_KIND.DeleteProgram> = (m
   );
 };
 
-/** The «Отменить» of the delete: its rows as they were, at its place, and active again if it was. */
+/**
+ * The «Отменить» of the delete: its rows as they were, at its place, or the last when the list is shorter by then,
+ * and active again if it was.
+ */
 export const applyRestoreProgram: Applier<typeof COMMAND_KIND.RestoreProgram> = (
   model,
   command,
 ) => {
-  const { workouts, ...program } = command.payload;
+  const { workouts, ...deleted } = command.payload;
   const programs = programsInOrder(model);
-  if (programs.some(({ id }) => id === program.id)) return refuse(REFUSAL_REASON.ProgramExists);
+  if (programs.some(({ id }) => id === deleted.id)) return refuse(REFUSAL_REASON.ProgramExists);
+  const program = { ...deleted, position: Math.min(deleted.position, placeAtEnd(programs)) };
   const active = program.isActive ? program : activeProgramOf(programs);
   return applied([
     ...programsListed(withRowsBack(programs, [program]), active?.id ?? null),

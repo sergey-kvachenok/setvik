@@ -239,8 +239,8 @@ adds its rules here.
   the others (`activeWithout`, `packages/shared/src/program/programs.ts`, which the sheet asks too) and refuses the only
   program, whose menu has no such entry. The programs, and the workouts of each, stand at places 0..n-1. The
   row that loses a mark is written before the one that gets it (`programsListed`), or the table refuses.
-  `RestoreProgram` brings back the rows of a deleted program: its place, its workouts, the next one, and the active
-  mark if it had it. `CreateProgram`, `RenameProgram`, `AddProgramWorkout` and `OrderProgramWorkouts` have no
+  `RestoreProgram` brings back the rows of a deleted program: its place (the last one when the list is
+  shorter by then), its workouts, the next one, and the active mark if it had it. `CreateProgram`, `RenameProgram`, `AddProgramWorkout` and `OrderProgramWorkouts` have no
   inverse: the requirements give them no «Отменить».
 - **A new thing in a numbered list is named by one function** (`newNumberedName`,
   `packages/shared/src/program/new-name.ts`): «Программа 3», «Тренировка 5». The number is the next one by the
