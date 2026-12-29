@@ -1,5 +1,4 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
-import type { TimerPlan } from '@tally/shared/workout';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { ERROR_KIND } from '@/lib/errors/constants';
@@ -8,7 +7,7 @@ import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { systemClock } from '@/lib/runtime/system-clock';
 import { selectIsRead, selectSettings } from '@/lib/store/selectors';
-import { readAppState, useAppStore } from '@/lib/store/use-app-store';
+import { readAppState, useAppStore, useAppValue } from '@/lib/store/use-app-store';
 import { isBySound } from '@/lib/timer-signal/timer-signal';
 import { timerSignal } from '@/lib/timer-signal/timer-signal-module';
 
@@ -56,12 +55,6 @@ const useNotificationsAsked = (isNeeded: boolean): boolean => {
   return isAllowed;
 };
 
-/** The plan of the timer that runs; the same object until something in it changes. */
-const useTimerPlan = (): TimerPlan | null => {
-  const text = useAppStore((state) => JSON.stringify(readTimerPlan(state)));
-  return useMemo(() => JSON.parse(text) as TimerPlan | null, [text]);
-};
-
 /** What the phone is told beside the times. */
 const useWords = () => {
   const t = useMessages();
@@ -87,7 +80,7 @@ export const useTimerSignals = (): void => {
   const words = useWords();
   const isRead = useAppStore(selectIsRead);
   const timer = useAppStore(({ currentTimer }) => currentTimer);
-  const plan = useTimerPlan();
+  const plan = useAppValue(readTimerPlan);
   // A line that was refused until now is shown once it is told of again.
   const isAnyDone = useAppStore(selectCanFinish);
   const isAllowed = useNotificationsAsked(timer !== null || isAnyDone);
