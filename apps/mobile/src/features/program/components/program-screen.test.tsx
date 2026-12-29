@@ -198,6 +198,28 @@ describe('«Удалить программу»', () => {
     expect(textOf(Name)).toBe('Мой сплит');
   });
 
+  it('is about the program it was opened for, and goes with it when the tab does', () => {
+    open();
+    const openFullBody = [Name, PROGRAM_TEST_ID.program(FULL_BODY.id)];
+    tapEach(...openFullBody, MENU, PROGRAM_TEST_ID.Delete);
+    expect(textOf(DeleteSheet)).toContain('Удалить «Фулбади»?');
+    leaveAndReturn();
+    expect(textOf(Name)).toBe('Мой сплит');
+    expect(find(DeleteSheet)).toBeNull();
+    expect(programs()).toEqual(['Мой сплит *', 'Фулбади']);
+  });
+
+  it.each([
+    ['«⋯»', MENU, Menu],
+    ['«Мои программы»', Name, List],
+  ])('and so does %s', (_name, way, sheet) => {
+    open();
+    tapEach(way);
+    expect(find(sheet)).not.toBeNull();
+    leaveAndReturn();
+    expect(find(sheet)).toBeNull();
+  });
+
   it('the only program has no such action', () => {
     open();
     tapEach(MENU, PROGRAM_TEST_ID.Delete, DELETE, MENU);
