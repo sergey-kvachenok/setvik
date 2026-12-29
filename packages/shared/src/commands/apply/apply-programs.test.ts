@@ -160,6 +160,20 @@ describe('DeleteProgram', () => {
     expect(model.execute(gone.inverse)).toEqual(refusal('program_exists'));
   });
 
+  it.each([
+    ['one that was not active', SPLIT, ['0 Мой сплит *', '1 Дома']],
+    ['the active one', HOME, ['0 Мой сплит', '1 Дома *']],
+  ])('comes back the last when the list is shorter by then: %s', (_name, active, back) => {
+    const model = seeded();
+    if (active !== SPLIT) model.execute(activate(active));
+    const gone = model.execute(remove(HOME));
+    model.execute(remove(FULL));
+    if (!gone.ok || gone.inverse === undefined) throw new Error('no inverse');
+    expect(model.execute(gone.inverse).ok).toBe(true);
+    expect(listed(model)).toEqual(back);
+    expect(model.getProgramWorkouts(HOME)).toHaveLength(1);
+  });
+
   it('refuses the only program, and one there is not', () => {
     const model = createMemoryModel({ [Programs]: [makeProgram()] });
     expect(model.execute(remove(SPLIT))).toEqual(refusal('program_only'));

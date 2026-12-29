@@ -1,5 +1,5 @@
-import { type ProgramWorkout, TABLE_NAME } from '@tally/shared/model';
-import { makeProgram, makeProgramWorkout, type MemorySeed, testUuid } from '@tally/shared/testing';
+import { TABLE_NAME } from '@tally/shared/model';
+import { makeProgram, makeProgramWorkouts, type MemorySeed, testUuid } from '@tally/shared/testing';
 
 import {
   PREVIEW_PROGRAM,
@@ -36,22 +36,6 @@ const { First, Next, Third } = PREVIEW_PROGRAM_WORKOUT;
 const IDS_OF_ACTIVE = [First, Next, Third, testUuid(0x134)];
 const IDS_OF_OTHER = [testUuid(0x141), testUuid(0x142)];
 
-const workoutsOf = (
-  programId: string,
-  ids: readonly string[],
-  names: readonly string[],
-  next: number,
-): readonly ProgramWorkout[] =>
-  names.map((name, position) =>
-    makeProgramWorkout({
-      id: ids[position] ?? '',
-      programId,
-      name,
-      position,
-      isNext: position === next,
-    }),
-  );
-
 /** The rows of the programs a preview opens with. */
 export const previewProgramSeed = (programs: PreviewPrograms): MemorySeed => {
   if (programs === PREVIEW_PROGRAMS.None) return {};
@@ -63,8 +47,8 @@ export const previewProgramSeed = (programs: PreviewPrograms): MemorySeed => {
       makeProgram({ id: PREVIEW_PROGRAM.Other, name: other, position: 1, isActive: false }),
     ],
     [TABLE_NAME.ProgramWorkouts]: [
-      ...workoutsOf(PREVIEW_PROGRAM.Active, IDS_OF_ACTIVE, ofActive, 1),
-      ...workoutsOf(PREVIEW_PROGRAM.Other, IDS_OF_OTHER, ofOther, 0),
+      ...makeProgramWorkouts(PREVIEW_PROGRAM.Active, IDS_OF_ACTIVE, ofActive, 1),
+      ...makeProgramWorkouts(PREVIEW_PROGRAM.Other, IDS_OF_OTHER, ofOther),
     ],
   };
 };

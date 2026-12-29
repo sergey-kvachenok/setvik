@@ -10,12 +10,7 @@ import {
 } from '../model/exercise-edits';
 import { EXERCISE_TYPE } from '../model/exercise-constants';
 import { type ArchivedGroup, type GroupPlace, NO_GROUP, type OwnGroup } from '../model/group';
-import {
-  type Program,
-  type ProgramExercise,
-  type ProgramWorkout,
-  STARTED_FROM_NONE,
-} from '../model/program';
+import { STARTED_FROM_NONE } from '../model/program';
 import { initialSettings, type UserSettings } from '../model/user';
 import type { RestTimer, SetTimer } from '../model/current-timer';
 import type { EndedRest } from '../model/ended-rest';
@@ -106,36 +101,6 @@ export const makeArchivedGroup = (overrides: Partial<ArchivedGroup> = {}): Archi
   id: TEST_ID.ArchivedGroup,
   ...NO_GROUP,
   ownGroupId: TEST_ID.OwnGroup,
-  ...overrides,
-});
-
-/** The only program, which is active: «Мой сплит». */
-export const makeProgram = (overrides: Partial<Program> = {}): Program => ({
-  id: TEST_ID.Program,
-  name: 'Мой сплит',
-  position: 0,
-  isActive: true,
-  ...overrides,
-});
-
-/** Its first workout, which is the next one: «Ноги А». */
-export const makeProgramWorkout = (overrides: Partial<ProgramWorkout> = {}): ProgramWorkout => ({
-  id: TEST_ID.ProgramWorkout,
-  programId: TEST_ID.Program,
-  name: 'Ноги А',
-  position: 0,
-  isNext: true,
-  ...overrides,
-});
-
-/** The own exercise nobody set (makeExercise) as the first exercise of that workout. */
-export const makeProgramExercise = (overrides: Partial<ProgramExercise> = {}): ProgramExercise => ({
-  id: TEST_ID.ProgramExercise,
-  programWorkoutId: TEST_ID.ProgramWorkout,
-  position: 0,
-  isWithPrevious: false,
-  exerciseSlug: null,
-  exerciseId: TEST_ID.Exercise,
   ...overrides,
 });
 

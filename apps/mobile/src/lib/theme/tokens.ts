@@ -83,7 +83,11 @@ export type Theme = {
 export const TOUCH = { minDp: 48, actionDp: 56 } as const;
 export const SPACING = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 /** A text style: font size (dp), line height as a share of it, letter spacing in shares (em). */
-type TextStyleToken = { readonly size: number; readonly line: number; readonly tracking: number };
+export type TextStyleToken = {
+  readonly size: number;
+  readonly line: number;
+  readonly tracking: number;
+};
 export const TYPE_SCALE = {
   title: { size: 26, line: 1.1, tracking: -0.01 },
   /** The question of a sheet, and what it says under it. */

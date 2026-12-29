@@ -1,4 +1,5 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
+import { TABLE_NAME } from '@tally/shared/model';
 import {
   draggedBefore,
   makeProgram,
@@ -6,7 +7,7 @@ import {
   TEST_ID,
   testUuid,
 } from '@tally/shared/testing';
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { expectKept, expectUndone } from './testing/expect-kept';
 import { type StartedApp, startApp } from './testing/start-app';
@@ -16,6 +17,7 @@ import { type StartedApp, startApp } from './testing/start-app';
 const SPLIT = TEST_ID.Program;
 const [LEGS, UPPER, LEGS_B] = [TEST_ID.ProgramWorkout, testUuid(110), testUuid(111)];
 const [FULL, FULL_A] = [testUuid(100), testUuid(112)];
+const LATER = testUuid(101);
 
 const create = ({ run }: StartedApp, id: string, name: string, workoutId: string) =>
   run({
@@ -69,5 +71,33 @@ describe('the programs', () => {
   ])('are as they were after «Отменить» of %s', (_name, act) => {
     const app = arranged();
     expectUndone(app, () => act(app));
+  });
+
+  it.each([
+    ['is active at once', () => undefined],
+    [
+      'was made active by the user again',
+      (app: StartedApp) => {
+        activate(app, FULL);
+        activate(app, LATER);
+      },
+    ],
+  ])('come back by a late «Отменить» when a program made since %s', (_name, act) => {
+    const app = arranged();
+    const { inverse } = remove(app, SPLIT);
+    create(app, LATER, 'Программа 2', testUuid(113));
+    act(app);
+    if (inverse === null) throw new Error('no «Отменить»');
+    app.run(inverse);
+    const programs = (from: StartedApp) => from.rows()[TABLE_NAME.Programs];
+    const expected = [
+      makeProgram(),
+      makeProgram({ id: FULL, name: 'Фулбади', position: 1, isActive: false }),
+      makeProgram({ id: LATER, name: 'Программа 2', position: 2, isActive: false }),
+    ];
+    expect(programs(app)).toHaveLength(expected.length);
+    expect(programs(app)).toEqual(expect.arrayContaining(expected));
+    expect(programs(app.restart())).toEqual(programs(app));
+    expect(app.state().programWorkoutIds[SPLIT]).toEqual([UPPER, LEGS, LEGS_B]);
   });
 });

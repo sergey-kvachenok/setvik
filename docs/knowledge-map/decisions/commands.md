@@ -255,13 +255,13 @@ adds its rules here.
   the others (`activeWithout`, `packages/shared/src/program/programs.ts`, which the sheet asks too) and refuses the only
   program, whose menu has no such entry. The programs, and the workouts of each, stand at places 0..n-1. The
   row that loses a mark is written before the one that gets it (`programsListed`), or the table refuses.
-  `RestoreProgram` brings back the rows of a deleted program: its place, its workouts, the next one, and the active
-  mark if it had it. `CreateProgram`, `RenameProgram`, `AddProgramWorkout`, `RenameProgramWorkout` and
+  `RestoreProgram` brings back the rows of a deleted program: its place (the last one when the list is
+  shorter by then), its workouts, the next one, and the active mark if it had it. `CreateProgram`, `RenameProgram`, `AddProgramWorkout`, `RenameProgramWorkout` and
   `OrderProgramWorkouts` have no inverse: the requirements give them no «Отменить».
   - `MakeProgramWorkoutNext` moves «Следующая»; its inverse is the same command for the one that was next.
     `DeleteProgramWorkout` takes the exercises along and refuses the only workout. When the next one goes, the one
     behind it in the circle is next, after the last the first (`workoutAfter`, beside `activeWithout`).
-    `RestoreProgramWorkout` brings back the rows and the place, and the mark too, unless another workout was made next
+    `RestoreProgramWorkout` brings back the rows and the place, limited the same way (`placeOfReturn`), and the mark too, unless another workout was made next
     since the delete: the later choice stays.
 - **An exercise of a program is written by its own commands** (requirements 6.2; owner, 29 Dec 2026).
   `AddProgramExercise`, `RemoveProgramExercise`, `ReplaceProgramExercise`, `OrderProgramExercises`,

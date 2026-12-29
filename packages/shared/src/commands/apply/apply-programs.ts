@@ -76,7 +76,10 @@ export const applyDeleteProgram: Applier<typeof COMMAND_KIND.DeleteProgram> = (m
   );
 };
 
-/** The «Отменить» of the delete: its rows as they were, at its place, and active again if it was. */
+/**
+ * The «Отменить» of the delete: its rows as they were, at its place, or the last when the list is shorter by then,
+ * and active again if it was.
+ */
 export const applyRestoreProgram: Applier<typeof COMMAND_KIND.RestoreProgram> = (
   model,
   command,

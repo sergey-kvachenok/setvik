@@ -41,7 +41,8 @@ export const withBooleans = (schema: z.ZodObject, row: SqlRow): StoredRow => {
   );
 };
 
-const toSqlValue = (value: unknown): SqlValue => {
+/** A value of a row as SQLite keeps it: a boolean is 1 or 0. */
+export const toSqlValue = (value: unknown): SqlValue => {
   if (value === null || value === undefined) return null;
   if (typeof value === 'boolean') return value ? 1 : 0;
   if (typeof value === 'number' || typeof value === 'string') return value;

@@ -1,6 +1,6 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { TAB, tabScreenTestId } from '@tally/shared/model';
-import { useState } from 'react';
+import { useCallback } from 'react';
 
 import {
   FormScroll,
@@ -22,47 +22,50 @@ import { ProgramList } from './program-list';
 import { ProgramMenu } from './program-menu';
 import { ProgramWorkouts } from './program-workouts';
 
-type OverProgram = 'menu' | 'list' | 'delete' | null;
-
 /** The tab «Программа» (requirements 6.1): the active program, or another one opened from «Мои программы». */
 export const ProgramScreen = () => {
   const t = useMessages();
   const { content } = useTheme().theme.layout;
   const shown = useShownProgram();
-  const { program } = shown;
-  const [over, setOver] = useState<OverProgram>(null);
+  const { program, sheet, open, openSheet, closeSheet } = shown;
   const { create } = useProgramGestures();
   // A second fast tap would make another program, or fall on what came under the finger.
   const oneAtATime = useOneAtATime();
-  const show = (next: OverProgram) => {
+  const show = (...asked: Parameters<typeof openSheet>) => {
     oneAtATime(() => {
-      if (takeFocusedField()) setOver(next);
+      if (takeFocusedField()) openSheet(...asked);
     });
-  };
-  const close = () => {
-    setOver(null);
   };
   const createOne = () => {
     oneAtATime(() => {
-      close();
+      closeSheet();
       const id = create();
       if (id === null) return;
-      shown.open(id);
+      open(id);
       shown.rename(id);
     });
   };
-  const menu = {
+  const openFromList = useCallback(
+    (id: string) => {
+      oneAtATime(() => {
+        closeSheet();
+        open(id);
+      });
+    },
+    [oneAtATime, closeSheet, open],
+  );
+  const menuOf = (id: string) => ({
     label: t(MESSAGE_KEY.MenuOpen),
     onPress: () => {
-      show('menu');
+      show('menu', id);
     },
-  };
+  });
   return (
     <OneAtATimeContext value={oneAtATime}>
       <Screen
         testID={tabScreenTestId(TAB.Program)}
         title={t(TAB_TITLE[TAB.Program])}
-        {...(program === null ? {} : { menu })}
+        {...(program === null ? {} : { menu: menuOf(program.id) })}
       >
         <FormScroll
           // Another program begins at its top.
@@ -82,7 +85,7 @@ export const ProgramScreen = () => {
                 isRenaming={shown.isRenaming}
                 onRenamed={shown.endRenaming}
                 onList={() => {
-                  show('list');
+                  show('list', program.id);
                 }}
               />
               <ProgramWorkouts programId={program.id} />
@@ -90,36 +93,27 @@ export const ProgramScreen = () => {
           )}
         </FormScroll>
       </Screen>
-      {over === 'list' && program !== null ? (
-        <ProgramList
-          onClose={close}
-          onOpen={(id) => {
-            oneAtATime(() => {
-              close();
-              shown.open(id);
-            });
-          }}
-          onCreate={createOne}
-        />
+      {sheet?.kind === 'list' ? (
+        <ProgramList onClose={closeSheet} onOpen={openFromList} onCreate={createOne} />
       ) : null}
-      {over === 'menu' && program !== null ? (
+      {sheet?.kind === 'menu' ? (
         <ProgramMenu
-          name={program.name}
-          onClose={close}
+          name={sheet.program.name}
+          onClose={closeSheet}
           onRename={() => {
             oneAtATime(() => {
-              close();
-              shown.rename(program.id);
+              closeSheet();
+              shown.rename(sheet.program.id);
             });
           }}
           onCreate={createOne}
           onDelete={() => {
-            show('delete');
+            show('delete', sheet.program.id);
           }}
         />
       ) : null}
-      {over === 'delete' && program !== null ? (
-        <DeleteProgram program={program} onClose={close} />
+      {sheet?.kind === 'delete' ? (
+        <DeleteProgram program={sheet.program} onClose={closeSheet} />
       ) : null}
     </OneAtATimeContext>
   );

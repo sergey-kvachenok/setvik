@@ -6,6 +6,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 import { GROWING_INPUT } from './growing-input';
 import { inOneParagraph } from './in-one-paragraph';
 import { useIsReadOnly } from './read-only';
+import { typeStyle } from './type-style';
 import { useFocusWhen } from './use-focus-when';
 
 type Props = {
@@ -84,10 +85,8 @@ export const TextField = ({
           backgroundColor: c.background,
           color: c.text,
           fontFamily: isTitle && !isEmpty ? theme.fonts.bold : theme.fonts.regular,
-          fontSize: type.size,
-          lineHeight: type.size * type.line,
+          ...typeStyle(type),
           textAlignVertical: 'top',
-          includeFontPadding: false,
           // The web preview's own focus ring.
           outlineStyle: 'solid',
           outlineWidth: 0,

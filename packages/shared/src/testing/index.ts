@@ -3,6 +3,7 @@ export * from './ids';
 export * from './clock';
 export * from './last-action';
 export * from './rows';
+export * from './program-rows';
 export * from './history';
 export * from './orders';
 export * from './commands';
