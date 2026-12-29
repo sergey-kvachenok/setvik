@@ -97,6 +97,12 @@ export const supersetMessage = (names: readonly string[]): MessageRef => ({
   params: { names: names.join(' + ') },
 });
 
+/** «3 круга»: how many rounds a superset of a program has. */
+export const roundsMessage = (rounds: number): MessageRef => ({
+  key: MESSAGE_KEY.SupersetRounds,
+  params: { count: rounds, rounds: { count: rounds, word: ROUNDS } },
+});
+
 /** «остался 1 круг», «осталось 3 круга»; null: every set of the superset is done. */
 export const roundsLeftMessage = (rounds: number): MessageRef | null =>
   rounds === 0

@@ -79,6 +79,13 @@ export const KEPT_DONE_SETS: CountedWord = {
   many: MESSAGE_KEY.KeptDoneSetsMany,
 };
 
+/** «1 подход», «3 подхода», «5 подходов». */
+export const SETS: CountedWord = {
+  one: MESSAGE_KEY.SetsOne,
+  few: MESSAGE_KEY.SetsFew,
+  many: MESSAGE_KEY.SetsMany,
+};
+
 /** Of the rounds of a superset: «остался 1 круг», «осталось 3 круга». */
 export const STAYS: CountedWord = {
   one: MESSAGE_KEY.StaysOne,

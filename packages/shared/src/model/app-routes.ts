@@ -50,12 +50,20 @@ type NewWorkoutExerciseParams = {
   readonly partnerId?: string | null;
 };
 
+/** The same for a workout of a program. */
+type NewProgramExerciseParams = Omit<NewWorkoutExerciseParams, 'workoutId'> & {
+  readonly programWorkoutId: string;
+};
+
 const queryOf = (params: Readonly<Record<string, string | null | undefined>>): string => {
   const given = Object.entries(params).flatMap(([key, value]) =>
     value === undefined || value === null ? [] : [`${key}=${encodeURIComponent(value)}`],
   );
   return given.length === 0 ? '' : `?${given.join('&')}`;
 };
+
+/** The parameter of a workout of a program that was just added. */
+export const IS_NEW = 'isNew';
 
 const tabPath = (tab: Tab): string => `/(tabs)/${tab}`;
 
@@ -69,6 +77,9 @@ export const APP_ROUTES = {
     `${tabPath(TAB.Today)}${queryOf(answer)}`,
   /** A list of the library: a group of either kind, cardio, or the exercises without a group. */
   libraryGroup: (group: GroupKey): string => `${tabPath(TAB.Library)}/${group}`,
+  /** A workout of a program, in its tab; a new one opens with its name to type. */
+  programWorkout: (id: string, { isNew = false }: { readonly isNew?: boolean } = {}): string =>
+    `${tabPath(TAB.Program)}/${id}${queryOf({ [IS_NEW]: isNew ? IS_NEW : null })}`,
   archive: (): string => `${tabPath(TAB.Library)}/archive`,
   /** The form of an exercise, over the tabs: of a new one, and of one in the library: by the id
    * of an own one, the slug of a catalog one. */
@@ -80,6 +91,11 @@ export const APP_ROUTES = {
   workoutExercise: (id: string): string => `/workout/exercise/${id}`,
   newWorkoutExercise: (params: NewWorkoutExerciseParams): string =>
     `/workout/new-exercise${queryOf(params)}`,
+  /** The same two over a workout of a program. */
+  programExercise: (params: { readonly programWorkoutId: string; readonly id: string }): string =>
+    `/program-workout/exercise/${params.id}${queryOf({ programWorkoutId: params.programWorkoutId })}`,
+  newProgramExercise: (params: NewProgramExerciseParams): string =>
+    `/program-workout/new-exercise${queryOf(params)}`,
 } as const;
 
 /** The testID of a tab's screen root (the screenshot script waits for it). */
@@ -279,4 +295,12 @@ export const PROGRAM_TEST_ID = {
   /** «Программы пока нет», and its button. */
   None: 'programs-none',
   CreateFirst: 'programs-create-first',
+  /** One workout: its name in the heading and the field that takes its place, «⋯», and «Начать эту тренировку». */
+  WorkoutScreen: 'screen-program-workout',
+  WorkoutName: 'program-title',
+  WorkoutNameField: 'program-title-field',
+  WorkoutMenu: 'program-one-menu',
+  MakeNext: 'program-one-make-next',
+  DeleteWorkout: 'program-one-delete',
+  Start: 'program-one-start',
 } as const;

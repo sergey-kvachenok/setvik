@@ -62,9 +62,12 @@ export const partnersOf = <C extends Marked & WithId>(
   });
 };
 
+/** How many rounds there are in a block, by how many sets each of its exercises has: the most of them. */
+export const roundsOf = (counts: readonly number[]): number => Math.max(0, ...counts);
+
 /** How many rounds are left: the most sets to do that an exercise of the block has. */
 export const roundsLeft = (block: Block<WithSets>): number =>
-  Math.max(0, ...block.map(({ sets }) => sets.filter((set) => !isDone(set)).length));
+  roundsOf(block.map(({ sets }) => sets.filter((set) => !isDone(set)).length));
 
 /** The block from the exercise after `id` on, and round to that one again. */
 export const roundAfter = <C extends WithId>(block: Block<C>, id: string): Block<C> => {

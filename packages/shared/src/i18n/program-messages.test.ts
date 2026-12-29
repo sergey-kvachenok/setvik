@@ -7,7 +7,9 @@ import {
   programCircleMessage,
   programDeleteMessage,
   programNumberMessage,
+  programPlanMessage,
   programRowMessage,
+  programWorkoutMessage,
   programWorkoutNumberMessage,
 } from './program-messages';
 
@@ -45,6 +47,28 @@ describe('the messages of the programs', () => {
   it('a new program and a new workout are named in the language of the app', () => {
     expect(formatMessage('ru', programNumberMessage(3))).toBe('Программа 3');
     expect(formatMessage('pl', programWorkoutNumberMessage(5))).toBe('Trening 5');
+  });
+
+  it.each([
+    ['ru', ['100×5', '100×5'], '2 × 100×5 · отдых 2:00'],
+    ['ru', ['100×5'], '1 × 100×5 · отдых 2:00'],
+    ['ru', ['100×5', '90×8'], '2 подхода · отдых 2:00'],
+    ['ru', ['1', '2', '3', '4', '5'], '5 подходов · отдых 2:00'],
+    ['en', ['1', '2'], '2 sets · rest 2:00'],
+    ['pl', ['1', '2'], '2 serie · przerwa 2:00'],
+    ['pl', ['1', '2', '3', '4', '5'], '5 serii · przerwa 2:00'],
+  ] as const)('%s: what is planned of an exercise with the sets %j', (locale, sets, said) => {
+    expect(formatMessage(locale, programPlanMessage(sets, '2:00'))).toBe(said);
+  });
+
+  it.each([
+    ['ru', [], 'Пусто'],
+    ['ru', ['Присед'], '1 упражнение: Присед'],
+    ['ru', ['Присед', 'Планка'], '2 упражнения: Присед · Планка'],
+    ['en', ['Squat', 'Plank'], '2 exercises: Squat · Plank'],
+    ['pl', ['a', 'b', 'c', 'd', 'e'], '5 ćwiczeń: a · b · c · d · e'],
+  ] as const)('%s: what is in a workout of %j', (locale, names, said) => {
+    expect(formatMessage(locale, programWorkoutMessage(names))).toBe(said);
   });
 
   const SPLIT = { name: 'Мой сплит', workouts: ['Ноги А', 'Ноги Б'] };

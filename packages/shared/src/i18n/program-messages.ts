@@ -1,7 +1,7 @@
 import type { ProgramWith } from '../program/programs-with';
 import type { MessageRef } from './format';
 import { MESSAGE_KEY } from './keys';
-import { PROGRAMS, WILL_BE_DELETED, WORKOUTS } from './plural';
+import { EXERCISES, PROGRAMS, SETS, WILL_BE_DELETED, WORKOUTS } from './plural';
 
 // What the tab «Программа» says of the programs (requirements 6.1), and the library of those with an exercise (4.7).
 
@@ -40,6 +40,29 @@ export const programCircleMessage = (workouts: number, others: number): MessageR
 export const programRowMessage = (workouts: number, isActive: boolean): MessageRef => {
   const count = workoutCountMessage(workouts);
   return isActive ? { key: MESSAGE_KEY.ProgramRowActive, params: { workouts: count } } : count;
+};
+
+/** What is in a workout: «5 упражнений: Приседания со штангой · Жим ногами · …»; without any, that it is empty. */
+export const programWorkoutMessage = (names: readonly string[]): MessageRef => {
+  const count = names.length;
+  if (count === 0) return { key: MESSAGE_KEY.ProgramWorkoutEmpty };
+  return {
+    key: MESSAGE_KEY.ProgramWorkoutExercises,
+    params: { count, exercises: { count, word: EXERCISES }, names: names.join(' · ') },
+  };
+};
+
+/**
+ * What is planned of an exercise: how many sets, what each of them is, and the rest after it, as in «5 × 100×5»; sets
+ * that are not all the same are only counted. Each of `sets`, and `rest`, is written already.
+ */
+export const programPlanMessage = (sets: readonly string[], rest: string): MessageRef => {
+  const count = sets.length;
+  const [set = ''] = sets;
+  const planned: MessageRef = sets.every((one) => one === set)
+    ? { key: MESSAGE_KEY.ProgramPlanSame, params: { count, set } }
+    : { key: MESSAGE_KEY.ProgramPlanSets, params: { count, sets: { count, word: SETS } } };
+  return { key: MESSAGE_KEY.ProgramPlan, params: { sets: planned, rest } };
 };
 
 /** A line of the sheet: «4 тренировки программы удалятся». */
