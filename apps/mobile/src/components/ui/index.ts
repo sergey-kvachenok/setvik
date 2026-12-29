@@ -15,6 +15,7 @@ export { TitleField } from './title-field';
 export { TapArea } from './tap-area';
 export { touchGrowth } from './touch-growth';
 export { Screen } from './screen';
+export { LeaveScreen } from './leave-screen';
 export { OutlinedButton } from './outlined-button';
 export { PrimaryButton } from './primary-button';
 export { UndoToast } from './undo-toast';
