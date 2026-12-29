@@ -219,6 +219,14 @@ describe('the name in the heading', () => {
     expect(find(TOAST_TEST_ID)).toBeNull();
   });
 
+  it('is a heading to TalkBack, which says what a tap does', () => {
+    open();
+    expect(byTestId(WorkoutName).getAttribute('role')).toBe('heading');
+    expect(labelOf(byTestId(WorkoutName))).toBe('Ноги А. Переименовать');
+    tap(WorkoutName);
+    expect(find(WorkoutNameField)).not.toBeNull();
+  });
+
   it('an empty one is not stored: the one before stays', () => {
     open();
     tap(WorkoutName);
