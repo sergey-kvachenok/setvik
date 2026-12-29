@@ -10,4 +10,5 @@ export { useSetLooks } from './hooks/use-set-field-looks';
 export { useNameInUnit } from './hooks/use-name-in-unit';
 export { useSetTitle } from './hooks/use-set-title';
 export type { SetFieldLook } from './lib/set-fields';
+export { SET_SEPARATOR, setsText, setText } from './lib/set-text';
 export { StoredExercise } from './components/stored-exercise';

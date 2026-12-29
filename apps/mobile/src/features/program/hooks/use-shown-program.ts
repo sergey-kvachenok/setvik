@@ -1,7 +1,7 @@
-import type { Program } from '@tally/shared/model';
+import { type Program, TAB } from '@tally/shared/model';
 import { useCallback, useState } from 'react';
 
-import { useOnTab } from '@/lib/navigation/use-on-tab';
+import { useOnOtherTab } from '@/lib/navigation/use-on-other-tab';
 import { useAppStore } from '@/lib/store/use-app-store';
 
 import { selectActiveProgram } from '../lib/read-programs';
@@ -24,8 +24,8 @@ type ShownProgram = {
 
 /**
  * Which program the tab shows, and what is open over it. An opened one stays opened when it is made active and
- * when it is deleted, so «Отменить» brings back what was seen; a tap on a tab returns the screen to the active one
- * (requirements 6.1) and closes the sheet, which was about the one before.
+ * when it is deleted, so «Отменить» brings back what was seen; another tab returns the screen to the active one
+ * (requirements 6.1) and closes the sheet, which was about the one before. A workout opened from it does not.
  */
 export const useShownProgram = (): ShownProgram => {
   const [openedId, open] = useState<string | null>(null);
@@ -47,7 +47,8 @@ export const useShownProgram = (): ShownProgram => {
   const closeSheet = useCallback(() => {
     setOver(null);
   }, []);
-  useOnTab(
+  useOnOtherTab(
+    TAB.Program,
     useCallback(() => {
       open(null);
       rename(null);

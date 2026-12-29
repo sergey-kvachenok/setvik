@@ -1,10 +1,9 @@
 import { exerciseKeyOf } from '@tally/shared/model';
 import { partnersOf } from '@tally/shared/workout';
-import { useMemo } from 'react';
 
 import type { ListedPartner } from '@/features/exercise-list';
 import type { AppState } from '@/lib/store/app-state';
-import { useAppStore } from '@/lib/store/use-app-store';
+import { useAppValue } from '@/lib/store/use-app-store';
 
 import { readCards, selectCard } from '../lib/read-workout';
 
@@ -21,7 +20,5 @@ export const readPartners = (state: AppState, cardId: string): readonly ListedPa
 };
 
 /** The same, followed while the sheet is open. */
-export const usePartners = (cardId: string): readonly ListedPartner[] => {
-  const text = useAppStore((state) => JSON.stringify(readPartners(state, cardId)));
-  return useMemo(() => JSON.parse(text) as readonly ListedPartner[], [text]);
-};
+export const usePartners = (cardId: string): readonly ListedPartner[] =>
+  useAppValue((state) => readPartners(state, cardId));

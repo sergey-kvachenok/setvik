@@ -3,6 +3,7 @@ export { CardFrame } from './components/card-frame';
 export { ExerciseFeed } from './components/exercise-feed';
 export { ExerciseMenuSheet } from './components/exercise-menu-sheet';
 export { LetterBox } from './components/letter-box';
+export { RowFrame } from './components/row-frame';
 export { SupersetHead } from './components/superset-head';
 export { type ListedPartner, SupersetSheet } from './components/superset-sheet';
 export { useExerciseName } from './hooks/use-exercise-name';

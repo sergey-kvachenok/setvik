@@ -1,4 +1,4 @@
-import { TABS } from '@tally/shared/model';
+import { TAB, TABS } from '@tally/shared/model';
 import { Tabs } from 'expo-router';
 
 import { TabBar } from '@/components/tab-bar';
@@ -10,7 +10,15 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
       {TABS.map((tab) => (
-        <Tabs.Screen key={tab} name={tab} options={{ title: t(TAB_TITLE[tab]) }} />
+        <Tabs.Screen
+          key={tab}
+          name={tab}
+          options={{
+            title: t(TAB_TITLE[tab]),
+            // Another tab returns «Программа» to the active program (requirements 6.1), from a workout of it too.
+            popToTopOnBlur: tab === TAB.Program,
+          }}
+        />
       ))}
     </Tabs>
   );

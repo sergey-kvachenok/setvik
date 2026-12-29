@@ -5,15 +5,13 @@ import { memo } from 'react';
 import { View } from 'react-native';
 
 import { Icon, ICON, UiText } from '@/components/ui';
-import type { SetFieldLook } from '@/features/exercise';
+import { type SetFieldLook, setsText } from '@/features/exercise';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useLocale } from '@/lib/i18n/use-messages';
 import { useRenderProbe } from '@/lib/perf/render-probe';
 import { selectRunningWorkout } from '@/lib/store/selectors';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
-
-import { setsText } from '../lib/set-text';
 
 type Props = {
   readonly card: WorkoutExercise;

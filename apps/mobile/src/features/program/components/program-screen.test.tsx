@@ -9,9 +9,9 @@ import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
-import { leaveAndReturn } from '@/testing/screen-focus';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
 import { FULL_BODY, seedPrograms } from '@/testing/seed-programs';
+import { goToOtherTabAndBack } from '@/testing/tabs';
 
 import { ProgramScreen } from './program-screen';
 
@@ -20,8 +20,8 @@ import { ProgramScreen } from './program-screen';
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 vi.mock('expo-router', async () => {
   const { useFocusEffect } = await import('@/testing/screen-focus');
-  const navigation = { getParent: () => undefined };
-  return { useFocusEffect, useNavigation: () => navigation };
+  const { useNavigation } = await import('@/testing/tabs');
+  return { useFocusEffect, useNavigation, router: { push: vi.fn() } };
 });
 
 const { Name, NameField, Circle, Inactive, MakeActive, Menu, List, DeleteSheet, None } =
@@ -103,7 +103,7 @@ describe('the shown program', () => {
   it('is the active one again after another tab', () => {
     open();
     tapEach(Name, PROGRAM_TEST_ID.program(FULL_BODY.id));
-    leaveAndReturn();
+    goToOtherTabAndBack();
     expect(textOf(Name)).toBe('Мой сплит');
     expect(find(Inactive)).toBeNull();
   });
@@ -192,7 +192,7 @@ describe('«Удалить программу»', () => {
   it('its undo does not show it after another tab', () => {
     open();
     tapEach(Name, PROGRAM_TEST_ID.program(FULL_BODY.id), MENU, PROGRAM_TEST_ID.Delete, DELETE);
-    leaveAndReturn();
+    goToOtherTabAndBack();
     tap(UNDO);
     expect(programs()).toEqual(['Мой сплит *', 'Фулбади']);
     expect(textOf(Name)).toBe('Мой сплит');
@@ -203,7 +203,7 @@ describe('«Удалить программу»', () => {
     const openFullBody = [Name, PROGRAM_TEST_ID.program(FULL_BODY.id)];
     tapEach(...openFullBody, MENU, PROGRAM_TEST_ID.Delete);
     expect(textOf(DeleteSheet)).toContain('Удалить «Фулбади»?');
-    leaveAndReturn();
+    goToOtherTabAndBack();
     expect(textOf(Name)).toBe('Мой сплит');
     expect(find(DeleteSheet)).toBeNull();
     expect(programs()).toEqual(['Мой сплит *', 'Фулбади']);
@@ -216,7 +216,7 @@ describe('«Удалить программу»', () => {
     open();
     tapEach(way);
     expect(find(sheet)).not.toBeNull();
-    leaveAndReturn();
+    goToOtherTabAndBack();
     expect(find(sheet)).toBeNull();
   });
 

@@ -16,9 +16,9 @@ import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
-import { leaveFront } from '@/testing/screen-focus';
 import { gesturesOn } from '@/testing/screen-gestures';
 import { FULL_BODY, seedPrograms, SPLIT } from '@/testing/seed-programs';
+import { goToOtherTab } from '@/testing/tabs';
 
 import { ProgramScreen } from './program-screen';
 
@@ -27,8 +27,8 @@ import { ProgramScreen } from './program-screen';
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 vi.mock('expo-router', async () => {
   const { useFocusEffect } = await import('@/testing/screen-focus');
-  const navigation = { getParent: () => undefined };
-  return { useFocusEffect, useNavigation: () => navigation };
+  const { useNavigation } = await import('@/testing/tabs');
+  return { useFocusEffect, useNavigation, router: { push: vi.fn() } };
 });
 
 const { Name, NameField, AddWorkout, MakeActive } = PROGRAM_TEST_ID;
@@ -118,7 +118,7 @@ describe('«Переименовать»', () => {
 
   it('is taken when another tab opens, which ends the typing', () => {
     typeIn(NameField, 'До вкладки');
-    leaveFront();
+    goToOtherTab();
     expect(nameOf(SPLIT.id)).toBe('До вкладки');
     expect(find(NameField)).toBeNull();
   });
