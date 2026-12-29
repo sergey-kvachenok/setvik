@@ -6,6 +6,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 import { Icon } from './icon';
 import { ICON } from './icon-shapes';
 import { TapArea } from './tap-area';
+import { typeStyle } from './type-style';
 import { UiText } from './ui-text';
 import { useLiftedLook } from './use-lifted-look';
 
@@ -40,7 +41,7 @@ export const Tile = ({
   const { theme } = useTheme();
   const { fontScale } = useWindowDimensions();
   const { tile, border } = theme.layout;
-  const { size, line } = theme.type.tile;
+  const { lineHeight } = typeStyle(theme.type.tile);
   const isDashed = isAdd || drag !== undefined;
   const style: ViewStyle = {
     flexGrow: 1,
@@ -62,7 +63,7 @@ export const Tile = ({
       {children}
       {/* The tiles of a line stay equal whether their names take one line or two. */}
       <View
-        style={{ minHeight: tile.nameLines * size * line * fontScale, justifyContent: 'center' }}
+        style={{ minHeight: tile.nameLines * lineHeight * fontScale, justifyContent: 'center' }}
       >
         <UiText size="tile" weight="bold" style={{ textAlign: 'center' }}>
           {name}

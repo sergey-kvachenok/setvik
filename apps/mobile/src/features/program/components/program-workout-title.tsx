@@ -2,7 +2,7 @@ import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { PROGRAM_NAME_MAX_LENGTH, PROGRAM_TEST_ID, type ProgramWorkout } from '@tally/shared/model';
 import { useState } from 'react';
 
-import { TapArea, TitleField, UiText } from '@/components/ui';
+import { TapArea, TitleField, typeStyle, UiText } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
@@ -42,7 +42,7 @@ export const ProgramWorkoutTitle = ({ workout: { id, name }, isNew }: Props) => 
       onPress={() => {
         setTyped(true);
       }}
-      drawnHeight={type.innerTitle.size * type.innerTitle.line}
+      drawnHeight={typeStyle(type.innerTitle).lineHeight}
     >
       <UiText size="innerTitle" weight="heading">
         {name}

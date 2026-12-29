@@ -5,6 +5,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 import { PART_TEST_ID } from './part-test-ids';
 import { TapArea } from './tap-area';
+import { typeStyle } from './type-style';
 import { UiText } from './ui-text';
 
 type Props = {
@@ -23,7 +24,6 @@ export const UndoToast = ({ message, testID, bottom, action, onPlaced }: Props) 
   const view = useRef<ComponentRef<typeof View>>(null);
   const { theme } = useTheme();
   const { toast } = theme.layout;
-  const { size, line } = theme.type.body;
   const place = useCallback(() => {
     view.current?.measureInWindow((_x, y) => onPlaced?.(y));
   }, [onPlaced]);
@@ -63,7 +63,7 @@ export const UndoToast = ({ message, testID, bottom, action, onPlaced }: Props) 
           testID={PART_TEST_ID.action(testID)}
           accessibilityLabel={action.label}
           onPress={action.onPress}
-          drawnHeight={size * line + 2 * toast.actionPadding}
+          drawnHeight={typeStyle(theme.type.body).lineHeight + 2 * toast.actionPadding}
           style={{ paddingHorizontal: toast.actionPadding }}
         >
           <UiText weight="bold" tone="toastAction">

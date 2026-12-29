@@ -2,7 +2,7 @@ import { MESSAGE_KEY, programCircleMessage } from '@tally/shared/i18n';
 import { type Program, PROGRAM_NAME_MAX_LENGTH, PROGRAM_TEST_ID } from '@tally/shared/model';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, ICON, TapArea, TitleField, UiText } from '@/components/ui';
+import { Icon, ICON, TapArea, TitleField, typeStyle, UiText } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useAppStore } from '@/lib/store/use-app-store';
@@ -55,7 +55,7 @@ export const ProgramHead = ({
           testID={PROGRAM_TEST_ID.Name}
           accessibilityLabel={`${name}. ${t(MESSAGE_KEY.ProgramsMine)}`}
           onPress={onList}
-          drawnHeight={type.title.size * type.title.line}
+          drawnHeight={typeStyle(type.title).lineHeight}
           style={[styles.name, { gap: head.nameGap }]}
         >
           <UiText size="title" weight="heading" style={styles.words}>

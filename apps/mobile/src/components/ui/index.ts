@@ -19,6 +19,7 @@ export { LeaveScreen } from './leave-screen';
 export { OutlinedButton } from './outlined-button';
 export { PrimaryButton } from './primary-button';
 export { UndoToast } from './undo-toast';
+export { typeStyle } from './type-style';
 export { UiText } from './ui-text';
 export { Icon } from './icon';
 export { ICON, type IconName } from './icon-shapes';
