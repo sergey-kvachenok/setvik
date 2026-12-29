@@ -1,6 +1,6 @@
 # Knowledge Map — index of decisions
 
-Last updated: 2026-12-27
+Last updated: 2026-12-29
 
 Index of the decision files in `docs/knowledge-map/decisions/`: topic, link and search terms
 only. How to use and keep it: CLAUDE.md, "Docs and the knowledge map".
