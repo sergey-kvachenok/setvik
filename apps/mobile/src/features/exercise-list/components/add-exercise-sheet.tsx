@@ -134,7 +134,7 @@ const Offered = ({
             place="sheet"
             value={query}
             onChangeText={setQuery}
-            label={t(MESSAGE_KEY.LibrarySearch)}
+            label={t(MESSAGE_KEY.WorkoutAddSearch)}
             clearLabel={t(MESSAGE_KEY.LibrarySearchClear)}
             autoFocus={isShown}
           />

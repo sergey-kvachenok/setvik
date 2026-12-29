@@ -177,6 +177,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.WorkoutAddFirst]: 'Добавьте первое упражнение.',
   [MESSAGE_KEY.WorkoutAdd]: 'Упражнение',
   [MESSAGE_KEY.WorkoutAddTitle]: 'Добавить упражнение',
+  [MESSAGE_KEY.WorkoutAddSearch]: 'Найти или создать',
   [MESSAGE_KEY.UnfoldAll]: 'Развернуть все',
   [MESSAGE_KEY.FoldAll]: 'Свернуть все',
   [MESSAGE_KEY.Fold]: 'Свернуть',

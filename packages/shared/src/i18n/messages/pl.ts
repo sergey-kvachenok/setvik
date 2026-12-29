@@ -178,6 +178,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.WorkoutAddFirst]: 'Dodaj pierwsze ćwiczenie.',
   [MESSAGE_KEY.WorkoutAdd]: 'Ćwiczenie',
   [MESSAGE_KEY.WorkoutAddTitle]: 'Dodaj ćwiczenie',
+  [MESSAGE_KEY.WorkoutAddSearch]: 'Znajdź lub utwórz',
   [MESSAGE_KEY.UnfoldAll]: 'Rozwiń wszystkie',
   [MESSAGE_KEY.FoldAll]: 'Zwiń wszystkie',
   [MESSAGE_KEY.Fold]: 'Zwiń',

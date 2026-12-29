@@ -364,6 +364,7 @@ describe('the exercises', () => {
   it('«+ Упражнение» puts one of the library at the end, one for two fast taps', () => {
     open(UPPER_A);
     tapEach(LIST.Add);
+    expect(labelOf(byTestId(LIST.AddSearch))).toBe('Найти или создать');
     typeIn(LIST.AddSearch, 'стан');
     tapTwice(LIST.offered(DEADLIFT.slug));
     expect(stored(UPPER_A)).toBe('deadlift');

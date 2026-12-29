@@ -181,6 +181,7 @@ export const MESSAGE_KEY = {
   WorkoutAddFirst: 'workout.addFirst',
   WorkoutAdd: 'workout.add',
   WorkoutAddTitle: 'workout.add.title',
+  WorkoutAddSearch: 'workout.addSearch',
   UnfoldAll: 'action.unfoldAll',
   FoldAll: 'action.foldAll',
   Fold: 'action.fold',
