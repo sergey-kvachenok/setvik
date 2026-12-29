@@ -4,6 +4,7 @@ export * from './format';
 export * from './day-messages';
 export * from './library-messages';
 export * from './workout-messages';
+export * from './program-messages';
 export * from './group-names';
 export * from './compare-names';
 export * from './locale-names';

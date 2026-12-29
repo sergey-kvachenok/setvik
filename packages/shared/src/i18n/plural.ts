@@ -23,6 +23,20 @@ export const WORKOUTS: CountedWord = {
   many: MESSAGE_KEY.WorkoutsMany,
 };
 
+/** «ещё 1 программа», «ещё 3 программы», «ещё 5 программ». */
+export const PROGRAMS: CountedWord = {
+  one: MESSAGE_KEY.ProgramsOne,
+  few: MESSAGE_KEY.ProgramsFew,
+  many: MESSAGE_KEY.ProgramsMany,
+};
+
+/** What workouts do when their program is deleted: «1 тренировка удалится», «3 тренировки удалятся». */
+export const WILL_BE_DELETED: CountedWord = {
+  one: MESSAGE_KEY.WillBeDeletedOne,
+  few: MESSAGE_KEY.WillBeDeletedFew,
+  many: MESSAGE_KEY.WillBeDeletedMany,
+};
+
 /** What they do when their group goes to the archive: «1 упражнение уйдёт», «3 упражнения уйдут». */
 export const WILL_GO: CountedWord = {
   one: MESSAGE_KEY.WillGoOne,

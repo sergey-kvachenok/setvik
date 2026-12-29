@@ -246,3 +246,32 @@ export const WORKOUT_TEST_ID = {
   group: (group: GroupKey): string => `workout-add-group-${group}`,
   offered: (id: string): string => `workout-add-exercise-${id}`,
 } as const;
+
+/** The testIDs of the tab «Программа» (the screenshot script taps and reads them). */
+export const PROGRAM_TEST_ID = {
+  /** The name of the shown program, by which «Мои программы» opens, and the field it is renamed in. */
+  Name: 'program-name',
+  NameField: 'program-name-field',
+  /** «4 тренировки по кругу · ещё 1 программа». */
+  Circle: 'program-circle',
+  /** What an inactive program says of the active one, and «Сделать активной». */
+  Inactive: 'program-inactive',
+  MakeActive: 'program-make-active',
+  AddWorkout: 'program-add-workout',
+  /** A workout of it, and its ⠿. */
+  workout: (id: string): string => `program-workout-${id}`,
+  handle: (id: string): string => `program-handle-${id}`,
+  /** «⋯» and what is in it, and the sheet of «Удалить программу». */
+  Menu: 'program-menu',
+  Rename: 'program-menu-rename',
+  New: 'program-menu-new',
+  Delete: 'program-menu-delete',
+  DeleteSheet: 'program-delete-sheet',
+  /** «Мои программы», a program in it, and «+ Новая программа». */
+  List: 'programs-sheet',
+  program: (id: string): string => `programs-row-${id}`,
+  ListNew: 'programs-new',
+  /** «Программы пока нет», and its button. */
+  None: 'programs-none',
+  CreateFirst: 'programs-create-first',
+} as const;
