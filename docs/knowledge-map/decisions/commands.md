@@ -33,7 +33,7 @@ adds its rules here.
   done sets has no place (`data-model.md`, "A card without a place"): the others close up as if it were gone.
 - **The exercises of a workout move as blocks** (requirements 5.6): a superset is one block, and an exercise
   that stands alone is a block of its own. Every command that puts a card in, takes one out or moves one makes
-  new blocks, and one function writes the place and the mark of each card from them (`movedBlocks`,
+  new blocks, and one function writes the place and the mark of each card from them (`rowsInBlocks`,
   `packages/shared/src/commands/apply/block-changes.ts`). So a superset stays whole and one of a single
   exercise is none, whatever the gesture was. A card that comes back by an «Отменить» returns between those of
   its superset that are still in one, wherever they stand by then; the inverse says which they were.

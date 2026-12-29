@@ -11,26 +11,20 @@ import { type StoredCard, storedCardOf } from '../payloads/workout';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier, ApplySuccess, Found } from './apply-result';
-import {
-  movedBlocks,
-  standingBlocks,
-  supersetIdsOf,
-  withCardBack,
-  withInstead,
-  withoutCards,
-} from './block-changes';
+import { supersetIdsOf, withCardBack, withInstead, withoutCards } from './block-changes';
 import { movedSets, newCard } from './card-changes';
 import { standingIn } from './cards-of-workout';
 import { standingCardOf } from './changeable-of';
 import { libraryExerciseOf } from './library-exercise-of';
 import { newCardOf } from './new-card-of';
-import { partialOrder } from './partial-order';
+import { rowsOrdered } from './list-gestures';
 import { withRowsBack } from './place-changes';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 import { runningWorkoutOf } from './running-workout-of';
 import { timersOfSets, timersRemoved, timersRestored } from './timer-changes';
+import { cardsWritten, movedBlocks, standingBlocks } from './workout-blocks';
 
 // A card that is taken out of the running workout or replaced, and its «Отменить» (requirements 5.5;
 // decisions/commands.md, "Replace and remove keep done sets"), and the cards in another order (5.2). The timer
@@ -125,17 +119,9 @@ export const applyOrderWorkoutExercises: Applier<typeof COMMAND_KIND.OrderWorkou
   const { workoutId, order } = command.payload;
   const running = runningWorkoutOf(model, workoutId);
   if (!running.ok) return running;
-  const cards = new Map(standingIn(model, workoutId).map((card) => [card.id, card]));
-  const named = order.flatMap((id) => cards.get(id) ?? []);
-  if (named.length < order.length) return refuse(REFUSAL_REASON.WorkoutCardNotFound);
-  const partial = partialOrder(order, cards.size);
-  if (partial !== null) return partial;
-  const before = standingIn(model, workoutId);
-  const isTorn = named.some(
-    ({ isWithPrevious, position }, at) =>
-      isWithPrevious && named[at - 1]?.id !== before[position - 1]?.id,
-  );
-  return isTorn ? refuse(REFUSAL_REASON.OrderTearsSuperset) : applied(movedBlocks(blocksOf(named)));
+  const cards = standingIn(model, workoutId);
+  const ordered = rowsOrdered(cards, order, REFUSAL_REASON.WorkoutCardNotFound);
+  return ordered.ok ? applied(cardsWritten(ordered.moved)) : ordered;
 };
 
 /** The sets of the card that came instead, while none of them is done: with one it stays, and so does all else. */

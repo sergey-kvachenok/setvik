@@ -154,7 +154,7 @@ describe('JoinSuperset', () => {
 
   it('is refused for one of the same superset, and with one that is not in the workout', () => {
     const model = workoutOf('[AB]C');
-    expect(model.execute(join('A', 'B'))).toEqual({ ok: false, refusal: 'workout_cards_together' });
+    expect(model.execute(join('A', 'B'))).toEqual({ ok: false, refusal: 'exercises_together' });
     expect(model.execute(join('A', 'D'))).toMatchObject({ refusal: 'workout_card_not_found' });
   });
 
@@ -193,7 +193,7 @@ describe('LeaveSuperset', () => {
   });
 
   it('is refused for one that is in none', () => {
-    const refused = { ok: false, refusal: 'workout_card_alone' };
+    const refused = { ok: false, refusal: 'exercise_alone' };
     expect(workoutOf('[AB]C').execute(leave('C'))).toEqual(refused);
   });
 });

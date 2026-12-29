@@ -27,9 +27,9 @@ export const REFUSAL_REASON = {
   WorkoutCardExists: 'workout_card_exists',
   WorkoutCardNotFound: 'workout_card_not_found',
   /** The two exercises are of one superset already. */
-  WorkoutCardsTogether: 'workout_cards_together',
+  ExercisesTogether: 'exercises_together',
   /** The exercise to leave a superset is in none. */
-  WorkoutCardAlone: 'workout_card_alone',
+  ExerciseAlone: 'exercise_alone',
   WorkoutSetNotFound: 'workout_set_not_found',
   WorkoutSetExists: 'workout_set_exists',
   /** The set is done; or, of a workout to cancel, one of its sets. */
