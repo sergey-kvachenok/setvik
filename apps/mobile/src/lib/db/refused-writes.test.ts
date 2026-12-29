@@ -216,6 +216,19 @@ describe('columns that contradict each other are refused', () => {
       'the first of a program workout with the one before',
       `${PROGRAM_EXERCISE} is_with_previous = 1`,
     ],
+    [
+      'another equipment in a program that is not said to be',
+      `${PROGRAM_EXERCISE} equipment = 'cable'`,
+    ],
+    [
+      'an own equipment of a program that it does not use',
+      `${PROGRAM_EXERCISE} own_equipment = 'x'`,
+    ],
+    [
+      'an own step of a program that it does not use',
+      `${PROGRAM_EXERCISE} own_weight_step = 3, weight_step_unit = 'kg'`,
+    ],
+    ['a weight of a program without its unit', 'UPDATE program_exercise_sets SET weight = 0'],
     ['the workout of a program without its name', STARTED_FROM, NONE, null, 'Б'],
     ['its name without that of the program', STARTED_FROM, NONE, 'А', null],
     ['both names without the workout of a program', STARTED_FROM, null, 'А', 'Б'],
@@ -250,6 +263,11 @@ describe('a row that names one that is not there is refused', () => {
       'the catalog exercise of a program',
       `${PROGRAM_EXERCISE} exercise_id = NULL, exercise_slug = ?`,
       'flying',
+    ],
+    [
+      'the exercise of a set of a program',
+      'UPDATE program_exercise_sets SET program_exercise_id = ?',
+      NONE,
     ],
     ['the set of the timer', `${TIMER} set_id = ?`, NONE],
     ['the set of the ended rest', `${ENDED} set_id = ?`, NONE],
@@ -350,6 +368,7 @@ describe('a row that names one that is not there is refused', () => {
       programs: [],
       program_workouts: [],
       program_exercises: [],
+      program_exercise_sets: [],
     });
   });
 

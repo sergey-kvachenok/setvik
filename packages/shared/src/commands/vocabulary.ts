@@ -62,6 +62,7 @@ export const COMMAND_KIND = {
   RemoveProgramExercise: 'RemoveProgramExercise',
   ReplaceProgramExercise: 'ReplaceProgramExercise',
   RestoreProgramExercise: 'RestoreProgramExercise',
+  SaveProgramExercise: 'SaveProgramExercise',
   OrderProgramExercises: 'OrderProgramExercises',
   JoinProgramSuperset: 'JoinProgramSuperset',
   UndoJoinProgramSuperset: 'UndoJoinProgramSuperset',

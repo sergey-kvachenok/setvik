@@ -13,7 +13,8 @@ type Fields = PartFields & { readonly type: ExerciseType };
 /** What a field holds when the exercise does not have it. */
 const NONE: PartFields = { ...EMPTY_EXERCISE_SETTINGS, ...NO_GROUP };
 
-const absentFrom = (exercise: Recording): Partial<PartFields> =>
+/** The fields the exercise does not have, each holding nothing. */
+export const absentFrom = (exercise: Recording): Partial<PartFields> =>
   Object.values<ExercisePart>(EXERCISE_PART).reduce<Partial<PartFields>>(
     (absent, { isOf, fields }) =>
       isOf(exercise) ? absent : { ...absent, ...picked(NONE, fields) },
@@ -53,10 +54,13 @@ export const isWithinBounds = (exercise: Recording, set: SetValues): boolean =>
   setFieldsOf(exercise).every((field) => mayRecord(exercise, set, field));
 
 /**
- * The form's sets with only the fields the exercise records. A number of such a field stays whatever it
+ * The sets with only the fields the exercise records. A number of such a field stays whatever it
  * is: one out of its bounds is for the command to refuse, not for a save to lose.
  */
-const recordedSets = (exercise: Recording, sets: readonly PlannedSet[]): readonly PlannedSet[] => {
+export const recordedSets = <S extends SetValues>(
+  exercise: Recording,
+  sets: readonly S[],
+): readonly S[] => {
   const fields = setFieldsOf(exercise);
   return setsWithOnly(sets, (_set, field) => fields.includes(field));
 };

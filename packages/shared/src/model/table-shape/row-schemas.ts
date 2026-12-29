@@ -10,6 +10,7 @@ import { NAMED_EXERCISE_RULES } from '../named-exercise';
 import {
   PROGRAM_EXERCISE_RULES,
   programExerciseSchema,
+  programExerciseSetSchema,
   programSchema,
   programWorkoutSchema,
 } from '../program';
@@ -43,6 +44,7 @@ export const ROW_SCHEMAS = {
   programs: programSchema,
   program_workouts: programWorkoutSchema,
   program_exercises: programExerciseSchema,
+  program_exercise_sets: programExerciseSetSchema,
   workouts: workoutSchema,
   workout_exercises: workoutExerciseSchema,
   workout_sets: workoutSetSchema,
@@ -60,6 +62,7 @@ export const ROW_RULES: Readonly<Partial<Record<TableName, readonly RowRule[]>>>
   exercise_edit_sets: PLANNED_SET_RULES,
   archived_exercises: NAMED_EXERCISE_RULES,
   program_exercises: PROGRAM_EXERCISE_RULES,
+  program_exercise_sets: PLANNED_SET_RULES,
   workouts: WORKOUT_RULES,
   workout_exercises: WORKOUT_EXERCISE_RULES,
   workout_sets: WORKOUT_SET_RULES,

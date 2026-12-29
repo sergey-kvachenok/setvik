@@ -37,6 +37,7 @@ import {
   applyRenameProgramWorkout,
   applyRestoreProgramWorkout,
 } from './apply-program-workouts';
+import { applySaveProgramExercise } from './apply-program-differences';
 import {
   applyActivateProgram,
   applyCreateProgram,
@@ -137,6 +138,7 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.RemoveProgramExercise]: applyRemoveProgramExercise,
   [COMMAND_KIND.ReplaceProgramExercise]: applyReplaceProgramExercise,
   [COMMAND_KIND.RestoreProgramExercise]: applyRestoreProgramExercise,
+  [COMMAND_KIND.SaveProgramExercise]: applySaveProgramExercise,
   [COMMAND_KIND.OrderProgramExercises]: applyOrderProgramExercises,
   [COMMAND_KIND.JoinProgramSuperset]: applyJoinProgramSuperset,
   [COMMAND_KIND.UndoJoinProgramSuperset]: applyUndoJoinProgramSuperset,

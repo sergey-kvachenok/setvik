@@ -31,7 +31,7 @@ export const ExerciseLine = memo(function ExerciseLine({ id, place, letter, onMe
   const key = useAppStore((state) => selectExerciseKey(state, id)) ?? '';
   const name = useExerciseName(key);
   const type = useExerciseField(key, 'type');
-  const plan = useExercisePlan(key);
+  const plan = useExercisePlan(id);
   const said = [letter === null ? name : `${letter}. ${name}`, ...(plan === null ? [] : [plan])];
   return (
     <View

@@ -11,6 +11,7 @@ import type {
   OwnGroup,
   Program,
   ProgramExercise,
+  ProgramExerciseSet,
   ProgramWorkout,
   RunningWorkout,
   UserSettings,
@@ -52,6 +53,9 @@ export type AppState = {
   /** The exercises of the workouts of all programs by id, and per workout the ids of its exercises in their order. */
   readonly programExercises: RowsById<ProgramExercise>;
   readonly programExerciseIds: IdLists;
+  /** The sets some of these have of their own, by id, and per exercise the ids of its sets in their order. */
+  readonly programExerciseSets: RowsById<ProgramExerciseSet>;
+  readonly programExerciseSetIds: IdLists;
   /**
    * The workout that runs, its cards by id and those that stand in it (isStanding) in their order, and the
    * sets of each card in theirs. Of the history nothing is here: the store does not grow with it.
@@ -84,6 +88,8 @@ export const INITIAL_APP_STATE: AppState = {
   programWorkoutIds: {},
   programExercises: {},
   programExerciseIds: {},
+  programExerciseSets: {},
+  programExerciseSetIds: {},
   runningWorkout: null,
   workoutExercises: {},
   workoutExerciseIds: {},

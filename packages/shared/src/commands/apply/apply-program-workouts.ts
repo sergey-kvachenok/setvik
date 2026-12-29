@@ -7,7 +7,11 @@ import type { Applier } from './apply-result';
 import { knownProgram, knownProgramWorkout, programWorkoutsListed } from './known-programs';
 import { partialOrder } from './partial-order';
 import { movedToPlace, placeAtEnd, placeOfReturn, withRowsBack } from './place-changes';
-import { programExercisesBack, programExercisesDeleted } from './program-exercises';
+import {
+  programExercisesBack,
+  programExercisesDeleted,
+  storedInPrograms,
+} from './program-exercises';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 
 // The workouts of a program, gone through in a circle (requirements 6.1).
@@ -88,7 +92,7 @@ export const applyDeleteProgramWorkout: Applier<typeof COMMAND_KIND.DeleteProgra
   const { workout, workouts } = found;
   if (workouts.length === 1) return refuse(REFUSAL_REASON.ProgramWorkoutOnly);
   const next = workout.isNext ? workoutAfter(workouts, id) : nextWorkoutOf(workouts);
-  const exercises = model.getProgramExercises([id]);
+  const exercises = storedInPrograms(model, model.getProgramExercises([id]));
   const others = workouts.filter((row) => row.id !== id);
   return applied(
     [

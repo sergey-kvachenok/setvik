@@ -1,6 +1,6 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
 import { EMPTY_SET_VALUES, weightIn } from '@tally/shared/exercise';
-import { namedExerciseOf, TABLE_NAME } from '@tally/shared/model';
+import { namedExerciseOf, NO_PROGRAM_DIFFERENCES, TABLE_NAME } from '@tally/shared/model';
 import { PLANK, TEST_DAY, TEST_ID, testIsoAt, testUuid } from '@tally/shared/testing';
 import { blocksOf, blockWith } from '@tally/shared/workout';
 import { describe, expect, it } from 'vitest';
@@ -11,7 +11,14 @@ import { openSettingsDb } from './testing/harness';
 import { expectProjected, seededPick } from './testing/projected';
 import { EXERCISES, runningApp, SLUGS } from './testing/running-app';
 
-const { ProgramExercises, ProgramWorkouts, Workouts, WorkoutExercises, WorkoutSets } = TABLE_NAME;
+const {
+  ProgramExercises,
+  ProgramExerciseSets,
+  ProgramWorkouts,
+  Workouts,
+  WorkoutExercises,
+  WorkoutSets,
+} = TABLE_NAME;
 const LIBRARY = [...SLUGS, PLANK.slug, ...EXERCISES];
 const LEGS = TEST_ID.ProgramWorkout;
 
@@ -119,6 +126,20 @@ describe('the exercises of program workouts in the store', () => {
                 replacedId: id,
                 ...h.named(key),
               }),
+        save: () => {
+          const row = before.programExercises[id ?? ''];
+          if (row === undefined) return null;
+          const values = row.exerciseSlug === PLANK.slug ? { timeSec: 20 } : { reps: 5 };
+          const sets = Array.from({ length: pick(3) }, (_, at) => ({
+            id: testUuid(n + 1 + at),
+            ...EMPTY_SET_VALUES,
+            ...values,
+            isCustomized: false,
+          }));
+          const restSec = [null, 60, 120][pick(3)] ?? null;
+          const payload = { id: row.id, ...NO_PROGRAM_DIFFERENCES, restSec, sets };
+          return run(COMMAND_KIND.SaveProgramExercise, payload);
+        },
         order: () => {
           if (id === undefined || other === undefined) return null;
           // Those of a superset go together, and stand before the others of the one they come to.
@@ -187,7 +208,7 @@ describe('the exercises of program workouts in the store', () => {
     for (const seed of [1, 2, 3, 4, 5, 6]) play(seed);
     expect([...seen.keys()].sort()).toEqual(
       ['add', 'addAgain', 'deleteExercise', 'deleteWorkout', 'finish', 'join', 'leave', 'next']
-        .concat('order', 'remove', 'rename', 'replace', 'undone')
+        .concat('order', 'remove', 'rename', 'replace', 'save', 'undone')
         .sort(),
     );
   });
@@ -221,6 +242,52 @@ describe('the statements', () => {
     });
     expect(few).not.toHaveProperty(`insert ${ProgramWorkouts}`);
     expect(few).not.toHaveProperty(`insert ${ProgramExercises}`);
+  });
+});
+
+describe('a delete with what differs in a program', () => {
+  /** Two sets of its own for each of `count` exercises of a program workout. */
+  const withOwnSets = (count: number, db: ReturnType<typeof countingDb>) => {
+    const app = programApp(3, db);
+    for (let at = 0; at < count; at += 1) {
+      const id = testUuid(2000 + at);
+      app.add(2000 + at, LEGS, SLUGS[at % SLUGS.length] ?? '');
+      app.run(COMMAND_KIND.SaveProgramExercise, {
+        id,
+        ...NO_PROGRAM_DIFFERENCES,
+        restSec: 60,
+        sets: [0, 1].map((n) => ({
+          id: testUuid(4000 + 2 * at + n),
+          ...EMPTY_SET_VALUES,
+          reps: 5,
+          isCustomized: false,
+        })),
+      });
+    }
+    return app;
+  };
+  const statementsOf = (count: number) => {
+    const db = countingDb(openSettingsDb());
+    const app = withOwnSets(count, db);
+    // The first gesture on a table also reads its columns.
+    const first = app.run(COMMAND_KIND.DeleteProgramWorkout, { id: LEGS });
+    if (first.inverse !== null) app.run(first.inverse.kind, first.inverse.payload);
+    const before = app.store.getState();
+    db.reset();
+    const { inverse } = app.run(COMMAND_KIND.DeleteProgramWorkout, { id: LEGS });
+    if (inverse !== null) app.run(inverse.kind, inverse.payload);
+    expect(app.store.getState()).toEqual(before);
+    expect(Object.keys(before.programExerciseSets)).toHaveLength(2 * count);
+    return db.byOp();
+  };
+
+  it('is of as many statements as without, however many exercises and sets', () => {
+    const few = statementsOf(4);
+    expect(statementsOf(40)).toEqual(few);
+    expect(few).toMatchObject({
+      [`delete ${ProgramExerciseSets}`]: 1,
+      [`insert ${ProgramExerciseSets}`]: 1,
+    });
   });
 });
 

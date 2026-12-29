@@ -17,6 +17,7 @@ const CACHED = [
   'getProgramWorkouts',
   'getProgramExercises',
   'getPlacesInPrograms',
+  'getProgramExerciseSets',
   'getWorkout',
   'getRunningWorkout',
   'countFinishedWorkouts',

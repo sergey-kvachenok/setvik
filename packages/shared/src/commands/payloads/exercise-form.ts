@@ -6,9 +6,9 @@ import { isOfferedStep, isOwnStepWithin } from '../../exercise/weight-step';
 import {
   exerciseSchema,
   EXERCISE_RULES,
-  type ExerciseSettings,
   PLANNED_SET_RULES,
   plannedSetShape,
+  type TrainingSettings,
 } from '../../model/exercise';
 import { EXERCISE_SETS_MAX } from '../../model/exercise-constants';
 import { keepsRowRules } from '../../model/table-shape/row-rules';
@@ -60,11 +60,11 @@ const keepsType: Refine = (form, context) => {
 
 /** The chosen step is one of the offered ones, the own one within its bound. */
 export const keepsSteps = (
-  { weightStep, ownWeightStep, weightStepUnit }: ExerciseSettings,
+  { weightStep, ownWeightStep, weightStepUnit }: TrainingSettings,
   context: z.RefinementCtx,
 ): void => {
   if (weightStepUnit === null) return;
-  const issue = (field: keyof ExerciseSettings, message: string): void => {
+  const issue = (field: keyof TrainingSettings, message: string): void => {
     context.addIssue({ code: 'custom', path: [field], message });
   };
   if (weightStep !== null && !isOfferedStep(weightStep, weightStepUnit)) {

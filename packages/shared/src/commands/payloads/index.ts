@@ -26,6 +26,7 @@ import {
   removeProgramExercisePayloadSchema,
   replaceProgramExercisePayloadSchema,
   restoreProgramExercisePayloadSchema,
+  saveProgramExercisePayloadSchema,
   undoJoinProgramSupersetPayloadSchema,
 } from './program-exercises';
 import {
@@ -145,6 +146,7 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.RemoveProgramExercise]: removeProgramExercisePayloadSchema,
   [COMMAND_KIND.ReplaceProgramExercise]: replaceProgramExercisePayloadSchema,
   [COMMAND_KIND.RestoreProgramExercise]: restoreProgramExercisePayloadSchema,
+  [COMMAND_KIND.SaveProgramExercise]: saveProgramExercisePayloadSchema,
   [COMMAND_KIND.OrderProgramExercises]: orderProgramExercisesPayloadSchema,
   [COMMAND_KIND.JoinProgramSuperset]: joinProgramSupersetPayloadSchema,
   [COMMAND_KIND.UndoJoinProgramSuperset]: undoJoinProgramSupersetPayloadSchema,

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { type ProgramExercise, programSchema, programWorkoutSchema } from '../../model/program';
-import { storedProgramExercisesOf, storedProgramExercisesSchema } from './program-exercises';
+import { programSchema, programWorkoutSchema } from '../../model/program';
+import { type StoredProgramExercise, storedProgramExercisesSchema } from './program-exercises';
 
 /** AddProgramWorkout: a new empty workout, and of which program it is. */
 export const addProgramWorkoutPayloadSchema = z.strictObject(
@@ -47,10 +47,10 @@ export const restoreProgramWorkoutPayloadSchema = z
 /** The payload that brings a workout of a program back. */
 export const restoreProgramWorkoutPayloadOf = (
   workout: z.input<typeof programWorkoutSchema>,
-  exercises: readonly ProgramExercise[],
+  exercises: readonly StoredProgramExercise[],
   nextId: string | null,
 ): z.infer<typeof restoreProgramWorkoutPayloadSchema> => ({
   ...programWorkoutSchema.parse(workout),
-  exercises: storedProgramExercisesOf(exercises),
+  exercises: [...exercises],
   nextId,
 });

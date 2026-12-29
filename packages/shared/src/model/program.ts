@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+import {
+  EQUIPMENT_FLAG_RULES,
+  equipmentFlagShape,
+  NO_TRAINING_SETTINGS,
+  setRowSchemaOf,
+  TRAINING_SETTINGS_RULES,
+  trainingSettingsShape,
+} from './exercise';
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from './named-exercise';
 import { placeSchemaOf, uuidSchema } from './row-fields';
 import { SUPERSET_MARK_RULE, supersetMarkShape } from './superset-mark';
@@ -45,22 +53,47 @@ export const programWorkoutSchema = z.object({
 export type ProgramWorkout = z.infer<typeof programWorkoutSchema>;
 
 /**
- * An exercise of a workout of a program. It says which one of the library it is and nothing of what it is
- * there: all of that is the library's (decisions/data-model.md, "Programs store differences only").
+ * What a workout of a program has in its own way of an exercise (decisions/data-model.md, "Programs store differences
+ * only"). An empty field is as in the library and follows it. Only what is in use differs: an own step and an own
+ * equipment that are only there to choose are the library's. What the row comes to over the library, and what differs:
+ * program/program-exercise.ts.
  */
+const programDifferencesShape = { ...trainingSettingsShape, ...equipmentFlagShape };
+export type ProgramDifferences = z.infer<z.ZodObject<typeof programDifferencesShape>>;
+
+export const PROGRAM_DIFFERENCES_RULES: readonly RowRule<keyof ProgramDifferences>[] = [
+  ...TRAINING_SETTINGS_RULES,
+  ...EQUIPMENT_FLAG_RULES,
+  { when: 'ownEquipment', field: 'usesOwnEquipment', must: 'set' },
+  { when: 'ownWeightStep', field: 'usesOwnWeightStep', must: 'set' },
+];
+
+/** All as in the library: an exercise that was only added to a program. */
+export const NO_PROGRAM_DIFFERENCES: ProgramDifferences = {
+  ...NO_TRAINING_SETTINGS,
+  changesEquipment: false,
+};
+
+/** An exercise of a workout of a program: which one of the library it is, and what differs there. */
 export const programExerciseSchema = z.object({
   id: uuidSchema,
   programWorkoutId: uuidSchema,
   position: placeSchemaOf(WRONG_PROGRAM_MESSAGE.Place),
   ...supersetMarkShape,
   ...namedExerciseShape,
+  ...programDifferencesShape,
 });
 export type ProgramExercise = z.infer<typeof programExerciseSchema>;
 
 export const PROGRAM_EXERCISE_RULES: readonly RowRule<keyof ProgramExercise>[] = [
   ...NAMED_EXERCISE_RULES,
   SUPERSET_MARK_RULE,
+  ...PROGRAM_DIFFERENCES_RULES,
 ];
+
+/** A set of its own that an exercise has in a program. The sets are one difference: all of them are here, or none. */
+export const programExerciseSetSchema = setRowSchemaOf({ programExerciseId: uuidSchema });
+export type ProgramExerciseSet = z.infer<typeof programExerciseSetSchema>;
 
 /**
  * What a workout keeps of the workout of a program it was started from (requirements 3.2): its id, which is no

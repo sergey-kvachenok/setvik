@@ -4,15 +4,13 @@ import {
   resetEdits,
   saysAnything,
 } from '../../exercise/catalog-edits';
-import { newExerciseSets } from '../../exercise/exercise-form';
-import type { ExerciseFields } from '../../model/exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import type { PayloadOf } from '../command';
 import { restoreCatalogExercisePayloadOf } from '../payloads/catalog-edits';
-import { exerciseFormPayloadSchema } from '../payloads/exercise-form';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier, ApplySuccess } from './apply-result';
+import { isForm } from './is-form';
 import { openCatalogExerciseOf } from './library-exercise-of';
 import { putRefusal } from './known-groups';
 import type { ReadModel } from './read-model';
@@ -22,7 +20,6 @@ import { placed, setChanges } from './set-changes';
 // The user's edits of a catalog exercise (requirements 4.7): the row and the sets become what the
 // command says, whole; the catalog stays as it is.
 
-type Edits = PayloadOf<typeof COMMAND_KIND.SaveCatalogExercise>;
 type StoredEdits = PayloadOf<typeof COMMAND_KIND.RestoreCatalogExercise>;
 
 /**
@@ -40,14 +37,6 @@ const writeEdits = (model: ReadModel, { sets, ...edits }: StoredEdits): ApplySuc
   }
   return applied(row === null ? [] : [...setRows, deleteRow(TABLE_NAME.ExerciseEdits, id)]);
 };
-
-/** Whether what the edits make of the exercise could be the form of an own one. */
-const isForm = (exercise: ExerciseFields, { id, sets }: Edits): boolean =>
-  exerciseFormPayloadSchema.safeParse({
-    ...exercise,
-    id,
-    sets: sets.length === 0 ? newExerciseSets(() => id) : sets,
-  }).success;
 
 /** The form saved. The requirements give it no «Отменить», so it has no inverse. */
 export const applySaveCatalogExercise: Applier<typeof COMMAND_KIND.SaveCatalogExercise> = (

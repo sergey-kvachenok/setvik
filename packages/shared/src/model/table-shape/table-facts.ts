@@ -151,6 +151,12 @@ export const TABLE_FACTS = {
     ],
     foundBy: ['programWorkoutId', ...NAMED_EXERCISE_FIELDS],
   },
+  program_exercise_sets: {
+    key: 'id',
+    ops: [Insert, Upsert, Delete],
+    references: [{ field: 'programExerciseId', to: 'program_exercises', onDelete: Cascade }],
+    foundBy: ['programExerciseId'],
+  },
   // The workout of a program one was started from is no reference: it outlives it (requirements 6.1).
   workouts: {
     key: 'id',

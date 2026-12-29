@@ -6,12 +6,20 @@ import {
   type PlannedSet,
 } from '../model/exercise';
 import { type CatalogEdits, NO_CATALOG_EDITS } from '../model/exercise-edits';
-import { groupPartOf, NO_GROUP } from '../model/group';
+import { NO_GROUP } from '../model/group';
 import type { CatalogEntry } from '../model/table-shape/catalog-tables';
 import { areNewSets } from './exercise-form';
-import { EXERCISE_PART, type ExercisePart, picked, withEquipmentOfType } from './exercise-parts';
+import {
+  EXERCISE_PART,
+  type ExercisePart,
+  isSame,
+  keysOf,
+  picked,
+  withEquipmentOfType,
+} from './exercise-parts';
 import { DEFAULT_SET_TIMER_MODE, NO_WEIGHT_STEP } from './exercise-settings';
 import { recordingOf } from './exercise-type';
+import { laidOver, type OwnPart } from './laid-over';
 import { recordedExercise } from './recorded-form';
 
 // A catalog exercise as the user has it: what the catalog says, under the user's edits of it
@@ -31,36 +39,34 @@ export const catalogFields = (
   ...recordingOf(recording),
 });
 
-type EditedPart = {
+type EditedPart = OwnPart<CatalogEdits> & {
   /** The flag that says the part is edited. */
   readonly flag: 'changesGroup' | 'changesEquipment' | 'changesCardioFields';
-  readonly part: ExercisePart;
+  readonly isOf: ExercisePart['isOf'];
 };
+
+const editedAs = (flag: EditedPart['flag'], part: ExercisePart): EditedPart => ({
+  ...part,
+  flag,
+  isOwn: (edits) => edits[flag],
+});
 
 /** What the catalog says besides the name and the type, and the user can take away. */
 const EDITED_PARTS: readonly EditedPart[] = [
-  { flag: 'changesGroup', part: EXERCISE_PART.Group },
-  { flag: 'changesEquipment', part: EXERCISE_PART.Equipment },
-  { flag: 'changesCardioFields', part: EXERCISE_PART.CardioFields },
+  editedAs('changesGroup', EXERCISE_PART.Group),
+  editedAs('changesEquipment', EXERCISE_PART.Equipment),
+  editedAs('changesCardioFields', EXERCISE_PART.CardioFields),
 ];
 
 /** The settings among the fields of an exercise, or of a stored row. */
 const settingsOf = (from: ExerciseSettings): ExerciseSettings => ({
   ...EMPTY_EXERCISE_SETTINGS,
-  ...picked(from, Object.keys(EMPTY_EXERCISE_SETTINGS) as (keyof ExerciseSettings)[]),
+  ...picked(from, keysOf(EMPTY_EXERCISE_SETTINGS)),
 });
 
 /** The edits over what the catalog says, with what the type does not have too. */
 const joined = (catalog: ExerciseFields, edits: CatalogEdits): ExerciseFields =>
-  EDITED_PARTS.reduce<ExerciseFields>(
-    (made, { flag, part }) => (edits[flag] ? made : { ...made, ...picked(catalog, part.fields) }),
-    {
-      ...settingsOf(edits),
-      name: edits.name ?? catalog.name,
-      type: edits.type ?? catalog.type,
-      ...groupPartOf(edits),
-    },
-  );
+  laidOver(catalog, edits, EDITED_PARTS);
 
 /** The exercise as the user has it; without edits, as the catalog says. */
 export const exerciseAsEdited = (
@@ -80,13 +86,7 @@ export const openedAsEdited = (
 
 /** Whether two rows of edits say the same. */
 export const isSameEdits = (a: CatalogEdits, b: CatalogEdits): boolean =>
-  (Object.keys(NO_CATALOG_EDITS) as (keyof CatalogEdits)[]).every((field) => a[field] === b[field]);
-
-const isSame = (
-  a: ExerciseFields,
-  b: ExerciseFields,
-  fields: readonly (keyof ExerciseFields)[],
-): boolean => fields.every((field) => a[field] === b[field]);
+  isSame(a, b, keysOf(NO_CATALOG_EDITS));
 
 type Versions = {
   readonly catalog: ExerciseFields;
@@ -107,7 +107,7 @@ const editedField = <F extends 'name' | 'type'>(
 
 const editedPart = (
   { catalog, before, opened, form }: Versions,
-  { flag, part: { isOf, fields } }: EditedPart,
+  { flag, isOf, fields }: EditedPart,
 ): Partial<CatalogEdits> => {
   const isUntouched = isOf(opened) && isSame(form, opened, fields);
   if (isOf(form) && isUntouched) return picked<CatalogEdits>(before, [flag, ...fields]);

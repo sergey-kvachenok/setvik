@@ -39,6 +39,7 @@ type PlacedTable =
   | typeof TABLE_NAME.ExerciseEditSets
   | typeof TABLE_NAME.ProgramWorkouts
   | typeof TABLE_NAME.ProgramExercises
+  | typeof TABLE_NAME.ProgramExerciseSets
   | typeof TABLE_NAME.WorkoutExercises
   | typeof TABLE_NAME.WorkoutSets;
 
@@ -60,6 +61,7 @@ const { exerciseId: EXERCISE_ID } = columnNamesOf(ROW_SCHEMAS.exercise_sets);
 const { editsId: EDITS_ID } = columnNamesOf(ROW_SCHEMAS.exercise_edit_sets);
 const { programId: PROGRAM_ID } = columnNamesOf(ROW_SCHEMAS.program_workouts);
 const { programWorkoutId: PROGRAM_WORKOUT_ID } = columnNamesOf(ROW_SCHEMAS.program_exercises);
+const { programExerciseId: PROGRAM_EXERCISE_ID } = columnNamesOf(ROW_SCHEMAS.program_exercise_sets);
 const { workoutId: WORKOUT_ID } = columnNamesOf(ROW_SCHEMAS.workout_exercises);
 const { workoutExerciseId: WORKOUT_EXERCISE_ID } = columnNamesOf(ROW_SCHEMAS.workout_sets);
 const { [RUNNING.field]: STATE } = columnNamesOf(ROW_SCHEMAS.workouts);
@@ -169,6 +171,8 @@ export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
   getProgramExercises: (workoutIds) =>
     placedOf(db, TABLE_NAME.ProgramExercises, PROGRAM_WORKOUT_ID, ...workoutIds),
   getPlacesInPrograms: (key) => placesInPrograms(db, key),
+  getProgramExerciseSets: (rowIds) =>
+    placedOf(db, TABLE_NAME.ProgramExerciseSets, PROGRAM_EXERCISE_ID, ...rowIds),
   getWorkout: (id) => oneOf(db, TABLE_NAME.Workouts, id),
   getRunningWorkout: () => runningWorkout(db),
   countFinishedWorkouts: (key) => countFinishedWorkouts(db, key),

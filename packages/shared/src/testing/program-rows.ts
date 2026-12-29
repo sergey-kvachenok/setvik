@@ -1,4 +1,11 @@
-import type { Program, ProgramExercise, ProgramWorkout } from '../model/program';
+import { EMPTY_SET_VALUES } from '../exercise/set-editor';
+import {
+  NO_PROGRAM_DIFFERENCES,
+  type Program,
+  type ProgramExercise,
+  type ProgramExerciseSet,
+  type ProgramWorkout,
+} from '../model/program';
 import { TEST_ID } from './ids';
 
 // Rows of the programs for tests and for the previews of the web.
@@ -43,5 +50,18 @@ export const makeProgramExercise = (overrides: Partial<ProgramExercise> = {}): P
   isWithPrevious: false,
   exerciseSlug: null,
   exerciseId: TEST_ID.Exercise,
+  ...NO_PROGRAM_DIFFERENCES,
+  ...overrides,
+});
+
+/** The first set of its own of that exercise, empty. */
+export const makeProgramExerciseSet = (
+  overrides: Partial<ProgramExerciseSet> = {},
+): ProgramExerciseSet => ({
+  id: TEST_ID.ProgramExerciseSet,
+  programExerciseId: TEST_ID.ProgramExercise,
+  position: 0,
+  ...EMPTY_SET_VALUES,
+  isCustomized: false,
   ...overrides,
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { formatMessage } from '../../i18n/format';
 import { NO_GROUP } from '../../model/group';
+import { NO_PROGRAM_DIFFERENCES } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import {
   createMemoryModel,
@@ -15,6 +16,7 @@ import {
   makeOwnGroup,
   makeProgram,
   makeProgramExercise,
+  makeProgramExerciseSet,
   makeProgramWorkout,
   makeSettings,
   type MemoryModel,
@@ -51,8 +53,15 @@ const programsOf = (shapes: Shapes, more: Parameters<typeof createMemoryModel>[0
         position,
         isWithPrevious,
         exerciseId: own(letter),
+        // Each has something of its own there, which goes and comes back with it.
+        restSec: 60 + 5 * letterAt(letter),
       }),
     );
+  const rows = [
+    ...rowsIn(LEGS, legs, shapes.legs),
+    ...rowsIn(UPPER, upper, shapes.upper),
+    ...rowsIn(OTHER, other, shapes.other),
+  ];
   return createMemoryModel(
     {
       [TABLE_NAME.UserSettings]: [makeSettings()],
@@ -68,11 +77,17 @@ const programsOf = (shapes: Shapes, more: Parameters<typeof createMemoryModel>[0
         makeProgramWorkout({ id: UPPER, name: 'Верх А', position: 1, isNext: false }),
         makeProgramWorkout({ id: OTHER, programId: OTHER_PROGRAM }),
       ],
-      [TABLE_NAME.ProgramExercises]: [
-        ...rowsIn(LEGS, legs, shapes.legs),
-        ...rowsIn(UPPER, upper, shapes.upper),
-        ...rowsIn(OTHER, other, shapes.other),
-      ],
+      [TABLE_NAME.ProgramExercises]: rows,
+      [TABLE_NAME.ProgramExerciseSets]: rows.flatMap(({ id }, at) =>
+        [0, 1].map((position) =>
+          makeProgramExerciseSet({
+            id: testUuid(600 + 2 * at + position),
+            programExerciseId: id,
+            position,
+            reps: 5,
+          }),
+        ),
+      ),
       ...more,
     },
     makeCatalog(1, SQUAT),
@@ -123,7 +138,7 @@ const order = (letters: string, programWorkoutId: string = LEGS) =>
 const forget = (letter: string) => makeCommand(COMMAND_KIND.DeleteExercise, { id: own(letter) });
 
 describe('AddProgramExercise', () => {
-  it('stands after the others, alone, and names one of the library and nothing else', () => {
+  it('stands after the others, alone, and is as in the library', () => {
     const model = programsOf({ legs: '[AB]', upper: 'A' });
     run(model, add());
     expect(shapeOf(model)).toBe('[AB]N');
@@ -137,8 +152,10 @@ describe('AddProgramExercise', () => {
         isWithPrevious: false,
         exerciseSlug: SQUAT.slug,
         exerciseId: null,
+        ...NO_PROGRAM_DIFFERENCES,
       },
     ]);
+    expect(model.getProgramExerciseSets([NONE])).toEqual([]);
   });
 
   it('refuses what is not there, what is there already and what is in the archive', () => {
@@ -372,6 +389,7 @@ describe('a deleted program', () => {
       legs('A'),
       legs('B'),
     ]);
+    expect(model.rows(TABLE_NAME.ProgramExerciseSets)).toHaveLength(4);
   });
 
   it('comes back without an own exercise that was deleted since, as every program is', () => {

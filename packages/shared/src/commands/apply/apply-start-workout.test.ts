@@ -174,6 +174,34 @@ describe('StartProgramWorkout', () => {
     ]);
   });
 
+  it('begins with what differs in the program over the library, and with the rest of it', () => {
+    const [squat, own, plank] = PLACES;
+    const model = seeded({
+      [TABLE_NAME.ProgramExercises]: [
+        { ...squat!, restSec: 60, weightUnit: 'lb' },
+        own!,
+        { ...plank!, timerMode: 'until_stopped' },
+      ],
+    });
+    run(model, startOf(UPPER));
+    expect(
+      model
+        .getWorkoutExercises(TEST_ID.Workout)
+        .map(({ restSec, weightUnit, weightStep, timerMode }) => [
+          restSec,
+          weightUnit,
+          weightStep,
+          timerMode,
+        ]),
+    ).toEqual([
+      [60, 'lb', 5, 'planned'],
+      [45, 'kg', 2.5, 'planned'],
+      [90, 'kg', 2.5, 'until_stopped'],
+    ]);
+    // Of 60 kg, in the unit it has in the program.
+    expect(model.getWorkoutSets([cardId(0)])).toMatchObject([{ weight: 130, reps: 5 }]);
+  });
+
   it('writes nothing of the program, and does not make its workout the next one', () => {
     const model = seeded();
     run(model, startOf(UPPER));
