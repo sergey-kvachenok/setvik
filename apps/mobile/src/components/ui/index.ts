@@ -47,6 +47,7 @@ export { SmallAction } from './small-action';
 export { TapCard } from './tap-card';
 export { TileCard } from './tile-card';
 export { NoteBox } from './note-box';
+export { useCloseThen } from './use-close-then';
 export { OneAtATimeContext, useOneAtATime } from './use-one-at-a-time';
 export { useReveal } from './use-reveal';
 export { useIsMotionReduced } from './reduced-motion';

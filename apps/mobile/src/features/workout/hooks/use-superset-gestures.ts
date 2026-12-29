@@ -1,10 +1,9 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { firstTurnInBlock } from '@tally/shared/workout';
 import { useMemo } from 'react';
 
 import { takeFocusedField } from '@/components/ui';
-import { showDone } from '@/lib/store/show-message';
+import { leaveSuperset } from '@/features/exercise-list';
 import { readAppState } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
 
@@ -42,8 +41,7 @@ export const useSupersetGestures = (workoutId: string) => {
       /** «Убрать из суперсета». */
       leave: (id: string): void => {
         keepOpenCard(workoutId);
-        if (gesture({ kind: COMMAND_KIND.LeaveSuperset, payload: { id } }))
-          showDone({ key: MESSAGE_KEY.ToastSupersetLeft });
+        leaveSuperset({ kind: COMMAND_KIND.LeaveSuperset, payload: { id } });
       },
     }),
     [gesture, workoutId],

@@ -3,7 +3,7 @@ import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { ICON, OutlinedButton, Sheet, UiText } from '@/components/ui';
+import { ICON, OutlinedButton, Sheet, UiText, useCloseThen } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
@@ -16,7 +16,9 @@ type Props = {
   /** Between the name and the actions. */
   readonly children?: ReactNode;
   readonly onClose: () => void;
+  /** Another sheet comes in the place of this one; the same of `onReplace`. */
   readonly onSuperset: () => void;
+  /** Of a sheet that is gone by then; the same of the two at the end. */
   readonly onLeave: () => void;
   readonly onReplace: () => void;
   readonly onEditInLibrary: () => void;
@@ -38,6 +40,7 @@ export const ExerciseMenuSheet = ({
 }: Props) => {
   const t = useMessages();
   const { menu } = useTheme().theme.layout.workout;
+  const closeThen = useCloseThen(onClose);
   return (
     <Sheet
       testID={EXERCISE_LIST_TEST_ID.MenuSheet}
@@ -62,7 +65,9 @@ export const ExerciseMenuSheet = ({
             testID={EXERCISE_LIST_TEST_ID.SupersetLeave}
             label={t(MESSAGE_KEY.SupersetLeave)}
             icon={ICON.Unlink}
-            onPress={onLeave}
+            onPress={() => {
+              closeThen(onLeave);
+            }}
           />
         ) : null}
         <OutlinedButton
@@ -75,7 +80,9 @@ export const ExerciseMenuSheet = ({
           testID={EXERCISE_LIST_TEST_ID.EditInLibrary}
           label={t(MESSAGE_KEY.WorkoutEditInLibrary)}
           icon={ICON.Pen}
-          onPress={onEditInLibrary}
+          onPress={() => {
+            closeThen(onEditInLibrary);
+          }}
         />
         <UiText
           size="caption"
@@ -89,7 +96,9 @@ export const ExerciseMenuSheet = ({
           label={t(MESSAGE_KEY.WorkoutRemove)}
           icon={ICON.Trash}
           tone="warning"
-          onPress={onRemove}
+          onPress={() => {
+            closeThen(onRemove);
+          }}
         />
       </View>
     </Sheet>

@@ -7,7 +7,7 @@ import {
 import { WORKOUT_TEST_ID } from '@tally/shared/model';
 import { useContext } from 'react';
 
-import { ConfirmSheet, ICON, OneAtATimeContext } from '@/components/ui';
+import { ConfirmSheet, ICON, OneAtATimeContext, useCloseThen } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { formatMinutesSeconds } from '@/lib/number-entry/minutes-seconds';
@@ -19,6 +19,7 @@ type Props = {
   /** The time a set that still runs is recorded with, in seconds; null: none is. */
   readonly leftSec: number | null;
   readonly onCancel: () => void;
+  /** The sheet is gone by then. */
   readonly onFinish: () => void;
 };
 
@@ -30,6 +31,7 @@ export const FinishSheet = ({ leftSec, onCancel, onFinish }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const oneAtATime = useContext(OneAtATimeContext);
+  const closeThen = useCloseThen(onCancel);
   const done = useAppStore((state) => readWorkoutProgress(state).done) + (leftSec === null ? 0 : 1);
   const count = useAppStore((state) => readWorkoutProgress(state).count);
   const left = finishLeftMessage({ done, count });
@@ -57,7 +59,7 @@ export const FinishSheet = ({ leftSec, onCancel, onFinish }: Props) => {
       action={{
         label: t(MESSAGE_KEY.Finish),
         onPress: () => {
-          oneAtATime(onFinish);
+          closeThen(onFinish);
         },
       }}
     />

@@ -2,7 +2,7 @@ import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { PROGRAM_TEST_ID } from '@tally/shared/model';
 import { View } from 'react-native';
 
-import { ICON, OutlinedButton, Sheet, UiText } from '@/components/ui';
+import { ICON, OutlinedButton, Sheet, UiText, useCloseThen } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
@@ -11,14 +11,17 @@ type Props = {
   /** Of the program it was opened for. */
   readonly name: string;
   readonly onClose: () => void;
+  /** The sheet is gone by then, as for `onCreate`. */
   readonly onRename: () => void;
   readonly onCreate: () => void;
+  /** Puts another sheet in the place of this one. */
   readonly onDelete: () => void;
 };
 
 /** «⋯» of the tab «Программа» (requirements 6.1); the only program is not deleted, so there is no line of it. */
 export const ProgramMenu = ({ name, onClose, onRename, onCreate, onDelete }: Props) => {
   const t = useMessages();
+  const closeThen = useCloseThen(onClose);
   const { menu } = useTheme().theme.layout.program;
   const isOnly = useAppStore(({ programs }) => Object.keys(programs).length === 1);
   return (
@@ -31,13 +34,17 @@ export const ProgramMenu = ({ name, onClose, onRename, onCreate, onDelete }: Pro
           testID={PROGRAM_TEST_ID.Rename}
           label={t(MESSAGE_KEY.Rename)}
           icon={ICON.Pen}
-          onPress={onRename}
+          onPress={() => {
+            closeThen(onRename);
+          }}
         />
         <OutlinedButton
           testID={PROGRAM_TEST_ID.New}
           label={t(MESSAGE_KEY.ProgramNew)}
           icon={ICON.Plus}
-          onPress={onCreate}
+          onPress={() => {
+            closeThen(onCreate);
+          }}
         />
         {isOnly ? null : (
           <OutlinedButton

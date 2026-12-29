@@ -38,6 +38,8 @@ export const ProgramWorkoutTitle = ({ workout: { id, name }, isNew }: Props) => 
   return (
     <TapArea
       testID={PROGRAM_TEST_ID.WorkoutName}
+      // The heading of the screen, which Android keeps apart from what takes a tap: TalkBack offers both.
+      accessibilityRole="header"
       accessibilityLabel={`${name}. ${t(MESSAGE_KEY.Rename)}`}
       onPress={() => {
         setTyped(true);

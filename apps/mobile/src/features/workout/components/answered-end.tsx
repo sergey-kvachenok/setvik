@@ -38,7 +38,6 @@ export const AnsweredEnd = ({ asked, end }: Props) => {
         setAsking(false);
       }}
       onFinish={() => {
-        setAsking(false);
         finish({ isLeft: true });
       }}
     />

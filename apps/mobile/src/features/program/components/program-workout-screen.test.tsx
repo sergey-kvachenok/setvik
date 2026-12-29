@@ -219,6 +219,14 @@ describe('the name in the heading', () => {
     expect(find(TOAST_TEST_ID)).toBeNull();
   });
 
+  it('is a heading to TalkBack, which says what a tap does', () => {
+    open();
+    expect(byTestId(WorkoutName).getAttribute('role')).toBe('heading');
+    expect(labelOf(byTestId(WorkoutName))).toBe('Ноги А. Переименовать');
+    tap(WorkoutName);
+    expect(find(WorkoutNameField)).not.toBeNull();
+  });
+
   it('an empty one is not stored: the one before stays', () => {
     open();
     tap(WorkoutName);
@@ -251,6 +259,15 @@ describe('«⋯» of the workout', () => {
     expect(workoutRow(LEGS_A)?.isNext).toBe(true);
     tap(UNDO);
     expect([workoutRow(LEGS_A)?.isNext, workoutRow(UPPER_A)?.isNext]).toEqual([false, true]);
+  });
+
+  it('«Сделать следующей» is one gesture for two fast taps', () => {
+    open();
+    tapEach(MENU);
+    tapTwice(MakeNext);
+    // A second one would be refused, and say so instead.
+    expect(said()).toContain('Следующая: Ноги А');
+    expect(find(PROGRAM_TEST_ID.WorkoutMenu)).toBeNull();
   });
 
   it('has no «Сделать следующей» in the next one', () => {
@@ -321,7 +338,7 @@ describe('the exercises', () => {
     expect(stored()).toBe('squat +plank own');
     tapEach(menuOf(0), LIST.SupersetLeave);
     expect(stored()).toBe('plank squat own');
-    expect(said()).not.toBe('');
+    expect(said()).toBe('Убрано из суперсета');
   });
 
   it('«Убрать из тренировки» removes one for two fast taps, and «Отменить» puts it back in its place', () => {

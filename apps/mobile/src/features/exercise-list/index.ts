@@ -10,6 +10,7 @@ export { useExerciseName } from './hooks/use-exercise-name';
 export { useExerciseNames } from './hooks/use-exercise-names';
 export { useLimeEdge } from './hooks/use-lime-edge';
 export { useListSheets } from './hooks/use-list-sheets';
+export { leaveSuperset } from './hooks/leave-superset';
 export { type EntryWriter, writeEntry } from './hooks/write-entry';
 export type { BlockIds } from './lib/block-ids';
 export {

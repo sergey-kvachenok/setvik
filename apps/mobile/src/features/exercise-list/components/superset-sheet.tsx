@@ -1,9 +1,8 @@
 import { MESSAGE_KEY, supersetHintMessage, supersetLetter } from '@tally/shared/i18n';
 import { type ExerciseType, EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
-import { useContext } from 'react';
 import { View } from 'react-native';
 
-import { AddButton, ICON, ListRow, OneAtATimeContext, Sheet, UiText } from '@/components/ui';
+import { AddButton, ICON, ListRow, Sheet, UiText, useCloseThen } from '@/components/ui';
 import { TYPE_ICON, useExerciseField } from '@/features/library';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
@@ -75,8 +74,7 @@ export const SupersetSheet = ({ exerciseKey, partners, onClose, onJoin, onLibrar
   const format = useFormatMessage();
   const { sheet } = useTheme().theme.layout.workout.superset;
   const name = useExerciseName(exerciseKey);
-  // The sheet goes away under the finger: a second fast tap is not for the list.
-  const oneAtATime = useContext(OneAtATimeContext);
+  const closeThen = useCloseThen(onClose);
   return (
     <Sheet
       testID={EXERCISE_LIST_TEST_ID.SupersetSheet}
@@ -94,8 +92,7 @@ export const SupersetSheet = ({ exerciseKey, partners, onClose, onJoin, onLibrar
           key={partner.id}
           partner={partner}
           onPress={() => {
-            oneAtATime(() => {
-              onClose();
+            closeThen(() => {
               onJoin(partner.id);
             });
           }}

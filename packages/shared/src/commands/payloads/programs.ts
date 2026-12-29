@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
 import { programSchema, programWorkoutSchema } from '../../model/program';
-import { type StoredProgramExercise, storedProgramExercisesSchema } from './program-exercises';
+import {
+  type StoredProgramExercise,
+  storedProgramExercisesSchema,
+  WRONG_WORKOUT_MESSAGE,
+} from './program-exercises';
 
 /** CreateProgram: the new program, and its first workout, which is its next one. */
 export const createProgramPayloadSchema = z.strictObject({
@@ -23,8 +27,6 @@ export const activateProgramPayloadSchema = z.strictObject(whichProgram);
 export const deleteProgramPayloadSchema = z.strictObject(whichProgram);
 
 const storedWorkoutSchema = programWorkoutSchema.omit({ programId: true });
-
-const WRONG_WORKOUT_MESSAGE = 'wrong_program_workout';
 
 /** RestoreProgram: a program with its workouts and their exercises, as they were stored. */
 export const restoreProgramPayloadSchema = z

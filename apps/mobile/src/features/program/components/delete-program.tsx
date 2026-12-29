@@ -1,9 +1,8 @@
 import { MESSAGE_KEY, programDeleteMessage } from '@tally/shared/i18n';
 import { type Program, PROGRAM_TEST_ID } from '@tally/shared/model';
 import { activeWithout } from '@tally/shared/program';
-import { useContext } from 'react';
 
-import { ConfirmSheet, ICON, OneAtATimeContext } from '@/components/ui';
+import { ConfirmSheet, ICON, useCloseThen } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useAppRows, useAppStore } from '@/lib/store/use-app-store';
@@ -21,7 +20,7 @@ export const DeleteProgram = ({ program: { id, name, isActive }, onClose }: Prop
   const t = useMessages();
   const format = useFormatMessage();
   const { remove } = useProgramGestures();
-  const oneAtATime = useContext(OneAtATimeContext);
+  const closeThen = useCloseThen(onClose);
   const workouts = useAppStore((state) => selectWorkoutIds(state, id).length);
   const programs = useAppRows(readPrograms);
   const next = isActive ? activeWithout(programs, id) : null;
@@ -42,8 +41,7 @@ export const DeleteProgram = ({ program: { id, name, isActive }, onClose }: Prop
         label: t(MESSAGE_KEY.Delete),
         isWarning: true,
         onPress: () => {
-          oneAtATime(() => {
-            onClose();
+          closeThen(() => {
             remove(id);
           });
         },

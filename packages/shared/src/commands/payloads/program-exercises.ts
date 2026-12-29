@@ -56,6 +56,8 @@ const storedProgramExerciseSchema = z
   .superRefine(keepsRowRules(PROGRAM_EXERCISE_RULES));
 export type StoredProgramExercise = z.infer<typeof storedProgramExerciseSchema>;
 export const storedProgramExercisesSchema = z.array(storedProgramExerciseSchema);
+/** Of a payload with such rows, when one of them is of a workout it does not bring back. */
+export const WRONG_WORKOUT_MESSAGE = 'wrong_program_workout';
 
 export const storedProgramExerciseOf = (
   exercise: ProgramExercise,
