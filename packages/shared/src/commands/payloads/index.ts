@@ -19,6 +19,16 @@ import {
   unarchiveGroupPayloadSchema,
 } from './groups';
 import {
+  addProgramExercisePayloadSchema,
+  joinProgramSupersetPayloadSchema,
+  leaveProgramSupersetPayloadSchema,
+  orderProgramExercisesPayloadSchema,
+  removeProgramExercisePayloadSchema,
+  replaceProgramExercisePayloadSchema,
+  restoreProgramExercisePayloadSchema,
+  undoJoinProgramSupersetPayloadSchema,
+} from './program-exercises';
+import {
   activateProgramPayloadSchema,
   addProgramWorkoutPayloadSchema,
   createProgramPayloadSchema,
@@ -119,6 +129,14 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.RestoreProgram]: restoreProgramPayloadSchema,
   [COMMAND_KIND.AddProgramWorkout]: addProgramWorkoutPayloadSchema,
   [COMMAND_KIND.OrderProgramWorkouts]: orderProgramWorkoutsPayloadSchema,
+  [COMMAND_KIND.AddProgramExercise]: addProgramExercisePayloadSchema,
+  [COMMAND_KIND.RemoveProgramExercise]: removeProgramExercisePayloadSchema,
+  [COMMAND_KIND.ReplaceProgramExercise]: replaceProgramExercisePayloadSchema,
+  [COMMAND_KIND.RestoreProgramExercise]: restoreProgramExercisePayloadSchema,
+  [COMMAND_KIND.OrderProgramExercises]: orderProgramExercisesPayloadSchema,
+  [COMMAND_KIND.JoinProgramSuperset]: joinProgramSupersetPayloadSchema,
+  [COMMAND_KIND.UndoJoinProgramSuperset]: undoJoinProgramSupersetPayloadSchema,
+  [COMMAND_KIND.LeaveProgramSuperset]: leaveProgramSupersetPayloadSchema,
 } as const;
 
 export type ImplementedKind = keyof typeof COMMAND_PAYLOADS;

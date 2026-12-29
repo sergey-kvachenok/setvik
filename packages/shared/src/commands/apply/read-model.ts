@@ -5,7 +5,7 @@ import type { CurrentTimer } from '../../model/current-timer';
 import type { EndedRest } from '../../model/ended-rest';
 import type { Exercise, ExerciseSet } from '../../model/exercise';
 import type { ExerciseEdits, ExerciseEditSet } from '../../model/exercise-edits';
-import type { ProgramWorkout } from '../../model/program';
+import type { ProgramExercise, ProgramWorkout } from '../../model/program';
 import type { TableName } from '../../model/row-change-tables';
 import type { CatalogEntry } from '../../model/table-shape/catalog-tables';
 import type { ROW_SCHEMAS } from '../../model/table-shape/row-schemas';
@@ -33,6 +33,10 @@ export type ReadModel = {
   getArchivedExercise(key: string): ArchivedExercise | null;
   /** The workouts of a program, in their order (inPlaceOrder). */
   getProgramWorkouts(programId: string): readonly ProgramWorkout[];
+  /** The exercises of workouts of programs, those of each in their order (inPlaceOrder). */
+  getProgramExercises(programWorkoutIds: readonly string[]): readonly ProgramExercise[];
+  /** Every place the exercise of a key (exerciseKeyOf) has in the programs, in no order. */
+  getPlacesInPrograms(key: string): readonly ProgramExercise[];
   getWorkout(id: string): Workout | null;
   /** The workout that runs: at most one. */
   getRunningWorkout(): RunningWorkout | null;

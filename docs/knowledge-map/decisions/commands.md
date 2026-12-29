@@ -31,12 +31,14 @@ adds its rules here.
   card once. The sets of a card keep their places the same way
   (`packages/shared/src/commands/apply/place-changes.ts`). A card taken out of the running workout with
   done sets has no place (`data-model.md`, "A card without a place"): the others close up as if it were gone.
-- **The exercises of a workout move as blocks** (requirements 5.6): a superset is one block, and an exercise
+- **The exercises of a workout move as blocks** (requirements 5.6), those of a program workout too: a superset is one block, and an exercise
   that stands alone is a block of its own. Every command that puts a card in, takes one out or moves one makes
   new blocks, and one function writes the place and the mark of each card from them (`rowsInBlocks`,
   `packages/shared/src/commands/apply/block-changes.ts`). So a superset stays whole and one of a single
   exercise is none, whatever the gesture was. A card that comes back by an «Отменить» returns between those of
-  its superset that are still in one, wherever they stand by then; the inverse says which they were.
+  its superset that are still in one, wherever they stand by then; the inverse says which they were. What a drag
+  and the menu do to the rows, and why they are refused, is one core for both
+  (`packages/shared/src/commands/apply/list-gestures.ts`); only the appliers know whose rows they are.
 - **Restore = the same create command.** A create carries the whole entity (a card with its
   sets as rows), so the inverse of its delete restores it exactly, with its own ids and place.
   A create that is not destructive (a new own exercise) has no inverse. The delete of an own
@@ -51,8 +53,10 @@ adds its rules here.
   `countFinishedWorkouts` of the read model, and past it the database refuses. `RestoreExercise` puts each
   card back at its place; it is refused once that workout runs no more. It says the rows as they were,
   each set at its place, and is held to the tables' rules only, so an «Отменить» brings back what was
-  there whatever a form would say of it. When programs (step 9) and the draft of a past workout (step
-  12g) name exercises, the delete and its restore carry those places too (requirements 4.7).
+  there whatever a form would say of it. The places the exercise has in the programs go and come back the same way
+  (`placesRemoved`, `packages/shared/src/commands/apply/program-exercises.ts`); a program workout that was deleted
+  since has no place to give, and the exercise comes back without it. When the draft of a past workout (step 12g)
+  names exercises, the delete and its restore carry those too (requirements 4.7).
 - **A workout is written by its gestures** (requirements 5.1, 5.2). `StartWorkout` and
   `CompleteWorkoutSet` carry the time of the tap. `AddWorkoutExercise` carries the numbers its sets
   start with in the units they were entered in, chosen in one place (`startSets`,
@@ -242,6 +246,15 @@ adds its rules here.
   `RestoreProgram` brings back the rows of a deleted program: its place, its workouts, the next one, and the active
   mark if it had it. `CreateProgram`, `RenameProgram`, `AddProgramWorkout` and `OrderProgramWorkouts` have no
   inverse: the requirements give them no «Отменить».
+- **An exercise of a program is written by its own commands** (requirements 6.2; owner, 29 Dec 2026).
+  `AddProgramExercise`, `RemoveProgramExercise`, `ReplaceProgramExercise`, `OrderProgramExercises`,
+  `JoinProgramSuperset` and `LeaveProgramSuperset` are saved at once, touch no workout and are refused by no timer.
+  The one that replaces another takes its place and its superset, and nothing else of it. `RestoreProgramExercise`
+  is the «Отменить» of a removal and of a replacement: the row as it was, in its superset wherever that stands by
+  then. It is refused once the program workout, the own exercise or the one that came instead is gone. An exercise
+  of the archive stays and comes back as it stood, but none enters (requirements 4.9). `DeleteProgram` carries the
+  exercises of its workouts in its inverse; one of the user's own that was deleted between the two does not come
+  back with the program, as it is in no program any more.
 - **A new thing in a numbered list is named by one function** (`newNumberedName`,
   `packages/shared/src/program/new-name.ts`): «Программа 3», «Тренировка 5». The number is the next one by the
   count, and a name that is taken is passed over (requirements 6.1). The name is stored as it was given: the
@@ -249,7 +262,7 @@ adds its rules here.
 - **A new order is one command per completed drag.** `OrderGroups` names every group outside the
   archive once, in the new order, and brings the ids for the places that have no row yet;
   `OrderWorkoutExercises` names every exercise that stands in the running workout once, and
-  `OrderProgramWorkouts` every workout of a program. The applier refuses
+  `OrderProgramWorkouts` every workout of a program, `OrderProgramExercises` every exercise of a program workout. The applier refuses
   what there is not or what has no place (a group in the archive, an exercise that was taken out with done
   sets), one named twice, one left out and an order that tears a superset: the list on the screen was another one then
   (`packages/shared/src/commands/apply/partial-order.ts`). It writes only the places that change

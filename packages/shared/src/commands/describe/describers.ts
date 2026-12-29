@@ -3,20 +3,39 @@ import { groupName } from '../../i18n/group-names';
 import { MESSAGE_KEY } from '../../i18n/keys';
 import { removedMessage, supersetMessage } from '../../i18n/workout-messages';
 import { FALLBACK_LOCALE, type Locale } from '../../model/constants';
+import type { NamedExercise } from '../../model/named-exercise';
 import { doneCount } from '../../workout/card-sets';
 import { blockWith } from '../../workout/superset';
-import { joinedBlocks } from '../apply/block-changes';
+import { type Blocks, joinedBlocks, type PlacedRow } from '../apply/block-changes';
 import { knownGroups } from '../apply/known-groups';
 import { knownProgram } from '../apply/known-programs';
 import { libraryExerciseOf } from '../apply/library-exercise-of';
+import { knownProgramExercise } from '../apply/program-exercises';
 import type { ReadModel } from '../apply/read-model';
 import { standingBlocks } from '../apply/workout-blocks';
 import type { ImplementedKind } from '../payloads';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
-import { type Describer, say } from './description';
+import { type Describer, type Description, say } from './description';
 
 const localeOf = (model: ReadModel): Locale => model.getSettings()?.locale ?? FALLBACK_LOCALE;
+
+/** «Суперсет: Жим ногами + Планка», of the one that the exercise `id` is in once it is made. */
+const supersetMade = <C extends PlacedRow & NamedExercise>(
+  model: ReadModel,
+  blocks: Blocks<C> | undefined,
+  id: string,
+): Description => {
+  const names: string[] = [];
+  for (const one of blockWith(blocks ?? [], id)) {
+    const found = libraryExerciseOf(model, one, localeOf(model));
+    if (!found.ok) return found;
+    names.push(found.exercise.name);
+  }
+  return names.length === 0
+    ? { ok: false, refusal: REFUSAL_REASON.ExercisesTogether }
+    : { ok: true, message: supersetMessage(names) };
+};
 
 const M = MESSAGE_KEY;
 const K = COMMAND_KIND;
@@ -71,15 +90,20 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
   },
   [K.JoinSuperset]: ({ payload: { id, withId } }, model) => {
     const card = model.getWorkoutExercise(id);
-    const joined = card && joinedBlocks(standingBlocks(model, card.workoutId), id, withId);
-    if (!joined) return { ok: false, refusal: REFUSAL_REASON.WorkoutCardNotFound };
-    const names: string[] = [];
-    for (const one of blockWith(joined.blocks, id)) {
-      const found = libraryExerciseOf(model, one, localeOf(model));
-      if (!found.ok) return found;
-      names.push(found.exercise.name);
-    }
-    return { ok: true, message: supersetMessage(names) };
+    const blocks = card === null ? [] : standingBlocks(model, card.workoutId);
+    return supersetMade(model, joinedBlocks(blocks, id, withId)?.blocks, id);
+  },
+  [K.RemoveProgramExercise]: ({ payload: { id } }, model) => {
+    const found = knownProgramExercise(model, id);
+    if (!found.ok) return found;
+    const known = libraryExerciseOf(model, found.row, localeOf(model));
+    return known.ok ? { ok: true, message: removedMessage(known.exercise.name, 0) } : known;
+  },
+  [K.JoinProgramSuperset]: ({ payload: { id, withId } }, model) => {
+    const found = knownProgramExercise(model, id);
+    return found.ok
+      ? supersetMade(model, joinedBlocks(found.blocks, id, withId)?.blocks, id)
+      : found;
   },
   [K.DeleteWorkoutSet]: () => say(M.ToastSetDeleted),
   [K.UnarchiveGroup]: ({ payload }, model) => {

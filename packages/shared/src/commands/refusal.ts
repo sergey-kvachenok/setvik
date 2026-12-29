@@ -62,6 +62,8 @@ export const REFUSAL_REASON = {
   ProgramOnly: 'program_only',
   ProgramWorkoutNotFound: 'program_workout_not_found',
   ProgramWorkoutExists: 'program_workout_exists',
+  ProgramExerciseNotFound: 'program_exercise_not_found',
+  ProgramExerciseExists: 'program_exercise_exists',
   /** The exercise records no such number, or not in these bounds; the same of a weight step. */
   ValueNotRecorded: 'value_not_recorded',
   /** A new order names each of what it orders once: one is named again, or not at all. */

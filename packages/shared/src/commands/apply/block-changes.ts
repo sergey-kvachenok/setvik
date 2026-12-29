@@ -13,15 +13,21 @@ export type PlacedRow = WithId & { readonly position: number; readonly isWithPre
 /** The same, or one that has no place yet. */
 type PlacedOrNot = Omit<PlacedRow, 'position'> & { readonly position: number | null };
 
-/** The rows that do not stand as the blocks have them, at their places. */
-export const rowsInBlocks = <C extends PlacedOrNot>(blocks: Blocks<C>): readonly C[] =>
+/** Every row, at the place the blocks give it; one that stands there already is the same object. */
+export const rowsAtPlaces = <C extends PlacedOrNot>(blocks: Blocks<C>): readonly C[] =>
   blocks
     .flatMap((block) => block.map((row, at) => ({ row, isWithPrevious: at > 0 })))
-    .flatMap(({ row, isWithPrevious }, position) =>
+    .map(({ row, isWithPrevious }, position) =>
       row.position === position && row.isWithPrevious === isWithPrevious
-        ? []
-        : [{ ...row, position, isWithPrevious }],
+        ? row
+        : { ...row, position, isWithPrevious },
     );
+
+/** Those of them that stood elsewhere. */
+export const rowsInBlocks = <C extends PlacedOrNot>(blocks: Blocks<C>): readonly C[] => {
+  const before = new Set(blocks.flat());
+  return rowsAtPlaces(blocks).filter((row) => !before.has(row));
+};
 
 /** The blocks without the rows that `goes` picks. */
 export const withoutCards = <C>(blocks: Blocks<C>, goes: (card: C) => boolean): Blocks<C> =>

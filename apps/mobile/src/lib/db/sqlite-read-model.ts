@@ -10,6 +10,7 @@ import {
   ONLY_ROW,
   snakeOf,
   TABLE_NAME,
+  type ProgramExercise,
   type RunningWorkout,
   type TableName,
 } from '@tally/shared/model';
@@ -37,6 +38,7 @@ type PlacedTable =
   | typeof TABLE_NAME.ExerciseSets
   | typeof TABLE_NAME.ExerciseEditSets
   | typeof TABLE_NAME.ProgramWorkouts
+  | typeof TABLE_NAME.ProgramExercises
   | typeof TABLE_NAME.WorkoutExercises
   | typeof TABLE_NAME.WorkoutSets;
 
@@ -57,6 +59,7 @@ const placedOf = <T extends PlacedTable>(
 const { exerciseId: EXERCISE_ID } = columnNamesOf(ROW_SCHEMAS.exercise_sets);
 const { editsId: EDITS_ID } = columnNamesOf(ROW_SCHEMAS.exercise_edit_sets);
 const { programId: PROGRAM_ID } = columnNamesOf(ROW_SCHEMAS.program_workouts);
+const { programWorkoutId: PROGRAM_WORKOUT_ID } = columnNamesOf(ROW_SCHEMAS.program_exercises);
 const { workoutId: WORKOUT_ID } = columnNamesOf(ROW_SCHEMAS.workout_exercises);
 const { workoutExerciseId: WORKOUT_EXERCISE_ID } = columnNamesOf(ROW_SCHEMAS.workout_sets);
 const { [RUNNING.field]: STATE } = columnNamesOf(ROW_SCHEMAS.workouts);
@@ -83,6 +86,15 @@ const aboutExercise = <T extends ExerciseTable>(
   const { where, values } = whereOneHolds(columns, key);
   const [row] = db.all(`SELECT * FROM ${table} WHERE ${where}`, values);
   return row === undefined ? null : (fromSqlRow(table, row) as unknown as TableRow[T]);
+};
+
+/** The rows of the programs about an exercise, found by the indexes of both of the columns that name one. */
+const placesInPrograms = (db: LocalDb, key: string): readonly ProgramExercise[] => {
+  const { where, values } = whereOneHolds(NAMED_EXERCISE_COLUMNS, key);
+  const table = TABLE_NAME.ProgramExercises;
+  return db
+    .all(`SELECT * FROM ${table} WHERE ${where}`, values)
+    .map((row) => fromSqlRow(table, row) as unknown as ProgramExercise);
 };
 
 /** The running workout: the table's partial unique index refuses another. */
@@ -153,6 +165,9 @@ export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
     aboutExercise(db, TABLE_NAME.ArchivedExercises, key, ...NAMED_EXERCISE_COLUMNS),
   getProgramWorkouts: (programId) =>
     placedOf(db, TABLE_NAME.ProgramWorkouts, PROGRAM_ID, programId),
+  getProgramExercises: (workoutIds) =>
+    placedOf(db, TABLE_NAME.ProgramExercises, PROGRAM_WORKOUT_ID, ...workoutIds),
+  getPlacesInPrograms: (key) => placesInPrograms(db, key),
   getWorkout: (id) => oneOf(db, TABLE_NAME.Workouts, id),
   getRunningWorkout: () => runningWorkout(db),
   countFinishedWorkouts: (key) => countFinishedWorkouts(db, key),

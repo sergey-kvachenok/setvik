@@ -1,5 +1,5 @@
 import { inPlaceOrder } from '../../exercise/place-order';
-import type { Program } from '../../model/program';
+import type { Program, ProgramWorkout } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { REFUSAL_REASON } from '../refusal';
 import type { Found } from './apply-result';
@@ -7,7 +7,8 @@ import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { refuse, upsertRow } from './row-change-builders';
 
-// The list of the programs in a command: each has its place in it, and one of them is active.
+// The list of the programs in a command, and that of the workouts of one: each has its place in it, one program is
+// active, and one workout of each is next.
 
 /** The programs, in their order. */
 export const programsInOrder = (model: ReadModel): readonly Program[] =>
@@ -38,3 +39,14 @@ export const programsListed = (
     .filter(({ row, next }) => row.position !== next.position || row.isActive !== next.isActive)
     .sort((a, b) => Number(a.next.isActive) - Number(b.next.isActive))
     .map(({ next }) => upsertRow(TABLE_NAME.Programs, next));
+
+/** The workout of a program a command names, among all of that program. */
+export const knownProgramWorkout = (
+  model: ReadModel,
+  id: string,
+): Found<{ readonly workout: ProgramWorkout; readonly workouts: readonly ProgramWorkout[] }> => {
+  const [workout] = model.rows(TABLE_NAME.ProgramWorkouts, [id]);
+  return workout === undefined
+    ? refuse(REFUSAL_REASON.ProgramWorkoutNotFound)
+    : { ok: true, workout, workouts: model.getProgramWorkouts(workout.programId) };
+};

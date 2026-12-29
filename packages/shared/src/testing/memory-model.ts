@@ -63,6 +63,13 @@ export const createMemoryModel = (
         .rows(TABLE_NAME.ProgramWorkouts)
         .filter((workout) => workout.programId === programId)
         .sort(inPlaceOrder),
+    getProgramExercises: (workoutIds) =>
+      store
+        .rows(TABLE_NAME.ProgramExercises)
+        .filter((row) => workoutIds.includes(row.programWorkoutId))
+        .sort(inPlaceOrder),
+    getPlacesInPrograms: (key) =>
+      store.rows(TABLE_NAME.ProgramExercises).filter((row) => exerciseKeyOf(row) === key),
     getWorkout: (id) => store.one(TABLE_NAME.Workouts, id),
     getRunningWorkout: () => store.rows(TABLE_NAME.Workouts).find(isRunning) ?? null,
     countFinishedWorkouts: (key) =>

@@ -6,6 +6,7 @@ import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { knownProgram, programsInOrder, programsListed } from './known-programs';
 import { placeAtEnd, withRowsBack } from './place-changes';
+import { programExercisesBack, programExercisesDeleted } from './program-exercises';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 
 // The list of the programs (requirements 6.1; decisions/commands.md, "One program is active and each has a
@@ -51,7 +52,7 @@ export const applyActivateProgram: Applier<typeof COMMAND_KIND.ActivateProgram> 
   });
 };
 
-/** «Удалить программу»: with its workouts. The only one stays, so that one is always active. */
+/** «Удалить программу»: with its workouts and their exercises. The only one stays, so that one is always active. */
 export const applyDeleteProgram: Applier<typeof COMMAND_KIND.DeleteProgram> = (model, command) => {
   const { id } = command.payload;
   const found = knownProgram(model, id);
@@ -59,16 +60,18 @@ export const applyDeleteProgram: Applier<typeof COMMAND_KIND.DeleteProgram> = (m
   const active = activeWithout(found.programs, id);
   if (active === null) return refuse(REFUSAL_REASON.ProgramOnly);
   const workouts = model.getProgramWorkouts(id);
+  const exercises = model.getProgramExercises(workouts.map((row) => row.id));
   const others = found.programs.filter((row) => row.id !== id);
   return applied(
     [
+      ...programExercisesDeleted(exercises),
       ...workouts.map((row) => deleteRow(TABLE_NAME.ProgramWorkouts, row.id)),
       deleteRow(TABLE_NAME.Programs, id),
       ...programsListed(others, active.id),
     ],
     {
       kind: COMMAND_KIND.RestoreProgram,
-      payload: restoreProgramPayloadOf(found.program, workouts),
+      payload: restoreProgramPayloadOf(found.program, workouts, exercises),
     },
   );
 };
@@ -78,7 +81,7 @@ export const applyRestoreProgram: Applier<typeof COMMAND_KIND.RestoreProgram> = 
   model,
   command,
 ) => {
-  const { workouts, ...program } = command.payload;
+  const { workouts, exercises, ...program } = command.payload;
   const programs = programsInOrder(model);
   if (programs.some(({ id }) => id === program.id)) return refuse(REFUSAL_REASON.ProgramExists);
   const active = program.isActive ? program : activeProgramOf(programs);
@@ -88,5 +91,6 @@ export const applyRestoreProgram: Applier<typeof COMMAND_KIND.RestoreProgram> = 
     ...workouts.map((row) =>
       insertRow(TABLE_NAME.ProgramWorkouts, { ...row, programId: program.id }),
     ),
+    ...programExercisesBack(model, exercises),
   ]);
 };

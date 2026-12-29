@@ -19,6 +19,16 @@ import {
   applyRenameGroup,
   applyUnarchiveGroup,
 } from './apply-groups';
+import {
+  applyAddProgramExercise,
+  applyJoinProgramSuperset,
+  applyLeaveProgramSuperset,
+  applyOrderProgramExercises,
+  applyRemoveProgramExercise,
+  applyReplaceProgramExercise,
+  applyRestoreProgramExercise,
+  applyUndoJoinProgramSuperset,
+} from './apply-program-exercises';
 import { applyAddProgramWorkout, applyOrderProgramWorkouts } from './apply-program-workouts';
 import {
   applyActivateProgram,
@@ -111,4 +121,12 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.RestoreProgram]: applyRestoreProgram,
   [COMMAND_KIND.AddProgramWorkout]: applyAddProgramWorkout,
   [COMMAND_KIND.OrderProgramWorkouts]: applyOrderProgramWorkouts,
+  [COMMAND_KIND.AddProgramExercise]: applyAddProgramExercise,
+  [COMMAND_KIND.RemoveProgramExercise]: applyRemoveProgramExercise,
+  [COMMAND_KIND.ReplaceProgramExercise]: applyReplaceProgramExercise,
+  [COMMAND_KIND.RestoreProgramExercise]: applyRestoreProgramExercise,
+  [COMMAND_KIND.OrderProgramExercises]: applyOrderProgramExercises,
+  [COMMAND_KIND.JoinProgramSuperset]: applyJoinProgramSuperset,
+  [COMMAND_KIND.UndoJoinProgramSuperset]: applyUndoJoinProgramSuperset,
+  [COMMAND_KIND.LeaveProgramSuperset]: applyLeaveProgramSuperset,
 };

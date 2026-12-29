@@ -6,6 +6,7 @@ import { TABLE_NAME } from '../../model/row-change-tables';
 import {
   createMemoryModel,
   inverseOf,
+  letterAt,
   makeCommand,
   makeExercise,
   makeSettings,
@@ -13,12 +14,13 @@ import {
   makeWorkoutExercise,
   makeWorkoutSet,
   type MemoryModel,
+  rowsOfShape,
+  shapeOfRows,
   TEST_ID,
   testIsoAt,
   testUuid,
 } from '../../testing';
 import { isDone } from '../../workout/card-sets';
-import { blocksOf } from '../../workout/superset';
 import type { Command } from '../command';
 import { describeCommand } from '../describe/describe-command';
 import { COMMAND_KIND } from '../vocabulary';
@@ -27,37 +29,31 @@ import { standingIn } from './cards-of-workout';
 // Supersets of the running workout (requirements 5.6, 5.5, 4.7). A workout is written as «[AB]C»: A and B are
 // a superset, C stands alone. The sets of A are A1, A2, …; the times are seconds since TEST_NOW.
 
-const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const at = (letter: string) => LETTERS.indexOf(letter);
-const card = (letter: string) => testUuid(200 + at(letter));
-const own = (letter: string) => testUuid(160 + at(letter));
-const set = (name: string) => testUuid(300 + at(name.charAt(0)) * 10 + Number(name.slice(1)));
+const card = (letter: string) => testUuid(200 + letterAt(letter));
+const own = (letter: string) => testUuid(160 + letterAt(letter));
+const set = (name: string) => testUuid(300 + letterAt(name.charAt(0)) * 10 + Number(name.slice(1)));
 
 type Row = Parameters<typeof makeWorkoutExercise>[0];
 /** Three sets each, none done; `rows` changes the card of a letter. Its exercise is «Упр A», its rest 1:30. */
 const workoutOf = (shape: string, rows: Readonly<Record<string, Row>> = {}): MemoryModel => {
-  const letters = Array.from(shape).filter((letter) => at(letter) >= 0);
-  const isWithPrevious = (letter: string) => {
-    const before = shape.slice(0, shape.indexOf(letter));
-    return before.lastIndexOf('[') > before.lastIndexOf(']') && !before.endsWith('[');
-  };
+  const shaped = rowsOfShape(shape);
   return createMemoryModel({
     [TABLE_NAME.UserSettings]: [makeSettings()],
     [TABLE_NAME.Exercises]: Array.from('ABCDN').map((letter) =>
       makeExercise({ id: own(letter), name: `Упр ${letter}` }),
     ),
     [TABLE_NAME.Workouts]: [makeWorkout()],
-    [TABLE_NAME.WorkoutExercises]: letters.map((letter, position) =>
+    [TABLE_NAME.WorkoutExercises]: shaped.map(({ letter, position, isWithPrevious }) =>
       makeWorkoutExercise({
         id: card(letter),
         position,
-        isWithPrevious: isWithPrevious(letter),
+        isWithPrevious,
         exerciseId: own(letter),
         restSec: 90,
         ...rows[letter],
       }),
     ),
-    [TABLE_NAME.WorkoutSets]: letters.flatMap((letter) =>
+    [TABLE_NAME.WorkoutSets]: shaped.flatMap(({ letter }) =>
       [1, 2, 3].map((number) =>
         makeWorkoutSet({
           id: set(`${letter}${String(number)}`),
@@ -74,14 +70,7 @@ const shapeOf = (model: MemoryModel): string => {
   const standing = standingIn(model, TEST_ID.Workout);
   expect(standing.map(({ position }) => position)).toEqual([...standing.keys()]);
   expect(standing[0]?.isWithPrevious ?? false).toBe(false);
-  return blocksOf(standing)
-    .map((block) =>
-      block
-        .map(({ id }) => Array.from(LETTERS).find((letter) => card(letter) === id) ?? '?')
-        .join(''),
-    )
-    .map((letters) => (letters.length > 1 ? `[${letters}]` : letters))
-    .join('');
+  return shapeOfRows(standing, card);
 };
 
 const run = (model: MemoryModel, command: Command): Command | null => {

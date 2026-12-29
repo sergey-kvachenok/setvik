@@ -320,6 +320,7 @@ describe('RestoreExercise', () => {
       ...exercise,
       sets: sets.map((set, position) => ({ ...set, position })),
       cards: [],
+      places: [],
       supersets: [],
       timer: null,
       endedRest: null,
