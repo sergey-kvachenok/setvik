@@ -1,5 +1,5 @@
-import { type Program, type ProgramWorkout, TABLE_NAME } from '@tally/shared/model';
-import { makeProgram, makeProgramWorkout, makeSettings, testUuid } from '@tally/shared/testing';
+import { type Program, TABLE_NAME } from '@tally/shared/model';
+import { makeProgram, makeProgramWorkouts, makeSettings, testUuid } from '@tally/shared/testing';
 
 import type { AppHarness } from './app-harness';
 
@@ -15,28 +15,17 @@ export const FULL_BODY: Program = makeProgram({
   isActive: false,
 });
 
-const workoutsOf = (
-  programId: string,
-  firstId: number,
-  next: number,
-  names: readonly string[],
-): readonly ProgramWorkout[] =>
-  names.map((name, position) =>
-    makeProgramWorkout({
-      id: testUuid(firstId + position),
-      programId,
-      name,
-      position,
-      isNext: position === next,
-    }),
-  );
-export const SPLIT_WORKOUTS = workoutsOf(SPLIT.id, 410, 1, [
-  'Ноги А',
-  'Верх А',
-  'Ноги Б',
-  'Верх Б',
+const [SPLIT_IDS, FULL_BODY_IDS] = [[410, 411, 412, 413].map(testUuid), [420, 421].map(testUuid)];
+export const SPLIT_WORKOUTS = makeProgramWorkouts(
+  SPLIT.id,
+  SPLIT_IDS,
+  ['Ноги А', 'Верх А', 'Ноги Б', 'Верх Б'],
+  1,
+);
+export const FULL_BODY_WORKOUTS = makeProgramWorkouts(FULL_BODY.id, FULL_BODY_IDS, [
+  'Фулбади А',
+  'Фулбади Б',
 ]);
-export const FULL_BODY_WORKOUTS = workoutsOf(FULL_BODY.id, 420, 0, ['Фулбади А', 'Фулбади Б']);
 
 export const seedPrograms = (app: AppHarness): void => {
   app.seed({
