@@ -29,7 +29,14 @@ import {
   applyRestoreProgramExercise,
   applyUndoJoinProgramSuperset,
 } from './apply-program-exercises';
-import { applyAddProgramWorkout, applyOrderProgramWorkouts } from './apply-program-workouts';
+import {
+  applyAddProgramWorkout,
+  applyDeleteProgramWorkout,
+  applyMakeProgramWorkoutNext,
+  applyOrderProgramWorkouts,
+  applyRenameProgramWorkout,
+  applyRestoreProgramWorkout,
+} from './apply-program-workouts';
 import {
   applyActivateProgram,
   applyCreateProgram,
@@ -121,6 +128,10 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.RestoreProgram]: applyRestoreProgram,
   [COMMAND_KIND.AddProgramWorkout]: applyAddProgramWorkout,
   [COMMAND_KIND.OrderProgramWorkouts]: applyOrderProgramWorkouts,
+  [COMMAND_KIND.RenameProgramWorkout]: applyRenameProgramWorkout,
+  [COMMAND_KIND.MakeProgramWorkoutNext]: applyMakeProgramWorkoutNext,
+  [COMMAND_KIND.DeleteProgramWorkout]: applyDeleteProgramWorkout,
+  [COMMAND_KIND.RestoreProgramWorkout]: applyRestoreProgramWorkout,
   [COMMAND_KIND.AddProgramExercise]: applyAddProgramExercise,
   [COMMAND_KIND.RemoveProgramExercise]: applyRemoveProgramExercise,
   [COMMAND_KIND.ReplaceProgramExercise]: applyReplaceProgramExercise,

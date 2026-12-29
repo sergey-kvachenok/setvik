@@ -8,7 +8,7 @@ import { doneCount } from '../../workout/card-sets';
 import { blockWith } from '../../workout/superset';
 import { type Blocks, joinedBlocks, type PlacedRow } from '../apply/block-changes';
 import { knownGroups } from '../apply/known-groups';
-import { knownProgram } from '../apply/known-programs';
+import { knownProgram, knownProgramWorkout } from '../apply/known-programs';
 import { libraryExerciseOf } from '../apply/library-exercise-of';
 import { knownProgramExercise } from '../apply/program-exercises';
 import type { ReadModel } from '../apply/read-model';
@@ -77,6 +77,14 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
   [K.DeleteProgram]: ({ payload: { id } }, model) => {
     const found = knownProgram(model, id);
     return found.ok ? say(M.ToastDeleted, { name: found.program.name }) : found;
+  },
+  [K.MakeProgramWorkoutNext]: ({ payload: { id } }, model) => {
+    const found = knownProgramWorkout(model, id);
+    return found.ok ? say(M.ToastProgramWorkoutNext, { name: found.workout.name }) : found;
+  },
+  [K.DeleteProgramWorkout]: ({ payload: { id } }, model) => {
+    const found = knownProgramWorkout(model, id);
+    return found.ok ? say(M.ToastDeleted, { name: found.workout.name }) : found;
   },
   [K.FinishWorkout]: () => say(M.ToastWorkoutSaved),
   [K.CancelWorkout]: () => say(M.ToastWorkoutCancelled),

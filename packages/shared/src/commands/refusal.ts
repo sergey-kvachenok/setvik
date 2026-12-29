@@ -62,6 +62,10 @@ export const REFUSAL_REASON = {
   ProgramOnly: 'program_only',
   ProgramWorkoutNotFound: 'program_workout_not_found',
   ProgramWorkoutExists: 'program_workout_exists',
+  /** The workout to make next is next already. */
+  ProgramWorkoutNext: 'program_workout_next',
+  /** The only workout of a program is not deleted. */
+  ProgramWorkoutOnly: 'program_workout_only',
   ProgramExerciseNotFound: 'program_exercise_not_found',
   ProgramExerciseExists: 'program_exercise_exists',
   /** The exercise records no such number, or not in these bounds; the same of a weight step. */

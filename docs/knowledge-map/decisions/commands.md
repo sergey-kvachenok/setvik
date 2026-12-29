@@ -244,8 +244,13 @@ adds its rules here.
   program, whose menu has no such entry. The programs, and the workouts of each, stand at places 0..n-1. The
   row that loses a mark is written before the one that gets it (`programsListed`), or the table refuses.
   `RestoreProgram` brings back the rows of a deleted program: its place, its workouts, the next one, and the active
-  mark if it had it. `CreateProgram`, `RenameProgram`, `AddProgramWorkout` and `OrderProgramWorkouts` have no
-  inverse: the requirements give them no «Отменить».
+  mark if it had it. `CreateProgram`, `RenameProgram`, `AddProgramWorkout`, `RenameProgramWorkout` and
+  `OrderProgramWorkouts` have no inverse: the requirements give them no «Отменить».
+  - `MakeProgramWorkoutNext` moves «Следующая»; its inverse is the same command for the one that was next.
+    `DeleteProgramWorkout` takes the exercises along and refuses the only workout. When the next one goes, the one
+    behind it in the circle is next, after the last the first (`workoutAfter`, beside `activeWithout`).
+    `RestoreProgramWorkout` brings back the rows and the place, and the mark too, unless another workout was made next
+    since the delete: the later choice stays.
 - **An exercise of a program is written by its own commands** (requirements 6.2; owner, 29 Dec 2026).
   `AddProgramExercise`, `RemoveProgramExercise`, `ReplaceProgramExercise`, `OrderProgramExercises`,
   `JoinProgramSuperset` and `LeaveProgramSuperset` are saved at once, touch no workout and are refused by no timer.

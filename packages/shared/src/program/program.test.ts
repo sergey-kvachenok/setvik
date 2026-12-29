@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeProgram, TEST_ID, testUuid } from '../testing';
+import { makeProgram, makeProgramWorkout, TEST_ID, testUuid } from '../testing';
 import { newNumberedName } from './new-name';
-import { activeProgramOf, activeWithout } from './programs';
+import { activeProgramOf, activeWithout, nextWorkoutOf, workoutAfter } from './programs';
 
 const ACTIVE = makeProgram();
 const SECOND = makeProgram({ id: testUuid(100), name: 'Фулбади', position: 1, isActive: false });
@@ -19,6 +19,22 @@ describe('the active program', () => {
     expect(activeWithout(all, TEST_ID.Program)).toBe(SECOND);
     expect(activeWithout(all, SECOND.id)).toBe(ACTIVE);
     expect(activeWithout([ACTIVE], TEST_ID.Program)).toBeNull();
+  });
+});
+
+describe('the circle of a program', () => {
+  const [first, second] = [
+    makeProgramWorkout({ isNext: false }),
+    makeProgramWorkout({ id: testUuid(110), position: 1 }),
+  ];
+
+  it('has one that is next, and goes from the last to the first', () => {
+    expect(nextWorkoutOf([first, second])).toBe(second);
+    expect(nextWorkoutOf([])).toBeNull();
+    expect(workoutAfter([first, second], first.id)).toBe(second);
+    expect(workoutAfter([first, second], second.id)).toBe(first);
+    expect(workoutAfter([first], first.id)).toBe(first);
+    expect(workoutAfter([first], second.id)).toBeNull();
   });
 });
 

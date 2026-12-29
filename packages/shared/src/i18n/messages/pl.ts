@@ -383,4 +383,5 @@ export const pl: Messages = {
   [MESSAGE_KEY.ToastWorkoutSaved]: 'Trening zapisany',
   [MESSAGE_KEY.ToastWorkoutCancelled]: 'Trening anulowany',
   [MESSAGE_KEY.ToastProgramActive]: 'Aktywny: {name}',
+  [MESSAGE_KEY.ToastProgramWorkoutNext]: 'Następny: {name}',
 };

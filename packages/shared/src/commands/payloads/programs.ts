@@ -49,14 +49,3 @@ export const restoreProgramPayloadOf = (
   workouts: workouts.map((workout) => storedWorkoutSchema.parse(workout)),
   exercises: storedProgramExercisesOf(exercises),
 });
-
-/** AddProgramWorkout: a new empty workout, and of which program it is. */
-export const addProgramWorkoutPayloadSchema = z.strictObject(
-  programWorkoutSchema.pick({ id: true, programId: true, name: true }).shape,
-);
-
-/** OrderProgramWorkouts: which program, and every workout of it, in the new order. */
-export const orderProgramWorkoutsPayloadSchema = z.strictObject({
-  programId: programSchema.shape.id,
-  order: z.array(programWorkoutSchema.shape.id),
-});

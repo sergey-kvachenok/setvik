@@ -1,16 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
+import { formatMessage } from '../../i18n/format';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import {
   createMemoryModel,
   draggedBefore,
   makeCommand,
+  inverseOf,
+  makeExercise,
   makeProgram,
+  makeProgramExercise,
   makeProgramWorkout,
   type MemorySeed,
+  roundTrip,
   TEST_ID,
   testUuid,
 } from '../../testing';
+import type { Command } from '../command';
+import { describeCommand } from '../describe/describe-command';
 import { COMMAND_KIND } from '../vocabulary';
 
 const [LEGS, UPPER, LEGS_B] = [TEST_ID.ProgramWorkout, testUuid(110), testUuid(111)];
@@ -84,5 +91,132 @@ describe('OrderProgramWorkouts', () => {
 
   it('refuses a program there is not', () => {
     expect(seeded().execute(order([], NONE))).toEqual(refusal('program_not_found'));
+  });
+});
+
+const rename = (id: string, name: string) =>
+  makeCommand(COMMAND_KIND.RenameProgramWorkout, { id, name });
+const next = (id: string) => makeCommand(COMMAND_KIND.MakeProgramWorkoutNext, { id });
+const remove = (id: string) => makeCommand(COMMAND_KIND.DeleteProgramWorkout, { id });
+const run = (model: Model, command: Command): Command | null => {
+  const result = model.execute(command);
+  if (!result.ok) throw new Error(`refused: ${result.refusal}`);
+  return inverseOf(result);
+};
+const undo = (model: Model, inverse: Command | null) => {
+  if (inverse === null) throw new Error('no «Отменить»');
+  return model.execute(inverse);
+};
+const said = (model: Model, command: Command) => {
+  const description = describeCommand(command, model);
+  return description?.ok === true && formatMessage('ru', description.message);
+};
+
+describe('RenameProgramWorkout', () => {
+  it('changes the name alone and has no «Отменить»', () => {
+    const model = seeded();
+    expect(run(model, rename(UPPER, 'Верх Б'))).toBeNull();
+    expect(listed(model)).toEqual(['0 Ноги А', '1 Верх Б - next', '2 Ноги Б']);
+    expect(model.execute(rename(NONE, 'Верх Б'))).toEqual(refusal('program_workout_not_found'));
+  });
+});
+
+describe('MakeProgramWorkoutNext', () => {
+  it('moves the mark in its program only; «Отменить» moves it back', () => {
+    const model = seeded();
+    expect(said(model, next(LEGS_B))).toBe('Следующая: Ноги Б');
+    const { before, after } = roundTrip(model, next(LEGS_B));
+    expect(after).toEqual(before);
+    run(model, next(LEGS_B));
+    expect(listed(model)).toEqual(['0 Ноги А', '1 Верх А', '2 Ноги Б - next']);
+    expect(listed(model, OTHER.program)).toEqual(['0 Ноги А - next']);
+  });
+
+  it('refuses the one that is next, and one that is not there', () => {
+    expect(seeded().execute(next(UPPER))).toEqual(refusal('program_workout_next'));
+    expect(seeded().execute(next(NONE))).toEqual(refusal('program_workout_not_found'));
+  });
+});
+
+describe('DeleteProgramWorkout', () => {
+  /** The same workouts, with an exercise in the first and two of a superset in the second. */
+  const filled = () =>
+    createMemoryModel({
+      ...SEED,
+      [TABLE_NAME.Exercises]: [makeExercise()],
+      [TABLE_NAME.ProgramExercises]: [
+        makeProgramExercise(),
+        makeProgramExercise({ id: testUuid(201), programWorkoutId: UPPER }),
+        makeProgramExercise({
+          id: testUuid(202),
+          programWorkoutId: UPPER,
+          position: 1,
+          isWithPrevious: true,
+        }),
+      ],
+    });
+
+  it.each([
+    ['the first', LEGS, ['0 Верх А - next', '1 Ноги Б'], 2],
+    ['the next one, and the one behind it is next', UPPER, ['0 Ноги А', '1 Ноги Б - next'], 1],
+    ['the last', LEGS_B, ['0 Ноги А', '1 Верх А - next'], 3],
+  ])('takes %s with its exercises; «Отменить» restores the very rows', (_name, id, left, rows) => {
+    const model = filled();
+    const { before, after } = roundTrip(model, remove(id));
+    expect(after).toEqual(before);
+    run(model, remove(id));
+    expect(listed(model)).toEqual(left);
+    expect(model.rows(TABLE_NAME.ProgramExercises)).toHaveLength(rows);
+    expect(listed(model, OTHER.program)).toEqual(['0 Ноги А - next']);
+  });
+
+  it('of the last one, when it was next, makes the first one next', () => {
+    const model = filled();
+    run(model, next(LEGS_B));
+    const { before, after } = roundTrip(model, remove(LEGS_B));
+    expect(after).toEqual(before);
+    expect(said(model, remove(LEGS_B))).toBe('Удалено: Ноги Б');
+    run(model, remove(LEGS_B));
+    expect(listed(model)).toEqual(['0 Ноги А - next', '1 Верх А']);
+  });
+
+  it('refuses the only workout of a program, and one that is not there', () => {
+    expect(seeded().execute(remove(OTHER.workout))).toEqual(refusal('program_workout_only'));
+    expect(seeded().execute(remove(NONE))).toEqual(refusal('program_workout_not_found'));
+  });
+
+  it('is undone beside another one made next since, which stays next', () => {
+    const model = filled();
+    const back = run(model, remove(UPPER));
+    run(model, next(LEGS));
+    expect(undo(model, back).ok).toBe(true);
+    expect(listed(model)).toEqual(['0 Ноги А - next', '1 Верх А', '2 Ноги Б']);
+  });
+
+  it('is undone at the end of a list that is too short for its place by now', () => {
+    const model = filled();
+    const back = run(model, remove(LEGS_B));
+    run(model, remove(LEGS));
+    expect(undo(model, back).ok).toBe(true);
+    expect(listed(model)).toEqual(['0 Верх А - next', '1 Ноги Б']);
+  });
+
+  it('is undone without an own exercise that was deleted since', () => {
+    const model = filled();
+    const back = run(model, remove(UPPER));
+    run(model, makeCommand(COMMAND_KIND.DeleteExercise, { id: TEST_ID.Exercise }));
+    expect(undo(model, back).ok).toBe(true);
+    expect(listed(model)).toEqual(['0 Ноги А', '1 Верх А - next', '2 Ноги Б']);
+    expect(model.rows(TABLE_NAME.ProgramExercises)).toEqual([]);
+  });
+
+  it('is not undone once its program is gone, nor twice', () => {
+    const model = filled();
+    const back = run(model, remove(LEGS));
+    expect(undo(model, back).ok).toBe(true);
+    expect(undo(model, back)).toEqual(refusal('program_workout_exists'));
+    run(model, remove(LEGS));
+    run(model, makeCommand(COMMAND_KIND.DeleteProgram, { id: TEST_ID.Program }));
+    expect(undo(model, back)).toEqual(refusal('program_not_found'));
   });
 });

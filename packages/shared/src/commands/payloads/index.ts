@@ -29,11 +29,17 @@ import {
   undoJoinProgramSupersetPayloadSchema,
 } from './program-exercises';
 import {
-  activateProgramPayloadSchema,
   addProgramWorkoutPayloadSchema,
+  deleteProgramWorkoutPayloadSchema,
+  makeProgramWorkoutNextPayloadSchema,
+  orderProgramWorkoutsPayloadSchema,
+  renameProgramWorkoutPayloadSchema,
+  restoreProgramWorkoutPayloadSchema,
+} from './program-workouts';
+import {
+  activateProgramPayloadSchema,
   createProgramPayloadSchema,
   deleteProgramPayloadSchema,
-  orderProgramWorkoutsPayloadSchema,
   renameProgramPayloadSchema,
   restoreProgramPayloadSchema,
 } from './programs';
@@ -129,6 +135,10 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.RestoreProgram]: restoreProgramPayloadSchema,
   [COMMAND_KIND.AddProgramWorkout]: addProgramWorkoutPayloadSchema,
   [COMMAND_KIND.OrderProgramWorkouts]: orderProgramWorkoutsPayloadSchema,
+  [COMMAND_KIND.RenameProgramWorkout]: renameProgramWorkoutPayloadSchema,
+  [COMMAND_KIND.MakeProgramWorkoutNext]: makeProgramWorkoutNextPayloadSchema,
+  [COMMAND_KIND.DeleteProgramWorkout]: deleteProgramWorkoutPayloadSchema,
+  [COMMAND_KIND.RestoreProgramWorkout]: restoreProgramWorkoutPayloadSchema,
   [COMMAND_KIND.AddProgramExercise]: addProgramExercisePayloadSchema,
   [COMMAND_KIND.RemoveProgramExercise]: removeProgramExercisePayloadSchema,
   [COMMAND_KIND.ReplaceProgramExercise]: replaceProgramExercisePayloadSchema,

@@ -5,7 +5,7 @@ import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { knownProgram, programsInOrder, programsListed } from './known-programs';
-import { placeAtEnd, withRowsBack } from './place-changes';
+import { placeAtEnd, placeOfReturn, withRowsBack } from './place-changes';
 import { programExercisesBack, programExercisesDeleted } from './program-exercises';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 
@@ -81,8 +81,9 @@ export const applyRestoreProgram: Applier<typeof COMMAND_KIND.RestoreProgram> = 
   model,
   command,
 ) => {
-  const { workouts, exercises, ...program } = command.payload;
+  const { workouts, exercises, ...stored } = command.payload;
   const programs = programsInOrder(model);
+  const program = { ...stored, position: placeOfReturn(stored, programs) };
   if (programs.some(({ id }) => id === program.id)) return refuse(REFUSAL_REASON.ProgramExists);
   const active = program.isActive ? program : activeProgramOf(programs);
   return applied([
