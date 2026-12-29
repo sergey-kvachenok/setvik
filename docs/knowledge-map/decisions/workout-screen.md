@@ -22,8 +22,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   stack them under, so they are shown spread. All of it goes when the workout is finished or cancelled, and
   comes back with the «Отменить» of either (`useWorkoutEnd`,
   `apps/mobile/src/features/workout/hooks/use-workout-end.ts`).
-- **A workout that ends takes its screen along** (`WorkoutOver`,
-  `apps/mobile/src/features/workout/components/workout-over.tsx`): the screen leaves to «Сегодня» once no
+- **A workout that ends takes its screen along** (`LeaveScreen`,
+  `apps/mobile/src/components/ui/leave-screen.tsx`): the screen leaves to «Сегодня» once no
   workout runs, and no gesture leads there by itself. «Завершить тренировку» and «Отменить тренировку»
   take the number that is being typed first, as every control does. The sheet of the first counts the sets as
   they are, for one may end by its timer under it (requirements 5.5). The «Отменить» of either end opens the workout again.
