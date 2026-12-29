@@ -15,6 +15,7 @@ type Props = {
   readonly onClose: () => void;
   /** Shows the program; the active one stays active. A stable function. */
   readonly onOpen: (id: string) => void;
+  /** The sheet is gone by then, as for `onOpen`. */
   readonly onCreate: () => void;
 };
 
@@ -52,7 +53,9 @@ export const ProgramList = ({ onClose, onOpen, onCreate }: Props) => {
           testID={PROGRAM_TEST_ID.ListNew}
           place="card"
           label={t(MESSAGE_KEY.ProgramNew)}
-          onPress={onCreate}
+          onPress={() => {
+            closeThen(onCreate);
+          }}
         />
       </View>
     </Sheet>

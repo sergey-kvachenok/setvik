@@ -36,13 +36,10 @@ export const ProgramScreen = () => {
     });
   };
   const createOne = () => {
-    oneAtATime(() => {
-      closeSheet();
-      const id = create();
-      if (id === null) return;
-      open(id);
-      shown.rename(id);
-    });
+    const id = create();
+    if (id === null) return;
+    open(id);
+    shown.rename(id);
   };
   const menuOf = (id: string) => ({
     label: t(MESSAGE_KEY.MenuOpen),
@@ -67,7 +64,11 @@ export const ProgramScreen = () => {
           }}
         >
           {program === null ? (
-            <NoPrograms onCreate={createOne} />
+            <NoPrograms
+              onCreate={() => {
+                oneAtATime(createOne);
+              }}
+            />
           ) : (
             <>
               <ProgramHead

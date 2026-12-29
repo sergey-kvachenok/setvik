@@ -11,9 +11,10 @@ type Props = {
   /** Of the shown program. */
   readonly name: string;
   readonly onClose: () => void;
-  /** The sheet is gone by then; `onCreate` and `onDelete` put something else in its place. */
+  /** The sheet is gone by then, as for `onCreate`. */
   readonly onRename: () => void;
   readonly onCreate: () => void;
+  /** Puts another sheet in the place of this one. */
   readonly onDelete: () => void;
 };
 
@@ -41,7 +42,9 @@ export const ProgramMenu = ({ name, onClose, onRename, onCreate, onDelete }: Pro
           testID={PROGRAM_TEST_ID.New}
           label={t(MESSAGE_KEY.ProgramNew)}
           icon={ICON.Plus}
-          onPress={onCreate}
+          onPress={() => {
+            closeThen(onCreate);
+          }}
         />
         {isOnly ? null : (
           <OutlinedButton
