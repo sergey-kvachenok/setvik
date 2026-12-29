@@ -6,7 +6,8 @@ import { AppState, Platform } from 'react-native';
 // focus of a window of Modal; the one of the app's own window losing it does (AppState, Android only).
 
 const ANDROID = 'android';
-const hasEvents = (): boolean => Platform.OS === ANDROID;
+/** Whether the system tells of the focus of the app's own window. */
+export const tellsOfWindows = (): boolean => Platform.OS === ANDROID;
 
 let isAppInFront = true;
 const listeners = new Set<() => void>();
@@ -14,7 +15,7 @@ const note = (isInFront: boolean) => () => {
   isAppInFront = isInFront;
   for (const listener of listeners) listener();
 };
-if (hasEvents()) {
+if (tellsOfWindows()) {
   AppState.addEventListener('focus', note(true));
   AppState.addEventListener('blur', note(false));
 }
@@ -41,7 +42,7 @@ type WindowTurn = {
 
 /** When a window with a field may be shown, and `onShown` once its field may ask for the keyboard. */
 export const useWindowTurn = (hasField: boolean, onShown: (() => void) | undefined): WindowTurn => {
-  const isWaiting = hasField && hasEvents();
+  const isWaiting = hasField && tellsOfWindows();
   const isFront = useIsAppInFront();
   const [isTurn, setTurn] = useState(isFront);
   if (isFront && !isTurn) setTurn(true);

@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { TextInput } from 'react-native';
 
 import { useOnLeave } from '@/lib/navigation/use-on-leave';
@@ -7,8 +6,8 @@ import { useTheme } from '@/lib/theme/use-theme';
 import { GROWING_INPUT } from './growing-input';
 import { inOneParagraph } from './in-one-paragraph';
 import { typeStyle } from './type-style';
+import { useFocusAtOnce } from './use-focus-at-once';
 import { useTypedOnce } from './use-typed-once';
-import { useIsAppInFront } from './window-turn';
 
 type Props = {
   readonly initial: string;
@@ -28,17 +27,13 @@ export const TitleField = ({ initial, label, maxLength, onTyped, testID }: Props
   const { theme } = useTheme();
   const { text, setText, take, input, onFocus, onBlur } = useTypedOnce(initial, onTyped);
   useOnLeave(take);
-  // The sheet that opened it may be a window over the app still, and the keyboard would not come. Not `autoFocus`: a
-  // sheet of the web preview gives the focus back to what had it, later than that.
-  const isInFront = useIsAppInFront();
-  useEffect(() => {
-    if (isInFront) input.current?.focus();
-  }, [input, isInFront]);
+  const startsFocused = useFocusAtOnce(input);
   return (
     <TextInput
       ref={input}
       testID={testID}
       accessibilityLabel={label}
+      autoFocus={startsFocused}
       selectTextOnFocus
       multiline
       submitBehavior="blurAndSubmit"
