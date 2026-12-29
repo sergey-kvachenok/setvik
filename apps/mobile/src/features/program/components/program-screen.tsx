@@ -1,5 +1,6 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { TAB, tabScreenTestId } from '@tally/shared/model';
+import { useCallback } from 'react';
 
 import {
   FormScroll,
@@ -26,7 +27,7 @@ export const ProgramScreen = () => {
   const t = useMessages();
   const { content } = useTheme().theme.layout;
   const shown = useShownProgram();
-  const { program, sheet, openSheet, closeSheet } = shown;
+  const { program, sheet, open, openSheet, closeSheet } = shown;
   const { create } = useProgramGestures();
   // A second fast tap would make another program, or fall on what came under the finger.
   const oneAtATime = useOneAtATime();
@@ -40,10 +41,19 @@ export const ProgramScreen = () => {
       closeSheet();
       const id = create();
       if (id === null) return;
-      shown.open(id);
+      open(id);
       shown.rename(id);
     });
   };
+  const openFromList = useCallback(
+    (id: string) => {
+      oneAtATime(() => {
+        closeSheet();
+        open(id);
+      });
+    },
+    [oneAtATime, closeSheet, open],
+  );
   const menuOf = (id: string) => ({
     label: t(MESSAGE_KEY.MenuOpen),
     onPress: () => {
@@ -84,16 +94,7 @@ export const ProgramScreen = () => {
         </FormScroll>
       </Screen>
       {sheet?.kind === 'list' ? (
-        <ProgramList
-          onClose={closeSheet}
-          onOpen={(id) => {
-            oneAtATime(() => {
-              closeSheet();
-              shown.open(id);
-            });
-          }}
-          onCreate={createOne}
-        />
+        <ProgramList onClose={closeSheet} onOpen={openFromList} onCreate={createOne} />
       ) : null}
       {sheet?.kind === 'menu' ? (
         <ProgramMenu
