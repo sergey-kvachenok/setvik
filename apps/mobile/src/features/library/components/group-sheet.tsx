@@ -40,14 +40,11 @@ export const GroupSheet = ({ name: given, onClose, onSave }: Props) => {
       hasField
     >
       <View style={{ gap: form.gap, marginTop: form.top }}>
-        <UiText
-          size="sheetTitle"
-          weight="heading"
-          heading
-          style={{ marginBottom: form.titleGap - form.gap }}
-        >
-          {t(given === null ? MESSAGE_KEY.GroupNew : MESSAGE_KEY.GroupRename)}
-        </UiText>
+        <View style={{ marginBottom: form.titleGap - form.gap }}>
+          <UiText size="sheetTitle" weight="heading" heading>
+            {t(given === null ? MESSAGE_KEY.GroupNew : MESSAGE_KEY.GroupRename)}
+          </UiText>
+        </View>
         <TextField
           testID={LIBRARY_TEST_ID.GroupName}
           look="title"

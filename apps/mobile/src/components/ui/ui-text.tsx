@@ -4,7 +4,7 @@ import { type StyleProp, Text, type TextStyle } from 'react-native';
 import type { Palette, Theme } from '@/lib/theme/tokens';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { typeStyle } from './type-style';
+import { letterRoom, typeStyle } from './type-style';
 
 type TextSize = keyof Theme['type'];
 type TextWeight = keyof Theme['fonts'];
@@ -59,6 +59,7 @@ export const UiText = ({
           ...typeStyle(theme.type[size]),
         },
         AS_DRAWN.has(weight) ? null : TABULAR,
+        weight === 'heading' ? letterRoom(theme.type[size]) : null,
         style,
       ]}
     >
