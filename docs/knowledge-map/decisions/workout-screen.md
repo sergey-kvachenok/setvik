@@ -87,6 +87,14 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   to a superset, the lines of «⋯» and how an exercise enters are in `apps/mobile/src/features/exercise-list`, which reads
   no row of a workout. The running workout and the workout of a program give it their blocks, what they draw of one, and
   their commands. The workout and the program import nothing of each other.
+- **A workout of a program shows what one begun from it would start with** (requirements 3.2, 6.2): the sets the library
+  has now, never the best or the last time (`programSets`, `packages/shared/src/program/planned-sets.ts`). Its rows, the
+  rounds of its supersets and «Начать эту тренировку» ask that one function, so what a program is to change of an
+  exercise (step 9v) enters there. A row takes no tap until then.
+- **A workout of a program is a screen in the tab «Программа»**, and the forms it opens stand over the tabs. Only another
+  tab brings «Программа» back to the active program and closes the workout (`popToTopOnBlur`,
+  `apps/mobile/app/(tabs)/_layout.tsx`). Each sheet over it keeps the id of the exercise or the workout it was opened
+  for (`useListSheets`), and once the workout is gone the screen leaves by itself (`LeaveScreen`).
 - **The exercises are put in another order by ⠿** (requirements 5.2; `useOrderCards`,
   `apps/mobile/src/features/workout/hooks/use-order-cards.ts`; the command: `commands.md`, "A new order is one
   command per completed drag"; the drag itself: `platform.md`, "One drag, two ways to lay the elements out").
@@ -318,7 +326,7 @@ The question of requirements 5.8 and the pause in its stead are one Android noti
   (`applyRestoreWorkout`): the question comes 30 minutes after it.
 - **The lock screen shows it whole**, for «Продолжить» to be there. It says a time, and what a workout from a program is
   called, as requirements 5.8 write it. The name is no secret of that screen: the live card of requirements 5.7 is to
-  show it there with the exercise and its numbers (weighed again in step 9b).
+  show it there with the exercise and its numbers.
 - **What a workout is called one hook says** (`useWorkoutName`,
   `apps/mobile/src/features/workout/hooks/use-workout-name.ts`): the name the workout of a program had when it was
   started, which its row keeps (`data-model.md`), and without one «Тренировка». The notifications have a text of their

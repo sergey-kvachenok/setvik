@@ -6,7 +6,7 @@
 // the screen's own testID is on the page with text in it, and the page root says the store holds
 // the theme, mode, workout and programs the URL asked for; the library, the form of an exercise, the programs
 // and the workout also show what is chosen and what the state holds, and nothing of another state
-// (libraryStates, formStates, programStates, workoutStates). A
+// (libraryStates, formStates, programStates, programWorkoutStates, workoutStates). A
 // blank, wrong or default page fails the run. First it checks that the start route ("/") opens the first tab.
 //
 //   node scripts/screenshots.mjs [--skip-export] [--dist <dir>] [--out <dir>] [--locale ru-RU]

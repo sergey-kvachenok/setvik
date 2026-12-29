@@ -137,7 +137,7 @@
   exercise and the programs in the states a tap, a search, typing or a held element opens. It fails, right before the
   capture, on a tab without its screen's content, on another theme or mode than it asked for, and on
   a library, a form or a program in another state: per state the script names what is chosen, the elements that
-  must show text and the ones that must be absent (`libraryStates`, `formStates`, `programStates`; the search has its
+  must show text and the ones that must be absent (`libraryStates`, `formStates`, `programStates`, `programWorkoutStates`; the search has its
   words and its answer per language of the app, and `--locale` takes no other). It first checks that
   the start route opens the first tab. Playwright's Chromium is installed separately
   (`npx playwright install chromium`) or taken from `PLAYWRIGHT_BROWSERS_PATH`.
