@@ -353,6 +353,20 @@ describe('«Взять настройки из библиотеки»', () => {
     expect(stored()).toEqual(OWN);
   });
 
+  it('takes what is typed in a field first, and «Отменить» gives it back too', () => {
+    open();
+    typeIn(REST, '0:40');
+    tap(TakeLibrary);
+    expect(shown(REST)).toBe('2:00');
+    tap(UNDO);
+    expect(shown(REST)).toBe('0:40');
+    typeIn(REST, 'abc');
+    tap(TakeLibrary);
+    expect(shown(WEIGHT)).toBe('90');
+    expect(find(UNDO)).toBeNull();
+    expect(find(TakeLibrary)).not.toBeNull();
+  });
+
   it('its message goes with the form: there is nothing to give back then', () => {
     open();
     tap(TakeLibrary);

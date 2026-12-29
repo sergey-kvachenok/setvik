@@ -263,6 +263,25 @@ describe('a workout of a program', () => {
     expect(own).toMatchObject([{ reps: 12 }, { reps: 11 }]);
   });
 
+  it('that runs changes by no save in its program or in the library', () => {
+    const app = after(start, complete(0));
+    const before = past(app);
+    differ(PRESS, 99)(app);
+    app.run({
+      kind: COMMAND_KIND.SaveExercise,
+      payload: makeExerciseForm({
+        id: OWN,
+        type: 'time',
+        restSec: 200,
+        sets: [newSet(testUuid(170))],
+      }),
+    });
+    expect(app.state().programExercises[PRESS]).toMatchObject({ restSec: 99 });
+    expect(app.state().programExerciseSetIds[PRESS]).toBeUndefined();
+    expect(past(app)).toEqual(before);
+    expect(past(app.restart())).toEqual(before);
+  });
+
   it('that was finished runs again after «Отменить», and its program goes back too', () => {
     const app = after(start, complete(0));
     expectAsItWas(app, () => {
