@@ -2,11 +2,12 @@
 // imports: scripts/screenshots.mjs reads this file directly, so it builds its URLs and checks
 // its pages with the same keys the preview parses and writes.
 
-/** Query keys of a preview URL: the theme, the mode, the workout it opens with and whether its database opens. */
+/** Query keys of a preview URL: the theme, the mode, the workout and the programs it opens with, and whether its database opens. */
 export const PREVIEW_QUERY = {
   Theme: 'theme',
   Mode: 'mode',
   Workout: 'workout',
+  Programs: 'programs',
   Database: 'database',
 } as const;
 type PreviewQueryKey = (typeof PREVIEW_QUERY)[keyof typeof PREVIEW_QUERY];
@@ -96,6 +97,28 @@ export const PREVIEW_WORKOUT = {
 } as const;
 export type PreviewWorkout = (typeof PREVIEW_WORKOUT)[keyof typeof PREVIEW_WORKOUT];
 
+/**
+ * The programs of a preview: none; an active one of four workouts, of which the second is the next, and another
+ * of two; the same two of the longest names there may be, of words and of one word.
+ */
+export const PREVIEW_PROGRAMS = {
+  None: 'none',
+  Several: 'several',
+  LongestNames: 'longest-names',
+} as const;
+export type PreviewPrograms = (typeof PREVIEW_PROGRAMS)[keyof typeof PREVIEW_PROGRAMS];
+
+/** The two programs, and the first workouts of the active one. */
+export const PREVIEW_PROGRAM = {
+  Active: '00000000-0000-4000-8000-000000000121',
+  Other: '00000000-0000-4000-8000-000000000122',
+} as const;
+export const PREVIEW_PROGRAM_WORKOUT = {
+  First: '00000000-0000-4000-8000-000000000131',
+  Next: '00000000-0000-4000-8000-000000000132',
+  Third: '00000000-0000-4000-8000-000000000133',
+} as const;
+
 /** The database of a preview opens; the other values are the reasons it is refused (DATABASE_REFUSAL). */
 export const PREVIEW_DATABASE_OPENS = 'opens';
 
@@ -105,10 +128,12 @@ export const previewSelection = (
   mode: string,
   workout: PreviewWorkout = PREVIEW_WORKOUT.None,
   database: string = PREVIEW_DATABASE_OPENS,
+  programs: PreviewPrograms = PREVIEW_PROGRAMS.Several,
 ): PreviewSelection => ({
   [PREVIEW_QUERY.Theme]: theme,
   [PREVIEW_QUERY.Mode]: mode,
   [PREVIEW_QUERY.Workout]: workout,
+  [PREVIEW_QUERY.Programs]: programs,
   [PREVIEW_QUERY.Database]: database,
 });
 

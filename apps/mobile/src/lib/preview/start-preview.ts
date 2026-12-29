@@ -24,6 +24,7 @@ const showState = (root: HTMLElement, state: AppState, params: PreviewParams): v
     previewStateAttribute(PREVIEW_QUERY.Workout),
     state.runningWorkout === null ? PREVIEW_WORKOUT.None : params.workout,
   );
+  root.setAttribute(previewStateAttribute(PREVIEW_QUERY.Programs), params.programs);
   root.setAttribute(previewStateAttribute(PREVIEW_QUERY.Database), params.database);
 };
 

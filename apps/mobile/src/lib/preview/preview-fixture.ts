@@ -32,6 +32,7 @@ import {
   PREVIEW_NAME,
   PREVIEW_WORKOUT,
 } from './preview-query';
+import { previewProgramSeed } from './preview-programs';
 import { previewWorkoutSeed } from './preview-workout';
 
 const ROW = makeExercise({
@@ -113,6 +114,7 @@ const setsOf = (
 /** The rows a preview starts from: own exercises and groups, an edited exercise of the catalog, a group and an exercise in the archive, and the settings row that picks its theme and mode; the language is the browser's. */
 export const previewSeed = (params: PreviewParams, now: Date): MemorySeed => ({
   ...previewWorkoutSeed(params.workout, now),
+  ...previewProgramSeed(params.programs),
   [TABLE_NAME.UserSettings]: [
     makeSettings({ theme: params.theme, themeMode: params.mode, locale: detectLocale() }),
   ],

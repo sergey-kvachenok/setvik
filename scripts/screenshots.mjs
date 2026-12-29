@@ -1,12 +1,12 @@
 // pnpm screenshots — web previews of every tab in every theme × mode at 390×844, of the library after
-// the taps and the typing that open its other states, of the running workout in each of its states and of a
-// database that is refused; what has little room beside something else on a phone 360 wide too.
+// the taps and the typing that open its other states, of the programs and of the running workout in each of their
+// states and of a database that is refused; what has little room beside something else on a phone 360 wide too.
 // Builds the web target (expo export -p web), serves it with a one-page fallback and captures every preview of apps/mobile/src/lib/preview
 // with Playwright (decisions/platform.md). Each capture is checked right before it is written:
 // the screen's own testID is on the page with text in it, and the page root says the store holds
-// the theme, mode and workout the URL asked for; the library, the form of an exercise
+// the theme, mode, workout and programs the URL asked for; the library, the form of an exercise, the programs
 // and the workout also show what is chosen and what the state holds, and nothing of another state
-// (libraryStates, formStates, workoutStates). A
+// (libraryStates, formStates, programStates, workoutStates). A
 // blank, wrong or default page fails the run. First it checks that the start route ("/") opens the first tab.
 //
 //   node scripts/screenshots.mjs [--skip-export] [--dist <dir>] [--out <dir>] [--locale ru-RU]
@@ -30,6 +30,7 @@ import {
   FIRST_TAB,
   LIBRARY_TEST_ID,
   LIBRARY_TEST_ID_PREFIX,
+  PROGRAM_TEST_ID,
   TAB,
   TABS,
   tabScreenTestId,
@@ -54,6 +55,9 @@ import {
   PREVIEW_EXERCISE,
   PREVIEW_GROUP,
   PREVIEW_NAME,
+  PREVIEW_PROGRAM,
+  PREVIEW_PROGRAM_WORKOUT,
+  PREVIEW_PROGRAMS,
   PREVIEW_QUERY,
   PREVIEW_WORKOUT,
   previewSearch,
@@ -607,6 +611,152 @@ const { MenuSheet, MenuNote, MenuLocked, Replace, EditInLibrary, Remove, numbers
 const { SupersetHead, partner, card } = WORKOUT_TEST_ID;
 const openMenu = tap(WORKOUT_TEST_ID.Menu);
 const INACTIVE = '[aria-disabled="true"]';
+
+const PROGRAM_MENU = PART_TEST_ID.menu(tabScreenTestId(TAB.Program));
+const { Name: ProgramName, NameField, Inactive, MakeActive } = PROGRAM_TEST_ID;
+const { First, Next, Third } = PREVIEW_PROGRAM_WORKOUT;
+const programWorkout = PROGRAM_TEST_ID.workout;
+const openProgramMenu = tap(PROGRAM_MENU);
+const openPrograms = tap(ProgramName);
+const openOther = inOrder(openPrograms, apart, tap(PROGRAM_TEST_ID.program(PREVIEW_PROGRAM.Other)));
+const askToDelete = inOrder(openProgramMenu, apart, tap(PROGRAM_TEST_ID.Delete));
+
+/** The tab «Программа» in each of its states; `programs` are those the preview opens with. */
+const programStates = [
+  {
+    // The second workout is the next one, and none of them takes a tap.
+    state: null,
+    shows: [ProgramName, PROGRAM_TEST_ID.Circle, programWorkout(First), programWorkout(Third)],
+    exists: [PROGRAM_TEST_ID.handle(Next), PROGRAM_MENU],
+    hides: [Inactive, NameField, PROGRAM_TEST_ID.None],
+  },
+  {
+    state: 'none',
+    programs: PREVIEW_PROGRAMS.None,
+    shows: [PROGRAM_TEST_ID.None, PROGRAM_TEST_ID.CreateFirst],
+    hides: [PROGRAM_MENU, ProgramName],
+  },
+  {
+    // The first one is made, active, with its name in a field and one workout.
+    state: 'first-made',
+    programs: PREVIEW_PROGRAMS.None,
+    act: tap(PROGRAM_TEST_ID.CreateFirst),
+    shows: [PROGRAM_TEST_ID.Circle],
+    exists: [NameField, PROGRAM_TEST_ID.AddWorkout],
+    hides: [PROGRAM_TEST_ID.None, Inactive, TOAST_TEST_ID],
+  },
+  {
+    state: 'menu',
+    act: openProgramMenu,
+    shows: [PROGRAM_TEST_ID.Rename, PROGRAM_TEST_ID.New, PROGRAM_TEST_ID.Delete],
+    hides: [PROGRAM_TEST_ID.List],
+  },
+  {
+    // The only program is not deleted.
+    state: 'menu-only',
+    programs: PREVIEW_PROGRAMS.None,
+    act: inOrder(tap(PROGRAM_TEST_ID.CreateFirst), apart, openProgramMenu),
+    shows: [PROGRAM_TEST_ID.Rename, PROGRAM_TEST_ID.New],
+    hides: [PROGRAM_TEST_ID.Delete, NameField],
+  },
+  {
+    state: 'list',
+    act: openPrograms,
+    shows: [
+      PROGRAM_TEST_ID.program(PREVIEW_PROGRAM.Active),
+      PROGRAM_TEST_ID.program(PREVIEW_PROGRAM.Other),
+      PROGRAM_TEST_ID.ListNew,
+    ],
+    hides: [PROGRAM_TEST_ID.Menu],
+  },
+  {
+    state: 'inactive',
+    act: openOther,
+    shows: [Inactive, MakeActive, ProgramName],
+    hides: [PROGRAM_TEST_ID.List, programWorkout(First), TOAST_TEST_ID],
+  },
+  {
+    state: 'made-active',
+    act: inOrder(openOther, apart, tap(MakeActive)),
+    shows: [ProgramName, PART_TEST_ID.action(TOAST_TEST_ID)],
+    hides: [Inactive, programWorkout(First)],
+  },
+  {
+    state: 'rename',
+    act: inOrder(openProgramMenu, apart, tap(PROGRAM_TEST_ID.Rename)),
+    shows: [programWorkout(Next)],
+    exists: [NameField],
+    hides: [PROGRAM_TEST_ID.Menu],
+  },
+  {
+    // One workout, and two other programs.
+    state: 'new',
+    act: inOrder(openPrograms, apart, tap(PROGRAM_TEST_ID.ListNew)),
+    shows: [PROGRAM_TEST_ID.Circle],
+    text: /^1\D+2\D+$/,
+    exists: [NameField],
+    hides: [PROGRAM_TEST_ID.List, programWorkout(First), Inactive],
+  },
+  {
+    // What it opens with, then the one that becomes active.
+    state: 'delete-sheet',
+    act: askToDelete,
+    shows: [PROGRAM_TEST_ID.DeleteSheet],
+    text: /4/,
+    hides: [PROGRAM_TEST_ID.Menu, TOAST_TEST_ID],
+  },
+  {
+    state: 'delete-sheet-inactive',
+    act: inOrder(openOther, apart, askToDelete),
+    shows: [PROGRAM_TEST_ID.DeleteSheet],
+    text: /2/,
+    hides: [PROGRAM_TEST_ID.Menu, TOAST_TEST_ID],
+  },
+  {
+    state: 'deleted',
+    act: inOrder(askToDelete, apart, tap(PART_TEST_ID.action(PROGRAM_TEST_ID.DeleteSheet))),
+    shows: [ProgramName, PART_TEST_ID.action(TOAST_TEST_ID)],
+    hides: [programWorkout(First), Inactive, PROGRAM_TEST_ID.DeleteSheet],
+  },
+  {
+    state: 'workout-added',
+    act: tap(PROGRAM_TEST_ID.AddWorkout),
+    shows: [PROGRAM_TEST_ID.Circle],
+    text: /5/,
+    hides: [TOAST_TEST_ID],
+    scrollTo: PROGRAM_TEST_ID.AddWorkout,
+  },
+  {
+    // A workout is lifted, and the others made room for it.
+    state: 'workout-lifted',
+    act: holdOver(PROGRAM_TEST_ID.handle(First), PROGRAM_TEST_ID.handle(Third)),
+    shows: [programWorkout(First), programWorkout(Next)],
+    hides: [TOAST_TEST_ID],
+  },
+  ...[
+    { state: 'longest-names', shows: [ProgramName, programWorkout(Next)] },
+    { state: 'longest-names-inactive', act: openOther, shows: [Inactive, MakeActive] },
+    { state: 'longest-names-list', act: openPrograms, shows: [PROGRAM_TEST_ID.List] },
+    {
+      state: 'longest-names-rename',
+      act: inOrder(openProgramMenu, apart, tap(PROGRAM_TEST_ID.Rename)),
+      shows: [PROGRAM_TEST_ID.Circle],
+      exists: [NameField],
+    },
+    { state: 'longest-names-menu', act: openProgramMenu, shows: [PROGRAM_TEST_ID.Menu] },
+    { state: 'longest-names-delete', act: askToDelete, shows: [PROGRAM_TEST_ID.DeleteSheet] },
+    {
+      state: 'longest-names-deleted',
+      act: inOrder(askToDelete, apart, tap(PART_TEST_ID.action(PROGRAM_TEST_ID.DeleteSheet))),
+      shows: [TOAST_TEST_ID, PART_TEST_ID.action(TOAST_TEST_ID)],
+    },
+  ].map((state) => ({
+    ...state,
+    programs: PREVIEW_PROGRAMS.LongestNames,
+    isNarrowToo: true,
+    hides: [PROGRAM_TEST_ID.None],
+  })),
+];
 
 /** «Сегодня» while no workout runs. */
 const idleToday = { shows: [WORKOUT_TEST_ID.Start], hides: [WORKOUT_TEST_ID.Running] };
@@ -1392,9 +1542,9 @@ const workoutStates = (words) => [
   },
 ];
 
-/** What is captured: every tab as it opens, the library, the workout. */
+/** What is captured: every tab as it opens, the library, the programs, the workout. */
 const scenesIn = (language) => [
-  ...TABS.filter((tab) => tab !== TAB.Library).map((tab) => ({
+  ...TABS.filter((tab) => tab !== TAB.Library && tab !== TAB.Program).map((tab) => ({
     tab,
     state: null,
     ...(tab === TAB.Today ? { expected: idleToday } : {}),
@@ -1408,6 +1558,14 @@ const scenesIn = (language) => [
       expected: library,
     }),
   ),
+  ...programStates.flatMap(atEachWidth).map((expected) => ({
+    tab: TAB.Program,
+    state: expected.state,
+    width: expected.width,
+    programs: expected.programs,
+    act: expected.act,
+    expected,
+  })),
   {
     tab: TAB.Today,
     state: 'running',
@@ -1565,7 +1723,13 @@ const expectState = async (
 };
 
 const capture = async (page, base, shot) => {
-  const selection = previewSelection(shot.theme, shot.mode, shot.workout, shot.database);
+  const selection = previewSelection(
+    shot.theme,
+    shot.mode,
+    shot.workout,
+    shot.database,
+    shot.programs,
+  );
   const search = previewSearch(selection);
   await page.setViewportSize({ ...VIEWPORT, width: shot.width ?? VIEWPORT.width });
   await page.goto(`${base}${shot.path ?? APP_ROUTES.tab(shot.tab)}${search}`);
