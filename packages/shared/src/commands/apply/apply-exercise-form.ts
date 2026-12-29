@@ -6,6 +6,7 @@ import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { knownGroups, putRefusal } from './known-groups';
 import { openOwnExerciseOf } from './library-exercise-of';
+import { placesFollowing } from './places-following';
 import type { RowChange } from './row-change';
 import { applied, insertRow, refuse, upsertRow } from './row-change-builders';
 import { placed, setChanges } from './set-changes';
@@ -36,7 +37,8 @@ export const applyCreateExercise: Applier<typeof COMMAND_KIND.CreateExercise> = 
     : refuse(REFUSAL_REASON.ExerciseExists);
 
 /**
- * The form of an own exercise saved (requirements 4.7): the exercise and its sets become the form's.
+ * The form of an own exercise saved (requirements 4.7): the exercise and its sets become the form's, and the programs
+ * lose what the exercise does not have any more.
  * The requirements give it no «Отменить», so it has no inverse.
  */
 export const applySaveExercise: Applier<typeof COMMAND_KIND.SaveExercise> = (model, command) => {
@@ -45,6 +47,9 @@ export const applySaveExercise: Applier<typeof COMMAND_KIND.SaveExercise> = (mod
   if (!found.ok) return found;
   return (
     putRefusal(found.groups, command.payload) ??
-    applied(formChanges(command, model.getExerciseSets(id)))
+    applied([
+      ...formChanges(command, model.getExerciseSets(id)),
+      ...placesFollowing(model, id, { before: found.exercise, after: command.payload }).changes,
+    ])
   );
 };

@@ -12,6 +12,7 @@ import {
   besideLastAction,
   DEADLIFT,
   PLANK,
+  seededPick,
   SQUAT,
   TEST_DAY,
   TEST_ID,
@@ -23,7 +24,7 @@ import { describe, expect, it } from 'vitest';
 
 import { countingDb } from '../db/testing/counting-db';
 import { type Harness, openSettingsDb } from './testing/harness';
-import { expectProjected, seededPick } from './testing/projected';
+import { expectProjected } from './testing/projected';
 import { EXERCISES, runningApp, SLUGS } from './testing/running-app';
 
 describe('the workout in the store', () => {

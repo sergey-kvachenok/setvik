@@ -12,3 +12,4 @@ export * from './domain-state';
 export * from './memory-store';
 export * from './memory-model';
 export * from './round-trip';
+export * from './seeded-pick';

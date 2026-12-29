@@ -6,7 +6,7 @@ import { projectModel } from '../project-model';
 import type { Harness } from './harness';
 
 // The approved comparison of the point updates with the full projection (decisions/deliberate-twins.md,
-// "Store projection"), and the picks of its random gestures.
+// "Store projection").
 
 /** Every slice of the projection. */
 export const projectionOf = (state: AppState): object =>
@@ -17,10 +17,4 @@ export const projectionOf = (state: AppState): object =>
 export const expectProjected = ({ db, store }: Pick<Harness, 'db' | 'store'>): void => {
   const model = createSqliteReadModel(db);
   expect(projectionOf(store.getState())).toEqual(projectModel(model, INITIAL_APP_STATE));
-};
-
-/** Gives the next number below `n` of a Lehmer generator started with `seed`. */
-export const seededPick = (seed: number): ((n: number) => number) => {
-  let state = seed;
-  return (n) => (state = (state * 48_271) % 2_147_483_647) % n;
 };

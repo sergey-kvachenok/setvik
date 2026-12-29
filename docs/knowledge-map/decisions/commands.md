@@ -277,6 +277,14 @@ adds its rules here.
   sets so. It has no «Отменить», as a save of the library has none. An exercise of the archive is saved like any other
   (owner, 29 Dec 2026). A difference the exercise does not have is refused. Every inverse that brings back an exercise of
   a program carries it with its sets as one thing (`storedProgramExerciseOf`).
+- **A change of the library writes to the programs what they lose by it, in its own transaction**
+  (`placesFollowing`, `packages/shared/src/commands/apply/places-following.ts`; what that is: `data-model.md`, "Programs
+  store differences only"). `SaveExercise`, `SaveCatalogExercise` and `ResetCatalogExercise` ask it with the exercise as
+  it was and as it is now, and only a place that loses something is written; the places are read and written in as many
+  statements whatever their number. A save has no «Отменить», so what the programs lost by one is not given back. The
+  inverse of a reset carries those places as they were: one that is still as the reset left it gets them back, where it
+  stands by then; one the user set since keeps what they chose, but for what the exercise does not have again. The
+  running workout is written by none of them: a card keeps the settings it entered with (requirements 3.2).
 - **A new thing in a numbered list is named by one function** (`newNumberedName`,
   `packages/shared/src/program/new-name.ts`): «Программа 3», «Тренировка 5». The number is the next one by the
   count, and a name that is taken is passed over (requirements 6.1). The name is stored as it was given: the
