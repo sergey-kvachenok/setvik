@@ -1,0 +1,218 @@
+import { COMMAND_KIND } from '@tally/shared/commands';
+import { EMPTY_SET_VALUES, newSet, weightIn } from '@tally/shared/exercise';
+import { namedExerciseOf, TABLE_NAME, WORKOUT_STATE } from '@tally/shared/model';
+import { DEADLIFT, makeExerciseForm, SQUAT, TEST_ID, testUuid } from '@tally/shared/testing';
+import { describe, expect, it } from 'vitest';
+
+import { expectAsItWas, expectKept, expectUndone } from './testing/expect-kept';
+import { type StartedApp, startApp } from './testing/start-app';
+
+// A workout of a program after the app was killed and started again between any two gestures, after «Отменить», and
+// what is left of it in the history once its program is gone (requirements 4.7, 5.1, 6.1, 6.2).
+
+const OWN = TEST_ID.Exercise;
+const [LEGS, UPPER] = [TEST_ID.ProgramWorkout, testUuid(110)];
+const [SQUATS, PRESS, PULL] = [testUuid(120), testUuid(121), testUuid(122)];
+const ROWS = [SQUATS, PRESS, PULL] as const;
+const setAt = (at: number) => testUuid(140 + at);
+
+type Gesture = (app: StartedApp) => ReturnType<StartedApp['run']>;
+
+const add =
+  (id: string, key: string): Gesture =>
+  ({ run }) =>
+    run({
+      kind: COMMAND_KIND.AddProgramExercise,
+      payload: { id, programWorkoutId: LEGS, ...namedExerciseOf(key, key === OWN) },
+    });
+const join: Gesture = ({ run }) =>
+  run({ kind: COMMAND_KIND.JoinProgramSuperset, payload: { id: PULL, withId: PRESS } });
+
+/** «Мой сплит» with «Ноги А», which has three exercises, and «Верх А»; before it an own exercise and another program. */
+const BUILDING: readonly Gesture[] = [
+  ({ run }) =>
+    run({
+      kind: COMMAND_KIND.CreateExercise,
+      payload: makeExerciseForm({ id: OWN, sets: [newSet(testUuid(170))] }),
+    }),
+  ({ run }) =>
+    run({
+      kind: COMMAND_KIND.CreateProgram,
+      payload: {
+        id: testUuid(100),
+        name: 'Фулбади',
+        workout: { id: testUuid(112), name: 'Фулбади А' },
+      },
+    }),
+  ({ run }) =>
+    run({
+      kind: COMMAND_KIND.CreateProgram,
+      payload: { id: TEST_ID.Program, name: 'Мой сплит', workout: { id: LEGS, name: 'Ноги А' } },
+    }),
+  ({ run }) =>
+    run({
+      kind: COMMAND_KIND.AddProgramWorkout,
+      payload: { id: UPPER, programId: TEST_ID.Program, name: 'Верх А' },
+    }),
+  add(SQUATS, SQUAT.slug),
+  add(PRESS, OWN),
+  add(PULL, DEADLIFT.slug),
+  join,
+];
+
+const start: Gesture = ({ run }) =>
+  run({
+    kind: COMMAND_KIND.StartProgramWorkout,
+    payload: ({ now, today }) => ({
+      id: TEST_ID.Workout,
+      startedAt: now,
+      localDay: today(),
+      programWorkoutId: LEGS,
+      cards: ROWS.map((programExerciseId, at) => ({
+        id: testUuid(130 + at),
+        programExerciseId,
+        sets: [{ id: setAt(at), ...EMPTY_SET_VALUES, ...weightIn(60, 'kg'), reps: 5 }],
+      })),
+    }),
+  });
+const complete =
+  (at: number): Gesture =>
+  ({ run }) =>
+    run({
+      kind: COMMAND_KIND.CompleteWorkoutSet,
+      payload: ({ now }) => ({ id: setAt(at), doneAt: now }),
+    });
+/** «Начать подход», which ends the rest after the first set. */
+const endRest: Gesture = ({ run }) =>
+  run({
+    kind: COMMAND_KIND.EndRest,
+    payload: ({ now }) => ({ setId: setAt(0), endedAt: now }),
+  });
+const finish: Gesture = ({ run }) =>
+  run({
+    kind: COMMAND_KIND.FinishWorkout,
+    payload: ({ now }) => ({ id: TEST_ID.Workout, finishedAt: now, isLeft: false }),
+  });
+const removeProgram: Gesture = ({ run }) =>
+  run({ kind: COMMAND_KIND.DeleteProgram, payload: { id: TEST_ID.Program } });
+const removeWorkout: Gesture = ({ run }) =>
+  run({ kind: COMMAND_KIND.DeleteProgramWorkout, payload: { id: LEGS } });
+
+const after = (...gestures: readonly Gesture[]): StartedApp => {
+  const app = startApp();
+  for (const gesture of [...BUILDING, ...gestures]) gesture(app);
+  return app;
+};
+const past = (app: StartedApp) => {
+  const rows = app.rows();
+  return [TABLE_NAME.Workouts, TABLE_NAME.WorkoutExercises, TABLE_NAME.WorkoutSets].map(
+    (table) => rows[table],
+  );
+};
+const NAMES = { programWorkoutId: LEGS, programWorkoutName: 'Ноги А', programName: 'Мой сплит' };
+
+describe('a workout of a program', () => {
+  it('is the same after a kill between any two gestures, from its first exercise to the history', () => {
+    let app = startApp();
+    for (const gesture of [
+      ...BUILDING,
+      start,
+      complete(0),
+      endRest,
+      complete(1),
+      removeWorkout,
+      finish,
+      removeProgram,
+    ]) {
+      gesture(app);
+      app = expectKept(app, {});
+    }
+    expect(past(app)[0]).toMatchObject([{ state: WORKOUT_STATE.Finished, ...NAMES }]);
+  });
+
+  it('is begun, and runs after a restart with its names, its exercises and its superset', () => {
+    expectKept(after(start), {
+      runningWorkout: { id: TEST_ID.Workout, ...NAMES },
+      workoutExerciseIds: { [TEST_ID.Workout]: ROWS.map((_, at) => testUuid(130 + at)) },
+      workoutExercises: {
+        [testUuid(131)]: { exerciseId: OWN, isWithPrevious: false },
+        [testUuid(132)]: { exerciseSlug: DEADLIFT.slug, isWithPrevious: true },
+      },
+      programWorkouts: { [LEGS]: { isNext: true }, [UPPER]: { isNext: false } },
+    });
+  });
+
+  it.each<[string, readonly Gesture[], Gesture]>([
+    [
+      'an exercise taken out of a superset by its delete',
+      [],
+      ({ run }) => run({ kind: COMMAND_KIND.RemoveProgramExercise, payload: { id: PRESS } }),
+    ],
+    [
+      'an exercise replaced',
+      [],
+      ({ run }) =>
+        run({
+          kind: COMMAND_KIND.ReplaceProgramExercise,
+          payload: {
+            id: testUuid(125),
+            replacedId: PRESS,
+            exerciseSlug: SQUAT.slug,
+            exerciseId: null,
+          },
+        }),
+    ],
+    [
+      'a superset made',
+      [],
+      ({ run }) =>
+        run({ kind: COMMAND_KIND.JoinProgramSuperset, payload: { id: SQUATS, withId: PULL } }),
+    ],
+    [
+      'another workout made next',
+      [],
+      ({ run }) => run({ kind: COMMAND_KIND.MakeProgramWorkoutNext, payload: { id: UPPER } }),
+    ],
+    ['a delete of the workout that is next', [], removeWorkout],
+    ['a delete of the program', [], removeProgram],
+    [
+      'a delete of an own exercise',
+      [],
+      ({ run }) => run({ kind: COMMAND_KIND.DeleteExercise, payload: { id: OWN } }),
+    ],
+    [
+      'a delete of an own exercise while the workout runs',
+      [start],
+      ({ run }) => run({ kind: COMMAND_KIND.DeleteExercise, payload: { id: OWN } }),
+    ],
+  ])('is as it was after «Отменить» of %s', (_name, before, act) => {
+    const app = after(...before);
+    expectUndone(app, () => act(app));
+  });
+
+  it('that was finished runs again after «Отменить», and its program goes back too', () => {
+    const app = after(start, complete(0));
+    expectAsItWas(app, () => {
+      const result = finish(app);
+      expect(app.state().programWorkouts).toMatchObject({
+        [LEGS]: { isNext: false },
+        [UPPER]: { isNext: true },
+      });
+      return result;
+    });
+  });
+
+  it('is left in the history as it was, with its sets and both names, when its program is deleted', () => {
+    const app = after(start, complete(0), endRest, complete(1), finish);
+    const before = past(app);
+    expect(before.map((rows) => rows.length)).toEqual([1, 2, 2]);
+    expect(before[0]).toMatchObject([{ state: WORKOUT_STATE.Finished, ...NAMES }]);
+    removeProgram(app);
+    const rows = app.rows();
+    expect(rows[TABLE_NAME.Programs]).toMatchObject([{ name: 'Фулбади' }]);
+    expect(rows[TABLE_NAME.ProgramWorkouts]).toMatchObject([{ name: 'Фулбади А' }]);
+    expect(rows[TABLE_NAME.ProgramExercises]).toEqual([]);
+    expect(past(app)).toEqual(before);
+    expect(past(app.restart())).toEqual(before);
+  });
+});

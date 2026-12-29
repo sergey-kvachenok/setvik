@@ -1,16 +1,12 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
-import { EMPTY_SET_VALUES, weightIn } from '@tally/shared/exercise';
-import { TABLE_NAME, WORKOUT_STATE } from '@tally/shared/model';
 import {
   draggedBefore,
   makeProgram,
   makeProgramWorkout,
-  TEST_DAY,
   TEST_ID,
-  testIsoAt,
   testUuid,
 } from '@tally/shared/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, it } from 'vitest';
 
 import { expectKept, expectUndone } from './testing/expect-kept';
 import { type StartedApp, startApp } from './testing/start-app';
@@ -73,44 +69,5 @@ describe('the programs', () => {
   ])('are as they were after «Отменить» of %s', (_name, act) => {
     const app = arranged();
     expectUndone(app, () => act(app));
-  });
-
-  it('leave a workout that was done as it is when one is deleted, after a restart too', () => {
-    const app = arranged();
-    const [squat] = app.catalog();
-    if (squat === undefined) throw new Error('no exercise');
-    app.run({
-      kind: COMMAND_KIND.StartWorkout,
-      payload: { id: TEST_ID.Workout, startedAt: testIsoAt(0), localDay: TEST_DAY },
-    });
-    app.run({
-      kind: COMMAND_KIND.AddWorkoutExercise,
-      payload: {
-        id: TEST_ID.WorkoutExercise,
-        workoutId: TEST_ID.Workout,
-        exerciseSlug: squat.slug,
-        exerciseId: null,
-        numbersFrom: null,
-        sets: [{ id: TEST_ID.WorkoutSet, ...EMPTY_SET_VALUES, ...weightIn(60, 'kg'), reps: 5 }],
-      },
-    });
-    app.run({
-      kind: COMMAND_KIND.CompleteWorkoutSet,
-      payload: { id: TEST_ID.WorkoutSet, doneAt: testIsoAt(60) },
-    });
-    app.run({
-      kind: COMMAND_KIND.FinishWorkout,
-      payload: { id: TEST_ID.Workout, finishedAt: testIsoAt(120), isLeft: false },
-    });
-    const past = (from: StartedApp) => {
-      const { workouts, workout_exercises: cards, workout_sets: sets } = from.rows();
-      return { workouts, cards, sets };
-    };
-    const before = past(app);
-    expect(before.workouts).toMatchObject([{ state: WORKOUT_STATE.Finished }]);
-    remove(app, SPLIT);
-    expect(app.rows()[TABLE_NAME.Programs]).toHaveLength(1);
-    expect(past(app)).toEqual(before);
-    expect(past(app.restart())).toEqual(before);
   });
 });
