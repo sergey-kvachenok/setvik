@@ -1,6 +1,7 @@
 import { hasWeight } from '../../exercise/exercise-type';
 import { isWithinBounds } from '../../exercise/recorded-form';
 import { mayStepBy } from '../../exercise/step-change';
+import { STARTED_FROM_NONE } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { WORKOUT_STATE, type WorkoutSet } from '../../model/workout';
 import { runningSetIdOf } from '../../workout/current-timer';
@@ -27,6 +28,7 @@ export const applyStartWorkout: Applier<typeof COMMAND_KIND.StartWorkout> = (mod
     finishedAt: null,
     pausedSec: 0,
     lastActionAt: command.payload.startedAt,
+    ...STARTED_FROM_NONE,
   };
   return applied([insertRow(TABLE_NAME.Workouts, workout)]);
 };

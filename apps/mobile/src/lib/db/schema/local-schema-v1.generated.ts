@@ -184,6 +184,19 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   is_next INTEGER NOT NULL CHECK (is_next IN (0, 1)),
   FOREIGN KEY (program_id) REFERENCES programs (id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
 );`,
+  `CREATE TABLE IF NOT EXISTS program_exercises (
+  id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(CAST(id AS BLOB)) = length(id) AND (id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR id GLOB '00000000-0000-0000-0000-000000000000' OR id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
+  program_workout_id TEXT NOT NULL CHECK (typeof(program_workout_id) = 'text' AND length(CAST(program_workout_id AS BLOB)) = length(program_workout_id) AND (program_workout_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR program_workout_id GLOB '00000000-0000-0000-0000-000000000000' OR program_workout_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
+  position INTEGER NOT NULL CHECK (typeof(position) = 'integer' AND position BETWEEN -2147483648 AND 2147483647 AND position BETWEEN 0 AND 2147483647),
+  is_with_previous INTEGER NOT NULL CHECK (is_with_previous IN (0, 1)),
+  exercise_slug TEXT CHECK (exercise_slug IS NULL OR (typeof(exercise_slug) = 'text')),
+  exercise_id TEXT CHECK (exercise_id IS NULL OR (typeof(exercise_id) = 'text' AND length(CAST(exercise_id AS BLOB)) = length(exercise_id) AND (exercise_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR exercise_id GLOB '00000000-0000-0000-0000-000000000000' OR exercise_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff'))),
+  CHECK ((exercise_slug IS NOT NULL) + (exercise_id IS NOT NULL) = 1),
+  CHECK (NOT (is_with_previous IS 1) OR (position IS NOT NULL AND position > 0)),
+  FOREIGN KEY (program_workout_id) REFERENCES program_workouts (id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,
+  FOREIGN KEY (exercise_slug) REFERENCES catalog_exercises (slug) DEFERRABLE INITIALLY DEFERRED,
+  FOREIGN KEY (exercise_id) REFERENCES exercises (id) DEFERRABLE INITIALLY DEFERRED
+);`,
   `CREATE TABLE IF NOT EXISTS workouts (
   id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(CAST(id AS BLOB)) = length(id) AND (id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR id GLOB '00000000-0000-0000-0000-000000000000' OR id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
   state TEXT NOT NULL CHECK (typeof(state) = 'text' AND state IN ('running', 'finished')),
@@ -192,10 +205,16 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   local_day TEXT NOT NULL CHECK (typeof(local_day) = 'text' AND local_day GLOB '[0-9][0-9][0-9][0-9]-*' AND local_day >= '0001-01-01' AND local_day IS strftime('%Y-%m-%d', local_day, '+0 days')),
   paused_sec INTEGER NOT NULL CHECK (typeof(paused_sec) = 'integer' AND paused_sec BETWEEN -2147483648 AND 2147483647 AND paused_sec BETWEEN 0 AND 2147483647),
   last_action_at TEXT CHECK (last_action_at IS NULL OR (typeof(last_action_at) = 'text' AND last_action_at GLOB '[0-9][0-9][0-9][0-9]-*' AND last_action_at >= '0001-01-01T00:00:00.000Z' AND last_action_at IS strftime('%Y-%m-%dT%H:%M:%fZ', last_action_at, '+0 seconds'))),
+  program_workout_id TEXT CHECK (program_workout_id IS NULL OR (typeof(program_workout_id) = 'text' AND length(CAST(program_workout_id AS BLOB)) = length(program_workout_id) AND (program_workout_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR program_workout_id GLOB '00000000-0000-0000-0000-000000000000' OR program_workout_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff'))),
+  program_workout_name TEXT CHECK (program_workout_name IS NULL OR (typeof(program_workout_name) = 'text' AND instr(program_workout_name, char(0)) = 0 AND trim(program_workout_name, char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)) <> '' AND length(program_workout_name) <= 40)),
+  program_name TEXT CHECK (program_name IS NULL OR (typeof(program_name) = 'text' AND instr(program_name, char(0)) = 0 AND trim(program_name, char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)) <> '' AND length(program_name) <= 40)),
   CHECK (NOT (state IS 'running') OR NOT (finished_at IS NOT NULL)),
   CHECK (NOT (state IS 'running') OR (last_action_at IS NOT NULL)),
   CHECK (NOT (state IS 'finished') OR NOT (last_action_at IS NOT NULL)),
-  CHECK (NOT (finished_at IS NOT NULL) OR (started_at IS NOT NULL AND finished_at >= started_at))
+  CHECK (NOT (finished_at IS NOT NULL) OR (started_at IS NOT NULL AND finished_at >= started_at)),
+  CHECK (NOT (program_workout_id IS NOT NULL) OR (program_workout_name IS NOT NULL)),
+  CHECK (NOT (program_workout_name IS NOT NULL) OR (program_name IS NOT NULL)),
+  CHECK (NOT (program_name IS NOT NULL) OR (program_workout_id IS NOT NULL))
 );`,
   `CREATE TABLE IF NOT EXISTS workout_exercises (
   id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(CAST(id AS BLOB)) = length(id) AND (id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR id GLOB '00000000-0000-0000-0000-000000000000' OR id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
@@ -263,6 +282,9 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   `CREATE UNIQUE INDEX IF NOT EXISTS programs_active_idx ON programs ((1)) WHERE is_active = 1;`,
   `CREATE UNIQUE INDEX IF NOT EXISTS program_workouts_next_idx ON program_workouts (program_id) WHERE is_next = 1;`,
   `CREATE INDEX IF NOT EXISTS program_workouts_program_id_idx ON program_workouts (program_id);`,
+  `CREATE INDEX IF NOT EXISTS program_exercises_program_workout_id_idx ON program_exercises (program_workout_id);`,
+  `CREATE INDEX IF NOT EXISTS program_exercises_exercise_slug_idx ON program_exercises (exercise_slug);`,
+  `CREATE INDEX IF NOT EXISTS program_exercises_exercise_id_idx ON program_exercises (exercise_id);`,
   `CREATE UNIQUE INDEX IF NOT EXISTS workouts_active_idx ON workouts ((1)) WHERE state = 'running';`,
   `CREATE INDEX IF NOT EXISTS workout_exercises_workout_id_idx ON workout_exercises (workout_id);`,
   `CREATE INDEX IF NOT EXISTS workout_exercises_exercise_slug_idx ON workout_exercises (exercise_slug);`,

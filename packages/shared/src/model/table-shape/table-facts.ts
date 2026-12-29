@@ -141,6 +141,17 @@ export const TABLE_FACTS = {
     references: [{ field: 'programId', to: 'programs', onDelete: Cascade }],
     foundBy: ['programId'],
   },
+  program_exercises: {
+    key: 'id',
+    ops: [Insert, Upsert, Delete],
+    references: [
+      { field: 'programWorkoutId', to: 'program_workouts', onDelete: Cascade },
+      CATALOG_EXERCISE,
+      OWN_EXERCISE,
+    ],
+    foundBy: ['programWorkoutId', ...NAMED_EXERCISE_FIELDS],
+  },
+  // The workout of a program one was started from is no reference: it outlives it (requirements 6.1).
   workouts: {
     key: 'id',
     ops: [Insert, Upsert, Update, Delete],

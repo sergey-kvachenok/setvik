@@ -112,6 +112,9 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
       localDay: '2026-01-05',
       pausedSec: 0,
       lastActionAt: testIsoAt(5),
+      programWorkoutId: null,
+      programWorkoutName: null,
+      programName: null,
     },
   ]);
   expect(rows.workout_exercises).toEqual([

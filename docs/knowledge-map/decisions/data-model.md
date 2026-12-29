@@ -126,9 +126,10 @@ database is opened, checked and migrated: `local-data.md`.
     `commands.md`, "The last action is written in one place".
   - One workout runs at a time: a partial unique index refuses a second. The time of a running one is not
     stored, it is read from its start.
-  - **What it was started from** (owner, 26 Dec 2026; step 10): the permanent id of the program workout,
-    and the names of the workout and of its program as they were that day, which outlive both. Until then
-    a workout has no title and the screen says «Тренировка».
+  - **What it was started from** (owner, 26 and 29 Dec 2026): the permanent id of the program workout
+    (`programWorkoutId`), and the names of the workout and of its program as they were that day, which outlive
+    both; all three are there or none (`STARTED_FROM_RULES`, `packages/shared/src/model/program.ts`). The name of
+    the workout is its title. One that was started without a program has none, and the screen says «Тренировка».
   - A card names its exercise (above; the same one may stand in a workout twice) and keeps what the
     exercise was when it entered: its type, what cardio records, the units, the steps of a weight, and
     what the timer of a set does. All
@@ -166,18 +167,19 @@ database is opened, checked and migrated: `local-data.md`.
 - **A program is a row and its workouts are rows** (`programs`, `program_workouts`;
   `packages/shared/src/model/program.ts`; owner, 29 Dec 2026). Each has its name, as the user typed it or as
   the app gave it in the language of that moment, and its place in its list. A deleted program takes its
-  workouts with it (requirements 6.1), and what a later step adds to a program workout goes the same way.
+  workouts with it (requirements 6.1), and a deleted workout its exercises.
   - **Which is active and which is next are marks** on the rows themselves (`isActive`, `isNext`), never a
     column of a parent that names its child: two tables that name each other would need an order of writes and
     of deletes. The tables refuse a second active program and a second next workout of one program
     (`oneWhile` in `TABLE_FACTS`). That there is one whenever there is a program is the commands' rule
     (`commands.md`, "One program is active and each has a next workout"): no check of a row sees other rows.
-  - **History does not hang on a program.** A finished workout keeps the id of its program workout and both
-    names (step 10), and that id is no reference: a delete of the program is neither refused by the history
-    nor changes it.
-- **Programs store differences only.** A program workout names the exercise as "A catalog
-  exercise is referred to directly" says and stores only what differs from the library
-  (requirements 3.2, 6.3). Each program keeps its own place in its round and the round's done
+  - **History does not hang on a program.** The id a workout keeps of its program workout ("A workout is a row",
+    «What it was started from») is no reference: a delete of the program is neither refused by a workout, running
+    or finished, nor changes it.
+- **Programs store differences only.** An exercise of a program workout is a row (`program_exercises`) that names
+  the exercise as "A catalog exercise is referred to directly" says, its place and the mark of a superset, the same
+  one as on a card (`packages/shared/src/model/superset-mark.ts`), and stores only what differs from the library
+  (requirements 3.2, 6.3). Nothing can differ until step 9v, so until then there are no columns for it. Each program keeps its own place in its round and the round's done
   and skipped workouts (requirements 5.1, 6.1). A finished workout names the program workout it
   started from by its permanent id, never by name (requirements 3.2 «История»).
 - **The rest before a set is a fact of the set**, stored with it as requirements 5.3

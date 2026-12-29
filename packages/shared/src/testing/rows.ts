@@ -10,7 +10,12 @@ import {
 } from '../model/exercise-edits';
 import { EXERCISE_TYPE } from '../model/exercise-constants';
 import { type ArchivedGroup, type GroupPlace, NO_GROUP, type OwnGroup } from '../model/group';
-import type { Program, ProgramWorkout } from '../model/program';
+import {
+  type Program,
+  type ProgramExercise,
+  type ProgramWorkout,
+  STARTED_FROM_NONE,
+} from '../model/program';
 import { initialSettings, type UserSettings } from '../model/user';
 import type { RestTimer, SetTimer } from '../model/current-timer';
 import type { EndedRest } from '../model/ended-rest';
@@ -123,6 +128,17 @@ export const makeProgramWorkout = (overrides: Partial<ProgramWorkout> = {}): Pro
   ...overrides,
 });
 
+/** The own exercise nobody set (makeExercise) as the first exercise of that workout. */
+export const makeProgramExercise = (overrides: Partial<ProgramExercise> = {}): ProgramExercise => ({
+  id: TEST_ID.ProgramExercise,
+  programWorkoutId: TEST_ID.ProgramWorkout,
+  position: 0,
+  isWithPrevious: false,
+  exerciseSlug: null,
+  exerciseId: TEST_ID.Exercise,
+  ...overrides,
+});
+
 /** The running workout. */
 export const makeWorkout = (overrides: Partial<Workout> = {}): Workout => ({
   id: TEST_ID.Workout,
@@ -132,6 +148,7 @@ export const makeWorkout = (overrides: Partial<Workout> = {}): Workout => ({
   localDay: TEST_DAY,
   pausedSec: 0,
   lastActionAt: TEST_NOW,
+  ...STARTED_FROM_NONE,
   ...overrides,
 });
 
