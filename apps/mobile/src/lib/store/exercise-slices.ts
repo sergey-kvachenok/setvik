@@ -2,6 +2,7 @@ import type { ReadModel } from '@tally/shared/commands';
 import { TABLE_NAME } from '@tally/shared/model';
 
 import type { AppState } from './app-state';
+import type { ProgramSlices } from './program-slices';
 import { readAgain, withIds } from './read-again';
 import type { TouchedRow } from './touched-rows';
 import type { WorkoutSlices } from './workout-slices';
@@ -9,7 +10,7 @@ import type { WorkoutSlices } from './workout-slices';
 // The slices of the groups, of the own exercises, of the edits of the catalog's, of the sets of both and
 // of the archive.
 
-type ExerciseSlices = Omit<AppState, 'settings' | keyof WorkoutSlices>;
+type ExerciseSlices = Omit<AppState, 'settings' | keyof ProgramSlices | keyof WorkoutSlices>;
 
 /** The slices after the `touched` rows were written; without them, of every row there is. */
 export const exerciseSlices = (
