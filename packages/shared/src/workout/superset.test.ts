@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isRestTimer, isSetTimer } from '../model/current-timer';
 import { makeWorkoutExercise, makeWorkoutSet, testIsoAt, testUuid } from '../testing';
-import { blocksOf, blockWith, roundsLeft } from './superset';
+import { blocksOf, blockWith, partnersOf, roundsLeft } from './superset';
 import { secondsBetween } from './stored-times';
 import { hasOtherToDo, timerAfterSet } from './timer-chain';
 import { begunCard, firstTurnInBlock, nextTurn, turnCardsOf, turnInBlock, turnNow } from './turns';
@@ -231,5 +231,27 @@ describe('a superset among other exercises', () => {
       workoutOf([{ sets: 2, done: [1] }, { sets: 2 }, { sets: 1, isAlone: true }]),
     );
     expect(cards.map(({ id }) => begunCard(cards, id))).toEqual([null, null, cards[0]?.id]);
+  });
+});
+
+describe('what an exercise may join', () => {
+  const cards = workoutOf([{ sets: 1 }, { sets: 1 }, { sets: 1, isAlone: true }]);
+  const partners = (at: number) =>
+    partnersOf(cards, cards[at]?.id ?? '').map(({ row, place, index }) => [
+      cards.indexOf(row),
+      place,
+      index,
+    ]);
+
+  it('is every other exercise but those of its own superset, each with its letter there', () => {
+    expect(partners(0)).toEqual([[2, 2, null]]);
+    expect(partners(2)).toEqual([
+      [0, 0, 0],
+      [1, 1, 1],
+    ]);
+  });
+
+  it('is nothing when it is not in the list', () => {
+    expect(partnersOf(cards, 'gone')).toEqual([]);
   });
 });

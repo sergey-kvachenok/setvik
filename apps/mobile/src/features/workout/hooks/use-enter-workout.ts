@@ -1,41 +1,27 @@
 import { COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
 import type { Recording } from '@tally/shared/exercise';
-import {
-  MESSAGE_KEY,
-  type MessageKey,
-  type MessageRef,
-  replacedMessage,
-  supersetMessage,
-} from '@tally/shared/i18n';
 import { exerciseKeyOf, FALLBACK_LOCALE, type Locale, type SetValues } from '@tally/shared/model';
 import { setsLeftOf, startSets } from '@tally/shared/workout';
 import { useMemo } from 'react';
 
-import { NO_NUMBER } from '@/components/ui';
+import {
+  type EntryPlace,
+  type EntryWriter,
+  readExerciseName,
+  writeEntry,
+} from '@/features/exercise-list';
 import { exerciseIn } from '@/features/library';
 import { useLocale } from '@/lib/i18n/use-messages';
-import type { AnyDispatchInput } from '@/lib/store/dispatch-types';
-import { dispatchGroup } from '@/lib/store/dispatcher-registry';
 import { knowNoPastTimes, readPastTimes } from '@/lib/store/history-reader';
-import { readCatalogEditSets, readNamedExercise, readOwnSets } from '@/lib/store/selectors';
-import { showDone } from '@/lib/store/show-message';
+import { readLibrarySets, readNamedExercise } from '@/lib/store/selectors';
 import { readAppState, readShownCatalog } from '@/lib/store/use-app-store';
 
-import type { EntryPlace } from '../lib/entry-place';
 import { readSets, readSuperset, selectCard } from '../lib/read-workout';
 import { openOtherCard } from './open-other-card';
 import { isNewSuperset, openJoined } from './use-superset-gestures';
 
 type NewExercise = PayloadOf<typeof COMMAND_KIND.CreateExercise>;
 type Card = PayloadOf<typeof COMMAND_KIND.AddWorkoutExercise>;
-/** The commands of an entry, what the toast says, and what its «Отменить» does on the screen; null: it has none. */
-type Entry = {
-  readonly inputs: readonly AnyDispatchInput[];
-  readonly undo: {
-    readonly message: MessageRef | (() => MessageRef);
-    readonly onUndone: () => void;
-  } | null;
-};
 
 /** What is left to do of a replaced exercise, as `exercise` may take it. */
 const leftOf = (replacedId: string, exercise: Recording): readonly SetValues[] =>
@@ -57,10 +43,7 @@ const cardOf = (
 ): Card => {
   const state = readAppState((now) => now);
   const named = readNamedExercise(state, exerciseId);
-  const library =
-    named.exerciseId === null
-      ? readCatalogEditSets(state, exerciseId)
-      : readOwnSets(state, exerciseId);
+  const library = readLibrarySets(state, exerciseId);
   const exercise = exerciseIn(readShownCatalog() ?? [], state, exerciseId, FALLBACK_LOCALE);
   // Its history cannot be asked for then, which is not the same as «never done»: nothing is written.
   if (exercise === undefined)
@@ -76,86 +59,43 @@ const cardOf = (
 };
 
 /** The name of the exercise of a card, in the language of the screen. */
-const nameOf = (cardId: string, locale: Locale): string =>
-  readAppState((state) => {
-    const card = selectCard(state, cardId);
-    const key = card === undefined ? null : exerciseKeyOf(card);
-    const exercise =
-      key === null ? undefined : exerciseIn(readShownCatalog() ?? [], state, key, locale);
-    return exercise?.name ?? NO_NUMBER;
-  });
-
-/** What is said of the superset a card is in, as the store has it by then. */
-const joinedMessage = (cardId: string, locale: Locale): MessageRef =>
-  supersetMessage(
-    readAppState((state) => readSuperset(state, cardId)).map(({ id }) => nameOf(id, locale)),
-  );
-
-/** The commands that write a card at its place in the workout, and the way back. */
-const entryAt = (
-  workoutId: string,
-  { replacedId, partnerId }: EntryPlace,
-  {
-    card,
-    cardId,
-    name,
-    locale,
-  }: {
-    readonly card: (newId: () => string) => Card;
-    /** Of the card once it was made. */
-    readonly cardId: () => string;
-    readonly name: string;
-    readonly locale: Locale;
-  },
-): Entry => {
-  if (replacedId !== null) {
-    return {
-      inputs: [
-        {
-          kind: COMMAND_KIND.ReplaceWorkoutExercise,
-          payload: ({ newId }) => ({ ...card(newId), replacedId }),
-        },
-      ],
-      undo: {
-        message: replacedMessage(nameOf(replacedId, locale), name),
-        onUndone: () => {
-          openOtherCard(workoutId, replacedId);
-        },
-      },
-    };
-  }
-  const added = {
-    kind: COMMAND_KIND.AddWorkoutExercise,
-    payload: ({ newId }: { readonly newId: () => string }) => card(newId),
-  };
-  if (partnerId === null) return { inputs: [added], undo: null };
-  return {
-    inputs: [
-      added,
-      { kind: COMMAND_KIND.JoinSuperset, payload: () => ({ id: partnerId, withId: cardId() }) },
-    ],
-    undo: {
-      message: () => joinedMessage(partnerId, locale),
-      onUndone: () => {
-        openOtherCard(workoutId, partnerId);
-      },
-    },
-  };
+const nameOf = (cardId: string, locale: Locale): string => {
+  const card = readAppState((state) => selectCard(state, cardId));
+  return readExerciseName(card === undefined ? null : exerciseKeyOf(card), locale);
 };
 
+/** What writes a card into the workout: `card` makes it once, and `cardId` is its id by then. */
+const writerOf = (
+  workoutId: string,
+  card: (newId: () => string) => Card,
+  cardId: () => string,
+  locale: Locale,
+): EntryWriter => ({
+  add: { kind: COMMAND_KIND.AddWorkoutExercise, payload: ({ newId }) => card(newId) },
+  replace: (replacedId) => ({
+    kind: COMMAND_KIND.ReplaceWorkoutExercise,
+    payload: ({ newId }) => ({ ...card(newId), replacedId }),
+  }),
+  join: (partnerId) => ({
+    kind: COMMAND_KIND.JoinSuperset,
+    payload: () => ({ id: partnerId, withId: cardId() }),
+  }),
+  nameOf: (id) => nameOf(id, locale),
+  namesWith: (id) =>
+    readAppState((state) => readSuperset(state, id)).map((one) => nameOf(one.id, locale)),
+  onUndone: (id) => {
+    openOtherCard(workoutId, id);
+  },
+});
+
 /**
- * How an exercise enters a workout (requirements 5.5, 5.6): at its end, with a message; instead of another card,
- * or in a superset with one, with an «Отменить» that opens that one again. The new one is open, and of a
- * superset the exercise whose turn it is. False when it could not enter, which is said.
+ * How an exercise enters the running workout (writeEntry). The new one is open, and of a superset the exercise
+ * whose turn it is; «Отменить» opens the one it replaced or joined. False when it could not enter, which is said.
  */
 export const useEnterWorkout = (workoutId: string, { replacedId, partnerId }: EntryPlace) => {
   const locale = useLocale();
   return useMemo(() => {
-    const enter = (
-      { id, name }: { readonly id: string; readonly name: string },
-      addedKey: MessageKey,
-      created: AnyDispatchInput | null,
-    ): boolean => {
+    const enter = (id: string, name: string, created: NewExercise | null): boolean => {
       let cardId = '';
       // Made when its turn comes: in a group the command before it has created the exercise by then.
       const card = (newId: () => string): Card => {
@@ -163,36 +103,20 @@ export const useEnterWorkout = (workoutId: string, { replacedId, partnerId }: En
         cardId = made.id;
         return made;
       };
-      const { inputs, undo } = entryAt(
-        workoutId,
-        { replacedId, partnerId },
-        { card, cardId: () => cardId, name, locale },
-      );
       const isNew = partnerId !== null && isNewSuperset([partnerId]);
-      const isWritten = dispatchGroup(
-        created === null ? inputs : [created, ...inputs],
-        undo === null ? { undoable: false } : { ...undo, stays: COMMAND_KIND.CreateExercise },
-      ).every(({ ok }) => ok);
-      if (!isWritten) return false;
+      const writer = writerOf(workoutId, card, () => cardId, locale);
+      if (!writeEntry({ replacedId, partnerId }, { name, created }, writer)) return false;
       if (partnerId === null) openOtherCard(workoutId, cardId);
       else openJoined(workoutId, partnerId, isNew);
-      if (undo === null) showDone({ key: addedKey, params: { name } });
       return true;
     };
     return {
       /** One of the library. */
-      add: (id: string, name: string): boolean =>
-        enter({ id, name }, MESSAGE_KEY.ToastWorkoutAdded, null),
-      /**
-       * A new one, created in the library in the same gesture: both are written, or neither. «Отменить» leaves
-       * it in the library.
-       */
+      add: (id: string, name: string): boolean => enter(id, name, null),
+      /** A new one, for the library too. */
       create: (exercise: NewExercise): boolean => {
         knowNoPastTimes(exercise.id, exercise);
-        return enter(exercise, MESSAGE_KEY.ToastWorkoutCreated, {
-          kind: COMMAND_KIND.CreateExercise,
-          payload: exercise,
-        });
+        return enter(exercise.id, exercise.name, exercise);
       },
     };
   }, [locale, partnerId, replacedId, workoutId]);

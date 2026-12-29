@@ -4,6 +4,7 @@ import {
   DISTANCE_UNIT,
   EXERCISE_TYPE,
   TABLE_NAME,
+  EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
   namedExerciseOf,
 } from '@tally/shared/model';
@@ -51,7 +52,7 @@ const {
   PagesAfter,
   Rows,
 } = WORKOUT_TEST_ID;
-const { card } = WORKOUT_TEST_ID;
+const { card } = EXERCISE_LIST_TEST_ID;
 const WEIGHT = `${SET}-weight`;
 const REPS = `${SET}-reps`;
 
@@ -107,7 +108,7 @@ afterEach(() => {
 describe('the open exercise', () => {
   it('a workout without exercises asks for the first one', () => {
     open();
-    expect(byTestId(WORKOUT_TEST_ID.Empty).textContent).toBe('Добавьте первое упражнение.');
+    expect(byTestId(EXERCISE_LIST_TEST_ID.Empty).textContent).toBe('Добавьте первое упражнение.');
     expect(find(card(0))).toBeNull();
   });
 

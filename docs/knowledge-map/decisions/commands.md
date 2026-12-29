@@ -198,9 +198,10 @@ adds its rules here.
   none. Neither touches a timer nor is refused by one: a rest belongs to the set it follows, and
   «По таймеру» leads on in no superset, where every set waits for its «Старт»
   (`packages/shared/src/workout/timer-chain.ts`).
-- **An exercise created from a workout is created and added by one group** (`useEnterWorkout`,
-  `apps/mobile/src/features/workout/hooks/use-enter-workout.ts`): `CreateExercise`, then the same
-  `AddWorkoutExercise` as of one that was in the library, made from the sets just written. The requirements
+- **An exercise created from a workout is created and added by one group** (`writeEntry`,
+  `apps/mobile/src/features/exercise-list/hooks/write-entry.ts`; the workout of a program enters its own by the
+  same function): `CreateExercise`, then the same `AddWorkoutExercise` as of one that was in the library, made from
+  the sets just written. The requirements
   give it no «Отменить» (5.5), and when one of the two fails neither is left. One created in place of
   another is the same group with `ReplaceWorkoutExercise`: its «Отменить» takes the replacement back and the
   new exercise stays in the library (`GroupOptions.stays`, `apps/mobile/src/lib/store/dispatch-group.ts`). The form knows no workout:

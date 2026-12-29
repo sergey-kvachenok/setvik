@@ -1,5 +1,11 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
-import { EXERCISE_TYPE, TABLE_NAME, WEIGHT_UNIT, WORKOUT_TEST_ID } from '@tally/shared/model';
+import {
+  EXERCISE_TYPE,
+  TABLE_NAME,
+  WEIGHT_UNIT,
+  EXERCISE_LIST_TEST_ID,
+  WORKOUT_TEST_ID,
+} from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -41,7 +47,8 @@ vi.mock('@/lib/errors/error-sink', async (original) => ({
 }));
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { Menu, MenuSheet, MenuNote, MenuLocked, Remove, Line, numbers, card } = WORKOUT_TEST_ID;
+const { Menu, MenuSheet, Remove, card } = EXERCISE_LIST_TEST_ID;
+const { MenuNote, MenuLocked, Line, numbers } = WORKOUT_TEST_ID;
 const LAST = numbers('last');
 const BEST = numbers('best');
 const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
@@ -342,7 +349,7 @@ describe('«Убрать из тренировки»', () => {
     openMenu();
     tapSlowly(Remove);
     expect(toast()).toContain('Убрано: Присед · 2 сделанных подхода сохранятся в истории');
-    expect(find(WORKOUT_TEST_ID.Empty)).not.toBeNull();
+    expect(find(EXERCISE_LIST_TEST_ID.Empty)).not.toBeNull();
     expect(find(WORKOUT_TEST_ID.Cancel)).toBeNull();
     tapSlowly(WORKOUT_TEST_ID.Finish);
     expect(byTestId(WORKOUT_TEST_ID.FinishSheet).textContent).toContain('Сделано 2 из 2 подходов');

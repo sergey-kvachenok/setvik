@@ -1,5 +1,5 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
-import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -45,17 +45,8 @@ vi.mock('expo-router', async () => {
   return { useFocusEffect, router: { dismissTo: () => undefined }, Redirect: () => null };
 });
 
-const {
-  Set: SET,
-  Complete,
-  Menu,
-  Rest,
-  RestOpen,
-  RestTime,
-  RunningTime,
-  card,
-  handle,
-} = WORKOUT_TEST_ID;
+const { Menu, card, handle } = EXERCISE_LIST_TEST_ID;
+const { Set: SET, Complete, Rest, RestOpen, RestTime, RunningTime } = WORKOUT_TEST_ID;
 const [OPEN, LOW] = [400, 60];
 const CATALOG = makeCatalog(1, SQUAT, DEADLIFT, PLANK);
 const THREE = [
@@ -92,7 +83,7 @@ const open = () => {
 };
 /** The exercises as they stand on the screen: the open one in capitals. */
 const shown = () =>
-  all('workout-card-').map((element) => {
+  all('exercises-card-').map((element) => {
     const isOpen = element.querySelector(`[data-testid="${Menu}"]`) !== null;
     const name = ['Присед', 'Становая', 'Планка'].find((one) =>
       (isOpen ? element.textContent : (labelOf(element) ?? '')).includes(one),
@@ -117,7 +108,7 @@ const move = (place: number, by: number) => {
 beforeEach(() => {
   vi.useFakeTimers({ now: Date.parse(TEST_NOW) });
   layOut((element) => {
-    const isOfOne = element.querySelectorAll('[data-testid^="workout-handle-"]').length === 1;
+    const isOfOne = element.querySelectorAll('[data-testid^="exercises-handle-"]').length === 1;
     const isOpen = element.querySelector(`[data-testid="${Menu}"]`) !== null;
     return { width: 300, height: isOfOne ? (isOpen ? OPEN : LOW) : 0 };
   });

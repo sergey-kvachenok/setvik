@@ -82,6 +82,11 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   and is not wholly visible then**, and at once when the phone asks for less motion; a changed number, or
   the screen being opened, moves nothing. While an exercise is dragged only the drag scrolls: a set that
   opens meanwhile is shown once the finger is up.
+- **What a list of exercises is does not know whose it is**: a workout of a program shows the same list as the running
+  one (requirements 6.2). The feed with its drag, the frame of a superset, the sheets that add an exercise and join one
+  to a superset, the lines of «⋯» and how an exercise enters are in `apps/mobile/src/features/exercise-list`, which reads
+  no row of a workout. The running workout and the workout of a program give it their blocks, what they draw of one, and
+  their commands. The workout and the program import nothing of each other.
 - **The exercises are put in another order by ⠿** (requirements 5.2; `useOrderCards`,
   `apps/mobile/src/features/workout/hooks/use-order-cards.ts`; the command: `commands.md`, "A new order is one
   command per completed drag"; the drag itself: `platform.md`, "One drag, two ways to lay the elements out").

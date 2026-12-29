@@ -1,5 +1,5 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID, type WorkoutSet } from '@tally/shared/model';
+import { EXERCISE_LIST_TEST_ID, type WorkoutSet } from '@tally/shared/model';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
@@ -43,7 +43,7 @@ export const OpenCardTitle = ({ lead, name, sets, testIdOf, onMenu }: Props) => 
         <SetDots sets={sets} isUnderName />
       </View>
       <IconButton
-        testID={testIdOf(WORKOUT_TEST_ID.Menu)}
+        testID={testIdOf(EXERCISE_LIST_TEST_ID.Menu)}
         icon={ICON.More}
         label={t(MESSAGE_KEY.MenuOpen)}
         onPress={onMenu}

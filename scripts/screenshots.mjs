@@ -35,6 +35,7 @@ import {
   TABS,
   tabScreenTestId,
   tabTestId,
+  EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
 } from '../packages/shared/src/model/app-routes.ts';
 // eslint-disable-next-line no-restricted-imports -- see above
@@ -588,12 +589,12 @@ const formStates = [
   },
 ];
 
-const openSheet = tap(WORKOUT_TEST_ID.Add);
+const openSheet = tap(EXERCISE_LIST_TEST_ID.Add);
 /** The form of a new exercise, opened from the search of that sheet with the text as its name. */
 const openWorkoutForm = inOrder(
   openSheet,
-  fill(WORKOUT_TEST_ID.AddSearch, NEW_NAME),
-  tap(WORKOUT_TEST_ID.Create),
+  fill(EXERCISE_LIST_TEST_ID.AddSearch, NEW_NAME),
+  tap(EXERCISE_LIST_TEST_ID.Create),
 );
 /** The numbers of the open set. */
 const WEIGHT_FIELD = `${WORKOUT_TEST_ID.Set}-weight`;
@@ -608,8 +609,8 @@ const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToTimer } = WOR
 const { MenuSheet, MenuNote, MenuLocked, Replace, EditInLibrary, Remove, numbers } =
   WORKOUT_TEST_ID;
 /** Of a superset. */
-const { SupersetHead, partner, card } = WORKOUT_TEST_ID;
-const openMenu = tap(WORKOUT_TEST_ID.Menu);
+const { SupersetHead, partner, card } = EXERCISE_LIST_TEST_ID;
+const openMenu = tap(EXERCISE_LIST_TEST_ID.Menu);
 const INACTIVE = '[aria-disabled="true"]';
 
 const PROGRAM_MENU = PART_TEST_ID.menu(tabScreenTestId(TAB.Program));
@@ -853,16 +854,16 @@ const workoutStates = (words) => [
   {
     state: 'workout-empty',
     workout: PREVIEW_WORKOUT.Empty,
-    shows: [WORKOUT_TEST_ID.Empty, WORKOUT_TEST_ID.Clock],
-    hides: [WORKOUT_TEST_ID.card(0), WORKOUT_TEST_ID.AddSheet],
+    shows: [EXERCISE_LIST_TEST_ID.Empty, WORKOUT_TEST_ID.Clock],
+    hides: [EXERCISE_LIST_TEST_ID.card(0), EXERCISE_LIST_TEST_ID.AddSheet],
   },
   {
     state: 'workout-first',
     workout: PREVIEW_WORKOUT.First,
-    shows: [WORKOUT_TEST_ID.card(0)],
+    shows: [EXERCISE_LIST_TEST_ID.card(0)],
     text: words.squat,
     exists: [PagesAfter],
-    hides: [PagesBefore, Begun, WORKOUT_TEST_ID.Empty],
+    hides: [PagesBefore, Begun, EXERCISE_LIST_TEST_ID.Empty],
   },
   {
     state: 'workout-middle',
@@ -961,10 +962,17 @@ const workoutStates = (words) => [
   {
     state: 'workout-several',
     workout: PREVIEW_WORKOUT.Several,
-    shows: [WORKOUT_TEST_ID.card(0), WORKOUT_TEST_ID.card(1), WORKOUT_TEST_ID.card(2)],
+    shows: [
+      EXERCISE_LIST_TEST_ID.card(0),
+      EXERCISE_LIST_TEST_ID.card(1),
+      EXERCISE_LIST_TEST_ID.card(2),
+    ],
     // The first is finished, the second is open at its second set.
-    labels: { [WORKOUT_TEST_ID.card(0)]: /\b3\D+3\b/, [WORKOUT_TEST_ID.card(2)]: /\b0\D+2\b/ },
-    inside: [WORKOUT_TEST_ID.card(1), WORKOUT_TEST_ID.Set],
+    labels: {
+      [EXERCISE_LIST_TEST_ID.card(0)]: /\b3\D+3\b/,
+      [EXERCISE_LIST_TEST_ID.card(2)]: /\b0\D+2\b/,
+    },
+    inside: [EXERCISE_LIST_TEST_ID.card(1), WORKOUT_TEST_ID.Set],
     exists: [PagesBefore, PagesAfter],
     hides: [Begun],
   },
@@ -972,7 +980,7 @@ const workoutStates = (words) => [
     // The third exercise is opened while the second is begun.
     state: 'workout-begun',
     workout: PREVIEW_WORKOUT.Several,
-    act: tap(WORKOUT_TEST_ID.card(2)),
+    act: tap(EXERCISE_LIST_TEST_ID.card(2)),
     shows: [Begun],
     text: words.untouched,
     hides: [PagesBefore],
@@ -990,7 +998,7 @@ const workoutStates = (words) => [
     state: 'workout-superset-spread',
     workout: PREVIEW_WORKOUT.Superset,
     act: tap(card(1)),
-    shows: [PART_TEST_ID.row(WORKOUT_TEST_ID.within(1, Rows), 4)],
+    shows: [PART_TEST_ID.row(EXERCISE_LIST_TEST_ID.within(1, Rows), 4)],
     inside: [card(0), WORKOUT_TEST_ID.Set],
     hides: [PART_TEST_ID.toggle(Rows)],
   },
@@ -1020,7 +1028,7 @@ const workoutStates = (words) => [
     act: inOrder(tap(Complete), apart, tap(Complete), apart, tap(card(2)), apart, openMenu),
     shows: [MenuLocked, MenuSheet],
     inactive: numbers(NUMBERS_FROM.Last),
-    hides: [WORKOUT_TEST_ID.SupersetSheet],
+    hides: [EXERCISE_LIST_TEST_ID.SupersetSheet],
   },
   {
     state: 'workout-superset-closed',
@@ -1028,14 +1036,14 @@ const workoutStates = (words) => [
     act: tap(card(2)),
     shows: [SupersetHead, card(0), card(1), Begun],
     inside: [card(2), WORKOUT_TEST_ID.Set],
-    hides: [WORKOUT_TEST_ID.SupersetSheet],
+    hides: [EXERCISE_LIST_TEST_ID.SupersetSheet],
   },
   {
     // An exercise that stands alone may join the superset by either of its own.
     state: 'workout-superset-sheet',
     workout: PREVIEW_WORKOUT.Superset,
-    act: inOrder(tap(card(2)), apart, openMenu, apart, tap(WORKOUT_TEST_ID.SupersetWith)),
-    shows: [partner(0), partner(1), WORKOUT_TEST_ID.SupersetFromLibrary],
+    act: inOrder(tap(card(2)), apart, openMenu, apart, tap(EXERCISE_LIST_TEST_ID.SupersetWith)),
+    shows: [partner(0), partner(1), EXERCISE_LIST_TEST_ID.SupersetFromLibrary],
     hides: [MenuSheet, partner(2)],
   },
   {
@@ -1064,7 +1072,7 @@ const workoutStates = (words) => [
     workout: PREVIEW_WORKOUT.LongestNames,
     isNarrowToo: true,
     act: inOrder(tap(card(1)), apart, tap(card(2))),
-    shows: [card(0), SupersetHead, PART_TEST_ID.row(WORKOUT_TEST_ID.within(2, Rows), 4)],
+    shows: [card(0), SupersetHead, PART_TEST_ID.row(EXERCISE_LIST_TEST_ID.within(2, Rows), 4)],
     inside: [card(1), WORKOUT_TEST_ID.Set],
     hides: [Locked],
     scrollTo: card(0),
@@ -1079,12 +1087,12 @@ const workoutStates = (words) => [
       apart,
       openMenu,
       apart,
-      tap(WORKOUT_TEST_ID.SupersetWith),
+      tap(EXERCISE_LIST_TEST_ID.SupersetWith),
       apart,
       tap(partner(3)),
     ),
     shows: [TOAST_TEST_ID, PART_TEST_ID.action(TOAST_TEST_ID)],
-    hides: [WORKOUT_TEST_ID.SupersetSheet],
+    hides: [EXERCISE_LIST_TEST_ID.SupersetSheet],
   },
   {
     // The rest of one of them: its name in the bar, and in what says why another one waits.
@@ -1139,16 +1147,16 @@ const workoutStates = (words) => [
     // The other exercise waits: its numbers are pale, and in place of «Готово» it says why.
     state: 'workout-rest-locked',
     workout: PREVIEW_WORKOUT.Resting,
-    act: tap(WORKOUT_TEST_ID.card(1)),
+    act: tap(EXERCISE_LIST_TEST_ID.card(1)),
     shows: [Locked, ToTimer, RestEnd],
-    inside: [WORKOUT_TEST_ID.card(1), Locked],
+    inside: [EXERCISE_LIST_TEST_ID.card(1), Locked],
     hides: [Complete, WORKOUT_TEST_ID.WeightStep],
   },
   {
     // Its sets are spread out without «+ Подход».
     state: 'workout-rest-locked-spread',
     workout: PREVIEW_WORKOUT.Resting,
-    act: inOrder(tap(WORKOUT_TEST_ID.card(1)), apart, tap(PART_TEST_ID.toggle(Line))),
+    act: inOrder(tap(EXERCISE_LIST_TEST_ID.card(1)), apart, tap(PART_TEST_ID.toggle(Line))),
     shows: [PART_TEST_ID.row(Rows, 2), PART_TEST_ID.toggle(Rows)],
     inside: [Rows, Locked],
     hides: [PART_TEST_ID.add(Rows)],
@@ -1202,9 +1210,9 @@ const workoutStates = (words) => [
     // Another exercise waits for that set.
     state: 'workout-timed-locked',
     workout: PREVIEW_WORKOUT.TimedOver,
-    act: tap(WORKOUT_TEST_ID.card(1)),
+    act: tap(EXERCISE_LIST_TEST_ID.card(1)),
     shows: [Locked, ToTimer],
-    inside: [WORKOUT_TEST_ID.card(1), Locked],
+    inside: [EXERCISE_LIST_TEST_ID.card(1), Locked],
     hides: [Complete, StopTimer],
   },
   {
@@ -1213,7 +1221,7 @@ const workoutStates = (words) => [
     workout: PREVIEW_WORKOUT.TimedOver,
     act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(PART_TEST_ID.row(Rows, 2))),
     shows: [Locked, ToTimer],
-    inside: [WORKOUT_TEST_ID.card(0), Locked],
+    inside: [EXERCISE_LIST_TEST_ID.card(0), Locked],
     hides: [StartTimer, StopTimer, TimerMode, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)],
   },
   {
@@ -1272,7 +1280,7 @@ const workoutStates = (words) => [
     state: 'workout-back',
     workout: PREVIEW_WORKOUT.First,
     act: inOrder(tap(WORKOUT_TEST_ID.Cancel), tap(PART_TEST_ID.action(TOAST_TEST_ID))),
-    shows: [WORKOUT_TEST_ID.card(0), WORKOUT_TEST_ID.Set],
+    shows: [EXERCISE_LIST_TEST_ID.card(0), WORKOUT_TEST_ID.Set],
     hides: [TOAST_TEST_ID],
   },
   {
@@ -1291,13 +1299,13 @@ const workoutStates = (words) => [
     workout: PREVIEW_WORKOUT.Past,
     act: inOrder(
       openSheet,
-      tap(WORKOUT_TEST_ID.FoldAll),
-      tap(WORKOUT_TEST_ID.offered(PREVIEW_CATALOG.Untouched)),
+      tap(EXERCISE_LIST_TEST_ID.FoldAll),
+      tap(EXERCISE_LIST_TEST_ID.offered(PREVIEW_CATALOG.Untouched)),
     ),
     shows: [Line],
     text: /^95×5\s*·\s*100×5$/,
-    inside: [WORKOUT_TEST_ID.card(1), WORKOUT_TEST_ID.Set],
-    hides: [WORKOUT_TEST_ID.LastTime, WORKOUT_TEST_ID.AddSheet],
+    inside: [EXERCISE_LIST_TEST_ID.card(1), WORKOUT_TEST_ID.Set],
+    hides: [WORKOUT_TEST_ID.LastTime, EXERCISE_LIST_TEST_ID.AddSheet],
   },
   {
     // Both times with their sets: the last one is not the strongest.
@@ -1323,7 +1331,7 @@ const workoutStates = (words) => [
     // An exercise that was never done, with a note.
     state: 'workout-menu-never',
     workout: PREVIEW_WORKOUT.Several,
-    act: inOrder(tap(WORKOUT_TEST_ID.card(2)), apart, openMenu),
+    act: inOrder(tap(EXERCISE_LIST_TEST_ID.card(2)), apart, openMenu),
     shows: [MenuNote],
     inactive: numbers(NUMBERS_FROM.Best),
     hides: [MenuLocked],
@@ -1332,7 +1340,7 @@ const workoutStates = (words) => [
     // The rest of another exercise runs.
     state: 'workout-menu-locked',
     workout: PREVIEW_WORKOUT.Resting,
-    act: inOrder(tap(WORKOUT_TEST_ID.card(1)), apart, openMenu),
+    act: inOrder(tap(EXERCISE_LIST_TEST_ID.card(1)), apart, openMenu),
     shows: [MenuLocked],
     text: words.squat,
     inactive: numbers(NUMBERS_FROM.Last),
@@ -1351,9 +1359,9 @@ const workoutStates = (words) => [
     state: 'workout-replace',
     workout: PREVIEW_WORKOUT.Several,
     act: inOrder(openMenu, apart, tap(Replace)),
-    shows: [WORKOUT_TEST_ID.AddSheet],
+    shows: [EXERCISE_LIST_TEST_ID.AddSheet],
     text: words.untouched,
-    exists: [WORKOUT_TEST_ID.FoldAll],
+    exists: [EXERCISE_LIST_TEST_ID.FoldAll],
     hides: [MenuSheet],
   },
   {
@@ -1365,21 +1373,21 @@ const workoutStates = (words) => [
       apart,
       tap(Replace),
       apart,
-      tap(WORKOUT_TEST_ID.FoldAll),
-      tap(WORKOUT_TEST_ID.offered(PREVIEW_CATALOG.Squat)),
+      tap(EXERCISE_LIST_TEST_ID.FoldAll),
+      tap(EXERCISE_LIST_TEST_ID.offered(PREVIEW_CATALOG.Squat)),
     ),
-    shows: [WORKOUT_TEST_ID.card(2), PART_TEST_ID.action(TOAST_TEST_ID)],
-    inside: [WORKOUT_TEST_ID.card(2), WORKOUT_TEST_ID.Set],
-    exists: [WORKOUT_TEST_ID.card(3)],
-    hides: [WORKOUT_TEST_ID.AddSheet],
+    shows: [EXERCISE_LIST_TEST_ID.card(2), PART_TEST_ID.action(TOAST_TEST_ID)],
+    inside: [EXERCISE_LIST_TEST_ID.card(2), WORKOUT_TEST_ID.Set],
+    exists: [EXERCISE_LIST_TEST_ID.card(3)],
+    hides: [EXERCISE_LIST_TEST_ID.AddSheet],
   },
   {
     state: 'workout-removed',
     workout: PREVIEW_WORKOUT.Several,
     act: inOrder(openMenu, apart, tap(Remove)),
     shows: [TOAST_TEST_ID, PART_TEST_ID.action(TOAST_TEST_ID)],
-    exists: [WORKOUT_TEST_ID.card(1)],
-    hides: [MenuSheet, WORKOUT_TEST_ID.card(2)],
+    exists: [EXERCISE_LIST_TEST_ID.card(1)],
+    hides: [MenuSheet, EXERCISE_LIST_TEST_ID.card(2)],
   },
   {
     // The form without the button that takes the exercise to the archive.
@@ -1430,9 +1438,16 @@ const workoutStates = (words) => [
     state: 'workout-finish-undone',
     workout: PREVIEW_WORKOUT.Several,
     act: inOrder(finishWorkout, apart, tap(PART_TEST_ID.action(TOAST_TEST_ID))),
-    shows: [WORKOUT_TEST_ID.card(0), WORKOUT_TEST_ID.card(1), WORKOUT_TEST_ID.card(2)],
-    labels: { [WORKOUT_TEST_ID.card(0)]: /\b3\D+3\b/, [WORKOUT_TEST_ID.card(2)]: /\b0\D+2\b/ },
-    inside: [WORKOUT_TEST_ID.card(1), WORKOUT_TEST_ID.Set],
+    shows: [
+      EXERCISE_LIST_TEST_ID.card(0),
+      EXERCISE_LIST_TEST_ID.card(1),
+      EXERCISE_LIST_TEST_ID.card(2),
+    ],
+    labels: {
+      [EXERCISE_LIST_TEST_ID.card(0)]: /\b3\D+3\b/,
+      [EXERCISE_LIST_TEST_ID.card(2)]: /\b0\D+2\b/,
+    },
+    inside: [EXERCISE_LIST_TEST_ID.card(1), WORKOUT_TEST_ID.Set],
     hides: [TOAST_TEST_ID],
   },
   {
@@ -1464,31 +1479,35 @@ const workoutStates = (words) => [
     state: 'workout-add',
     workout: PREVIEW_WORKOUT.Empty,
     act: openSheet,
-    shows: [WORKOUT_TEST_ID.FoldAll, WORKOUT_TEST_ID.group(MUSCLE_GROUP.Chest)],
-    hides: [WORKOUT_TEST_ID.offered('')],
+    shows: [EXERCISE_LIST_TEST_ID.FoldAll, EXERCISE_LIST_TEST_ID.group(MUSCLE_GROUP.Chest)],
+    hides: [EXERCISE_LIST_TEST_ID.offered('')],
   },
   {
     state: 'workout-add-open',
     workout: PREVIEW_WORKOUT.Empty,
-    act: inOrder(openSheet, tap(WORKOUT_TEST_ID.group(MUSCLE_GROUP.Chest))),
-    shows: [WORKOUT_TEST_ID.offered(PREVIEW_CATALOG.Edited)],
+    act: inOrder(openSheet, tap(EXERCISE_LIST_TEST_ID.group(MUSCLE_GROUP.Chest))),
+    shows: [EXERCISE_LIST_TEST_ID.offered(PREVIEW_CATALOG.Edited)],
     text: PREVIEW_NAME.Edited,
-    hides: [WORKOUT_TEST_ID.offered(PREVIEW_CATALOG.Untouched)],
+    hides: [EXERCISE_LIST_TEST_ID.offered(PREVIEW_CATALOG.Untouched)],
   },
   {
     state: 'workout-add-search',
     workout: PREVIEW_WORKOUT.Empty,
-    act: inOrder(openSheet, fill(WORKOUT_TEST_ID.AddSearch, words.untouched)),
-    shows: [WORKOUT_TEST_ID.offered(PREVIEW_CATALOG.Untouched)],
+    act: inOrder(openSheet, fill(EXERCISE_LIST_TEST_ID.AddSearch, words.untouched)),
+    shows: [EXERCISE_LIST_TEST_ID.offered(PREVIEW_CATALOG.Untouched)],
     text: words.untouched,
-    hides: [WORKOUT_TEST_ID.FoldAll, WORKOUT_TEST_ID.group(''), WORKOUT_TEST_ID.NothingFound],
+    hides: [
+      EXERCISE_LIST_TEST_ID.FoldAll,
+      EXERCISE_LIST_TEST_ID.group(''),
+      EXERCISE_LIST_TEST_ID.NothingFound,
+    ],
   },
   {
     state: 'workout-add-nothing-found',
     workout: PREVIEW_WORKOUT.Empty,
-    act: inOrder(openSheet, fill(WORKOUT_TEST_ID.AddSearch, NEW_NAME)),
-    shows: [WORKOUT_TEST_ID.NothingFound, WORKOUT_TEST_ID.Create],
-    hides: [WORKOUT_TEST_ID.FoldAll, WORKOUT_TEST_ID.offered('')],
+    act: inOrder(openSheet, fill(EXERCISE_LIST_TEST_ID.AddSearch, NEW_NAME)),
+    shows: [EXERCISE_LIST_TEST_ID.NothingFound, EXERCISE_LIST_TEST_ID.Create],
+    hides: [EXERCISE_LIST_TEST_ID.FoldAll, EXERCISE_LIST_TEST_ID.offered('')],
   },
   {
     // The form of the workout has every type.
@@ -1498,7 +1517,7 @@ const workoutStates = (words) => [
     chosen: formTypeId(EXERCISE_TYPE.WeightReps),
     shows: [EXERCISE_TEST_ID.Save],
     exists: [formTypeId(EXERCISE_TYPE.Time), formTypeId(EXERCISE_TYPE.Cardio)],
-    hides: [WORKOUT_TEST_ID.AddSheet, LIBRARY_TEST_ID.Lookalike],
+    hides: [EXERCISE_LIST_TEST_ID.AddSheet, LIBRARY_TEST_ID.Lookalike],
   },
   {
     state: 'workout-form-cardio',
@@ -1507,7 +1526,7 @@ const workoutStates = (words) => [
     chosen: formTypeId(EXERCISE_TYPE.Cardio),
     shows: [Units, `${Sets}-open-distance`],
     exists: [`${Sets}-open-timeSec`, `${Fields}-${CARDIO_FIELD.Time}`],
-    hides: [WORKOUT_TEST_ID.AddSheet],
+    hides: [EXERCISE_LIST_TEST_ID.AddSheet],
   },
   {
     state: 'workout-form-lookalike',
@@ -1515,16 +1534,16 @@ const workoutStates = (words) => [
     act: inOrder(openWorkoutForm, fill(EXERCISE_TEST_ID.Name, PREVIEW_NAME.InGroup)),
     shows: [LIBRARY_TEST_ID.Lookalike],
     text: PREVIEW_NAME.InGroup,
-    hides: [WORKOUT_TEST_ID.AddSheet],
+    hides: [EXERCISE_LIST_TEST_ID.AddSheet],
   },
   {
     // The exercise is the last one of the workout, open, and the message has no «Отменить».
     state: 'workout-created',
     workout: PREVIEW_WORKOUT.Several,
     act: inOrder(openWorkoutForm, tap(EXERCISE_TEST_ID.Save)),
-    shows: [WORKOUT_TEST_ID.card(3), TOAST_TEST_ID],
+    shows: [EXERCISE_LIST_TEST_ID.card(3), TOAST_TEST_ID],
     text: NEW_NAME,
-    inside: [WORKOUT_TEST_ID.card(3), WORKOUT_TEST_ID.Set],
+    inside: [EXERCISE_LIST_TEST_ID.card(3), WORKOUT_TEST_ID.Set],
     hides: [EXERCISE_TEST_ID.Screen, PART_TEST_ID.action(TOAST_TEST_ID)],
   },
   {
@@ -1536,7 +1555,7 @@ const workoutStates = (words) => [
       fill(EXERCISE_TEST_ID.Name, PREVIEW_NAME.InGroup),
       tap(LIBRARY_TEST_ID.Lookalike),
     ),
-    shows: [WORKOUT_TEST_ID.card(3), TOAST_TEST_ID],
+    shows: [EXERCISE_LIST_TEST_ID.card(3), TOAST_TEST_ID],
     text: PREVIEW_NAME.InGroup,
     hides: [EXERCISE_TEST_ID.Screen, PART_TEST_ID.action(TOAST_TEST_ID)],
   },

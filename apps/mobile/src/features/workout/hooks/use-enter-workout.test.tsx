@@ -25,7 +25,7 @@ import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn } from '@/testing/screen-gestures';
 
-import { AT_THE_END } from '../lib/entry-place';
+import { AT_THE_END } from '@/features/exercise-list';
 import { forgetWorkoutUi } from './workout-ui-store';
 import { useEnterWorkout } from './use-enter-workout';
 

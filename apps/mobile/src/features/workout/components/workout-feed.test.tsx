@@ -1,4 +1,4 @@
-import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -24,7 +24,8 @@ import { WorkoutFeed } from './workout-feed';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { card, Begun, PagesBefore, PagesAfter } = WORKOUT_TEST_ID;
+const { card } = EXERCISE_LIST_TEST_ID;
+const { Begun, PagesBefore, PagesAfter } = WORKOUT_TEST_ID;
 const WORKOUT = makeWorkout();
 
 const nothing = () => undefined;

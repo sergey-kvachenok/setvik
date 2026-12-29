@@ -1,16 +1,16 @@
 import { MESSAGE_KEY, type MessageKey, setsDoneMessage } from '@tally/shared/i18n';
-import { type ExerciseType, WORKOUT_TEST_ID, type WorkoutSet } from '@tally/shared/model';
+import { type ExerciseType, EXERCISE_LIST_TEST_ID, type WorkoutSet } from '@tally/shared/model';
 import { isCardDone } from '@tally/shared/workout';
 
 import { StyleSheet, View } from 'react-native';
 
 import { DragHandle, SignBox, TapArea, useLiftedLook } from '@/components/ui';
+import { useLimeEdge } from '@/features/exercise-list';
 import { TYPE_ICON } from '@/features/library';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { useLimeEdge } from '../hooks/use-lime-edge';
 import { progressOf } from '../lib/read-workout';
 import { NameAndDots } from './name-and-dots';
 
@@ -54,12 +54,12 @@ export const ClosedCard = ({ name, type, sets, isLifted, timerKey, onPress, plac
       }}
     >
       <DragHandle
-        testID={WORKOUT_TEST_ID.handle(place)}
+        testID={EXERCISE_LIST_TEST_ID.handle(place)}
         label={t(MESSAGE_KEY.Drag)}
         gap={closed.gap}
       />
       <TapArea
-        testID={WORKOUT_TEST_ID.card(place)}
+        testID={EXERCISE_LIST_TEST_ID.card(place)}
         accessibilityLabel={timerKey === null ? said : `${said}, ${t(timerKey)}`}
         onPress={onPress}
         style={{

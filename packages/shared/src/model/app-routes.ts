@@ -45,14 +45,14 @@ type NewWorkoutExerciseParams = {
   readonly workoutId: string;
   readonly name: string;
   /** The exercise of the workout it comes instead of. */
-  readonly replacedId?: string | undefined;
+  readonly replacedId?: string | null;
   /** The one it is to be done in turns with. */
-  readonly partnerId?: string | undefined;
+  readonly partnerId?: string | null;
 };
 
-const queryOf = (params: Readonly<Record<string, string | undefined>>): string => {
+const queryOf = (params: Readonly<Record<string, string | null | undefined>>): string => {
   const given = Object.entries(params).flatMap(([key, value]) =>
-    value === undefined ? [] : [`${key}=${encodeURIComponent(value)}`],
+    value === undefined || value === null ? [] : [`${key}=${encodeURIComponent(value)}`],
   );
   return given.length === 0 ? '' : `?${given.join('&')}`;
 };
@@ -161,6 +161,45 @@ export const EXERCISE_TEST_ID = {
   group: (group: GroupKey): string => `exercise-group-${group}`,
 } as const;
 
+/** The testIDs of a list of exercises, of the running workout or of a program (the screenshot script too). */
+export const EXERCISE_LIST_TEST_ID = {
+  /** «Добавьте первое упражнение.» */
+  Empty: 'exercises-empty',
+  Add: 'exercises-add',
+  AddSheet: 'exercises-add-sheet',
+  AddSearch: 'exercises-add-search',
+  NothingFound: 'exercises-add-nothing-found',
+  /** «Создать «…»» under what the search found. */
+  Create: 'exercises-add-create',
+  FoldAll: 'exercises-add-fold-all',
+  /** «⋯» of an exercise, its sheet and what is in it. */
+  Menu: 'exercises-menu',
+  MenuSheet: 'exercises-menu-sheet',
+  Replace: 'exercises-menu-replace',
+  EditInLibrary: 'exercises-menu-edit',
+  Remove: 'exercises-menu-remove',
+  /** «Суперсет с…» with its sheet, an exercise in it by its place in the list, and «+ Из библиотеки». */
+  SupersetWith: 'exercises-menu-superset',
+  SupersetLeave: 'exercises-menu-superset-leave',
+  SupersetSheet: 'exercises-superset-sheet',
+  partner: (place: number): string => `exercises-superset-with-${place}`,
+  SupersetFromLibrary: 'exercises-superset-library',
+  /** A superset by the place of its first exercise, and its rounds. */
+  superset: (place: number): string => `exercises-superset-${place}`,
+  SupersetHead: 'exercises-superset-head',
+  /** What says that an exercise held over another one is joined with it. */
+  DropTarget: 'exercises-drop-target',
+  /** A part of an exercise that is not the only one with it. */
+  within: (place: number, part: string): string => `${part}-of-${place}`,
+  /** An exercise by its place in the list. */
+  card: (place: number): string => `exercises-card-${place}`,
+  /** ⠿ of it. */
+  handle: (place: number): string => `exercises-handle-${place}`,
+  /** A group of the sheet, and an exercise in it. */
+  group: (group: GroupKey): string => `exercises-add-group-${group}`,
+  offered: (id: string): string => `exercises-add-exercise-${id}`,
+} as const;
+
 /** The testIDs of «Сегодня» without a program and of the running workout (the screenshot script taps and reads them). */
 export const WORKOUT_TEST_ID = {
   Start: 'workout-start',
@@ -171,19 +210,10 @@ export const WORKOUT_TEST_ID = {
   Resume: 'workout-resume',
   Screen: 'screen-workout',
   Clock: 'workout-clock',
-  /** «Добавьте первое упражнение.» */
-  Empty: 'workout-empty',
-  Add: 'workout-add',
-  /** Under it: «Завершить тренировку» with its sheet, or, with no set done, «Отменить тренировку». */
+  /** Under the exercises: «Завершить тренировку» with its sheet, or, with no set done, «Отменить тренировку». */
   Finish: 'workout-finish',
   FinishSheet: 'workout-finish-sheet',
   Cancel: 'workout-cancel',
-  AddSheet: 'workout-add-sheet',
-  AddSearch: 'workout-add-search',
-  NothingFound: 'workout-add-nothing-found',
-  /** «Создать «…»» under what the search found. */
-  Create: 'workout-add-create',
-  FoldAll: 'workout-add-fold-all',
   /** The open set of the open exercise, its «Готово» or «Сохранить», its
    * weight step, and the reminder of a begun one with its button. */
   Set: 'workout-set',
@@ -215,36 +245,11 @@ export const WORKOUT_TEST_ID = {
   LastTime: 'workout-last-time',
   /** The sets of the open exercise spread out, a row each. */
   Rows: 'workout-rows',
-  /** «⋯» of the open exercise, its sheet, the note in it, and why the numbers wait. */
-  Menu: 'workout-menu',
-  MenuSheet: 'workout-menu-sheet',
+  /** In «⋯» of an exercise: its note, and why the numbers wait. */
   MenuNote: 'workout-menu-note',
   MenuLocked: 'workout-menu-locked',
-  Replace: 'workout-menu-replace',
-  EditInLibrary: 'workout-menu-edit',
-  Remove: 'workout-menu-remove',
   /** «Как в прошлый раз», «Как в лучший раз». */
   numbers: (from: NumbersFrom): string => `workout-menu-numbers-${from}`,
-  /** «Суперсет с…» with its sheet, an exercise in it by its place in the workout, and «+ Из библиотеки». */
-  SupersetWith: 'workout-menu-superset',
-  SupersetLeave: 'workout-menu-superset-leave',
-  SupersetSheet: 'workout-superset-sheet',
-  partner: (place: number): string => `workout-superset-with-${place}`,
-  SupersetFromLibrary: 'workout-superset-library',
-  /** A superset by the place of its first exercise, and how many rounds are left of it. */
-  superset: (place: number): string => `workout-superset-${place}`,
-  SupersetHead: 'workout-superset-head',
-  /** What says that an exercise held over another one is joined with it. */
-  DropTarget: 'workout-drop-target',
-  /** A part of an open exercise, in one that is spread out beside the open one of its superset. */
-  within: (place: number, part: string): string => `${part}-of-${place}`,
-  /** An exercise by its place in the workout. */
-  card: (place: number): string => `workout-card-${place}`,
-  /** ⠿ of it. */
-  handle: (place: number): string => `workout-handle-${place}`,
-  /** A group of the sheet, and an exercise in it. */
-  group: (group: GroupKey): string => `workout-add-group-${group}`,
-  offered: (id: string): string => `workout-add-exercise-${id}`,
 } as const;
 
 /** The testIDs of the tab «Программа» (the screenshot script taps and reads them). */

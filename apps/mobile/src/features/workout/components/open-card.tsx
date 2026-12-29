@@ -1,6 +1,7 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import {
   exerciseKeyOf,
+  EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
   type WorkoutExercise,
   type WorkoutSet,
@@ -11,6 +12,7 @@ import { View } from 'react-native';
 
 import { DragHandle } from '@/components/ui';
 import { AddSetButton, SetList, useSetLooks } from '@/features/exercise';
+import { LetterBox } from '@/features/exercise-list';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { readLastTime } from '@/lib/store/history-reader';
 import { useAppStore } from '@/lib/store/use-app-store';
@@ -21,7 +23,6 @@ import { useStackGestures } from '../hooks/use-stack-gestures';
 import { selectIsLocked } from '../lib/read-workout';
 import { FoldButton } from './fold-button';
 import { LastTime } from './last-time';
-import { LetterBox } from './letter-box';
 import { OpenCardTitle } from './open-card-title';
 import { OpenPage } from './open-page';
 import { StackedSets } from './stacked-sets';
@@ -88,7 +89,7 @@ export const OpenCard = ({
       />
     );
   // More than one exercise of a superset may be spread, and only one is open.
-  const testIdOf = (part: string) => (isOpen ? part : WORKOUT_TEST_ID.within(place, part));
+  const testIdOf = (part: string) => (isOpen ? part : EXERCISE_LIST_TEST_ID.within(place, part));
   const rows = testIdOf(WORKOUT_TEST_ID.Rows);
   const { top, right, bottom, left } =
     member === undefined ? { ...open, left: open.side, right: open.side } : superset.body;
@@ -108,7 +109,7 @@ export const OpenCard = ({
         lead={
           member === undefined ? (
             <DragHandle
-              testID={WORKOUT_TEST_ID.handle(place)}
+              testID={EXERCISE_LIST_TEST_ID.handle(place)}
               label={t(MESSAGE_KEY.Drag)}
               gap={open.title.gap}
             />

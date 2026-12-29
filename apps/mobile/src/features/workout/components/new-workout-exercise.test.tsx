@@ -8,6 +8,7 @@ import {
   MUSCLE_GROUP,
   TABLE_NAME,
   WEIGHT_UNIT,
+  EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
 } from '@tally/shared/model';
 import {
@@ -40,7 +41,7 @@ import { gesturesOn } from '@/testing/screen-gestures';
 import { seedCard } from '@/testing/workout-cards';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
-import { AT_THE_END } from '../lib/entry-place';
+import { AT_THE_END } from '@/features/exercise-list';
 import { NewWorkoutExercise } from './new-workout-exercise';
 import { WorkoutScreen } from './workout-screen';
 
@@ -51,7 +52,8 @@ vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
 const { Save, Name, Fields, Sets } = EXERCISE_TEST_ID;
 const { Lookalike } = LIBRARY_TEST_ID;
-const { card, Set: SET } = WORKOUT_TEST_ID;
+const { card } = EXERCISE_LIST_TEST_ID;
+const { Set: SET } = WORKOUT_TEST_ID;
 const OPEN = PART_TEST_ID.open(Sets);
 const ARCHIVED = {
   ...SQUAT,

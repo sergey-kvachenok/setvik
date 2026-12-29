@@ -1,4 +1,4 @@
-import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@tally/shared/model';
 import { DEADLIFT, makeCatalog, makeSettings, makeWorkout, SQUAT } from '@tally/shared/testing';
 import { act } from 'react';
 import { Dimensions, type PressableProps } from 'react-native';
@@ -51,7 +51,8 @@ type Measure =
 const styled = (element: Element, measure: Measure) =>
   parseFloat(getComputedStyle(element)[measure]);
 
-const { card, Set: SET, Complete, Line, Menu, PagesBefore, Rows, SupersetHead } = WORKOUT_TEST_ID;
+const { card, Menu, SupersetHead } = EXERCISE_LIST_TEST_ID;
+const { Set: SET, Complete, Line, PagesBefore, Rows } = WORKOUT_TEST_ID;
 const LINE = PART_TEST_ID.toggle(Line);
 const BEFORE = PART_TEST_ID.toggle(PagesBefore);
 const FOLD = PART_TEST_ID.toggle(Rows);

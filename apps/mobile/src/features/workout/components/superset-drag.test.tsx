@@ -1,4 +1,4 @@
-import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -29,7 +29,8 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { Set: SET, DropTarget, SupersetHead, card, handle } = WORKOUT_TEST_ID;
+const { DropTarget, SupersetHead, card, handle } = EXERCISE_LIST_TEST_ID;
+const { Set: SET } = WORKOUT_TEST_ID;
 const [LOW, SUPERSET, OPEN] = [60, 160, 400];
 const SETS = [[80, 8]] as const;
 
@@ -62,7 +63,7 @@ const said = () => find(TOAST_TEST_ID)?.textContent ?? '';
 beforeEach(() => {
   vi.useFakeTimers({ now: Date.parse(TEST_NOW) });
   layOut((element) => {
-    const isOfOne = element.querySelectorAll('[data-testid^="workout-handle-"]').length === 1;
+    const isOfOne = element.querySelectorAll('[data-testid^="exercises-handle-"]').length === 1;
     const has = (id: string) => element.querySelector(`[data-testid="${id}"]`) !== null;
     if (!isOfOne) return { width: 300, height: 0 };
     return { width: 300, height: has(SupersetHead) ? SUPERSET : has(SET) ? OPEN : LOW };

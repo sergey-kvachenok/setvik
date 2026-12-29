@@ -1,5 +1,5 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
-import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@tally/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -37,6 +37,7 @@ vi.mock('expo-router', async () => {
   return { useFocusEffect, router: {}, Redirect: () => null };
 });
 
+const { card } = EXERCISE_LIST_TEST_ID;
 const {
   Set: SET,
   Complete,
@@ -52,7 +53,6 @@ const {
   Begun,
   WeightStep,
   Line,
-  card,
 } = WORKOUT_TEST_ID;
 const LESS = `${SET}-weight-less`;
 const MORE = `${SET}-weight-more`;

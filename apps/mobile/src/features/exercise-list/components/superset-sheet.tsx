@@ -1,5 +1,5 @@
 import { MESSAGE_KEY, supersetHintMessage, supersetLetter } from '@tally/shared/i18n';
-import { type ExerciseType, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { type ExerciseType, EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
 import { useContext } from 'react';
 import { View } from 'react-native';
 
@@ -9,27 +9,34 @@ import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { useCardName } from '../hooks/use-card';
-import { usePartners } from '../hooks/use-partners';
-import { useSupersetGestures } from '../hooks/use-superset-gestures';
+import { useExerciseName } from '../hooks/use-exercise-name';
 import { LetterBox } from './letter-box';
 
-type RowProps = {
+/** An exercise of the list that another one may join. */
+export type ListedPartner = {
   readonly id: string;
+  /** What the library lists its exercise under. */
+  readonly exerciseKey: string | null;
+  /** Its place in the list. */
   readonly place: number;
   readonly type: ExerciseType;
-  /** Of the superset it is in; null: it stands alone. */
-  readonly letter: string | null;
+  /** Its place in the superset it is in, for its letter; null: it stands alone. */
+  readonly index: number | null;
+};
+
+type RowProps = {
+  readonly partner: ListedPartner;
   readonly onPress: () => void;
 };
 
-const PartnerRow = ({ id, place, type, letter, onPress }: RowProps) => {
+const PartnerRow = ({ partner: { exerciseKey, place, type, index }, onPress }: RowProps) => {
   const t = useMessages();
-  const name = useCardName(id);
+  const name = useExerciseName(exerciseKey);
+  const letter = index === null ? null : supersetLetter(t(MESSAGE_KEY.SupersetLetters), index);
   const note = letter === null ? undefined : t(MESSAGE_KEY.SupersetMember);
   return (
     <ListRow
-      testID={WORKOUT_TEST_ID.partner(place)}
+      testID={EXERCISE_LIST_TEST_ID.partner(place)}
       sign={letter === null ? TYPE_ICON[type] : <LetterBox letter={letter} />}
       title={name}
       note={note}
@@ -42,27 +49,26 @@ const PartnerRow = ({ id, place, type, letter, onPress }: RowProps) => {
 };
 
 type Props = {
-  readonly workoutId: string;
-  readonly cardId: string;
+  /** What the library lists the exercise under that the sheet is of. */
+  readonly exerciseKey: string | null;
+  readonly partners: readonly ListedPartner[];
   readonly onClose: () => void;
+  readonly onJoin: (partnerId: string) => void;
   /** «+ Из библиотеки»: the sheet of the library comes in the place of this one. */
-  readonly onLibrary: (cardId: string) => void;
+  readonly onLibrary: () => void;
 };
 
-/** «Суперсет с…» (requirements 5.6): the other exercises of the workout, and the way to those of the library. */
-export const SupersetSheet = ({ workoutId, cardId, onClose, onLibrary }: Props) => {
+/** «Суперсет с…» (requirements 5.6): the other exercises of the list, and the way to those of the library. */
+export const SupersetSheet = ({ exerciseKey, partners, onClose, onJoin, onLibrary }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const { sheet } = useTheme().theme.layout.workout.superset;
-  const name = useCardName(cardId);
-  const partners = usePartners(cardId);
-  const { join } = useSupersetGestures(workoutId);
-  // The sheet goes away under the finger: a second fast tap is not for the workout.
+  const name = useExerciseName(exerciseKey);
+  // The sheet goes away under the finger: a second fast tap is not for the list.
   const oneAtATime = useContext(OneAtATimeContext);
-  const letters = t(MESSAGE_KEY.SupersetLetters);
   return (
     <Sheet
-      testID={WORKOUT_TEST_ID.SupersetSheet}
+      testID={EXERCISE_LIST_TEST_ID.SupersetSheet}
       closeLabel={t(MESSAGE_KEY.Close)}
       onClose={onClose}
     >
@@ -70,30 +76,26 @@ export const SupersetSheet = ({ workoutId, cardId, onClose, onLibrary }: Props) 
         {format({ key: MESSAGE_KEY.SupersetWithTitle, params: { name } })}
       </UiText>
       <UiText size="caption" tone="textSecondary" style={{ marginBottom: sheet.hintBottom }}>
-        {format(supersetHintMessage(letters))}
+        {format(supersetHintMessage(t(MESSAGE_KEY.SupersetLetters)))}
       </UiText>
-      {partners.map(({ id, index, ...partner }) => (
+      {partners.map((partner) => (
         <PartnerRow
-          key={id}
-          id={id}
-          {...partner}
-          letter={index === null ? null : supersetLetter(letters, index)}
+          key={partner.id}
+          partner={partner}
           onPress={() => {
             oneAtATime(() => {
               onClose();
-              join(cardId, id);
+              onJoin(partner.id);
             });
           }}
         />
       ))}
       <View style={{ marginTop: sheet.libraryTop }}>
         <AddButton
-          testID={WORKOUT_TEST_ID.SupersetFromLibrary}
+          testID={EXERCISE_LIST_TEST_ID.SupersetFromLibrary}
           place="list"
           label={t(MESSAGE_KEY.SupersetFromLibrary)}
-          onPress={() => {
-            onLibrary(cardId);
-          }}
+          onPress={onLibrary}
         />
       </View>
     </Sheet>

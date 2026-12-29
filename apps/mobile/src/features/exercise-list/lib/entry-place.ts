@@ -1,5 +1,6 @@
 /**
- * Where an exercise enters the workout (requirements 5.5, 5.6): at its end, instead of the card `replacedId`, or
+ * Where an exercise enters a list, of the running workout or of a program (requirements 5.5, 5.6, 6.2): at its end,
+ * instead of the row `replacedId`, or
  * at its end and at once in a superset with `partnerId`.
  */
 export type EntryPlace = {

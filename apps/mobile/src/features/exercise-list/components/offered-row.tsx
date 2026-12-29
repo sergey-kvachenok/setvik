@@ -1,4 +1,4 @@
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
+import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
 import { memo, useCallback } from 'react';
 
 import { ICON, ListRow } from '@/components/ui';
@@ -13,7 +13,7 @@ type Props = {
   readonly onPick: (id: string, name: string) => void;
 };
 
-/** An exercise of the library that a tap puts into the workout. */
+/** An exercise of the library that a tap puts into the list. */
 export const OfferedRow = memo(function OfferedRow({ id, synonym, isLast, onPick }: Props) {
   useRenderProbe('OfferedRow');
   const row = useExerciseRow(id, synonym);
@@ -24,7 +24,7 @@ export const OfferedRow = memo(function OfferedRow({ id, synonym, isLast, onPick
   if (row === null) return null;
   return (
     <ListRow
-      testID={WORKOUT_TEST_ID.offered(id)}
+      testID={EXERCISE_LIST_TEST_ID.offered(id)}
       {...row}
       end={ICON.Plus}
       isLast={isLast}

@@ -2,6 +2,7 @@ import {
   EXERCISE_TYPE,
   SET_TIMER_MODE,
   TABLE_NAME,
+  EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
   type WorkoutExercise,
 } from '@tally/shared/model';
@@ -137,7 +138,7 @@ describe('a set to be timed', () => {
     seedTimed({}, [{ timeSec: 20 }], 1);
     app.seed({ [TABLE_NAME.CurrentTimer]: [makeRestTimer({ setId: setId(0, 0) })] });
     open();
-    tap(WORKOUT_TEST_ID.card(1));
+    tap(EXERCISE_LIST_TEST_ID.card(1));
     expect(find(Locked)).not.toBeNull();
     expect(find(TimerMode)).toBeNull();
     expect((byTestId(`${TIME}-field`) as HTMLInputElement).value).toBe('0:20');

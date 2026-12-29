@@ -2,6 +2,7 @@ import {
   EXERCISE_SETS_MAX,
   EXERCISE_TYPE,
   TABLE_NAME,
+  EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
   type WorkoutExercise,
 } from '@tally/shared/model';
@@ -36,7 +37,8 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { card, Set: SET, Complete, Begun, Line, Rows, WeightStep } = WORKOUT_TEST_ID;
+const { card } = EXERCISE_LIST_TEST_ID;
+const { Set: SET, Complete, Begun, Line, Rows, WeightStep } = WORKOUT_TEST_ID;
 const LINE = PART_TEST_ID.toggle(Line);
 const FOLD = PART_TEST_ID.toggle(Rows);
 const ADD = PART_TEST_ID.add(Rows);

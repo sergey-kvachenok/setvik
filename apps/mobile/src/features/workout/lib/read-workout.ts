@@ -60,7 +60,7 @@ export const selectCard = (state: AppState, id: string): WorkoutExercise | undef
   state.workoutExercises[id];
 
 /** The cards themselves; a new list each time. */
-const readCards = (state: AppState, workoutId: string): readonly WorkoutExercise[] =>
+export const readCards = (state: AppState, workoutId: string): readonly WorkoutExercise[] =>
   selectCardIds(state, workoutId).flatMap((id) => selectCard(state, id) ?? []);
 
 /** The exercises a card is done in turns with, itself too (requirements 5.6); a new list each time. */

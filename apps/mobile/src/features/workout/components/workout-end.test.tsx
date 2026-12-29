@@ -1,5 +1,11 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
-import { LOCALE, type Locale, TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import {
+  LOCALE,
+  type Locale,
+  TABLE_NAME,
+  EXERCISE_LIST_TEST_ID,
+  WORKOUT_TEST_ID,
+} from '@tally/shared/model';
 import {
   besideLastAction,
   DEADLIFT,
@@ -34,7 +40,8 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { Finish, FinishSheet, Cancel, Complete, card } = WORKOUT_TEST_ID;
+const { card } = EXERCISE_LIST_TEST_ID;
+const { Finish, FinishSheet, Cancel, Complete } = WORKOUT_TEST_ID;
 const YES = PART_TEST_ID.action(FinishSheet);
 const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
 const { Workouts, WorkoutExercises, WorkoutSets } = TABLE_NAME;

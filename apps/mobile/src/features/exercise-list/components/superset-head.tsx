@@ -1,32 +1,29 @@
-import { MESSAGE_KEY, roundsLeftMessage } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY, type MessageRef } from '@tally/shared/i18n';
+import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
 import { View } from 'react-native';
 
 import { DragHandle, TapArea, UiText } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
-import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { selectRoundsLeft } from '../lib/read-workout';
-
 type Props = {
-  /** Its first exercise, and the place of that one. */
-  readonly firstId: string;
+  /** The place of its first exercise. */
   readonly place: number;
-  /** Opens the superset by an exercise of it; null: it is open, and its head is only a heading. */
-  readonly onOpen: ((id: string) => void) | null;
+  /** How many rounds there are, or are left; null: nothing is said of them. */
+  readonly rounds: MessageRef | null;
+  /** Opens the superset; null: its head is only a heading. */
+  readonly onOpen: (() => void) | null;
 };
 
-/** «⠿ СУПЕРСЕТ», and how many rounds are left of it while some are. A tap on that of a closed one opens it. */
-export const SupersetHead = ({ firstId, place, onOpen }: Props) => {
+/** «⠿ СУПЕРСЕТ» and its rounds (requirements 5.6). A tap on that of a closed one opens it. */
+export const SupersetHead = ({ place, rounds: message, onOpen }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const { dragHandle, workout } = useTheme().theme.layout;
   const { head } = workout.superset;
-  const left = roundsLeftMessage(useAppStore((state) => selectRoundsLeft(state, firstId)));
   const name = t(MESSAGE_KEY.Superset);
-  const rounds = left === null ? null : format(left);
+  const rounds = message === null ? null : format(message);
   const said = rounds === null ? name : `${name}, ${rounds}`;
   const words = (
     <View
@@ -62,13 +59,13 @@ export const SupersetHead = ({ firstId, place, onOpen }: Props) => {
       }}
     >
       <DragHandle
-        testID={WORKOUT_TEST_ID.handle(place)}
+        testID={EXERCISE_LIST_TEST_ID.handle(place)}
         label={t(MESSAGE_KEY.Drag)}
         gap={head.gap}
       />
       {onOpen === null ? (
         <View
-          testID={WORKOUT_TEST_ID.SupersetHead}
+          testID={EXERCISE_LIST_TEST_ID.SupersetHead}
           accessible
           accessibilityRole="header"
           accessibilityLabel={said}
@@ -78,11 +75,9 @@ export const SupersetHead = ({ firstId, place, onOpen }: Props) => {
         </View>
       ) : (
         <TapArea
-          testID={WORKOUT_TEST_ID.SupersetHead}
+          testID={EXERCISE_LIST_TEST_ID.SupersetHead}
           accessibilityLabel={said}
-          onPress={() => {
-            onOpen(firstId);
-          }}
+          onPress={onOpen}
           // As high as ⠿ beside it, whose own touch zone ends where this begins; under it the first exercise does.
           drawnHeight={dragHandle.height}
           room={{ top: head.top, bottom: head.bottom, left: 0 }}

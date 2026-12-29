@@ -9,6 +9,7 @@ import {
   takeFocusedField,
   useOneAtATime,
 } from '@/components/ui';
+import { AT_THE_END, type EntryPlace, inSupersetWith, insteadOf } from '@/features/exercise-list';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useBackTo } from '@/lib/navigation/use-back-to';
 import { useGuardOnReturn } from '@/lib/navigation/use-guard-on-return';
@@ -19,11 +20,10 @@ import { useTheme } from '@/lib/theme/use-theme';
 import { usePausedSince } from '../hooks/use-paused-since';
 import { readPartners } from '../hooks/use-partners';
 import { useRunningWorkout } from '../hooks/use-running-workout';
-import { AT_THE_END, type EntryPlace, inSupersetWith, insteadOf } from '../lib/entry-place';
-import { AddExerciseSheet } from './add-exercise-sheet';
+import { AddCard } from './add-card';
 import { ExerciseMenu } from './exercise-menu';
 import { RestBar } from './rest-bar';
-import { SupersetSheet } from './superset-sheet';
+import { SupersetWith } from './superset-with';
 import { WorkoutClock } from './workout-clock';
 import { WorkoutEnd } from './workout-end';
 import { WorkoutFeed } from './workout-feed';
@@ -122,7 +122,7 @@ export const WorkoutScreen = () => {
         />
       ) : null}
       {sheet?.kind === 'superset' ? (
-        <SupersetSheet
+        <SupersetWith
           workoutId={workout.id}
           cardId={sheet.cardId}
           onClose={closeSheet}
@@ -132,7 +132,7 @@ export const WorkoutScreen = () => {
         />
       ) : null}
       {sheet?.kind === 'library' ? (
-        <AddExerciseSheet workoutId={workout.id} entry={sheet.entry} onClose={closeSheet} />
+        <AddCard workoutId={workout.id} entry={sheet.entry} onClose={closeSheet} />
       ) : null}
     </OneAtATimeContext>
   );

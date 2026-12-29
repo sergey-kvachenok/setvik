@@ -33,6 +33,10 @@ export const readCatalogEditSets = (state: AppState, slug: string) =>
     (setId) => state.exerciseEditSets[setId] ?? [],
   );
 
+/** The sets the library has of an exercise of either kind, by its id there; none that the user gave it. */
+export const readLibrarySets = (state: AppState, key: string) =>
+  key in selectOwnExercises(state) ? readOwnSets(state, key) : readCatalogEditSets(state, key);
+
 export const selectRunningWorkout = (state: AppState) => state.runningWorkout;
 
 /**
