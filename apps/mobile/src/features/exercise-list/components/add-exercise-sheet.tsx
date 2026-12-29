@@ -1,16 +1,9 @@
 import type { Group } from '@tally/shared/exercise';
 import { MESSAGE_KEY, type MessageRef } from '@tally/shared/i18n';
 import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
-import { useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
-import {
-  ICON,
-  LinkButton,
-  ListSheet,
-  OneAtATimeContext,
-  SearchField,
-  UiText,
-} from '@/components/ui';
+import { ICON, LinkButton, ListSheet, SearchField, UiText, useCloseThen } from '@/components/ui';
 import {
   CreateNamed,
   EmptyList,
@@ -78,8 +71,7 @@ const Offered = ({
   const format = useFormatMessage();
   const nameOf = useGroupName();
   const name = useExerciseName(exerciseKey);
-  // The sheet goes away under the finger: a second fast tap is not for the list.
-  const oneAtATime = useContext(OneAtATimeContext);
+  const closeThen = useCloseThen(onClose);
   const [query, setQuery] = useState('');
   // The keyboard comes for a field of a window that is on the screen.
   const [isShown, setShown] = useState(false);
@@ -101,17 +93,14 @@ const Offered = ({
       }));
   const pick = useCallback(
     (id: string, name: string) => {
-      oneAtATime(() => {
-        // As with the gestures of «⋯»: what is said of a refused one would stand under the sheet.
-        onClose();
+      closeThen(() => {
         onPick(id, name);
       });
     },
-    [onPick, onClose, oneAtATime],
+    [onPick, closeThen],
   );
   const create = (typed: string) => {
-    oneAtATime(() => {
-      onClose();
+    closeThen(() => {
       onCreate(typed);
     });
   };

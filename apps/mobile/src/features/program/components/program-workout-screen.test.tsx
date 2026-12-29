@@ -253,6 +253,15 @@ describe('«⋯» of the workout', () => {
     expect([workoutRow(LEGS_A)?.isNext, workoutRow(UPPER_A)?.isNext]).toEqual([false, true]);
   });
 
+  it('«Сделать следующей» is one gesture for two fast taps', () => {
+    open();
+    tapEach(MENU);
+    tapTwice(MakeNext);
+    // A second one would be refused, and say so instead.
+    expect(said()).toContain('Следующая: Ноги А');
+    expect(find(PROGRAM_TEST_ID.WorkoutMenu)).toBeNull();
+  });
+
   it('has no «Сделать следующей» in the next one', () => {
     open(UPPER_A);
     tap(MENU);

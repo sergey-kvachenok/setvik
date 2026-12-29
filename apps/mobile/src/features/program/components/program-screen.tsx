@@ -1,6 +1,5 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { TAB, tabScreenTestId } from '@tally/shared/model';
-import { useCallback } from 'react';
 
 import {
   FormScroll,
@@ -45,15 +44,6 @@ export const ProgramScreen = () => {
       shown.rename(id);
     });
   };
-  const openFromList = useCallback(
-    (id: string) => {
-      oneAtATime(() => {
-        closeSheet();
-        open(id);
-      });
-    },
-    [oneAtATime, closeSheet, open],
-  );
   const menuOf = (id: string) => ({
     label: t(MESSAGE_KEY.MenuOpen),
     onPress: () => {
@@ -94,17 +84,14 @@ export const ProgramScreen = () => {
         </FormScroll>
       </Screen>
       {sheet?.kind === 'list' ? (
-        <ProgramList onClose={closeSheet} onOpen={openFromList} onCreate={createOne} />
+        <ProgramList onClose={closeSheet} onOpen={open} onCreate={createOne} />
       ) : null}
       {sheet?.kind === 'menu' ? (
         <ProgramMenu
           name={sheet.program.name}
           onClose={closeSheet}
           onRename={() => {
-            oneAtATime(() => {
-              closeSheet();
-              shown.rename(sheet.program.id);
-            });
+            shown.rename(sheet.program.id);
           }}
           onCreate={createOne}
           onDelete={() => {

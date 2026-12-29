@@ -1,8 +1,9 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { PROGRAM_TEST_ID } from '@tally/shared/model';
+import { useCallback } from 'react';
 import { View } from 'react-native';
 
-import { AddButton, Sheet, UiText } from '@/components/ui';
+import { AddButton, Sheet, UiText, useCloseThen } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useAppRows } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
@@ -22,6 +23,15 @@ export const ProgramList = ({ onClose, onOpen, onCreate }: Props) => {
   const t = useMessages();
   const { list } = useTheme().theme.layout.program;
   const ids = useAppRows(readProgramIds);
+  const closeThen = useCloseThen(onClose);
+  const openOne = useCallback(
+    (id: string) => {
+      closeThen(() => {
+        onOpen(id);
+      });
+    },
+    [closeThen, onOpen],
+  );
   return (
     <Sheet testID={PROGRAM_TEST_ID.List} closeLabel={t(MESSAGE_KEY.Close)} onClose={onClose}>
       <UiText size="sheetTitle" weight="heading" heading>
@@ -35,7 +45,7 @@ export const ProgramList = ({ onClose, onOpen, onCreate }: Props) => {
         {t(MESSAGE_KEY.ProgramsMineHint)}
       </UiText>
       {ids.map((id) => (
-        <ProgramRow key={id} id={id} onOpen={onOpen} />
+        <ProgramRow key={id} id={id} onOpen={openOne} />
       ))}
       <View style={{ paddingTop: list.addTop, paddingBottom: list.addBottom }}>
         <AddButton
