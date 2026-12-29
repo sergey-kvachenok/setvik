@@ -1,6 +1,6 @@
 import { COMMAND_KIND, type ImplementedKind } from '@tally/shared/commands';
 import { listOf } from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { MESSAGE_KEY, type MessageRef } from '@tally/shared/i18n';
 import { APP_ROUTES, isBlank } from '@tally/shared/model';
 import { router } from 'expo-router';
 import { useCallback, useRef } from 'react';
@@ -41,6 +41,16 @@ type Ending = {
   readonly isMarked: boolean;
   /** Once «Отменить» was applied. */
   readonly onUndone?: () => void;
+};
+
+/** What a save says it did. */
+const savedMessage = (origin: OpenedForm['origin'], name: string): MessageRef => {
+  if (origin.kind === 'program') {
+    return { key: MESSAGE_KEY.ToastSavedInProgram, params: { workout: origin.workoutName } };
+  }
+  const isNew = origin.kind === 'new';
+  const key = isNew ? MESSAGE_KEY.ToastExerciseCreated : MESSAGE_KEY.ToastExerciseSaved;
+  return { key, params: { name } };
 };
 
 /**
@@ -85,11 +95,7 @@ export const useFormEnd = (
     if (!gesture(input, { undoable: false })) return;
     if (returnTo === null) leave(true);
     else endAt(returnTo);
-    showDone({
-      key:
-        origin.kind === 'new' ? MESSAGE_KEY.ToastExerciseCreated : MESSAGE_KEY.ToastExerciseSaved,
-      params: { name: saved.name },
-    });
+    showDone(savedMessage(origin, saved.name));
   };
   /** «Возможно, это: …»: the exercise found instead of a new one. */
   const pickFound = useCallback(
@@ -144,7 +150,7 @@ export const useFormEnd = (
   };
   // Null: the form has no such button.
   const none = { save, pickFound, bringBack, reset: null, archive: null, remove: null };
-  if (inArchive !== null || origin.kind === 'new') return none;
+  if (inArchive !== null || origin.kind === 'new' || origin.kind === 'program') return none;
   // In a workout only what leaves the exercise in the library (requirements 5.5).
   if (origin.kind === 'own' && returnTo !== null) return none;
   // One that could not be counted is as one of the history: the archive loses nothing (requirements 4.7).

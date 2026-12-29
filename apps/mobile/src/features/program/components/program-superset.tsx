@@ -16,11 +16,12 @@ type Props = {
   /** Of the first of them in the workout. */
   readonly place: number;
   readonly isLifted: boolean;
+  readonly onOpen: (id: string) => void;
   readonly onMenu: (id: string) => void;
 };
 
 /** Exercises of a program workout that are done in turns: «СУПЕРСЕТ», «3 круга» and a line of each (requirements 5.6). */
-export const ProgramSuperset = ({ ids, place, isLifted, onMenu }: Props) => {
+export const ProgramSuperset = ({ ids, place, isLifted, onOpen, onMenu }: Props) => {
   const t = useMessages();
   const { member } = useTheme().theme.layout.program;
   const rounds = useAppStore((state) => selectRounds(state, ids));
@@ -34,6 +35,7 @@ export const ProgramSuperset = ({ ids, place, isLifted, onMenu }: Props) => {
             id={id}
             place={place + index}
             letter={supersetLetter(t(MESSAGE_KEY.SupersetLetters), index)}
+            onOpen={onOpen}
             onMenu={onMenu}
           />
         ))}

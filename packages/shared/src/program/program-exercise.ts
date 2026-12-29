@@ -99,6 +99,10 @@ const stepDifference = (
   return { ...chosen, weightStepUnit: now.weightUnit };
 };
 
+/** Whether anything differs, the sets too. */
+export const hasDifferences = ({ sets, ...own }: OwnInProgram): boolean =>
+  sets.length > 0 || !isSame(own, NO_PROGRAM_DIFFERENCES, keysOf(NO_PROGRAM_DIFFERENCES));
+
 const VALUES = ['weightUnit', 'distanceUnit', 'timerMode', 'restSec'] as const;
 
 /** Whether both are read as the same numbers; which set was changed by itself is not one of them. */

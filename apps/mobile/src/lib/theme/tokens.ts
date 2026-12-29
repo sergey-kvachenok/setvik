@@ -95,6 +95,8 @@ export const TYPE_SCALE = {
   sheetLine: { size: 15, line: 1.35, tracking: 0 },
   /** The title of a screen opened from another one. */
   innerTitle: { size: 21, line: 1.15, tracking: 0 },
+  /** The name over a form that does not change it. */
+  formName: { size: 24, line: 1.15, tracking: 0 },
   /** A number the user changes, in its field. */
   number: { size: 22, line: 1.3, tracking: 0 },
   /** What is left of a rest; its line is 37 high. */

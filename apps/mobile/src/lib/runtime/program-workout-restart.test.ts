@@ -7,9 +7,11 @@ import {
   TABLE_NAME,
   WORKOUT_STATE,
 } from '@tally/shared/model';
+import { exerciseInProgram } from '@tally/shared/program';
 import { DEADLIFT, makeExerciseForm, SQUAT, TEST_ID, testUuid } from '@tally/shared/testing';
 import { describe, expect, it } from 'vitest';
 
+import { selectSettings } from '../store/selectors';
 import { expectAsItWas, expectKept, expectUndone } from './testing/expect-kept';
 import { type StartedApp, startApp } from './testing/start-app';
 
@@ -232,6 +234,33 @@ describe('a workout of a program', () => {
   ])('is as it was after «Отменить» of %s', (_name, before, act) => {
     const app = after(...before);
     expectUndone(app, () => act(app));
+  });
+
+  it('has the weight step of the library after its change there, and still its own sets and rest', () => {
+    const app = after(({ run }) =>
+      run({
+        kind: COMMAND_KIND.SaveExercise,
+        payload: makeExerciseForm({
+          id: OWN,
+          weightStep: 5,
+          weightStepUnit: 'kg',
+          restSec: 200,
+          sets: [newSet(testUuid(170))],
+        }),
+      }),
+    ).restart();
+    const state = app.state();
+    const [row, library, settings] = [
+      state.programExercises[PRESS],
+      state.exercises[OWN],
+      selectSettings(state),
+    ];
+    if (!row || !library || !settings) throw new Error('not there');
+    expect(exerciseInProgram(library, row, settings)).toMatchObject({ weightStep: 5, restSec: 45 });
+    const own = (state.programExerciseSetIds[PRESS] ?? []).map(
+      (id) => state.programExerciseSets[id],
+    );
+    expect(own).toMatchObject([{ reps: 12 }, { reps: 11 }]);
   });
 
   it('that was finished runs again after «Отменить», and its program goes back too', () => {

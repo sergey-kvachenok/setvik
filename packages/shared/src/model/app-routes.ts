@@ -96,6 +96,8 @@ export const APP_ROUTES = {
     `/program-workout/exercise/${params.id}${queryOf({ programWorkoutId: params.programWorkoutId })}`,
   newProgramExercise: (params: NewProgramExerciseParams): string =>
     `/program-workout/new-exercise${queryOf(params)}`,
+  /** What an exercise has of its own in a workout of a program, by the id of its row there. */
+  programExerciseSettings: (id: string): string => `/program-workout/settings/${id}`,
 } as const;
 
 /** The testID of a tab's screen root (the screenshot script waits for it). */
@@ -165,6 +167,8 @@ export const EXERCISE_TEST_ID = {
   /** «История и прогресс». */
   History: 'exercise-history',
   Reset: 'exercise-reset',
+  /** Of an exercise of a program: «Взять настройки из библиотеки». */
+  TakeLibrary: 'exercise-take-library',
   /** «Удалить упражнение» with its sheet, or «Убрать в архив». */
   Delete: 'exercise-delete',
   DeleteSheet: 'exercise-delete-sheet',

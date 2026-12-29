@@ -1,6 +1,7 @@
 import { MESSAGE_KEY } from '@tally/shared/i18n';
 import { APP_ROUTES, PROGRAM_TEST_ID, type ProgramWorkout, TAB } from '@tally/shared/model';
-import { useState } from 'react';
+import { router } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 import {
   FormScroll,
@@ -47,6 +48,14 @@ const OpenedWorkout = ({ workout, isNew, onBack }: OpenedProps) => {
   useGuardOnReturn(oneAtATime);
   const { sheet, close, ...sheets } = useListSheets(oneAtATime, hasPartners);
   const [isMenuOpen, setMenuOpen] = useState(false);
+  const openExercise = useCallback(
+    (exerciseId: string) => {
+      oneAtATime(() => {
+        if (takeFocusedField()) router.push(APP_ROUTES.programExerciseSettings(exerciseId));
+      });
+    },
+    [oneAtATime],
+  );
   const isOnly = useAppStore((state) => selectWorkoutIds(state, workout.programId).length === 1);
   const menu = {
     label: t(MESSAGE_KEY.MenuOpen),
@@ -72,7 +81,12 @@ const OpenedWorkout = ({ workout, isNew, onBack }: OpenedProps) => {
             paddingBottom: content.bottom,
           }}
         >
-          <ProgramFeed programWorkoutId={id} onAdd={sheets.add} onMenu={sheets.openMenu} />
+          <ProgramFeed
+            programWorkoutId={id}
+            onAdd={sheets.add}
+            onOpen={openExercise}
+            onMenu={sheets.openMenu}
+          />
           <UiText
             size="caption"
             tone="textSecondary"

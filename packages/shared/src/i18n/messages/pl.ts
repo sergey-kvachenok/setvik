@@ -61,6 +61,11 @@ export const pl: Messages = {
   [MESSAGE_KEY.ExerciseHintAddedWeight]: 'Dodatkowy ciężar: + pas z obciążeniem, − pomoc maszyny.',
   [MESSAGE_KEY.ExerciseHintSets]:
     'Dotknij serii, aby ustawić ją osobno. Tak ćwiczenie trafi do każdego nowego treningu; zmiany w treningu zostają w nim.',
+  [MESSAGE_KEY.ExerciseInProgram]: 'W „{workout}”',
+  [MESSAGE_KEY.ExerciseInWorkout]: 'W tym treningu',
+  [MESSAGE_KEY.ExerciseHintInProgram]:
+    'Dotknij serii, aby ustawić ją osobno. Tylko dla „{workout}”; to, czego tu nie zmieniono, pochodzi z biblioteki i za nią podąża.',
+  [MESSAGE_KEY.ExerciseTakeLibrary]: 'Weź ustawienia z biblioteki',
   [MESSAGE_KEY.SetNumber]: 'Seria {number}',
   [MESSAGE_KEY.SetNumberDone]: 'Seria {number}, zrobiona',
   [MESSAGE_KEY.SetsAll]: 'Wszystkie serie',
@@ -350,7 +355,8 @@ export const pl: Messages = {
   [MESSAGE_KEY.ProgramWorkoutName]: 'Nazwa treningu',
   [MESSAGE_KEY.ProgramWorkoutMakeNext]: 'Ustaw jako następny',
   [MESSAGE_KEY.ProgramWorkoutDelete]: 'Usuń trening',
-  [MESSAGE_KEY.ProgramWorkoutHint]: 'Przeciągnij jedno ćwiczenie na inne, aby zrobić superserię.',
+  [MESSAGE_KEY.ProgramWorkoutHint]:
+    'Dotknij ćwiczenia, aby ustawić je w tym treningu. Przeciągnij jedno ćwiczenie na inne, aby zrobić superserię.',
   [MESSAGE_KEY.ProgramWorkoutStart]: 'Zacznij ten trening',
   [MESSAGE_KEY.ProgramWorkoutStartEmpty]: 'Najpierw dodaj ćwiczenia',
   [MESSAGE_KEY.ProgramEditInLibraryHint]:
@@ -380,6 +386,8 @@ export const pl: Messages = {
   [MESSAGE_KEY.ToastLastField]: 'Co najmniej jedno pole',
   [MESSAGE_KEY.ToastExerciseCreated]: 'Utworzono: {name}',
   [MESSAGE_KEY.ToastExerciseSaved]: 'Zapisano: {name}',
+  [MESSAGE_KEY.ToastSavedInProgram]: 'Zapisano w „{workout}”',
+  [MESSAGE_KEY.ToastAsInLibrary]: 'Jak w bibliotece',
   [MESSAGE_KEY.ToastAsInCatalog]: 'Jak w katalogu: {name}',
   [MESSAGE_KEY.ToastDeleted]: 'Usunięto: {name}',
   [MESSAGE_KEY.ToastExerciseArchived]: 'W archiwum: {name}',

@@ -1,11 +1,14 @@
 export { AddSetButton } from './components/add-set-button';
 export { DeleteSet } from './components/delete-set';
+export { ExerciseForm } from './components/exercise-form';
 export { NewExercise } from './components/new-exercise';
 export { OpenFrame } from './components/open-frame';
 export { OpenSet } from './components/open-set';
 export { SetList } from './components/set-list';
 export { WeightStepRow } from './components/weight-step-row';
+export { useTimesRestored } from './hooks/exercise-ui-store';
 export type { ExercisePlace } from './lib/exercise-draft';
+export { openInProgram } from './lib/program-draft';
 export { useSetLooks } from './hooks/use-set-field-looks';
 export { useNameInUnit } from './hooks/use-name-in-unit';
 export { useSetTitle } from './hooks/use-set-title';

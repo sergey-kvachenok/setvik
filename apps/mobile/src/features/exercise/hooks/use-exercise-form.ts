@@ -25,7 +25,9 @@ import { showRefused } from '@/lib/store/show-message';
 import { readAppState } from '@/lib/store/use-app-store';
 
 import { type ExerciseDraft, type OpenedForm, withOfferedGroup } from '../lib/exercise-draft';
+import { asInLibrary } from '../lib/program-draft';
 import { useFormEnd } from './use-form-end';
+import { useTakeLibrary } from './use-take-library';
 
 type FormState = {
   readonly draft: ExerciseDraft;
@@ -129,6 +131,16 @@ export const useExerciseForm = (given: OpenedForm, inArchive: InArchive | null) 
     [change],
   );
 
+  const takeLibrary = useTakeLibrary(() => {
+    const was = latest.current;
+    const draft = asInLibrary(opened, was.draft);
+    if (draft === null) return null;
+    change((now) => ({ ...now, draft, openSet: 0, isRestEmpty: false }));
+    return () => {
+      change(() => was);
+    };
+  });
+
   // A form that is only looked at shows the group the exercise is in; it saves nothing.
   const inGroupOf = (draft: ExerciseDraft, groups: readonly Group[]): ExerciseDraft =>
     inArchive === null ? withOfferedGroup(draft, groups) : draft;
@@ -141,12 +153,16 @@ export const useExerciseForm = (given: OpenedForm, inArchive: InArchive | null) 
     state: { ...state, draft },
     defaults: opened.defaults,
     isNew: opened.origin.kind === 'new',
+    /** The workout of a program it is the form of; null: it is of the library. */
+    workoutName: opened.origin.kind === 'program' ? opened.origin.workoutName : null,
     edit,
     chooseType,
     chooseWeightUnit,
     chooseDistanceUnit,
     toggleField,
     changeRest,
+    /** Null: nothing differs from the library, or it is the form of the library. */
+    takeLibrary: asInLibrary(opened, draft) === null ? null : takeLibrary,
     sets: { openSet, changeSet, addSet: addOneSet, removeSet: removeOneSet },
     ...end,
   };

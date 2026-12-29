@@ -281,6 +281,13 @@ adds its rules here.
   sets so. It has no «Отменить», as a save of the library has none. An exercise of the archive is saved like any other
   (owner, 29 Dec 2026). A difference the exercise does not have is refused. Every inverse that brings back an exercise of
   a program carries it with its sets as one thing (`storedProgramExerciseOf`).
+- **The form of an exercise is one, and whose exercise it is says what it may change** (`OpenedForm.origin`,
+  `apps/mobile/src/features/exercise/lib/exercise-draft.ts`; requirements 4.6, 4.7, 6.3): of one in a program the
+  settings and the sets, which are the same sections there as of one of the library. It keeps the library's settings it
+  was opened with. «Взять настройки из библиотеки» puts them into the form and saves nothing, so its «Отменить» has no
+  command: the form itself gives the values from before the tap back (`showUndoable`,
+  `apps/mobile/src/lib/store/show-message.ts`), and the message goes with the form. The button is there only while
+  something in the form differs by `programDifferencesOf`, the rule of the save.
 - **A change of the library writes to the programs what they lose by it, in its own transaction**
   (`placesFollowing`, `packages/shared/src/commands/apply/places-following.ts`; what that is: `data-model.md`, "Programs
   store differences only"). `SaveExercise`, `SaveCatalogExercise` and `ResetCatalogExercise` ask it with the exercise as
