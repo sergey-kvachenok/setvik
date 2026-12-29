@@ -6,6 +6,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 import { GROWING_INPUT } from './growing-input';
 import { inOneParagraph } from './in-one-paragraph';
+import { typeStyle } from './type-style';
 import { useTypedOnce } from './use-typed-once';
 import { useIsAppInFront } from './window-turn';
 
@@ -33,7 +34,6 @@ export const TitleField = ({ initial, label, maxLength, onTyped, testID }: Props
   useEffect(() => {
     if (isInFront) input.current?.focus();
   }, [input, isInFront]);
-  const { size, line, tracking } = theme.type.title;
   return (
     <TextInput
       ref={input}
@@ -58,11 +58,8 @@ export const TitleField = ({ initial, label, maxLength, onTyped, testID }: Props
           borderColor: theme.colors.text,
           color: theme.colors.text,
           fontFamily: theme.fonts.heading,
-          fontSize: size,
-          lineHeight: size * line,
-          letterSpacing: size * tracking,
+          ...typeStyle(theme.type.title),
           textAlignVertical: 'top',
-          includeFontPadding: false,
           // The web preview's own focus ring.
           outlineStyle: 'solid',
           outlineWidth: 0,
