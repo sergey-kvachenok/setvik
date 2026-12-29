@@ -10,6 +10,7 @@ const CACHED = [
   'getExercise',
   'getExerciseSets',
   'getCatalogEntry',
+  'getCatalogEntries',
   'getExerciseEdits',
   'getExerciseEditSets',
   'getArchivedExercise',

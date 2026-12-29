@@ -17,7 +17,7 @@ import {
 import { PAST_SET, type PastSet } from '@tally/shared/workout';
 import { z } from 'zod';
 
-import { readCatalogEntry } from './catalog-store';
+import { readCatalogEntries } from './catalog-store';
 import type { LocalDb, SqlRow, SqlValue } from './local-db';
 import { fromSqlRow, withBooleans } from './row-mapper';
 import { whereSql } from './schema/ddl';
@@ -157,7 +157,8 @@ export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
   getSettings: () => oneOf(db, TABLE_NAME.UserSettings, ONLY_ROW.Phone),
   getExercise: (id) => oneOf(db, TABLE_NAME.Exercises, id),
   getExerciseSets: (exerciseId) => placedOf(db, TABLE_NAME.ExerciseSets, EXERCISE_ID, exerciseId),
-  getCatalogEntry: (slug) => readCatalogEntry(db, slug),
+  getCatalogEntry: (slug) => readCatalogEntries(db, [slug])[0] ?? null,
+  getCatalogEntries: (slugs) => readCatalogEntries(db, slugs),
   getExerciseEdits: (exerciseSlug) =>
     aboutExercise(db, TABLE_NAME.ExerciseEdits, exerciseSlug, EXERCISE_SLUG),
   getExerciseEditSets: (editsId) => placedOf(db, TABLE_NAME.ExerciseEditSets, EDITS_ID, editsId),

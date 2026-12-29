@@ -4,6 +4,7 @@ import { FALLBACK_LOCALE, type Locale } from '../../model/constants';
 import type { Exercise, ExerciseFields } from '../../model/exercise';
 import type { ExerciseEdits } from '../../model/exercise-edits';
 import { exerciseKeyOf, type NamedExercise } from '../../model/named-exercise';
+import { TABLE_NAME } from '../../model/row-change-tables';
 import type { CatalogEntry } from '../../model/table-shape/catalog-tables';
 import { REFUSAL_REASON } from '../refusal';
 import type { Found } from './apply-result';
@@ -71,6 +72,39 @@ export const libraryExerciseOf = (
   return exerciseId === null
     ? refuse(REFUSAL_REASON.ExerciseNotFound)
     : ownExerciseOf(model, exerciseId);
+};
+
+/**
+ * What several exercises are in the library, in the archive or not, in as many statements whatever their number;
+ * refused when one of them is not there.
+ */
+export const libraryFieldsOf = (
+  model: ReadModel,
+  named: readonly NamedExercise[],
+): Found<{ readonly fieldsOf: (named: NamedExercise) => ExerciseFields | null }> => {
+  const slugs = [...new Set(named.flatMap(({ exerciseSlug }) => exerciseSlug ?? []))];
+  const ids = [...new Set(named.flatMap(({ exerciseId }) => exerciseId ?? []))];
+  const entries = slugs.length === 0 ? [] : model.getCatalogEntries(slugs);
+  const own = ids.length === 0 ? [] : model.rows(TABLE_NAME.Exercises, ids);
+  if (entries.length < slugs.length) return refuse(REFUSAL_REASON.CatalogExerciseNotFound);
+  if (own.length < ids.length) return refuse(REFUSAL_REASON.ExerciseNotFound);
+  const edits = new Map(
+    (slugs.length === 0 ? [] : model.rows(TABLE_NAME.ExerciseEdits)).map((row) => [
+      row.exerciseSlug,
+      row,
+    ]),
+  );
+  const fields = new Map<string, ExerciseFields>([
+    ...own.map((row) => [row.id, row] as const),
+    ...entries.map(
+      (entry) =>
+        [
+          entry.slug,
+          exerciseAsEdited(catalogFields(entry, FALLBACK_LOCALE), edits.get(entry.slug)),
+        ] as const,
+    ),
+  ]);
+  return { ok: true, fieldsOf: (one) => fields.get(exerciseKeyOf(one) ?? '') ?? null };
 };
 
 /** The exercise a command changes or uses; refused when it is in the archive, alone or with its group. */

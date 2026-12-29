@@ -76,6 +76,7 @@ import {
   restoreWorkoutPayloadSchema,
   restoreWorkoutSetPayloadSchema,
   resumeWorkoutPayloadSchema,
+  startProgramWorkoutPayloadSchema,
   startWorkoutPayloadSchema,
   takeWorkoutNumbersPayloadSchema,
 } from './workout';
@@ -102,6 +103,7 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.UnarchiveGroup]: unarchiveGroupPayloadSchema,
   [COMMAND_KIND.OrderGroups]: orderGroupsPayloadSchema,
   [COMMAND_KIND.StartWorkout]: startWorkoutPayloadSchema,
+  [COMMAND_KIND.StartProgramWorkout]: startProgramWorkoutPayloadSchema,
   [COMMAND_KIND.ResumeWorkout]: resumeWorkoutPayloadSchema,
   [COMMAND_KIND.FinishWorkout]: finishWorkoutPayloadSchema,
   [COMMAND_KIND.CancelWorkout]: cancelWorkoutPayloadSchema,

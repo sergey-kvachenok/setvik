@@ -92,10 +92,21 @@ adds its rules here.
   once an own exercise of its cards was deleted. An end before the start is not written (`data-model.md`, "What a workout
   is stands apart from its times"): the applier says so with its changes (`APPLY_PROBLEM`), and the dispatch
   reports it.
+  The finish of a workout of a program makes the one after it the next of that program, active or not
+  (`circleAfter`, `packages/shared/src/commands/apply/program-circle.ts`; requirements 3.2, 5.1, 6.1). The inverse carries
+  from where to where «Следующая» went and brings it back, unless the user moved it since or its workout is gone.
+  A cancel moves nothing, and neither does a finish once the program workout was deleted.
   A workout the user had left ends where its time stands, and the set nobody stopped in it is recorded with its
   planned time by those same rows (requirements 5.8). A paused one was left; of one that is only asked about the
   command says so (`isLeft`), since «Завершить» under the exercises ends it now. Cancelled in a pause it comes back
   paused.
+- **A workout of a program begins by one command** (`StartProgramWorkout`; requirements 3.2, 6.2). It carries a card
+  for each exercise of the program workout with the numbers its sets start with, which until step 9v are the
+  library's, and the applier takes the exercises, their places and supersets from the program and the rest of each card
+  from the library (`newCardRows`, which `AddWorkoutExercise` uses too). So it is one transaction with as many
+  statements whatever the number of the exercises (`libraryFieldsOf`,
+  `packages/shared/src/commands/apply/library-exercise-of.ts`). An exercise of the archive begins too (requirements
+  4.9). It writes nothing of the program: «Следующая» moves at the finish.
 - **The last action is written in one place** (`withLastAction`,
   `packages/shared/src/commands/apply/last-action.ts`; requirements 5.8), after the applier of every command:
   one that changed a row of the running workout is an action, whatever its kind. So a new command is one

@@ -25,6 +25,8 @@ export type ReadModel = {
   getExerciseSets(exerciseId: string): readonly ExerciseSet[];
   /** A catalog exercise as the catalog has it, a retired one too. */
   getCatalogEntry(slug: string): CatalogEntry | null;
+  /** The same of several, in no order. */
+  getCatalogEntries(slugs: readonly string[]): readonly CatalogEntry[];
   /** The user's row of a catalog exercise: at most one. */
   getExerciseEdits(exerciseSlug: string): ExerciseEdits | null;
   /** The sets the user gave it, in their order (inPlaceOrder). */

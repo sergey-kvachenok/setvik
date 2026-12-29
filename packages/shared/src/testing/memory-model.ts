@@ -44,11 +44,14 @@ export const createMemoryModel = (
         .rows(TABLE_NAME.ExerciseSets)
         .filter((set) => set.exerciseId === exerciseId)
         .sort(inPlaceOrder),
-    getCatalogEntry: (slug) => {
-      const row = rows.find((entry) => entry.slug === slug);
-      const names = catalog?.exercises.find((entry) => entry.slug === slug)?.names;
-      return row === undefined || names === undefined ? null : { ...row, names };
-    },
+    getCatalogEntry: (slug) => model.getCatalogEntries([slug])[0] ?? null,
+    getCatalogEntries: (slugs) =>
+      rows
+        .filter(({ slug }) => slugs.includes(slug))
+        .flatMap((row) => {
+          const names = catalog?.exercises.find(({ slug }) => slug === row.slug)?.names;
+          return names === undefined ? [] : [{ ...row, names }];
+        }),
     getExerciseEdits: (exerciseSlug) =>
       store.rows(TABLE_NAME.ExerciseEdits).find((row) => row.exerciseSlug === exerciseSlug) ?? null,
     getExerciseEditSets: (editsId) =>

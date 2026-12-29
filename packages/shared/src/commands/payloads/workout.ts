@@ -4,6 +4,7 @@ import { stepChangeSchema } from '../../exercise/step-change';
 import { PLANNED_SET_RULES, setNumbersShape, setValuesShape } from '../../model/exercise';
 import { EXERCISE_SETS_MAX } from '../../model/exercise-constants';
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from '../../model/named-exercise';
+import { programExerciseSchema, programWorkoutSchema } from '../../model/program';
 import { keepsRowRules } from '../../model/table-shape/row-rules';
 import {
   WORKOUT_EXERCISE_RULES,
@@ -58,6 +59,22 @@ const startSetsSchema = z
   .min(1)
   .max(EXERCISE_SETS_MAX)
   .superRefine(hasNoRepeatedSet);
+
+/**
+ * StartProgramWorkout: the new workout as StartWorkout has it, the workout of a program, and a card for each of
+ * its exercises with the sets it starts with.
+ */
+export const startProgramWorkoutPayloadSchema = z.strictObject({
+  ...startWorkoutPayloadSchema.shape,
+  programWorkoutId: programWorkoutSchema.shape.id,
+  cards: z.array(
+    z.strictObject({
+      id: workoutExerciseSchema.shape.id,
+      programExerciseId: programExerciseSchema.shape.id,
+      sets: startSetsSchema,
+    }),
+  ),
+});
 
 /**
  * AddWorkoutExercise: the exercise, what its sets start with and where that is from (startSets). What else the
@@ -169,7 +186,16 @@ export const restoreWorkoutExercisePayloadSchema = z
 
 const WRONG_CARD_WORKOUT_MESSAGE = 'wrong_card_workout';
 
-/** RestoreWorkout: a running workout with its cards, their sets and the timer of one, as they were stored. */
+/** Where «Следующая» of a program was before a finish, and where the finish put it; null: it moved nothing. */
+const movedNextSchema = z
+  .strictObject({ fromId: programWorkoutSchema.shape.id, toId: programWorkoutSchema.shape.id })
+  .nullable();
+export type MovedNext = z.infer<typeof movedNextSchema>;
+
+/**
+ * RestoreWorkout: a running workout with its cards, their sets and the timer of one, as they were stored, and what
+ * its finish made of the program.
+ */
 export const restoreWorkoutPayloadSchema = z
   .strictObject({
     ...workoutSchema.shape,
@@ -177,6 +203,7 @@ export const restoreWorkoutPayloadSchema = z
     lastActionAt: lastActionSchema,
     cards: storedCardsSchema,
     ...storedTimersShape,
+    movedNext: movedNextSchema,
   })
   .superRefine(keepsRowRules(WORKOUT_RULES))
   .refine(({ id, cards }) => cards.every(({ workoutId }) => workoutId === id), {
