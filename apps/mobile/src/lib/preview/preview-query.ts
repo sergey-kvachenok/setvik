@@ -31,7 +31,7 @@ export const PREVIEW_EXERCISE = {
   InArchivedGroup: '00000000-0000-4000-8000-000000000105',
 } as const;
 
-/** Two more, of the longest names there may be: of words, and of one word. Only PREVIEW_WORKOUT.LongestNames has them. */
+/** Two more, of the longest names there may be: of words, and of one word. Only PREVIEW_WORKOUT.LongestNames and PREVIEW_PROGRAMS.LongestNames have them. */
 export const PREVIEW_LONGEST_NAMED = {
   Words: '00000000-0000-4000-8000-000000000106',
   OneWord: '00000000-0000-4000-8000-000000000107',
@@ -99,7 +99,9 @@ export type PreviewWorkout = (typeof PREVIEW_WORKOUT)[keyof typeof PREVIEW_WORKO
 
 /**
  * The programs of a preview: none; an active one of four workouts, of which the second is the next, and another
- * of two; the same two of the longest names there may be, of words and of one word.
+ * of two; the same two of the longest names there may be, of words and of one word. In the first workout: an exercise
+ * with sets that are the same, a superset of two, one of the archive and one with a time; in the second: two that stand
+ * alone; in the others: nothing.
  */
 export const PREVIEW_PROGRAMS = {
   None: 'none',
@@ -117,6 +119,7 @@ export const PREVIEW_PROGRAM_WORKOUT = {
   First: '00000000-0000-4000-8000-000000000131',
   Next: '00000000-0000-4000-8000-000000000132',
   Third: '00000000-0000-4000-8000-000000000133',
+  Empty: '00000000-0000-4000-8000-000000000134',
 } as const;
 
 /** The database of a preview opens; the other values are the reasons it is refused (DATABASE_REFUSAL). */

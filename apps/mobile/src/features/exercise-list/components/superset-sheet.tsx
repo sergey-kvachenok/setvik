@@ -4,7 +4,7 @@ import { useContext } from 'react';
 import { View } from 'react-native';
 
 import { AddButton, ICON, ListRow, OneAtATimeContext, Sheet, UiText } from '@/components/ui';
-import { TYPE_ICON } from '@/features/library';
+import { TYPE_ICON, useExerciseField } from '@/features/library';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
@@ -19,7 +19,8 @@ export type ListedPartner = {
   readonly exerciseKey: string | null;
   /** Its place in the list. */
   readonly place: number;
-  readonly type: ExerciseType;
+  /** Its type there; null: the one the library has now. */
+  readonly type: ExerciseType | null;
   /** Its place in the superset it is in, for its letter; null: it stands alone. */
   readonly index: number | null;
 };
@@ -32,12 +33,22 @@ type RowProps = {
 const PartnerRow = ({ partner: { exerciseKey, place, type, index }, onPress }: RowProps) => {
   const t = useMessages();
   const name = useExerciseName(exerciseKey);
+  const typeNow = useExerciseField(exerciseKey ?? '', 'type');
+  const sign = type ?? typeNow;
   const letter = index === null ? null : supersetLetter(t(MESSAGE_KEY.SupersetLetters), index);
   const note = letter === null ? undefined : t(MESSAGE_KEY.SupersetMember);
   return (
     <ListRow
       testID={EXERCISE_LIST_TEST_ID.partner(place)}
-      sign={letter === null ? TYPE_ICON[type] : <LetterBox letter={letter} />}
+      sign={
+        letter !== null ? (
+          <LetterBox letter={letter} />
+        ) : sign === undefined ? (
+          <></>
+        ) : (
+          TYPE_ICON[sign]
+        )
+      }
       title={name}
       note={note}
       accessibilityLabel={letter === null ? name : `${letter}. ${name}, ${note}`}

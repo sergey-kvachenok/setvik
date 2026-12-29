@@ -48,7 +48,9 @@ export const ExerciseMenuSheet = ({
         {name}
       </UiText>
       {children}
-      <View style={{ gap: menu.actions.gap }}>
+      <View
+        style={{ gap: menu.actions.gap, marginTop: children === undefined ? menu.actions.top : 0 }}
+      >
         <OutlinedButton
           testID={EXERCISE_LIST_TEST_ID.SupersetWith}
           label={t(MESSAGE_KEY.SupersetWith)}

@@ -7,6 +7,7 @@ export { RowFrame } from './components/row-frame';
 export { SupersetHead } from './components/superset-head';
 export { type ListedPartner, SupersetSheet } from './components/superset-sheet';
 export { useExerciseName } from './hooks/use-exercise-name';
+export { useExerciseNames } from './hooks/use-exercise-names';
 export { useLimeEdge } from './hooks/use-lime-edge';
 export { useListSheets } from './hooks/use-list-sheets';
 export { type EntryWriter, writeEntry } from './hooks/write-entry';

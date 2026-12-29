@@ -30,6 +30,7 @@ import {
   PREVIEW_GROUP,
   PREVIEW_LONGEST_NAMED,
   PREVIEW_NAME,
+  PREVIEW_PROGRAMS,
   PREVIEW_WORKOUT,
 } from './preview-query';
 import { previewProgramSeed } from './preview-programs';
@@ -111,6 +112,9 @@ const setsOf = (
     makeExerciseSet({ ...values, id: testUuid(firstId + position), exerciseId, position }),
   );
 
+const hasLongestNames = ({ workout, programs }: PreviewParams): boolean =>
+  workout === PREVIEW_WORKOUT.LongestNames || programs === PREVIEW_PROGRAMS.LongestNames;
+
 /** The rows a preview starts from: own exercises and groups, an edited exercise of the catalog, a group and an exercise in the archive, and the settings row that picks its theme and mode; the language is the browser's. */
 export const previewSeed = (params: PreviewParams, now: Date): MemorySeed => ({
   ...previewWorkoutSeed(params.workout, now),
@@ -120,7 +124,7 @@ export const previewSeed = (params: PreviewParams, now: Date): MemorySeed => ({
   ],
   [TABLE_NAME.Exercises]: [
     ...[ROW, HANG, RUN, PRESS, SWING],
-    ...(params.workout === PREVIEW_WORKOUT.LongestNames ? LONGEST_NAMED : []),
+    ...(hasLongestNames(params) ? LONGEST_NAMED : []),
   ],
   [TABLE_NAME.OwnGroups]: OWN_GROUPS,
   [TABLE_NAME.GroupPlaces]: OWN_PLACES,
@@ -142,11 +146,11 @@ export const previewSeed = (params: PreviewParams, now: Date): MemorySeed => ({
       { ...kg(70), reps: 8, isCustomized: true },
       { ...kg(70), reps: 6, isCustomized: true },
     ),
-    ...(params.workout === PREVIEW_WORKOUT.LongestNames
+    ...(hasLongestNames(params)
       ? LONGEST_NAMED.flatMap(({ id }, at) => setsOf(id, 260 + at, { ...kg(80), reps: 8 }))
       : []),
     ...setsOf(HANG.id, 210, { timeSec: 60 }),
-    ...setsOf(PRESS.id, 224, { ...kg(16), reps: 12 }),
+    ...setsOf(PRESS.id, 270, ...Array.from({ length: 3 }, () => ({ ...kg(16), reps: 12 }))),
     ...setsOf(SWING.id, 226, { ...kg(24), reps: 15 }),
     ...setsOf(RUN.id, 220, { ...distanceIn(5, DISTANCE_UNIT.Km), timeSec: 1800 }),
   ],

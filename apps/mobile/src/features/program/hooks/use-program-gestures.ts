@@ -10,6 +10,10 @@ import { useGesture } from '@/lib/store/use-gesture';
 
 import { readPrograms, selectWorkoutIds } from '../lib/read-programs';
 
+/** An empty name is not stored: the one before stays. */
+const isNameKept = (name: string, stored: { readonly name: string } | undefined): boolean =>
+  isBlank(name) || name === stored?.name;
+
 /** What is done to the programs and to the list of the workouts of one (requirements 6.1); a refusal is said. */
 export const useProgramGestures = () => {
   const gesture = useGesture();
@@ -25,9 +29,9 @@ export const useProgramGestures = () => {
     const input = { kind: COMMAND_KIND.CreateProgram, payload: { id, name, workout } };
     return gesture(input, { undoable: false }) ? id : null;
   };
-  /** An empty name is not stored: the one before stays. */
   const rename = (id: string, name: string): boolean => {
-    if (isBlank(name) || name === readAppState(({ programs }) => programs[id]?.name)) return true;
+    const stored = readAppState(({ programs }) => programs[id]);
+    if (isNameKept(name, stored)) return true;
     return gesture(
       { kind: COMMAND_KIND.RenameProgram, payload: { id, name } },
       { undoable: false },
@@ -37,13 +41,35 @@ export const useProgramGestures = () => {
     gesture({ kind: COMMAND_KIND.ActivateProgram, payload: { id } });
   const remove = (id: string): boolean =>
     gesture({ kind: COMMAND_KIND.DeleteProgram, payload: { id } });
-  /** One more empty workout, the last of the circle. */
-  const addWorkout = (programId: string): boolean => {
+  /** One more empty workout, the last of the circle; its id, or null when it could not be stored. */
+  const addWorkout = (programId: string): string | null => {
     const names = readAppState((state) =>
       selectWorkoutIds(state, programId).flatMap((id) => state.programWorkouts[id]?.name ?? []),
     );
-    const payload = { id: newUuid(), programId, name: newWorkoutName(names) };
-    return gesture({ kind: COMMAND_KIND.AddProgramWorkout, payload }, { undoable: false });
+    const id = newUuid();
+    const payload = { id, programId, name: newWorkoutName(names) };
+    return gesture({ kind: COMMAND_KIND.AddProgramWorkout, payload }, { undoable: false })
+      ? id
+      : null;
   };
-  return { create, rename, activate, remove, addWorkout };
+  const renameWorkout = (id: string, name: string): boolean => {
+    const stored = readAppState(({ programWorkouts }) => programWorkouts[id]);
+    if (isNameKept(name, stored)) return true;
+    const input = { kind: COMMAND_KIND.RenameProgramWorkout, payload: { id, name } };
+    return gesture(input, { undoable: false });
+  };
+  const makeNext = (id: string): boolean =>
+    gesture({ kind: COMMAND_KIND.MakeProgramWorkoutNext, payload: { id } });
+  const removeWorkout = (id: string): boolean =>
+    gesture({ kind: COMMAND_KIND.DeleteProgramWorkout, payload: { id } });
+  return {
+    create,
+    rename,
+    activate,
+    remove,
+    addWorkout,
+    renameWorkout,
+    makeNext,
+    removeWorkout,
+  };
 };

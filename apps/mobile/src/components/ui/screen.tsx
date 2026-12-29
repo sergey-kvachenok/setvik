@@ -18,7 +18,8 @@ type HeaderButton = {
 };
 
 type Props = {
-  readonly title: string;
+  /** An element stands in its place: a name that is typed there. */
+  readonly title: string | ReactElement;
   /** The way back, on a screen that was opened from another one. */
   readonly back?: HeaderButton;
   /** The main action of the screen's list, at the end of the header. */
@@ -41,16 +42,19 @@ export const Screen = ({ title, back, action, menu, done, aside, children, testI
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const { top, right, bottom, left, backLeft, gap } = theme.layout.header;
-  const name = (
-    <UiText
-      size={back === undefined ? 'title' : 'innerTitle'}
-      weight="heading"
-      heading
-      style={aside === undefined ? styles.title : styles.titleBeside}
-    >
-      {title}
-    </UiText>
-  );
+  const name =
+    typeof title !== 'string' ? (
+      <View style={styles.title}>{title}</View>
+    ) : (
+      <UiText
+        size={back === undefined ? 'title' : 'innerTitle'}
+        weight="heading"
+        heading
+        style={aside === undefined ? styles.title : styles.titleBeside}
+      >
+        {title}
+      </UiText>
+    );
   return (
     <View
       testID={testID}

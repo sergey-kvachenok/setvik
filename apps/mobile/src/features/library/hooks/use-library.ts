@@ -1,8 +1,10 @@
-import type { Group } from '@tally/shared/exercise';
-import type { GroupKey } from '@tally/shared/model';
+import { catalogFields, exerciseAsEdited, type Group } from '@tally/shared/exercise';
+import type { ExerciseFields, GroupKey } from '@tally/shared/model';
+import { useMemo } from 'react';
 
 import type { Catalog } from '@/lib/db/catalog-view';
 import { useLocale } from '@/lib/i18n/use-messages';
+import { selectCatalogEdit, selectOwnExercises } from '@/lib/store/selectors';
 import {
   readAppState,
   readShownCatalog,
@@ -70,4 +72,16 @@ export const useExerciseField = <F extends 'name' | 'type' | 'note'>(
   };
   useAppStore(read);
   return useShownCatalog(read);
+};
+
+/** An exercise with its settings, as the user has it now; undefined when there is none, or until the catalog is read. */
+export const useExerciseFields = (id: string): ExerciseFields | undefined => {
+  const locale = useLocale();
+  const own = useAppStore((state) => selectOwnExercises(state)[id]);
+  const edit = useAppStore((state) => selectCatalogEdit(state, id));
+  const entry = useShownCatalog((catalog) => catalog?.find(({ slug }) => slug === id));
+  return useMemo(
+    () => own ?? (entry && exerciseAsEdited(catalogFields(entry, locale), edit)),
+    [own, entry, edit, locale],
+  );
 };

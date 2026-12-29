@@ -10,7 +10,7 @@
 // blank, wrong or default page fails the run. First it checks that the start route ("/") opens the first tab.
 //
 //   node scripts/screenshots.mjs [--skip-export] [--dist <dir>] [--out <dir>] [--locale ru-RU]
-//                                [--tabs today,library] [--themes chalk] [--modes light]
+//                                [--tabs today,library] [--themes chalk] [--modes light] [--states menu,list]
 //
 // Needs a Chromium for Playwright: `npx playwright install chromium`, or point
 // PLAYWRIGHT_BROWSERS_PATH at an existing one. Output goes to docs/screenshots/previews
@@ -625,7 +625,7 @@ const askToDelete = inOrder(openProgramMenu, apart, tap(PROGRAM_TEST_ID.Delete))
 /** The tab «Программа» in each of its states; `programs` are those the preview opens with. */
 const programStates = [
   {
-    // The second workout is the next one, and none of them takes a tap.
+    // The second workout is the next one, and the last one is empty.
     state: null,
     shows: [ProgramName, PROGRAM_TEST_ID.Circle, programWorkout(First), programWorkout(Third)],
     exists: [PROGRAM_TEST_ID.handle(Next), PROGRAM_MENU],
@@ -721,7 +721,12 @@ const programStates = [
   },
   {
     state: 'workout-added',
-    act: tap(PROGRAM_TEST_ID.AddWorkout),
+    // The new one opened, and this is the way back from it.
+    act: inOrder(
+      tap(PROGRAM_TEST_ID.AddWorkout),
+      apart,
+      tap(PART_TEST_ID.back(PROGRAM_TEST_ID.WorkoutScreen)),
+    ),
     shows: [PROGRAM_TEST_ID.Circle],
     text: /5/,
     hides: [TOAST_TEST_ID],
@@ -758,6 +763,190 @@ const programStates = [
     hides: [PROGRAM_TEST_ID.None],
   })),
 ];
+
+/** The screen of one workout of a program in each of its states; it opens with the first of the active one. */
+const LIST = EXERCISE_LIST_TEST_ID;
+const { WorkoutScreen, WorkoutName, WorkoutNameField, MakeNext, DeleteWorkout, Start } =
+  PROGRAM_TEST_ID;
+const WORKOUT_MENU = PART_TEST_ID.menu(WorkoutScreen);
+const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
+/** «⋯» of the exercise at this place, and one of its lines. */
+const openLine = (place, ...lines) =>
+  inOrder(tap(LIST.within(place, LIST.Menu)), ...lines.flatMap((line) => [apart, tap(line)]));
+/** The form of a new exercise, from the sheet of the library. */
+const openProgramForm = inOrder(
+  tap(LIST.Add),
+  fill(LIST.AddSearch, NEW_NAME),
+  apart,
+  tap(LIST.Create),
+);
+const programWorkoutStates = [
+  {
+    state: 'one',
+    shows: [WorkoutName, LIST.card(0), LIST.card(4), LIST.SupersetHead],
+    exists: [WORKOUT_MENU, LIST.handle(0), LIST.Add],
+    hides: [WorkoutNameField, TOAST_TEST_ID],
+  },
+  { state: 'one-start', shows: [Start], hides: [WorkoutNameField], scrollTo: Start },
+  {
+    state: 'one-empty',
+    path: APP_ROUTES.programWorkout(PREVIEW_PROGRAM_WORKOUT.Empty),
+    shows: [WorkoutName, Start],
+    inactive: Start,
+    hides: [LIST.card(0)],
+  },
+  {
+    // A workout runs: there is nothing to begin.
+    state: 'one-running',
+    workout: PREVIEW_WORKOUT.Several,
+    shows: [WorkoutName],
+    hides: [Start],
+    scrollTo: LIST.Add,
+  },
+  {
+    state: 'one-rename',
+    act: tap(WorkoutName),
+    shows: [LIST.card(0)],
+    exists: [WorkoutNameField],
+    hides: [TOAST_TEST_ID],
+  },
+  {
+    // «+ Тренировка» of the program: its name is there to be typed.
+    state: 'one-new',
+    path: APP_ROUTES.tab(TAB.Program),
+    act: tap(PROGRAM_TEST_ID.AddWorkout),
+    shows: [Start],
+    exists: [WorkoutNameField],
+    hides: [LIST.card(0)],
+  },
+  {
+    state: 'one-menu',
+    act: tap(WORKOUT_MENU),
+    shows: [MakeNext, DeleteWorkout],
+    hides: [TOAST_TEST_ID],
+  },
+  {
+    state: 'one-menu-next',
+    path: APP_ROUTES.programWorkout(Next),
+    act: tap(WORKOUT_MENU),
+    shows: [DeleteWorkout],
+    hides: [MakeNext],
+  },
+  {
+    state: 'one-made-next',
+    act: inOrder(tap(WORKOUT_MENU), apart, tap(MakeNext)),
+    shows: [TOAST_TEST_ID, UNDO, WorkoutName],
+    hides: [MakeNext],
+  },
+  {
+    // Back at the program, with three workouts left.
+    state: 'one-deleted',
+    act: inOrder(tap(WORKOUT_MENU), apart, tap(DeleteWorkout)),
+    shows: [TOAST_TEST_ID, UNDO, programWorkout(Next)],
+    hides: [WorkoutScreen, programWorkout(First)],
+  },
+  {
+    state: 'one-exercise-menu',
+    act: openLine(0),
+    shows: [LIST.MenuSheet, LIST.SupersetWith, LIST.Replace, LIST.EditInLibrary, LIST.Remove],
+    hides: [LIST.SupersetLeave],
+  },
+  {
+    state: 'one-exercise-menu-superset',
+    act: openLine(1),
+    shows: [LIST.MenuSheet, LIST.SupersetLeave],
+    hides: [TOAST_TEST_ID],
+  },
+  {
+    state: 'one-superset-with',
+    act: openLine(0, LIST.SupersetWith),
+    shows: [LIST.SupersetSheet, LIST.partner(1), LIST.partner(4)],
+    hides: [LIST.MenuSheet],
+  },
+  {
+    state: 'one-superset-made',
+    act: openLine(3, LIST.SupersetWith, LIST.partner(4)),
+    shows: [TOAST_TEST_ID, UNDO],
+    hides: [LIST.SupersetSheet],
+  },
+  {
+    state: 'one-superset-left',
+    act: openLine(2, LIST.SupersetLeave),
+    shows: [TOAST_TEST_ID],
+    hides: [LIST.SupersetHead],
+  },
+  {
+    state: 'one-removed',
+    act: openLine(0, LIST.Remove),
+    shows: [TOAST_TEST_ID, UNDO, LIST.card(3)],
+    hides: [LIST.card(4)],
+  },
+  { state: 'one-add', act: tap(LIST.Add), shows: [LIST.AddSheet], hides: [LIST.MenuSheet] },
+  {
+    state: 'one-add-search',
+    act: inOrder(tap(LIST.Add), fill(LIST.AddSearch, NEW_NAME)),
+    shows: [LIST.AddSheet, LIST.Create],
+    hides: [LIST.MenuSheet],
+  },
+  {
+    state: 'one-replace',
+    act: openLine(0, LIST.Replace),
+    shows: [LIST.AddSheet],
+    hides: [LIST.MenuSheet],
+  },
+  {
+    state: 'one-form',
+    act: openProgramForm,
+    shows: [EXERCISE_TEST_ID.Save],
+    hides: [LIST.AddSheet, WorkoutScreen],
+  },
+  {
+    // The new one is the last of the workout.
+    state: 'one-created',
+    act: inOrder(openProgramForm, apart, tap(EXERCISE_TEST_ID.Save)),
+    shows: [WorkoutName, LIST.card(5)],
+    text: /./,
+    hides: [EXERCISE_TEST_ID.Screen],
+    scrollTo: LIST.Add,
+  },
+  {
+    state: 'one-library-form',
+    act: openLine(0, LIST.EditInLibrary),
+    shows: [EXERCISE_TEST_ID.Save],
+    hides: [LIST.MenuSheet, WorkoutScreen],
+  },
+  {
+    state: 'one-lifted',
+    act: holdOver(LIST.handle(0), LIST.handle(4)),
+    shows: [WorkoutName],
+    hides: [TOAST_TEST_ID],
+  },
+  {
+    // The running workout, that goes by the names of the program.
+    state: 'one-started',
+    act: tap(Start),
+    shows: [WORKOUT_TEST_ID.Set],
+    hides: [WorkoutScreen],
+  },
+  ...[
+    { state: 'one-longest-names', shows: [WorkoutName, LIST.card(3)] },
+    {
+      state: 'one-longest-names-rename',
+      act: tap(WorkoutName),
+      shows: [LIST.card(0)],
+      exists: [WorkoutNameField],
+    },
+    { state: 'one-longest-names-menu', act: openLine(0), shows: [LIST.MenuSheet] },
+    { state: 'one-longest-names-started', act: tap(Start), shows: [WORKOUT_TEST_ID.Set] },
+    { state: 'one-longest-names-day-menu', act: tap(WORKOUT_MENU), shows: [DeleteWorkout] },
+    { state: 'one-longest-names-removed', act: openLine(0, LIST.Remove), shows: [TOAST_TEST_ID] },
+  ].map((state) => ({
+    ...state,
+    programs: PREVIEW_PROGRAMS.LongestNames,
+    isNarrowToo: true,
+    hides: [PROGRAM_TEST_ID.None],
+  })),
+].map((state) => ({ path: APP_ROUTES.programWorkout(First), ...state }));
 
 /** «Сегодня» while no workout runs. */
 const idleToday = { shows: [WORKOUT_TEST_ID.Start], hides: [WORKOUT_TEST_ID.Running] };
@@ -1577,8 +1766,10 @@ const scenesIn = (language) => [
       expected: library,
     }),
   ),
-  ...programStates.flatMap(atEachWidth).map((expected) => ({
+  ...[...programStates, ...programWorkoutStates].flatMap(atEachWidth).map((expected) => ({
     tab: TAB.Program,
+    path: expected.path,
+    workout: expected.workout,
     state: expected.state,
     width: expected.width,
     programs: expected.programs,
@@ -1795,7 +1986,13 @@ const main = async () => {
           reducedMotion: 'reduce',
         });
         const shown = list('tabs', TABS);
-        for (const scene of scenesIn(language).filter(({ tab }) => shown.includes(tab))) {
+        const states = list('states', null);
+        const scenes = scenesIn(language).filter(
+          ({ tab, state }) =>
+            shown.includes(tab) &&
+            (states?.includes((state ?? tab).replace(`-${NARROW_WIDTH}`, '')) ?? true),
+        );
+        for (const scene of scenes) {
           const page = await context.newPage();
           process.stdout.write(`${await capture(page, base, { ...scene, theme, mode })}\n`);
           await page.close();
