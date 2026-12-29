@@ -33,6 +33,9 @@ import {
   makeHistory,
   makeGroupPlace,
   makeOwnGroup,
+  makeProgram,
+  makeProgramExercise,
+  makeProgramWorkout,
   makeSettings,
   makeWorkout,
   makeWorkoutExercise,
@@ -1266,6 +1269,46 @@ describe('an own exercise', () => {
       expect([shown(Name), shown(REPS)]).toEqual(['Не сохранено', '12']);
       expect(stored()).toEqual({ exercises: [ROW], sets: [FIRST, SECOND] });
       expect(h.applied()).toBe(0);
+    });
+
+    it('names the programs it goes from, and «Отменить» brings its places back', () => {
+      const [upper, legs] = [testUuid(820), testUuid(821)];
+      const place = (n: number, programWorkoutId: string, position: number, slug: string | null) =>
+        makeProgramExercise({
+          id: testUuid(n),
+          programWorkoutId,
+          position,
+          exerciseSlug: slug,
+          exerciseId: slug === null ? ROW.id : null,
+        });
+      const places = [
+        place(830, upper, 0, null),
+        place(831, upper, 1, SQUAT.slug),
+        place(832, legs, 0, null),
+      ];
+      openOwn(ROW, FIRST);
+      act(() => {
+        seed({
+          [TABLE_NAME.Programs]: [makeProgram({ name: 'Мой сплит' })],
+          [TABLE_NAME.ProgramWorkouts]: [
+            makeProgramWorkout({ id: upper, name: 'Верх А' }),
+            makeProgramWorkout({ id: legs, name: 'Ноги А', position: 1, isNext: false }),
+          ],
+          [TABLE_NAME.ProgramExercises]: places,
+        });
+      });
+      const inPrograms = () => h.store.getState().programExercises;
+      const before = inPrograms();
+      tap(Delete);
+      expect(sheet.byTestId(DeleteSheet).textContent).toContain(
+        'в архив не попадётУйдёт из программы «Мой сплит» (Верх А, Ноги А)Тренировок по нему',
+      );
+      sheet.tap(CONFIRM);
+      expect(Object.values(inPrograms()).map(({ id, position }) => [id, position])).toEqual([
+        [testUuid(831), 0],
+      ]);
+      undo();
+      expect(inPrograms()).toEqual(before);
     });
 
     describe('from the running workout', () => {

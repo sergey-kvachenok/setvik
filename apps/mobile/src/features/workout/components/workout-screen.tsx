@@ -20,6 +20,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 import { usePausedSince } from '../hooks/use-paused-since';
 import { readPartners } from '../hooks/use-partners';
 import { useRunningWorkout } from '../hooks/use-running-workout';
+import { useWorkoutName } from '../hooks/use-workout-name';
 import { AddCard } from './add-card';
 import { ExerciseMenu } from './exercise-menu';
 import { RestBar } from './rest-bar';
@@ -43,6 +44,7 @@ export const WorkoutScreen = () => {
   const { content } = useTheme().theme.layout;
   const goBack = useBackTo(TODAY);
   const workout = useRunningWorkout();
+  const name = useWorkoutName({ programWorkoutName: workout?.programWorkoutName ?? null });
   const isRead = useAppStore(selectIsRead);
   const isPaused = usePausedSince() !== null;
   const oneAtATime = useOneAtATime();
@@ -89,7 +91,7 @@ export const WorkoutScreen = () => {
     <OneAtATimeContext value={oneAtATime}>
       <Screen
         testID={WORKOUT_TEST_ID.Screen}
-        title={t(MESSAGE_KEY.WorkoutUntitled)}
+        title={name}
         back={{ label: t(MESSAGE_KEY.Back), onPress: goBack }}
         aside={
           <WorkoutClock

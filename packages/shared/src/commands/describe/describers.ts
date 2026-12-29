@@ -1,9 +1,12 @@
 import { groupOf, listAfterReturn, WITHOUT_GROUP_LIST } from '../../exercise/groups';
 import { groupName } from '../../i18n/group-names';
 import { MESSAGE_KEY } from '../../i18n/keys';
+import { exerciseArchivedMessage } from '../../i18n/program-messages';
 import { removedMessage, supersetMessage } from '../../i18n/workout-messages';
 import { FALLBACK_LOCALE, type Locale } from '../../model/constants';
-import type { NamedExercise } from '../../model/named-exercise';
+import { exerciseKeyOf, type NamedExercise } from '../../model/named-exercise';
+import { TABLE_NAME } from '../../model/row-change-tables';
+import { type ProgramWith, programsWith } from '../../program/programs-with';
 import { doneCount } from '../../workout/card-sets';
 import { blockWith } from '../../workout/superset';
 import { type Blocks, joinedBlocks, type PlacedRow } from '../apply/block-changes';
@@ -37,6 +40,16 @@ const supersetMade = <C extends PlacedRow & NamedExercise>(
     : { ok: true, message: supersetMessage(names) };
 };
 
+/** The programs an exercise stands in; it stays there in the archive (requirements 4.9). */
+const programsHolding = (model: ReadModel, named: NamedExercise): readonly ProgramWith[] => {
+  const key = exerciseKeyOf(named);
+  const places = key === null ? [] : model.getPlacesInPrograms(key);
+  if (places.length === 0) return [];
+  const ids = [...new Set(places.map(({ programWorkoutId }) => programWorkoutId))];
+  const workouts = model.rows(TABLE_NAME.ProgramWorkouts, ids);
+  return programsWith(places, workouts, model.rows(TABLE_NAME.Programs));
+};
+
 const M = MESSAGE_KEY;
 const K = COMMAND_KIND;
 
@@ -61,7 +74,9 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
   },
   [K.ArchiveExercise]: ({ payload }, model) => {
     const found = libraryExerciseOf(model, payload, localeOf(model));
-    return found.ok ? say(M.ToastExerciseArchived, { name: found.exercise.name }) : found;
+    if (!found.ok) return found;
+    const message = exerciseArchivedMessage(found.exercise.name, programsHolding(model, payload));
+    return { ok: true, message };
   },
   [K.UnarchiveExercise]: ({ payload }, model) => {
     const found = libraryExerciseOf(model, payload, localeOf(model));

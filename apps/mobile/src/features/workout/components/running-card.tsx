@@ -8,16 +8,18 @@ import { useRenderProbe } from '@/lib/perf/render-probe';
 
 import { useContinueWorkout } from '../hooks/use-continue-workout';
 import type { ShownWorkout } from '../hooks/use-running-workout';
+import { useWorkoutName } from '../hooks/use-workout-name';
 import { WorkoutClock } from './workout-clock';
 
 type Props = { readonly workout: ShownWorkout };
 
 /** «Идёт тренировка» on «Сегодня» (requirements 5.1): its time, and the way back to it. */
-export const RunningCard = ({ workout: { id, startedAt, pausedSec } }: Props) => {
+export const RunningCard = ({ workout }: Props) => {
+  const { id, startedAt, pausedSec } = workout;
   useRenderProbe('RunningCard');
   const t = useMessages();
   const running = t(MESSAGE_KEY.WorkoutRunning);
-  const name = t(MESSAGE_KEY.WorkoutUntitled);
+  const name = useWorkoutName(workout);
   const label = t(MESSAGE_KEY.Continue);
   const oneAtATime = useContext(OneAtATimeContext);
   const goOn = useContinueWorkout(id);

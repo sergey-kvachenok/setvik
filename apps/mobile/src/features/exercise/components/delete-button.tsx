@@ -1,4 +1,4 @@
-import { leavesWorkoutMessage, MESSAGE_KEY } from '@tally/shared/i18n';
+import { leavesProgramsMessage, leavesWorkoutMessage, MESSAGE_KEY } from '@tally/shared/i18n';
 import { EXERCISE_TEST_ID } from '@tally/shared/model';
 import { useRef, useState } from 'react';
 
@@ -7,6 +7,8 @@ import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { selectDoneInRunning } from '@/lib/store/selectors';
 import { useAppStore } from '@/lib/store/use-app-store';
+
+import { useProgramsWith } from '../hooks/use-programs-with';
 
 type Props = {
   /** Of the user's own exercise. */
@@ -22,6 +24,7 @@ export const DeleteButton = ({ id, name, onDelete }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const doneInWorkout = useAppStore((state) => selectDoneInRunning(state, id));
+  const leavesPrograms = leavesProgramsMessage(useProgramsWith(id));
   const [isAsking, setAsking] = useState(false);
   /** Takes what was being typed when the sheet came: into the form that stays, or with its message. */
   const takeTyped = useRef<() => boolean>(() => true);
@@ -43,6 +46,9 @@ export const DeleteButton = ({ id, name, onDelete }: Props) => {
           title={format({ key: MESSAGE_KEY.DeleteTitle, params: { name } })}
           lines={[
             { icon: ICON.Trash, text: t(MESSAGE_KEY.ExerciseDeleteForever) },
+            ...(leavesPrograms === null
+              ? []
+              : [{ icon: ICON.Lines, text: format(leavesPrograms) }]),
             ...(doneInWorkout === null
               ? []
               : [{ icon: ICON.Clock, text: format(leavesWorkoutMessage(doneInWorkout)) }]),

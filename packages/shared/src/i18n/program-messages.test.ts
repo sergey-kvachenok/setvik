@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { formatMessage } from './format';
 import {
+  exerciseArchivedMessage,
+  leavesProgramsMessage,
   programCircleMessage,
   programDeleteMessage,
   programNumberMessage,
@@ -43,5 +45,29 @@ describe('the messages of the programs', () => {
   it('a new program and a new workout are named in the language of the app', () => {
     expect(formatMessage('ru', programNumberMessage(3))).toBe('Программа 3');
     expect(formatMessage('pl', programWorkoutNumberMessage(5))).toBe('Trening 5');
+  });
+
+  const SPLIT = { name: 'Мой сплит', workouts: ['Ноги А', 'Ноги Б'] };
+  const FULL = { name: 'Фулбади', workouts: ['Фулбади А'] };
+
+  it.each([
+    ['ru', [SPLIT], 'Уйдёт из программы «Мой сплит» (Ноги А, Ноги Б)'],
+    ['ru', [SPLIT, FULL], 'Уйдёт из программ: «Мой сплит» (Ноги А, Ноги Б), «Фулбади» (Фулбади А)'],
+    ['en', [FULL], 'It leaves the program “Фулбади” (Фулбади А)'],
+    ['pl', [FULL], 'Zniknie z programu „Фулбади” (Фулбади А)'],
+  ] as const)('%s: what programs a deleted exercise leaves', (locale, programs, said) => {
+    const message = leavesProgramsMessage(programs);
+    expect(message && formatMessage(locale, message)).toBe(said);
+    expect(leavesProgramsMessage([])).toBeNull();
+  });
+
+  it.each([
+    ['ru', [], 'В архиве: Жим'],
+    ['ru', [SPLIT], 'В архиве: Жим · осталось в программе «Мой сплит»'],
+    ['ru', [SPLIT, FULL], 'В архиве: Жим · осталось в программах «Мой сплит», «Фулбади»'],
+    ['en', [SPLIT, FULL], 'Archived: Жим · still in the programs “Мой сплит”, “Фулбади”'],
+    ['pl', [SPLIT], 'W archiwum: Жим · zostaje w programie „Мой сплит”'],
+  ] as const)('%s: what programs an archived exercise stays in, %j', (locale, programs, said) => {
+    expect(formatMessage(locale, exerciseArchivedMessage('Жим', programs))).toBe(said);
   });
 });

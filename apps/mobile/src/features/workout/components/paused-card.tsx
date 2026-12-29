@@ -11,6 +11,7 @@ import { formatRunningTime } from '@/lib/number-entry/minutes-seconds';
 
 import { useContinueWorkout } from '../hooks/use-continue-workout';
 import type { ShownWorkout } from '../hooks/use-running-workout';
+import { useWorkoutName } from '../hooks/use-workout-name';
 import { WorkoutEnd } from './workout-end';
 
 type Props = {
@@ -25,7 +26,7 @@ export const PausedCard = ({ workout, since }: Props) => {
   const format = useFormatMessage();
   const oneAtATime = useContext(OneAtATimeContext);
   const paused = t(MESSAGE_KEY.WorkoutPaused);
-  const name = t(MESSAGE_KEY.WorkoutUntitled);
+  const name = useWorkoutName(workout);
   const time = formatRunningTime(runningSecondsOf(workout, Date.parse(since)));
   const sinceText = format(pausedSinceMessage(useWallTime(since)));
   const goOn = useContinueWorkout(workout.id);

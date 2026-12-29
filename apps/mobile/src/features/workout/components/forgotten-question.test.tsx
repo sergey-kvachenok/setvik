@@ -173,6 +173,25 @@ describe('what the phone is told', () => {
     expect(phone.question.stop).not.toHaveBeenCalled();
   });
 
+  it('of a workout from a program its name too', () => {
+    forget();
+    app.seed({
+      [Workouts]: [
+        {
+          ...WORKOUT,
+          programWorkoutId: testUuid(50),
+          programWorkoutName: 'Ноги А',
+          programName: 'Мой сплит',
+        },
+      ],
+    });
+    launch();
+    expect(lines()).toEqual([
+      ['Тренировка «Ноги А» ещё идёт?', 'Последний подход — 19:42'],
+      ['Тренировка «Ноги А» на паузе с 19:42', null],
+    ]);
+  });
+
   it.each([
     [LOCALE.Ru, 'Тренировка ещё идёт?', 'Подходов пока нет', 'Отменить тренировку'],
     [LOCALE.En, 'Is the workout still on?', 'No sets yet', 'Cancel workout'],

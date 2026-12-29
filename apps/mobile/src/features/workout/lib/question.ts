@@ -1,4 +1,10 @@
-import { formatMessage, isPausedMessage, MESSAGE_KEY, setsSaidMessage } from '@tally/shared/i18n';
+import {
+  formatMessage,
+  isPausedMessage,
+  MESSAGE_KEY,
+  setsSaidMessage,
+  stillOnMessage,
+} from '@tally/shared/i18n';
 import { APP_ROUTES, TAB } from '@tally/shared/model';
 import { FORGOTTEN_END, writeAskedAbout } from '@tally/shared/workout';
 import { createURL } from 'expo-linking';
@@ -23,6 +29,7 @@ const END_LABEL = {
 export const readQuestion = (state: AppState): WorkoutQuestion | null => {
   const forgotten = readForgotten(state);
   if (state.runningWorkout === null || forgotten === null) return null;
+  const { programWorkoutName: name } = state.runningWorkout;
   const { asksAt, pausesAt, standsAt, lastActionAt, sets, end } = forgotten;
   const locale = localeOf(state);
   const timeOf = (at: string) => timeOfDay(locale, at);
@@ -32,13 +39,13 @@ export const readQuestion = (state: AppState): WorkoutQuestion | null => {
     notices: [
       {
         at: Date.parse(asksAt),
-        title: say({ key: MESSAGE_KEY.WorkoutStillOn }),
+        title: say(stillOnMessage(name)),
         text: say(setsSaidMessage(sets, timeOf)),
         url: workoutUrl(),
       },
       {
         at: Date.parse(pausesAt),
-        title: say(isPausedMessage(timeOf(standsAt))),
+        title: say(isPausedMessage(name, timeOf(standsAt))),
         text: null,
         url: createURL(APP_ROUTES.tab(TAB.Today)),
       },

@@ -249,8 +249,16 @@ export const setsSaidMessage = (sets: SetsSaid, timeOf: (at: string) => string):
   return sets.kind === SETS_SAID.None ? { key } : { key, params: { time: timeOf(sets.at) } };
 };
 
-/** «Тренировка на паузе с 19:42»: told ahead, so it names no day. */
-export const isPausedMessage = (time: string): MessageRef => ({
-  key: MESSAGE_KEY.WorkoutIsPaused,
-  params: { since: { key: MESSAGE_KEY.WorkoutPausedSince, params: { time } } },
-});
+/** The question of a forgotten workout, by its name in a program (requirements 5.8); null: it is from none. */
+export const stillOnMessage = (name: string | null): MessageRef =>
+  name === null
+    ? { key: MESSAGE_KEY.WorkoutStillOn }
+    : { key: MESSAGE_KEY.WorkoutNamedStillOn, params: { name } };
+
+/** What takes its place, the same way: since when the workout is paused. Told ahead, so it names no day. */
+export const isPausedMessage = (name: string | null, time: string): MessageRef => {
+  const since = { key: MESSAGE_KEY.WorkoutPausedSince, params: { time } };
+  return name === null
+    ? { key: MESSAGE_KEY.WorkoutIsPaused, params: { since } }
+    : { key: MESSAGE_KEY.WorkoutNamedIsPaused, params: { name, since } };
+};

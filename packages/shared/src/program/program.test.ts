@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { makeProgram, makeProgramWorkout, TEST_ID, testUuid } from '../testing';
 import { newNumberedName } from './new-name';
 import { activeProgramOf, activeWithout, nextWorkoutOf, workoutAfter } from './programs';
+import { programsWith } from './programs-with';
 
 const ACTIVE = makeProgram();
 const SECOND = makeProgram({ id: testUuid(100), name: 'Фулбади', position: 1, isActive: false });
@@ -49,5 +50,28 @@ describe('the name of one more', () => {
     [['Тренировка 1', 'Тренировка 3', 'Ноги А'], 'Тренировка 4'],
   ])('after %j is %s', (names, name) => {
     expect(newNumberedName(names, nameOf)).toBe(name);
+  });
+});
+
+describe('the programs an exercise stands in', () => {
+  const FULL = makeProgram({ id: testUuid(100), name: 'Фулбади', position: 0 });
+  const SPLIT = makeProgram({ position: 1 });
+  const workout = (id: string, programId: string, name: string, position: number) =>
+    makeProgramWorkout({ id, programId, name, position });
+  const WORKOUTS = [
+    workout(testUuid(112), SPLIT.id, 'Ноги Б', 2),
+    workout(testUuid(110), SPLIT.id, 'Ноги А', 0),
+    workout(testUuid(111), SPLIT.id, 'Верх А', 1),
+    workout(testUuid(113), FULL.id, 'Фулбади А', 0),
+  ];
+  const places = (...ids: readonly number[]) => ids.map((n) => ({ programWorkoutId: testUuid(n) }));
+
+  it('are named once each in their order, with their workouts in theirs', () => {
+    // It may stand in one workout twice.
+    expect(programsWith(places(112, 113, 110, 112), WORKOUTS, [SPLIT, FULL])).toEqual([
+      { name: 'Фулбади', workouts: ['Фулбади А'] },
+      { name: 'Мой сплит', workouts: ['Ноги А', 'Ноги Б'] },
+    ]);
+    expect(programsWith([], WORKOUTS, [SPLIT, FULL])).toEqual([]);
   });
 });

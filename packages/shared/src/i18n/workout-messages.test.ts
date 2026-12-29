@@ -10,6 +10,7 @@ import {
   finishDoneMessage,
   finishLeftMessage,
   isPausedMessage,
+  stillOnMessage,
   lastTimeMessage,
   leavesWorkoutMessage,
   lockedBySetMessage,
@@ -316,6 +317,15 @@ describe('the question of a forgotten workout', () => {
         setsSaidMessage({ kind: 'none' }, () => ''),
       ),
     ).toBe(asked);
-    expect(formatParam(locale, isPausedMessage('19:42'))).toBe(paused);
+    expect(formatParam(locale, isPausedMessage(null, '19:42'))).toBe(paused);
+  });
+
+  it.each([
+    ['ru', 'Тренировка «Ноги А» ещё идёт?', 'Тренировка «Ноги А» на паузе с 19:42'],
+    ['en', 'Is the workout “Ноги А” still on?', 'Workout “Ноги А” paused since 19:42'],
+    ['pl', 'Trening „Ноги А” jeszcze trwa?', 'Trening „Ноги А” wstrzymany od 19:42'],
+  ] as const)('%s, of a workout started from a program', (locale, asked, paused) => {
+    expect(formatParam(locale, stillOnMessage('Ноги А'))).toBe(asked);
+    expect(formatParam(locale, isPausedMessage('Ноги А', '19:42'))).toBe(paused);
   });
 });

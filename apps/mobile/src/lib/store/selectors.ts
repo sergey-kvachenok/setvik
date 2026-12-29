@@ -1,4 +1,5 @@
-import { type NamedExercise, namedExerciseOf } from '@tally/shared/model';
+import { exerciseKeyOf, type NamedExercise, namedExerciseOf } from '@tally/shared/model';
+import { type ProgramWith, programsWith } from '@tally/shared/program';
 import { doneCount, isCardOfOwn } from '@tally/shared/workout';
 
 import type { AppState } from './app-state';
@@ -51,3 +52,11 @@ export const selectDoneInRunning = (state: AppState, exerciseId: string): number
     Object.values(state.workoutSets).filter(({ workoutExerciseId }) => ids.has(workoutExerciseId)),
   );
 };
+
+/** The programs with the exercise that the library has under `key`; a new list each time. */
+export const readProgramsWith = (state: AppState, key: string): readonly ProgramWith[] =>
+  programsWith(
+    Object.values(state.programExercises).filter((row) => exerciseKeyOf(row) === key),
+    Object.values(state.programWorkouts),
+    Object.values(state.programs),
+  );

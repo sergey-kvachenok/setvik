@@ -6,10 +6,10 @@ import { type CountedWord, countedWordKey } from './plural';
 
 // A message with parameters: `{name}` in the catalog value is replaced by params.name.
 // Numbers are formatted for the locale, a nested MessageRef is translated, and a word that agrees
-// with a number is written in the form that number asks for.
+// with a number is written in the form that number asks for. Several messages are listed with commas.
 
 type Agreeing = { readonly count: number; readonly word: CountedWord };
-type MessageParam = string | number | MessageRef | Agreeing;
+type MessageParam = string | number | MessageRef | Agreeing | readonly MessageRef[];
 export type MessageRef = {
   readonly key: MessageKey;
   readonly params?: Readonly<Record<string, MessageParam>>;
@@ -68,6 +68,7 @@ export const formatTimeOfDay = (
 export const formatParam = (locale: Locale, param: MessageParam): string => {
   if (typeof param === 'number') return formatNumber(locale, param);
   if (typeof param === 'string') return param;
+  if ('length' in param) return param.map((ref) => formatMessage(locale, ref)).join(', ');
   if ('word' in param) return MESSAGES[locale][countedWordKey(locale, param.count, param.word)];
   return formatMessage(locale, param);
 };

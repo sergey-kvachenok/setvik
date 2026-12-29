@@ -1,8 +1,9 @@
+import type { ProgramWith } from '../program/programs-with';
 import type { MessageRef } from './format';
 import { MESSAGE_KEY } from './keys';
 import { PROGRAMS, WILL_BE_DELETED, WORKOUTS } from './plural';
 
-// What the tab «Программа» says of the programs (requirements 6.1).
+// What the tab «Программа» says of the programs (requirements 6.1), and the library of those with an exercise (4.7).
 
 /** The name the app gives a new program: «Программа 3». */
 export const programNumberMessage = (number: number): MessageRef => ({
@@ -49,3 +50,38 @@ export const programDeleteMessage = (workouts: number): MessageRef => ({
     willBeDeleted: { count: workouts, word: WILL_BE_DELETED },
   },
 });
+
+/**
+ * A line of the sheet: which programs a deleted exercise leaves, each with its workouts (requirements 4.7); null: it is
+ * in none.
+ */
+export const leavesProgramsMessage = (programs: readonly ProgramWith[]): MessageRef | null => {
+  if (programs.length === 0) return null;
+  const named = programs.map(({ name, workouts }) => ({
+    key: MESSAGE_KEY.ProgramWithWorkouts,
+    params: { program: name, workouts: workouts.join(', ') },
+  }));
+  const isOne = programs.length === 1;
+  return {
+    key: isOne ? MESSAGE_KEY.ExerciseDeleteProgram : MESSAGE_KEY.ExerciseDeletePrograms,
+    params: { programs: named },
+  };
+};
+
+/** What is said of an archived exercise, with the programs it stays in; in no program, no word of them. */
+export const exerciseArchivedMessage = (
+  name: string,
+  programs: readonly ProgramWith[],
+): MessageRef => {
+  const archived = { key: MESSAGE_KEY.ToastExerciseArchived, params: { name } };
+  if (programs.length === 0) return archived;
+  const named = programs.map((one) => ({
+    key: MESSAGE_KEY.ProgramQuoted,
+    params: { program: one.name },
+  }));
+  const isOne = programs.length === 1;
+  return {
+    key: isOne ? MESSAGE_KEY.ToastArchivedInProgram : MESSAGE_KEY.ToastArchivedInPrograms,
+    params: { archived, programs: named },
+  };
+};

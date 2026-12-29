@@ -3,3 +3,4 @@
 
 export * from './programs';
 export * from './new-name';
+export * from './programs-with';

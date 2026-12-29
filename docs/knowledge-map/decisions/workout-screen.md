@@ -316,8 +316,13 @@ The question of requirements 5.8 and the pause in its stead are one Android noti
 - **«Отменить» of a finish, or of a cancel in a pause**, gives the workout back with its last action, so the phone is told
   of the same question again. That of a cancel made while the question stood is an action as any other
   (`applyRestoreWorkout`): the question comes 30 minutes after it.
-- **The lock screen shows it whole**, for «Продолжить» to be there: it says a time and no more. Once it names the
-  workout (step 10), that is to be weighed again.
+- **The lock screen shows it whole**, for «Продолжить» to be there. It says a time, and what a workout from a program is
+  called, as requirements 5.8 write it. The name is no secret of that screen: the live card of requirements 5.7 is to
+  show it there with the exercise and its numbers (weighed again in step 9b).
+- **What a workout is called one hook says** (`useWorkoutName`,
+  `apps/mobile/src/features/workout/hooks/use-workout-name.ts`): the name the workout of a program had when it was
+  started, which its row keeps (`data-model.md`), and without one «Тренировка». The notifications have a text of their
+  own for each (`stillOnMessage`, `isPausedMessage`).
 - **Its texts are made when it is told.** The clock and the zone they were made for stay in them until the app is
   opened again, and the pause names no day.
 - **A failure of the native code** goes the way of the signals' (`SignalFailures`, `modules/native-shared`): to the app
