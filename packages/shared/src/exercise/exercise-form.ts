@@ -37,10 +37,13 @@ export const setsOrNew = <S extends SetValues>(
   newId: () => string,
 ): readonly (S | PlannedSet)[] => (sets.length === 0 ? newExerciseSets(newId) : sets);
 
+/** Whether no set has a number. */
+export const areWithoutNumbers = (sets: readonly SetValues[]): boolean =>
+  sets.every((set) => SET_FIELDS.every((field) => set[field] === null));
+
 /** Whether the sets are what an exercise nobody gave any has: as many, and nothing entered. */
 export const areNewSets = (sets: readonly SetValues[]): boolean =>
-  sets.length === NEW_SETS_COUNT &&
-  sets.every((set) => SET_FIELDS.every((field) => set[field] === null));
+  sets.length === NEW_SETS_COUNT && areWithoutNumbers(sets);
 
 /** How an exercise shows its numbers: its units, and the step in use. */
 export type ShownIn = Pick<ResolvedSettings, 'weightUnit' | 'weightStep' | 'distanceUnit'>;

@@ -1,4 +1,4 @@
-import { setsAsRecorded } from '../exercise/exercise-form';
+import { areWithoutNumbers, setsAsRecorded } from '../exercise/exercise-form';
 import { EXERCISE_PART, isSame, keysOf, picked } from '../exercise/exercise-parts';
 import {
   NO_WEIGHT_STEP,
@@ -199,7 +199,8 @@ export const absentDifferences = (exercise: ExerciseFields): Partial<ProgramDiff
 
 /**
  * What is left of the differences once the library has the exercise as `after` (requirements 3.2 «Тип в истории»).
- * Another type takes the sets, and what it does not have; a field that cardio records no more takes its numbers.
+ * Another type takes the sets, and what it does not have; a field that cardio records no more takes its numbers, and the
+ * sets once none of them has another.
  */
 export const differencesLeft = <S extends SetValues>(
   { sets, ...own }: OwnInProgram<S>,
@@ -210,5 +211,7 @@ export const differencesLeft = <S extends SetValues>(
     return { ...own, ...absentDifferences(after), sets: [] };
   }
   const isLess = setFieldsOf(before).some((field) => !setFieldsOf(after).includes(field));
-  return { ...own, sets: isLess ? recordedSets(after, sets) : sets };
+  if (!isLess) return { ...own, sets };
+  const left = recordedSets(after, sets);
+  return { ...own, sets: areWithoutNumbers(left) ? [] : left };
 };

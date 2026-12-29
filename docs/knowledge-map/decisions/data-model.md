@@ -207,8 +207,9 @@ database is opened, checked and migrated: `local-data.md`.
   - **Only what the exercise does not have any more is taken from a program** (requirements 3.2 «Тип в истории»; owner,
     29 Dec 2026; `differencesLeft`). Another type in the library takes the sets, which are the library's then, and the
     settings the new type does not have; the others stay. A field that cardio records no more takes its number from
-    every set, and the rest of them stays with the program; the unit of a distance and the timer wait in the row until
-    the field is back, through a save in the program too.
+    every set, and the rest of them stays with the program; when no set has a number then, the sets are the library's
+    again. The unit of a distance and the timer wait in the row until the field is back, through a save in the program
+    too.
   - The differences go with the row: a deleted program, program workout or own exercise takes them, and their
     «Отменить» brings back the very rows. A finished workout has a copy of what its cards began with ("A workout is a
     row") and names neither.

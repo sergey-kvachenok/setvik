@@ -149,6 +149,26 @@ describe('a save of the library', () => {
     );
   });
 
+  it('of cardio that leaves the sets of a program without a number gives it those of the library', () => {
+    const run = makeExercise({ type: 'cardio', ...cardioFlagsOf(['distance', 'time']) });
+    const far = { distance: 5, distanceUnit: 'km' } as const;
+    // The library has no sets of its own by then.
+    const model = createMemoryModel({
+      ...inPrograms(run.id, [
+        { restSec: 60, sets: [set(500, far), set(501, far)] },
+        { sets: [set(502, far), set(503, { ...far, timeSec: 60 })] },
+      ]),
+      [TABLE_NAME.Exercises]: [run],
+    });
+    const { sets, ...form } = makeExerciseForm({ type: 'cardio', ...cardioFlagsOf(['time']) });
+    expect(sets).toHaveLength(1);
+    model.execute(makeCommand(COMMAND_KIND.SaveExercise, { ...form, sets }));
+    expect(placesOf(model)).toMatchObject([
+      { restSec: 60, sets: [] },
+      { sets: [{ timeSec: null }, { timeSec: 60 }] },
+    ]);
+  });
+
   it('of the edits of a catalog exercise does the same', () => {
     const model = createMemoryModel(inPrograms(SQUAT.slug, CALVES), makeCatalog(1, SQUAT));
     const edits = { id: TEST_ID.ExerciseEdits, exerciseSlug: SQUAT.slug, ...NO_CATALOG_EDITS };

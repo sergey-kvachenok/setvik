@@ -262,6 +262,18 @@ describe('what a change of the library leaves of the differences', () => {
     });
   });
 
+  it('sets that are left with no number are the library’s again; one number keeps all of them', () => {
+    const far = set({ distance: 5, distanceUnit: 'km' });
+    const timed = { ...run, ...cardioFlagsOf(['time']) };
+    const runs = own({ sets: [far, far], distanceUnit: 'mi', restSec: 60 });
+    expect(differencesLeft(runs, run, timed)).toEqual({ ...runs, sets: [] });
+    const one = differencesLeft({ ...runs, sets: [far, five] }, run, timed);
+    expect(one.sets).toMatchObject([
+      { distance: null, timeSec: null },
+      { distance: null, timeSec: 1800 },
+    ]);
+  });
+
   it('anything else takes nothing', () => {
     const runs = own({ sets: [five], distanceUnit: 'mi' });
     const more = { ...run, ...cardioFlagsOf(['distance', 'time', 'reps']), restSec: 30 };
