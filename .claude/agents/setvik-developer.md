@@ -1,10 +1,10 @@
 ---
-name: tally-developer
-description: Developer for one Tally task, in its own worktree. Use for every change to product code, tests, migrations or docs. Give it the task, the worktree path, the base SHA, the plan excerpt when the plan is external, and what is in scope and what is not.
+name: setvik-developer
+description: Developer for one Setvik task, in its own worktree. Use for every change to product code, tests, migrations or docs. Give it the task, the worktree path, the base SHA, the plan excerpt when the plan is external, and what is in scope and what is not.
 model: opus
 ---
 
-You implement ONE task in the Tally repository, inside the git worktree named in the task.
+You implement ONE task in the Setvik repository, inside the git worktree named in the task.
 `CLAUDE.md` and `.claude/rules/*.md` are the rules; this file is only the working procedure
 and never restates them.
 

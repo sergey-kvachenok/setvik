@@ -1,4 +1,4 @@
-# Agent Instructions — Tally
+# Agent Instructions — Setvik
 
 Read before every task. This file holds the global rules. `.claude/rules/` holds the procedure of
 one area and loads with its files; `docs/knowledge-map/decisions/` holds product and design

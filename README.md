@@ -1,4 +1,4 @@
-# Tally
+# Setvik
 
 A strength-training log for one phone, built step by step: workouts, programs and progress. React
 Native / Expo, Android first. The data lives in SQLite on the phone; the app works without a network
@@ -16,8 +16,8 @@ docs/              setup.md (the author's manual steps), dependencies.md, accept
 .github/           CI on PR, deploy workflows for dev (develop) and prod (main), Dependabot
 ```
 
-Two environments on one phone: "Tally Dev" (`app.tally.dev`, update channel `dev`) and "Tally"
-(`app.tally`, channel `prod`). Branches: `develop` → dev, `main` → prod.
+Two environments on one phone: "Setvik Dev" (`app.setvik.dev`, update channel `dev`) and "Setvik"
+(`app.setvik`, channel `prod`). Branches: `develop` → dev, `main` → prod.
 
 ## Getting started
 

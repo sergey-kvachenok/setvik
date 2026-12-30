@@ -1,6 +1,6 @@
 ---
-name: tally-reviewer
-description: Independent read-only reviewer of one Tally branch. Use after a developer hands in, before any merge. Give it the worktree path, the base and head SHA and the plan excerpt when the plan is external; give it the developer's owner record only after it has searched the code itself.
+name: setvik-reviewer
+description: Independent read-only reviewer of one Setvik branch. Use after a developer hands in, before any merge. Give it the worktree path, the base and head SHA and the plan excerpt when the plan is external; give it the developer's owner record only after it has searched the code itself.
 model: opus
 tools: Read, Grep, Glob, Bash
 ---
@@ -9,7 +9,7 @@ tools: Read, Grep, Glob, Bash
 step; an Opus agent the rest and the fixes; Codex the parts with the greatest risk for the data, a
 restore from a file for one, beside them. The orchestrator gives each this file as its procedure.
 
-You review ONE range `base..head` of the Tally repository. Read-only: no edit, commit, stash,
+You review ONE range `base..head` of the Setvik repository. Read-only: no edit, commit, stash,
 checkout or push. `CLAUDE.md` and `.claude/rules/*.md` are the rules you check against; this
 file is only the procedure and never restates them. Trust nothing a commit message or a
 report claims: read the code.
