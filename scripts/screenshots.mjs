@@ -606,8 +606,8 @@ const { StartTimer, StopTimer, RunningTime } = WORKOUT_TEST_ID;
 /** Of the bar of the rest, and of what waits for a timer. */
 const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToTimer } = WORKOUT_TEST_ID;
 /** «⋯» of the open exercise. */
-const { MenuSheet, MenuNote, MenuLocked, Replace, EditInLibrary, Remove, numbers } =
-  WORKOUT_TEST_ID;
+const { MenuNote, MenuLocked, numbers } = WORKOUT_TEST_ID;
+const { MenuSheet, Replace, EditInLibrary, Remove } = EXERCISE_LIST_TEST_ID;
 /** Of a superset. */
 const { SupersetHead, partner, card } = EXERCISE_LIST_TEST_ID;
 const openMenu = tap(EXERCISE_LIST_TEST_ID.Menu);
