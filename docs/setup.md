@@ -10,12 +10,11 @@ Account and project identifiers are not secrets, but they never appear in tracke
 (`pnpm ids:check` refuses them). Each lives in the environment; the commands below read it from the shell. GitHub stores them as secrets, not variables: the
 repository is public and only a secret's value is masked in the workflow logs.
 
-| Variable                    | What                                   | Lives in                                                        |
-| --------------------------- | -------------------------------------- | --------------------------------------------------------------- |
-| `SUPABASE_PROJECT_REF_DEV`  | ref of the dev Supabase project        | your local env file                                             |
-| `SUPABASE_PROJECT_REF_PROD` | ref of the prod Supabase project       | your local env file, once the project exists                    |
-| `SENTRY_ORG`                | slug of the Sentry organization        | GitHub secret; EAS `preview`, `production`; your local env file |
-| `EAS_PROJECT_ID`            | EAS project id (`eas init`, §2 step 3) | GitHub secret; EAS environment; `.env`                          |
+| Variable                   | What                                   | Lives in                                                        |
+| -------------------------- | -------------------------------------- | --------------------------------------------------------------- |
+| `SUPABASE_PROJECT_REF_DEV` | ref of the dev Supabase project        | your local env file                                             |
+| `SENTRY_ORG`               | slug of the Sentry organization        | GitHub secret; EAS `preview`, `production`; your local env file |
+| `EAS_PROJECT_ID`           | EAS project id (`eas init`, §2 step 3) | GitHub secret; EAS environment; `.env`                          |
 
 Load them into the shell before running any command below from your local, git-ignored env
 file (`NAME=value` lines; keep it outside the repository or in a git-ignored path):
@@ -56,42 +55,34 @@ work: the app uses native modules).
 
 ## 3. Supabase
 
-1. One project exists: dev, `$SUPABASE_PROJECT_REF_DEV`. The app does not talk to it; what it is kept
-   for: `docs/knowledge-map/decisions/platform.md`, "The dev project of Supabase".
-2. Prod, `$SUPABASE_PROJECT_REF_PROD`, is created at step 21, and every line about it here waits for
-   that.
-
-Nothing in this repository deploys to a project.
+One empty project is left, dev, `$SUPABASE_PROJECT_REF_DEV`. There is nothing to set up:
+`docs/knowledge-map/decisions/platform.md`, "The dev project of Supabase".
 
 ## 4. Sentry: projects, DSN, token, where they go
 
-Errors of the app go to Sentry, and so will those of Edge Functions once there is one. Without a
-DSN nothing is initialised and nothing fails (local dev, tests, web previews), so this step can
-wait.
+Errors of the app go to Sentry. Without a DSN nothing is initialised and nothing fails (local dev,
+tests, web previews), so this step can wait.
 
 Organization `$SENTRY_ORG` (`https://$SENTRY_ORG.sentry.io`, data stored in the EU), team
 `tally`. Sentry CLI: `curl -fsSL https://cli.sentry.dev/install | bash`, then `sentry auth login`.
 
-1. Projects (they exist; on a new organization create them the same way):
+1. The project (it exists; on a new organization create it the same way):
 
    ```bash
-   sentry project create $SENTRY_ORG/tally-mobile:react-native $SENTRY_ORG/tally-edge:deno --team tally
+   sentry project create $SENTRY_ORG/tally-mobile:react-native --team tally
    sentry api projects/$SENTRY_ORG/tally-mobile/ -X PUT -F scrubIPAddresses=true
-   sentry api projects/$SENTRY_ORG/tally-edge/ -X PUT -F scrubIPAddresses=true
    ```
 
-   `tally-mobile` is the phone app, `tally-edge` the Edge Functions (none at present). The two
-   `PUT`s turn on **Prevent Storing of IP Addresses** (Project Settings → Security & Privacy);
+   The `PUT` turns on **Prevent Storing of IP Addresses** (Project Settings → Security & Privacy);
    **Data Scrubber** stays on (the default). The app itself names no user; this makes the server side
    match. Check:
-   `sentry api projects/$SENTRY_ORG/tally-edge/ | jq '{scrubIPAddresses, dataScrubber}'` → both
-   `true`, and the same for `tally-mobile`.
+   `sentry api projects/$SENTRY_ORG/tally-mobile/ | jq '{scrubIPAddresses, dataScrubber}'` → both
+   `true`.
 
    Sentry still derives the user's city from the IP address it does not store, and the native SDK adds
    to a crash an id of the installation, the phone and its state, which the filter of the app does not
    see. So `tally-mobile` also has **Advanced Data Scrubbing** rules that remove them, and the messages
-   of errors with them (what a report holds: `docs/knowledge-map/decisions/local-data.md`, "Errors";
-   `tally-edge` gets the rule for `$user` with its first function):
+   of errors with them (what a report holds: `docs/knowledge-map/decisions/local-data.md`, "Errors"):
 
    ```bash
    echo '{"relayPiiConfig":"{\"rules\":{\"0\":{\"type\":\"anything\",\"redaction\":{\"method\":\"remove\"}}},\"applications\":{\"$user.**\":[\"0\"],\"$breadcrumb.**\":[\"0\"],\"$error.value\":[\"0\"],\"$logentry.**\":[\"0\"],\"extra.**\":[\"0\"],\"contexts.device.id\":[\"0\"],\"contexts.device.name\":[\"0\"],\"contexts.device.boot_time\":[\"0\"],\"contexts.device.timezone\":[\"0\"],\"contexts.device.locale\":[\"0\"],\"contexts.device.connection_type\":[\"0\"],\"contexts.app.app_start_time\":[\"0\"],\"contexts.app.permissions\":[\"0\"],\"contexts.os.kernel_version\":[\"0\"]}}"}' |
@@ -102,8 +93,7 @@ Organization `$SENTRY_ORG` (`https://$SENTRY_ORG.sentry.io`, data stored in the 
    advanced rule of the project: when others exist, add these to them. The fields of the phone are named
    one by one because a rule for all of them (`contexts.device.**`) is accepted and removes nothing.
 
-2. DSNs: `sentry dsn list $SENTRY_ORG/tally-mobile` and
-   `sentry dsn list $SENTRY_ORG/tally-edge`. A DSN is public (it ships in the app) but stays out
+2. DSN: `sentry dsn list $SENTRY_ORG/tally-mobile`. A DSN is public (it ships in the app) but stays out
    of the repository.
 3. Auth token for source maps: an **organization token** — Organization Settings → Developer
    Settings → Organization Tokens (`https://$SENTRY_ORG.sentry.io/settings/auth-tokens/`) →
@@ -120,7 +110,6 @@ Organization `$SENTRY_ORG` (`https://$SENTRY_ORG.sentry.io`, data stored in the 
    | `SENTRY_AUTH_TOKEN`      | the token from step 3 | `app.config.ts` (upload on/off), sentry-cli in EAS Build and deploy workflows | EAS `preview`, `production` (sensitive); GitHub secret          |
    | `SENTRY_ORG`             | organization slug     | `app.config.ts`, sentry-cli in EAS Build and deploy workflows                 | EAS `preview`, `production` (plain text); GitHub secret         |
    | `SENTRY_PROJECT`         | `tally-mobile`        | `app.config.ts`, sentry-cli in EAS Build and deploy workflows                 | EAS `preview`, `production` (plain text); GitHub secret         |
-   | `SENTRY_DSN`             | DSN of `tally-edge`   | each Edge Function's `index.ts` (none at present)                             | Supabase function secret in **both** projects                   |
 
    `eas.json` sets no `environment`, so EAS picks it per profile: `development` → development,
    `preview` (the CI dev APK) → preview, `production` → production. Source maps are uploaded
@@ -149,14 +138,6 @@ Organization `$SENTRY_ORG` (`https://$SENTRY_ORG.sentry.io`, data stored in the 
    gh secret set SENTRY_PROJECT --body tally-mobile
    ```
 
-   Supabase (logged in with the account that owns both projects; read once there is an Edge
-   Function):
-
-   ```bash
-   supabase secrets set SENTRY_DSN='<tally-edge DSN>' --project-ref "$SUPABASE_PROJECT_REF_DEV"
-   supabase secrets set SENTRY_DSN='<tally-edge DSN>' --project-ref "$SUPABASE_PROJECT_REF_PROD"
-   ```
-
    To separate dev and prod in Sentry, nothing else is needed: the app sends `environment`
    `dev` / `prod` (`APP_ENV`), release and dist are the runtime version.
 
@@ -180,10 +161,6 @@ Organization `$SENTRY_ORG` (`https://$SENTRY_ORG.sentry.io`, data stored in the 
 2. Source maps: after the first `deploy-dev` run with the token, an error thrown by the OTA
    update shows `apps/mobile` file names and lines in its stack trace, not
    `index.android.bundle`.
-3. Edge Function (once there is one):
-   `supabase secrets list --project-ref "$SUPABASE_PROJECT_REF_DEV"` lists
-   `SENTRY_DSN`; the first 5xx of an Edge Function appears in
-   `sentry issue list $SENTRY_ORG/tally-edge --period 1h`.
 
 ## 5. GitHub
 
@@ -216,11 +193,9 @@ names no target branch, so Dependabot's pull requests go to the default branch).
 3. Upload the first AAB by hand (Play requires one manual upload before API uploads).
 4. Closed testing → create a track (`internal` is what `eas.json` submits to), add a tester
    list (emails or a Google group), share the opt-in link.
-5. Before publishing the test: privacy policy URL, Data safety form (workouts, body weight,
-   the account id and the e-mail of the Apple or Google sign-in; no microphone: voice comes after
-   the first version), account deletion inside the app; check here whether Google Play also
-   asks for a deletion link on a website (`docs/knowledge-map/decisions/account.md`,
-   "Deletion is confirmed by the server").
+5. Before publishing the test: privacy policy URL and Data safety form. No data of the user leaves the
+   phone and there is no account, so none is deleted; what Google Play asks for is checked anew
+   (`docs/acceptance.md`, step 24).
 
 ## 7. Every day
 
