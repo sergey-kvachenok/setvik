@@ -1,10 +1,10 @@
-package app.tally.timersignal
+package app.setvik.timersignal
 
 import android.app.Notification
 import android.content.Context
 import androidx.core.app.NotificationCompat
-import app.tally.nativeshared.NotificationPlace
-import app.tally.nativeshared.openingScreen
+import app.setvik.nativeshared.NotificationPlace
+import app.setvik.nativeshared.openingScreen
 
 /**
  * The quiet line of a timer, until the card of step 18: what runs, with its time, which the system draws.

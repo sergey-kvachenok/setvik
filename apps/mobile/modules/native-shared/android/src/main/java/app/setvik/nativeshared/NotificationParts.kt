@@ -1,4 +1,4 @@
-package app.tally.nativeshared
+package app.setvik.nativeshared
 
 import android.app.PendingIntent
 import android.content.Context
@@ -9,7 +9,7 @@ import android.net.Uri
 internal fun signOf(context: Context): Int =
   context.resources.getIdentifier("ic_launcher_monochrome", "mipmap", context.packageName)
 
-/** A tap opens the screen at `url` in this app: "Tally" and "Tally Dev" may both be on the phone. */
+/** A tap opens the screen at `url` in this app: "Setvik" and "Setvik Dev" may both be on the phone. */
 fun openingScreen(context: Context, url: String): PendingIntent =
   PendingIntent.getActivity(
     context,

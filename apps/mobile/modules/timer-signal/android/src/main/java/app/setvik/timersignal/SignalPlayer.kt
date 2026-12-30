@@ -1,4 +1,4 @@
-package app.tally.timersignal
+package app.setvik.timersignal
 
 import android.content.Context
 import android.media.AudioAttributes
@@ -9,7 +9,7 @@ import android.os.Looper
 import android.os.Vibrator
 import androidx.annotation.RawRes
 import androidx.core.content.ContextCompat
-import app.tally.nativeshared.SignalFailures
+import app.setvik.nativeshared.SignalFailures
 
 /** The one owner of how a signal of the timer feels and sounds (requirements 5.4). */
 internal enum class Signal(

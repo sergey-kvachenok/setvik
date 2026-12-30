@@ -60,7 +60,7 @@ vi.mock('@/lib/runtime/system-clock', async (original) => ({
   ...(await original<typeof import('@/lib/runtime/system-clock')>()),
   systemZone: () => phone.zone,
 }));
-vi.mock('expo-linking', () => ({ createURL: (path: string) => `tally-test:/${path}` }));
+vi.mock('expo-linking', () => ({ createURL: (path: string) => `setvik-test:/${path}` }));
 
 const { Workouts, WorkoutExercises, WorkoutSets, CurrentTimer, UserSettings } = TABLE_NAME;
 const { FinishSheet, Paused } = WORKOUT_TEST_ID;
@@ -154,13 +154,13 @@ describe('what the phone is told', () => {
           at: ms('20:15:00'),
           title: 'Тренировка ещё идёт?',
           text: 'Последний подход — 19:42',
-          url: 'tally-test://workout',
+          url: 'setvik-test://workout',
         },
         {
           at: ms('20:20:00'),
           title: 'Тренировка на паузе с 19:42',
           text: null,
-          url: 'tally-test://(tabs)/today',
+          url: 'setvik-test://(tabs)/today',
         },
       ],
       channelName: 'Забытая тренировка',
@@ -168,7 +168,7 @@ describe('what the phone is told', () => {
       task: 'workout-question-answer',
       about: ABOUT,
       endLabel: 'Завершить',
-      endUrl: `tally-test://(tabs)/today?asked=${ABOUT}&end=finish`,
+      endUrl: `setvik-test://(tabs)/today?asked=${ABOUT}&end=finish`,
     });
     expect(phone.question.stop).not.toHaveBeenCalled();
   });
@@ -203,7 +203,7 @@ describe('what the phone is told', () => {
     expect(moments()).toEqual([at('20:12:00'), at('20:17:00')]);
     expect(lines()[0]).toEqual([title, text]);
     expect(told().endLabel).toBe(label);
-    expect(told().endUrl).toBe(`tally-test://(tabs)/today?asked=${ABOUT}&end=cancel`);
+    expect(told().endUrl).toBe(`setvik-test://(tabs)/today?asked=${ABOUT}&end=cancel`);
   });
 
   it('of a set that runs until «Стоп»: 30 minutes from the end of its plan, and it can be finished', () => {

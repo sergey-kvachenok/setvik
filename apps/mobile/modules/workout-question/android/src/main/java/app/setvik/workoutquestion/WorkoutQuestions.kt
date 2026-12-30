@@ -1,4 +1,4 @@
-package app.tally.workoutquestion
+package app.setvik.workoutquestion
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -7,10 +7,10 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import app.tally.nativeshared.KeptFile
-import app.tally.nativeshared.LOG_TAG
-import app.tally.nativeshared.NotificationPlace
-import app.tally.nativeshared.SignalFailures
+import app.setvik.nativeshared.KeptFile
+import app.setvik.nativeshared.LOG_TAG
+import app.setvik.nativeshared.NotificationPlace
+import app.setvik.nativeshared.SignalFailures
 
 /** Another than the one of the timer: both may stand. */
 private val NOTIFICATION_ID = NotificationPlace.ForgottenWorkout.id

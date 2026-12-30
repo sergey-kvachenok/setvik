@@ -43,7 +43,7 @@ database is opened, checked and migrated: `local-data.md`.
   keeps its name on any phone and after a restore of an old file. The source is
   `packages/shared/src/catalog/catalog.json`.
 - **A change of the catalog is held to what was released.** Released is the source on `develop`, since
-  every merge there publishes an update to "Tally Dev"; git keeps it, and there is no record of it
+  every merge there publishes an update to "Setvik Dev"; git keeps it, and there is no record of it
   beside. `pnpm catalog:check` compares the source with that one, and CI runs it on every pull request.
   Refused are a lost entry, another type or other cardio fields, changed content without a newer
   version, and an older version, a revert of a released change among them; an order says nothing

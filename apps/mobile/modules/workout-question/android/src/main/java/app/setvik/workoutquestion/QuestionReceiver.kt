@@ -1,4 +1,4 @@
-package app.tally.workoutquestion
+package app.setvik.workoutquestion
 
 import android.content.BroadcastReceiver
 import android.content.Context

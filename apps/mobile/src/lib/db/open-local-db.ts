@@ -7,8 +7,8 @@ import type { LocalDb, LocalDbDriver, SqlValue } from './local-db';
 import { openDatabase } from './open-database';
 
 /** File name of the app database, and of its copy that is only checked. */
-const LOCAL_DB_NAME = 'tally.db';
-const COPY_NAME = 'tally-check.db';
+const LOCAL_DB_NAME = 'setvik.db';
+const COPY_NAME = 'setvik-check.db';
 /** What SQLite adds to the name for the write-ahead journal, and for the index of the journal. */
 const JOURNAL_SUFFIX = '-wal';
 const INDEX_SUFFIX = '-shm';

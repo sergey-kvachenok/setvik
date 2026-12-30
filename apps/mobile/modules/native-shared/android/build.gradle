@@ -4,11 +4,11 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
-group = 'app.tally'
+group = 'app.setvik'
 version = '1'
 
 android {
-  namespace "app.tally.nativeshared"
+  namespace "app.setvik.nativeshared"
   defaultConfig {
     consumerProguardFiles "consumer-rules.pro"
   }

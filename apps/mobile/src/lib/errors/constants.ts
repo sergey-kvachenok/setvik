@@ -41,4 +41,4 @@ export const IS_SENT: Readonly<Record<ErrorKind, boolean>> = {
 };
 
 /** Prefix of every line the sink writes to the console (dev client, device logs). */
-export const ERROR_LOG_PREFIX = '[tally]';
+export const ERROR_LOG_PREFIX = '[setvik]';

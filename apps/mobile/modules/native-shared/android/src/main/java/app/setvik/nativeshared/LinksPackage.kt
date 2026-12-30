@@ -1,4 +1,4 @@
-package app.tally.nativeshared
+package app.setvik.nativeshared
 
 import android.app.Activity
 import android.app.Application

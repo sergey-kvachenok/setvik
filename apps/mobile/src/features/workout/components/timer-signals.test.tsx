@@ -39,7 +39,7 @@ const sink = vi.hoisted(() => ({ reportError: vi.fn() }));
 vi.mock('@/lib/timer-signal/timer-signal-module', () => ({ timerSignal: phone }));
 vi.mock('@/lib/errors/error-sink', () => sink);
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
-vi.mock('expo-linking', () => ({ createURL: (path: string) => `tally-test:/${path}` }));
+vi.mock('expo-linking', () => ({ createURL: (path: string) => `setvik-test:/${path}` }));
 
 const db = { current: failingDb(openSettingsDb()) };
 let app: AppHarness;
@@ -134,7 +134,7 @@ describe('the phone is told of the rest', () => {
         ],
         withSound: false,
         channelName: 'Таймер',
-        url: 'tally-test://workout',
+        url: 'setvik-test://workout',
       },
     ]);
   });

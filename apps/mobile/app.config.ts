@@ -21,8 +21,8 @@ const SENTRY_PLUGIN = {
 };
 
 const APP = {
-  dev: { name: 'Tally Dev', applicationId: 'app.tally.dev', scheme: 'tally-dev' },
-  prod: { name: 'Tally', applicationId: 'app.tally', scheme: 'tally' },
+  dev: { name: 'Setvik Dev', applicationId: 'app.setvik.dev', scheme: 'setvik-dev' },
+  prod: { name: 'Setvik', applicationId: 'app.setvik', scheme: 'setvik' },
 }[APP_ENV];
 
 // The approved logo (logo.svg) and, beside it, the PNG renders of the approved sign for the
@@ -69,7 +69,7 @@ const FONTS = [
 export default ({ config, projectRoot }: ConfigContext): ExpoConfig => ({
   ...config,
   name: APP.name,
-  slug: 'tally',
+  slug: 'setvik',
   scheme: APP.scheme,
   version: '0.1.0',
   orientation: 'portrait',

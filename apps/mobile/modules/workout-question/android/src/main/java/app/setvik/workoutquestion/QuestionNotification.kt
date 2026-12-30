@@ -1,10 +1,10 @@
-package app.tally.workoutquestion
+package app.setvik.workoutquestion
 
 import android.app.Notification
 import android.content.Context
 import androidx.core.app.NotificationCompat
-import app.tally.nativeshared.NotificationPlace
-import app.tally.nativeshared.openingScreen
+import app.setvik.nativeshared.NotificationPlace
+import app.setvik.nativeshared.openingScreen
 
 /**
  * One notice of the question with its two buttons (requirements 5.8). The lock screen shows it whole, so that

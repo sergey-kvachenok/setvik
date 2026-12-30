@@ -5,8 +5,8 @@
   release (the plan). There is no server of ours (requirements 1).
 - **The dev project of Supabase**, left over from the old server, was deleted on 30 Dec 2026 (owner):
   no Supabase project exists any more.
-- **Two environments on one phone.** `APP_ENV` (dev / prod) selects `app.tally.dev` / `app.tally`,
-  the name "Tally Dev" / "Tally" and the EAS Update channel, which is named as it is. Keys live in GitHub /
+- **Two environments on one phone.** `APP_ENV` (dev / prod) selects `app.setvik.dev` / `app.setvik`,
+  the name "Setvik Dev" / "Setvik" and the EAS Update channel, which is named as it is. Keys live in GitHub /
   EAS Secrets.
 - **Runtime version policy**: `fingerprint`. An OTA update never reaches an incompatible
   native build. CI builds natively only when EAS has no usable build of the profile for the
@@ -55,14 +55,14 @@
 - **The pilot** runs from the first install to the public release, with everything open and no
   purchase (requirements 8.2).
   - Putting a release on the owner's phone is an act of its own, with the owner's word. An
-    unfinished step is not released; what is new is tried in "Tally Dev". Steps 21 and 22 reach the
+    unfinished step is not released; what is new is tried in "Setvik Dev". Steps 21 and 22 reach the
     owner as one release, when both are ready.
   - An update that changes the database first passes on a copy of the previous released version with
     data. After it the old version never returns: a mistake is corrected by a new release. An urgent
     fix starts from the released version.
   - The file is the only protection for the whole pilot, until the public release: the owner saves it
     outside the phone once a week and before every update that changes the database.
-- **The "Tally" build for direct install** (step 17b) has the permanent name, signing key and build
+- **The "Setvik" build for direct install** (step 17b) has the permanent name, signing key and build
   numbers that Google Play will accept later, and is never submitted to a store by itself.
 - **The system's own backup.** What goes into Android's cloud backup and what into a transfer from
   phone to phone is set apart, decided by the owner before step 17 and proven by a real restore.

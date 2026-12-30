@@ -11,7 +11,7 @@ the restore: `backup-file.md`.
   recorded (`workout-screen.md`), the draft of a past workout (requirements 7.1) and what was set
   aside for «Вернуть как было» (`backup-file.md`). Numbers that follow from the rows are not kept (`data-model.md`,
   "Statistics").
-- **One `tally.db`,** opened with expo-sqlite's synchronous API (appliers read synchronously), WAL
+- **One `setvik.db`,** opened with expo-sqlite's synchronous API (appliers read synchronously), WAL
   journal. The app, the tests and the temporary database of a restore open through one function
   ("Opening").
 - **The database refuses what is wrong:** a value outside its domain, a reference to

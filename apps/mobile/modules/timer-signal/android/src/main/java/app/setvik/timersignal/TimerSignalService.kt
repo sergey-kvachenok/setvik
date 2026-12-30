@@ -1,4 +1,4 @@
-package app.tally.timersignal
+package app.setvik.timersignal
 
 import android.app.NotificationManager
 import android.app.Service
@@ -14,9 +14,9 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import app.tally.nativeshared.LOG_TAG
-import app.tally.nativeshared.NotificationPlace
-import app.tally.nativeshared.SignalFailures
+import app.setvik.nativeshared.LOG_TAG
+import app.setvik.nativeshared.NotificationPlace
+import app.setvik.nativeshared.SignalFailures
 
 /** A signal that comes later than this says nothing any more, so it does not come. */
 private const val LATE_MS = 10_000L
@@ -52,7 +52,7 @@ internal class TimerSignalService : Service() {
   private val store by lazy { TimerStore(this) }
   private val awake by lazy {
     checkNotNull(ContextCompat.getSystemService(this, PowerManager::class.java))
-      .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tally:timer")
+      .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "setvik:timer")
       .apply { setReferenceCounted(false) }
   }
 

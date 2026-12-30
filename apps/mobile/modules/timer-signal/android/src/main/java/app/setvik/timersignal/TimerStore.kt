@@ -1,8 +1,8 @@
-package app.tally.timersignal
+package app.setvik.timersignal
 
 import android.content.Context
-import app.tally.nativeshared.KeptFile
-import app.tally.nativeshared.SignalFailures
+import app.setvik.nativeshared.KeptFile
+import app.setvik.nativeshared.SignalFailures
 
 private const val FILE = "timer-signal"
 private const val HEARD_UNTIL = "heardUntil"
