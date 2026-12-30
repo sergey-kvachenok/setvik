@@ -1,8 +1,11 @@
 import { type ReactNode, useLayoutEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { TYPE_SCALE } from '@/lib/theme/tokens';
 import { tellWindow } from '@/testing/android-window';
 import { mount, type Mounted } from '@/testing/render-harness';
+
+import { letterRoom } from './type-style';
 
 // When the field asks for the keyboard; whether Android then shows it, a device says.
 
@@ -51,6 +54,17 @@ describe('a title that is a field', () => {
     expect(isFocusedAsMounted).toBe(true);
     expect(focus).toHaveBeenCalledTimes(1);
     focus.mockRestore();
+    m.unmount();
+  });
+
+  it('has the room of a title for its letters, and moves nothing by it', () => {
+    open();
+    const { paddingTop, paddingBottom, marginTop, marginBottom } = getComputedStyle(
+      m.container.querySelector('textarea')!,
+    );
+    const { paddingVertical, marginVertical } = letterRoom(TYPE_SCALE.title);
+    expect([paddingTop, paddingBottom]).toEqual(Array(2).fill(`${paddingVertical}px`));
+    expect([marginTop, marginBottom]).toEqual(Array(2).fill(`${marginVertical}px`));
     m.unmount();
   });
 

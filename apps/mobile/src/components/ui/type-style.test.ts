@@ -32,7 +32,7 @@ const enlarged = (size: number): number => {
 /** The line in which no «g», «у» or «Й» of a face is cut, as a share of its size: the most of our faces, Manrope. */
 const WHOLE_LINE = 1.276;
 
-it.each(['title', 'innerTitle', 'sheetTitle', 'running', 'openCard'] as const)(
+it.each(['title', 'innerTitle', 'formName', 'sheetTitle', 'running', 'openCard'] as const)(
   'the letters of a title are whole with a font of 200%: %s',
   (step) => {
     const { fontSize, lineHeight } = typeStyle(TYPE_SCALE[step]);

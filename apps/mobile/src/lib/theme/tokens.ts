@@ -335,8 +335,12 @@ export const LAYOUT = {
   /** A small filled button in a box that says something. */
   /** `tall`: the one that is the main action of what is on the screen. */
   smallAction: { inText: { side: 10, padding: 6 }, tall: { side: 14, padding: 9 } },
-  /** A bordered button across the screen; `reasonGap` is above the reason it is inactive. */
-  outlinedButton: { minHeight: 52, gap: 8, reasonGap: 8 },
+  /**
+   * A bordered button across the screen. `side`: the prototype has none; it keeps the label of a large font off the
+   * border, and is no more than leaves a long one with its icon in one line on a phone 360 wide. `reasonGap` is above
+   * the reason it is inactive.
+   */
+  outlinedButton: { minHeight: 52, side: 4, gap: 8, reasonGap: 8 },
   /**
    * A sheet over the bottom of the screen: its top corners, the grip, its lines and its two buttons,
    * which stand under each other when the least width of one does not fit.

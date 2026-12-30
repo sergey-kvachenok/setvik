@@ -1,11 +1,11 @@
-import { TextInput } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { useOnLeave } from '@/lib/navigation/use-on-leave';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { GROWING_INPUT } from './growing-input';
 import { inOneParagraph } from './in-one-paragraph';
-import { typeStyle } from './type-style';
+import { letterRoom, typeStyle } from './type-style';
 import { useFocusAtOnce } from './use-focus-at-once';
 import { useTypedOnce } from './use-typed-once';
 
@@ -38,38 +38,40 @@ export const TitleField = ({
   useOnLeave(take);
   const startsFocused = useFocusAtOnce(input);
   return (
-    <TextInput
-      ref={input}
-      testID={testID}
-      accessibilityLabel={label}
-      autoFocus={startsFocused}
-      selectTextOnFocus
-      multiline
-      submitBehavior="blurAndSubmit"
-      returnKeyType="done"
-      value={text}
-      onChangeText={(typed) => {
-        setText(inOneParagraph(typed));
-      }}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      maxLength={maxLength}
-      style={[
-        {
-          padding: 0,
-          borderWidth: 0,
-          borderBottomWidth: theme.layout.border,
-          borderColor: theme.colors.text,
-          color: theme.colors.text,
-          fontFamily: theme.fonts.heading,
-          ...typeStyle(theme.type[size]),
-          textAlignVertical: 'top',
-          // The web preview's own focus ring.
-          outlineStyle: 'solid',
-          outlineWidth: 0,
-        },
-        GROWING_INPUT,
-      ]}
-    />
+    // The line under the text is not the field's own: the field goes past it by the room of the letters.
+    <View style={{ borderBottomWidth: theme.layout.border, borderColor: theme.colors.text }}>
+      <TextInput
+        ref={input}
+        testID={testID}
+        accessibilityLabel={label}
+        autoFocus={startsFocused}
+        selectTextOnFocus
+        multiline
+        submitBehavior="blurAndSubmit"
+        returnKeyType="done"
+        value={text}
+        onChangeText={(typed) => {
+          setText(inOneParagraph(typed));
+        }}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        maxLength={maxLength}
+        style={[
+          {
+            paddingHorizontal: 0,
+            borderWidth: 0,
+            color: theme.colors.text,
+            fontFamily: theme.fonts.heading,
+            ...typeStyle(theme.type[size]),
+            ...letterRoom(theme.type[size]),
+            textAlignVertical: 'top',
+            // The web preview's own focus ring.
+            outlineStyle: 'solid',
+            outlineWidth: 0,
+          },
+          GROWING_INPUT,
+        ]}
+      />
+    </View>
   );
 };
