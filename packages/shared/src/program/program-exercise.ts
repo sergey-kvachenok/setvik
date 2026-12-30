@@ -1,4 +1,4 @@
-import { areWithoutNumbers, setsAsRecorded } from '../exercise/exercise-form';
+import { setsAsRecorded } from '../exercise/exercise-form';
 import { EXERCISE_PART, isSame, keysOf, picked } from '../exercise/exercise-parts';
 import {
   NO_WEIGHT_STEP,
@@ -7,9 +7,9 @@ import {
   type SettingDefaults,
   stepInUse,
 } from '../exercise/exercise-settings';
-import { hasEquipment, SET_FIELDS, setFieldsOf } from '../exercise/exercise-type';
+import { SET_FIELDS } from '../exercise/exercise-type';
 import { laidOver, type OwnPart } from '../exercise/laid-over';
-import { absentFrom, allowedSets, recordedExercise, recordedSets } from '../exercise/recorded-form';
+import { allowedSets, recordedExercise } from '../exercise/recorded-form';
 import type { ExerciseFields, SetValues } from '../model/exercise';
 import { NO_PROGRAM_DIFFERENCES, type ProgramDifferences } from '../model/program';
 
@@ -184,31 +184,4 @@ export const programDifferencesOf = <S extends SetValues>(
     return { ...differences, sets: isAllowed ? own.sets : form.sets };
   }
   return { ...differences, sets: isAsForm(library.sets) ? [] : form.sets };
-};
-
-/** What a row may not say anew, as the exercise does not have it: each field with what it holds then. */
-export const absentDifferences = (exercise: ExerciseFields): Partial<ProgramDifferences> => ({
-  ...Object.fromEntries(
-    Object.entries(absentFrom(exercise)).filter(([field]) => field in NO_PROGRAM_DIFFERENCES),
-  ),
-  ...(hasEquipment(exercise) ? {} : { changesEquipment: false }),
-});
-
-/**
- * What is left of the differences once the library has the exercise as `after` (requirements 3.2 «Тип в истории»).
- * Another type takes the sets, and what it does not have; a field that cardio records no more takes its numbers, and the
- * sets once none of them has another.
- */
-export const differencesLeft = <S extends SetValues>(
-  { sets, ...own }: OwnInProgram<S>,
-  before: ExerciseFields,
-  after: ExerciseFields,
-): OwnInProgram<S> => {
-  if (before.type !== after.type) {
-    return { ...own, ...absentDifferences(after), sets: [] };
-  }
-  const isLess = setFieldsOf(before).some((field) => !setFieldsOf(after).includes(field));
-  if (!isLess) return { ...own, sets };
-  const left = recordedSets(after, sets);
-  return { ...own, sets: areWithoutNumbers(left) ? [] : left };
 };

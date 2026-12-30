@@ -1,7 +1,8 @@
 import { keysOf } from '../../exercise/exercise-parts';
 import type { ExerciseFields } from '../../model/exercise';
 import type { ProgramDifferences } from '../../model/program';
-import { absentDifferences, exerciseInProgram } from '../../program/program-exercise';
+import { absentDifferences } from '../../program/differences-left';
+import { exerciseInProgram } from '../../program/program-exercise';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';

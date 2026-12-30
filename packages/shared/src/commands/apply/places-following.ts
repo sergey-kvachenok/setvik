@@ -1,5 +1,5 @@
 import type { ExerciseFields } from '../../model/exercise';
-import { differencesLeft } from '../../program/program-exercise';
+import { differencesLeft } from '../../program/differences-left';
 import type { StoredProgramExercise } from '../payloads/program-exercises';
 import {
   isSameOwn,

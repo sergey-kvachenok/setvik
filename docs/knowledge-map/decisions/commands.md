@@ -280,8 +280,8 @@ adds its rules here.
   differs (`programDifferencesOf`; `data-model.md`, "Programs store differences only"), and the command writes the
   row and its sets so. It has no «Отменить», as a save of the library has none. An exercise of the archive is saved
   like any other (owner, 29 Dec 2026). A difference the exercise does not have is refused, unless it is the one that
-  waits in the row (`absentDifferences`). Every inverse that brings back an exercise of a program carries it with its
-  sets as one thing (`storedProgramExerciseOf`).
+  waits in the row (`absentDifferences`, beside `differencesLeft`). Every inverse that brings back an exercise of a
+  program carries it with its sets as one thing (`storedProgramExerciseOf`).
 - **The form of an exercise is one, and whose exercise it is says what it may change** (`OpenedForm.origin`,
   `apps/mobile/src/features/exercise/lib/exercise-draft.ts`; requirements 4.6, 4.7, 6.3): of one in a program the
   settings and the sets, which are the same sections there as of one of the library. It keeps the library's settings it
