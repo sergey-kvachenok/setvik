@@ -29,11 +29,12 @@
   `expo-font` config plugin; font family names equal file names without extension.
 - **Icons.** The app icon is the approved logo, an SVG file used as it is
   (`apps/mobile/assets/icons/logo.svg`); nothing draws or transcribes the sign. The PNG files
-  beside it are renders of that file for the launchers, which accept only raster icons: the
-  icon, the Android adaptive foreground (the logo scaled into the safe zone, on the logo's
-  ground colour, which `app.config.ts` reads from the SVG) and a monochrome layer for Android
-  13+ themed icons. They are replaced together with the SVG. Both apps use the same icon files;
-  the dev app is told apart by its name.
+  beside it are for the launchers, which accept only raster icons, and are renders of the files
+  the logo was approved with: the icon, of the logo itself; the Android adaptive foreground (the
+  sign alone in the safe zone, on the logo's ground colour, which `app.config.ts` reads from the
+  SVG) and the monochrome layer for Android 13+ themed icons, each of its own approved file. They
+  are replaced together with the SVG. Both apps use the same icon files; the dev app is told
+  apart by its name.
 - **Dependency policy:** `docs/dependencies.md`.
 - **Branches** (owner, 16 Dec 2026). Each part of a step is a branch and a pull request of its own.
   The orchestrator pushes it and opens the pull request into `develop`, so CI

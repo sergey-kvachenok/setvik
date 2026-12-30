@@ -25,8 +25,8 @@ const APP = {
   prod: { name: 'Tally', applicationId: 'app.tally', scheme: 'tally' },
 }[APP_ENV];
 
-// The approved logo (logo.svg) and, beside it, its PNG renders for the launchers; both apps
-// use the same ones.
+// The approved logo (logo.svg) and, beside it, the PNG renders of the approved sign for the
+// launchers; both apps use the same ones.
 const ICONS_DIR = 'assets/icons';
 const iconPath = (file: string): string => `./${ICONS_DIR}/${file}`;
 const ICON = iconPath('icon.png');
