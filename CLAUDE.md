@@ -24,7 +24,7 @@ calculation, a validation, an ordering, a default, a mapping, a capability check
 a user intent. Fact = a literal, number, limit, list, enum, column set, type. Every other place
 calls the owner, imports it, is generated from it, or is deleted: anything that repeats is one
 shared function, `as const` union or constant. This holds across every border: TS and SQL, the
-database and the file, UI and command, screen and voice, production code and test helpers, code,
+database and the file, UI and command, production code and test helpers, code,
 config and docs. Never copy, translate or re-implement an owner. **"A mirror plus a test that keeps
 the two equal" is forbidden by name.** The only approved exceptions are the "Allowed" rows of
 `docs/knowledge-map/decisions/deliberate-twins.md`; a new one needs the author's approval first.
@@ -33,17 +33,16 @@ the two equal" is forbidden by name.** The only approved exceptions are the "All
 
 - Command semantics (rules, field validation, order) → the shared appliers and Zod schemas in
   `packages/shared`, run on the phone.
-- The user's data → the phone's SQLite, its only store (`decisions/local-data.md`). The file and a
-  cloud copy are copies of it (`decisions/backup-file.md`), never a second truth.
+- The user's data → the phone's SQLite, its only store (`decisions/local-data.md`). The file
+  is a copy of it (`decisions/backup-file.md`), never a second truth.
 - Persisted integrity → that database: its checks, keys and references are generated
   from the Zod row schemas and refuse a wrong write past the commands too. A command refuses first
   (a second active workout).
 - Statistics → the phone computes them from the recorded sets: one owner per formula, no stored
   totals (`decisions/data-model.md`, "Statistics").
-- The account, the right to Pro and the limits of the cloud copies → the later server (steps 19–23,
-  `decisions/account.md`), which owns nothing else. What Free closes (requirements 8.2) the phone
-  will ask in one place (step 22); until then all is open, no check is built, and no code assumes
-  that it stays so.
+- Whether the user may record now (requirements 8.2) → one place on the phone, asked before a command
+  (step 22); commands and screens ask it and never repeat the rule. Until then all is open, no check is
+  built, and no code assumes that it stays so.
 
 ### Finding the owner
 
@@ -83,7 +82,7 @@ structural number, an unrelated policy that happens to have the same value.
 - **Shapes and projections:** derive boundary types (`z.infer`), codecs, column lists and field
   extractors from the owner. A narrower projection declares its selection once; its builders
   and extractors share it.
-- **Across runtimes** (TS and SQL, the app and the later server): first remove the extra decision;
+- **Across runtimes** (TS and SQL): first remove the extra decision;
   then generate or derive it from the owner. A twin is asked for only when behaviour must execute
   twice, naming both enforcement points, what repeats, the proof and the removal trigger.
 - **Config and CI:** one selector per environment, every consumer derives from it; shared
@@ -119,8 +118,8 @@ The user profile is one person with one phone (requirements 1).
   part of the step.
 - A test is written only if the bug it catches can come back in normal work; the proof is
   proportional to the change (the area rules name the proofs that apply).
-- Review priority: the safety of the phone's data and of the file, from step 19 the isolation of
-  accounts, build failure, new duplication. At most 2 full review rounds per step; after the second,
+- Review priority: the safety of the phone's data and of the file, build failure, new
+  duplication. At most 2 full review rounds per step; after the second,
   the reviewer verifies only the focused fixes of the open blockers, not a full round (the sign-off:
   "Definition of done"); a third full round only for a P1 finding.
 
@@ -132,25 +131,23 @@ Violating one is a correctness bug.
   injected (`state-model.md`; the clock as `clock: () => Date`). All stored timestamps are UTC.
 - **Settle, don't hang:** every async path ends in success or an error-shaped value.
 - **Only the user's action erases or replaces the data on the phone** (requirements 8.1):
-  «Стереть всё с телефона», a restore from a file or a copy («Заменить», «Добавить мои к файлу») and
-  «Вернуть как было» (what is set aside for it lapses as 8.1 says). Never a sign-out, the deletion
-  of the account, an answer of a server, an update of the app, an error, a timeout, or an empty or
-  partial read.
-- **The app contacts our server only as the user's state allows.** Steps 3a–18: never, with a
-  network or without. From 19: requirements 8.2 and 8.3; on Free only after the user's tap
-  (`account.md`).
+  «Стереть всё с телефона», a restore from a file («Заменить», «Добавить мои к файлу») and
+  «Вернуть как было» (what is set aside for it lapses as 8.1 says). Never the end of the
+  trial, an answer of the store, an update of the app, an error, a timeout, or an empty or partial
+  read.
+- **No request ever goes to a server of ours,** with a network or without: there is none
+  (requirements 1). From step 21 the app asks the store, for the purchase (requirements 8.2). Reports
+  of errors and updates go through Sentry and Expo until step 24 (`decisions/platform.md`).
 - **Degradation is loud:** a cut capability asserts and reports; nothing silently clamps,
   guesses or falls back. Validation refuses, never clamps.
-- **User-initiated domain changes go through `dispatch(command)`:** UI, notification and voice call
+- **User-initiated domain changes go through `dispatch(command)`:** UI and notification call
   the same command (vocabulary: `.claude/rules/commands.md`; mechanics: `state-model.md`).
-  «Мои данные» and the account actions never dispatch: `decisions/backup-file.md`,
-  `decisions/account.md`.
+  «Мои данные» never dispatch: `decisions/backup-file.md`.
 - **Undo instead of confirmation.** A destructive action applies at once and shows an "Undo" toast
   for `UNDO_WINDOW_MS` that dispatches the inverse command. Only the few big or irreversible actions
   listed in the requirements (section 1 «Общее»: owner decision, 8 Dec 2026) are preceded by a sheet
   that says what will happen; nothing else asks for confirmation.
-- **Secrets never enter the repo or the app:** the keys of a server and of a model live only on the
-  server. What the app ships is decided by `app.config.ts` (build) and `src/config/env.ts`
+- **Secrets never enter the repo or the app.** What the app ships is decided by `app.config.ts` (build) and `src/config/env.ts`
   (runtime); a new variable goes to `.env.example` and GitHub / EAS Secrets.
 - **Account identifiers never enter the repo:** they live only in the environment; docs use
   placeholders; `pnpm ids:check` (`scripts/check-account-ids.mjs` names them) refuses them in
