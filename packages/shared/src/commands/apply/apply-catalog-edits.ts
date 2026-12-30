@@ -5,7 +5,13 @@ import {
   resetEdits,
 } from '../../exercise/catalog-edits';
 import { saysAnything } from '../../exercise/exercise-parts';
-import { type ExerciseEdits, NO_CATALOG_EDITS } from '../../model/exercise-edits';
+import type { ExerciseFields } from '../../model/exercise';
+import {
+  type CatalogEdits,
+  type ExerciseEdits,
+  NO_CATALOG_EDITS,
+} from '../../model/exercise-edits';
+import type { GroupFields } from '../../model/group';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import type { PayloadOf } from '../command';
 import { restoreCatalogExercisePayloadOf } from '../payloads/catalog-edits';
@@ -43,6 +49,13 @@ const editsWritten = (model: ReadModel, { sets, ...edits }: StoredEdits): readon
 };
 
 /**
+ * The group the edits put `exercise`, which they make, in. An edited one is stored whatever the type is; one that is
+ * not is the catalog's, if the type has any.
+ */
+const groupSaid = (edits: CatalogEdits, exercise: ExerciseFields): GroupFields =>
+  edits.changesGroup ? edits : exercise;
+
+/**
  * The form saved; the programs lose what the exercise does not have any more. Only a save that took something from one
  * has an inverse (requirements 4.7).
  */
@@ -55,8 +68,7 @@ export const applySaveCatalogExercise: Applier<typeof COMMAND_KIND.SaveCatalogEx
   const exercise = exerciseAsEdited(found.catalog, command.payload);
   if (!isForm(exercise, command.payload)) return refuse(REFUSAL_REASON.InvalidPayload);
   const { sets, ...edits } = command.payload;
-  // An edited group is stored whatever the type is; one that is not is the catalog's, if the type has any.
-  const refusal = putRefusal(found.groups, edits.changesGroup ? edits : exercise);
+  const refusal = putRefusal(found.groups, groupSaid(edits, exercise));
   if (refusal !== null) return refusal;
   const change = { before: found.exercise, after: exercise };
   const following = placesFollowing(model, edits.exerciseSlug, change);
@@ -67,10 +79,13 @@ export const applySaveCatalogExercise: Applier<typeof COMMAND_KIND.SaveCatalogEx
   if (!isSaveUndoable(following)) return applied(changes);
   const row = found.edits ?? { ...edits, ...NO_CATALOG_EDITS };
   const stored = found.edits === null ? [] : model.getExerciseEditSets(row.id);
-  const undone = { places: following.places, saved: command.payload };
   return applied(changes, {
     kind: COMMAND_KIND.RestoreCatalogExercise,
-    payload: restoreCatalogExercisePayloadOf(row, stored, undone),
+    payload: restoreCatalogExercisePayloadOf(
+      row,
+      { sets: stored, places: following.places },
+      command.payload,
+    ),
   });
 };
 
@@ -95,10 +110,7 @@ export const applyResetCatalogExercise: Applier<typeof COMMAND_KIND.ResetCatalog
   const following = placesFollowing(model, exerciseSlug, { before: found.exercise, after });
   return applied([...editsWritten(model, none), ...following.changes], {
     kind: COMMAND_KIND.RestoreCatalogExercise,
-    payload: restoreCatalogExercisePayloadOf(row, stored, {
-      places: following.places,
-      saved: null,
-    }),
+    payload: restoreCatalogExercisePayloadOf(row, { sets: stored, places: following.places }, null),
   });
 };
 
@@ -134,7 +146,7 @@ export const applyRestoreCatalogExercise: Applier<typeof COMMAND_KIND.RestoreCat
   if (!isAsLeft(model, found.edits, saved)) return refuse(REFUSAL_REASON.EditsChanged);
   const change = { before: exerciseAsEdited(found.catalog, edits), after: found.exercise };
   return (
-    (isOfSave ? putRefusal(found.groups, change.before) : null) ??
+    (isOfSave ? putRefusal(found.groups, groupSaid(edits, change.before)) : null) ??
     applied([
       ...editsWritten(model, edits),
       ...placesGivenBack(model, edits.exerciseSlug, change, places),

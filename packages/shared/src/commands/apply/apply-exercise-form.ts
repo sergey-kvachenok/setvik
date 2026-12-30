@@ -55,10 +55,11 @@ export const applySaveExercise: Applier<typeof COMMAND_KIND.SaveExercise> = (mod
   if (!isSaveUndoable(following)) return applied(changes);
   return applied(changes, {
     kind: COMMAND_KIND.UndoSaveExercise,
-    payload: undoSaveExercisePayloadOf(found.own, stored, {
-      places: following.places,
-      saved: payload,
-    }),
+    payload: undoSaveExercisePayloadOf(
+      found.own,
+      { sets: stored, places: following.places },
+      payload,
+    ),
   });
 };
 
