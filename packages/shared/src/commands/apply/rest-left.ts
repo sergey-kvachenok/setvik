@@ -14,7 +14,7 @@ export const restLeft = (model: ReadModel, runs: WhatRuns): readonly RowChange[]
 
 /**
  * A gesture made while the question stands, after the rows that are `left` are gone. Refused without them it was a
- * gesture of that rest («+15 с», «Начать подход»), and the answer is all there is to it.
+ * gesture of that rest («+15 с», «Начать подход», «Перейти к этому упражнению»), and the answer is all there is to it.
  */
 export const appliedWithout = (
   left: readonly RowChange[],

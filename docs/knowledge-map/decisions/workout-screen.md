@@ -57,7 +57,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   «−15 с» or «+15 с» of the bar it brings, nor one on «Начать подход» for a − or + that is there once the bar
   is gone. Those are tapped fast on purpose: they wait for another gesture, and never for one another
   (`isRepeated`, `apps/mobile/src/components/ui/use-one-at-a-time.ts`). Nor is one on «Старт» for the «Стоп»
-  that comes in its place, nor the other way round.
+  that comes in its place, nor the other way round; nor one on «Перейти к этому упражнению» for the «Готово» that
+  comes there.
 - **A set of an exercise with a time has a card of its own until it is done** (requirements 5.4; `TimedSet`,
   `apps/mobile/src/features/workout/components/timed-set.tsx`): its time is stepped and never typed, and it is
   not done by «Готово». Once done, and while the timer of another exercise or set runs, it is a set as any other
@@ -102,6 +103,9 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   or a set by id and never to a place, so they stay with it; an exercise that was open only because the turn was
   in it stays open. The turn goes on in the new order. A number being typed is taken first. There is no other
   way to change the order, as for the groups.
+  - One drag opens what it moved: to the first place, while no set of the workout is done and none runs
+    (`selectIsToBegin`, `apps/mobile/src/features/workout/lib/read-workout.ts`), since the workout begins with it. So the
+    list says what was dragged beside the new order, which alone does not tell it from a neighbour that gave way.
 - **The rules of a superset are those of an exercise** (requirements 5.6). The turn, the round, the rest, the
   lock and the reminder of an exercise that is begun are asked of a block (`commands.md`, "The exercises of a
   workout move as blocks"), and one that stands alone is a block of one. So the turn, the round, the lock and
@@ -110,9 +114,10 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   (`readTurnToOpen`), and how its card looks.
   - After «Готово» the turn goes to the next exercise of the block that has a set to do, and round again
     (`nextTurn`). The rest begins when none after it in the round has one (`isRoundOver`).
-  - The bar of the rest, «К отдыху», «К подходу» and «Открыть» lead to the exercise of the superset whose turn it
-    is, and to a set that runs. While a set of one exercise runs, the others of its superset may be prepared, and
-    «Готово» or «Старт» waits for the timer (`isSetHeldUp`, `packages/shared/src/workout/current-timer.ts`).
+  - The bar of the rest, «К отдыху», «Перейти к этому упражнению», «К подходу» and «Открыть» lead to the exercise of
+    the superset whose turn it is, and to a set that runs. While a set of one exercise runs, the others of its
+    superset may be prepared, and «Готово» or «Старт» waits for the timer (`isSetHeldUp`,
+    `packages/shared/src/workout/current-timer.ts`).
   - A superset that was just made opens at the first of its exercises with a set to do (`firstTurnInBlock`), and
     goes on there after another exercise was looked at or the app was started again. Nothing is stored for it: a
     rest that followed the set done last in the block, whether it runs, waits or is recorded, says that a round is
@@ -171,9 +176,14 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
 - **While the timer of one exercise runs, another is only looked at; while a set runs, so are the others of its
   exercise** (requirements 5.2 «Пока идёт отдых», «Пока идёт таймер подхода»). One predicate for each says so to
   the screen and to the commands (`isCardLocked`, `isSetLocked`, `packages/shared/src/workout/current-timer.ts`).
-  «К подходу» at another exercise opens the exercise at the set it was left at, as in the prototype. «Удалить»
-  stays at the set that runs; the command refuses it, and the reason is what is said (`REFUSED_TEXT`,
-  `apps/mobile/src/lib/store/toast-message.ts`).
+  «К подходу» at another exercise opens the exercise at the set it was left at, as in the prototype. A set has to be
+  stopped where it runs; a rest is left from the exercise that waits (owner, 30 Dec 2026).
+  «Перейти к этому упражнению» ends it as «Начать подход» does, but in either mode of the timer nothing begins after
+  it, and opens this exercise at a set to do (`openToDo`,
+  `apps/mobile/src/features/workout/hooks/open-other-card.ts`). When another gesture had ended the rest by the tap, or
+  it had led to its next set, it is refused and opens nothing; a rest past its 0 that still waits is ended as any
+  other. «Удалить» stays at the set that runs; the command refuses it, and the reason is what is said
+  (`REFUSED_TEXT`, `apps/mobile/src/lib/store/toast-message.ts`).
 - **The bar of the rest stands under the scrolled exercises, not over them** (`RestBar`,
   `apps/mobile/src/features/workout/components/rest-bar.tsx`), so it covers no control of theirs. A
   second renders only what it changes (`RunningRest`, beside it). It says «Следующий подход через»
@@ -263,7 +273,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   service has played its signal. So the new list still has the signal that has just come
   (`signalsToTell`, `apps/mobile/src/features/workout/lib/signals-to-tell.ts`), the service leaves out
   what came already, and a new list never cuts what sounds. What was told last wins at once: after
-  «Стоп» or «Начать подход» of an ordinary rest nothing comes and no line is left.
+  «Стоп», «Начать подход» of an ordinary rest or «Перейти к этому упражнению» of any rest nothing comes and no
+  line is left.
 - **Until step 18 a quiet line stands among the notifications** (owner, 26 Dec 2026): what the screen
   says, with the time, and «Отдых окончен» after the end of a rest. It has no buttons and no sound, a
   tap opens the workout, and it goes with the timer. It is a makeshift that Android's service needs:

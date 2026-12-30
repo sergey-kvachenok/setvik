@@ -48,6 +48,7 @@ const {
   RestMore,
   RestEnd,
   Locked,
+  TakeExercise,
   ToTimer,
   Rows,
   Begun,
@@ -364,9 +365,7 @@ describe('another exercise while a rest runs', () => {
   });
 
   it('shows its numbers and says why it waits; nothing in it can be done', () => {
-    expect(byTestId(Locked).textContent).toBe(
-      'Отдых · Присед. Чтобы делать это упражнение, нажмите «Начать подход».К отдыху',
-    );
+    expect(byTestId(Locked).textContent).toBe('Отдых · Присед.Перейти к этому упражнениюК отдыху');
     expect(byTestId(`${SET}-weight-field`).getAttribute('readonly')).not.toBeNull();
     expect(byTestId(LESS).getAttribute('aria-disabled')).toBe('true');
     for (const gone of [Complete, Begun, WeightStep, PART_TEST_ID.delete(SET)]) {
@@ -395,6 +394,75 @@ describe('another exercise while a rest runs', () => {
     expect(byTestId(LESS).getAttribute('aria-disabled')).toBeNull();
   });
 
+  const doneIds = () =>
+    app
+      .rows(TABLE_NAME.WorkoutSets)
+      .filter(({ doneAt }) => doneAt !== null)
+      .map(({ id }) => id);
+  /** The open exercise is the one at a place. */
+  const isOpenAt = (place: number) => byTestId(card(place)).contains(byTestId(SET));
+
+  it.each([
+    ['while it runs', 0],
+    ['past its 0', 100_000],
+    // The question stands: the button is the answer to it too (requirements 5.8).
+    ['when nothing was done for half an hour', 31.5 * 60_000],
+  ])('«Перейти к этому упражнению» %s ends the rest, and this one is done', (_name, after) => {
+    pass(after);
+    tapSlowly(TakeExercise);
+    expect([find(Rest), find(Locked), stored()]).toEqual([null, null, []]);
+    expect(isOpenAt(1)).toBe(true);
+    // The other one is begun and not finished, and it is said.
+    expect(byTestId(Begun).textContent).toContain('Присед · сделан 1 из 3 подходов.');
+    tapSlowly(Complete);
+    expect(doneIds()).toEqual([setId(0, 0), setId(1, 0)]);
+    expect(stored()).toMatchObject([{ setId: setId(1, 0) }]);
+  });
+
+  it('opens at the set that was looked at, and at one to do when that one is done', () => {
+    tapSlowly(PART_TEST_ID.toggle(Line));
+    tapSlowly(PART_TEST_ID.row(Rows, 2));
+    tapSlowly(TakeExercise);
+    expect(byTestId(SET).textContent).toContain('Подход 3');
+    m.unmount();
+    seedCard(
+      app,
+      1,
+      DEADLIFT.slug,
+      [
+        [80, 8],
+        [80, 8],
+      ],
+      [0],
+    );
+    seedRest();
+    open();
+    tapSlowly(PART_TEST_ID.toggle(Line));
+    tapSlowly(PART_TEST_ID.row(Rows, 0));
+    tapSlowly(TakeExercise);
+    expect(byTestId(SET).textContent).toContain('Подход 2');
+    expect(byTestId(Complete).textContent).toBe('Готово');
+  });
+
+  it('a second fast tap on it is not for the «Готово» that comes under the finger', () => {
+    tap(TakeExercise);
+    tap(Complete);
+    expect(doneIds()).toEqual([setId(0, 0)]);
+  });
+
+  it('changes nothing when the rest was over by the tap', () => {
+    act(() => {
+      const button = byTestId(TakeExercise);
+      const payload = { setId: setId(0, 0), endedAt: testIsoAt(20), goesOn: true };
+      app.dispatch({ kind: COMMAND_KIND.EndRest, payload });
+      button.click();
+    });
+    expect(app.rows(TABLE_NAME.EndedRest)).toMatchObject([{ endedAt: testIsoAt(20) }]);
+    expect(document.body.textContent).toContain('Не получилось, ничего не изменено');
+    expect(isOpenAt(1)).toBe(true);
+    expect(find(Complete)).not.toBeNull();
+  });
+
   it('is free once «Таймер отдыха» is off', () => {
     act(() => {
       app.dispatch({ kind: COMMAND_KIND.UpdateSettings, payload: { restTimerEnabled: false } });
@@ -402,6 +470,28 @@ describe('another exercise while a rest runs', () => {
     expect([find(Rest), find(Locked)]).toEqual([null, null]);
     expect(find(Complete)).not.toBeNull();
   });
+});
+
+it('an exercise that is open only because the turn is in it stays open as it is taken', () => {
+  const three = [
+    [80, 8],
+    [80, 8],
+    [80, 8],
+  ] as const;
+  seedCard(app, 0, SQUAT.slug, three, [0, 1, 2]);
+  seedCard(app, 2, SQUAT.slug, three);
+  seedRest({ setId: setId(0, 2) });
+  open();
+  const isOpen = () => byTestId(card(1)).contains(byTestId(SET));
+  expect(isOpen()).toBe(true);
+  tapSlowly(TakeExercise);
+  expect(isOpen()).toBe(true);
+  // The turn goes to another one, by a set that no button of this screen did.
+  act(() => {
+    const payload = { id: setId(2, 0), doneAt: testIsoAt(30) };
+    app.dispatch({ kind: COMMAND_KIND.CompleteWorkoutSet, payload });
+  });
+  expect(isOpen()).toBe(true);
 });
 
 it('a deleted set takes its rest along, and «Отменить» brings both back as if it had not stopped', () => {

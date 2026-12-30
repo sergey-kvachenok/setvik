@@ -214,7 +214,7 @@ describe('the workout in the store', () => {
         const bySec = pick(2) === 0 ? 15 : -15;
         if (gesture === 15) h.run(COMMAND_KIND.MoveRestEnd, { setId, bySec, movedAt: now });
         else if (gesture === 16) h.run(COMMAND_KIND.StopTimerChain, { setId });
-        else h.run(COMMAND_KIND.EndRest, { setId, endedAt: now });
+        else h.run(COMMAND_KIND.EndRest, { setId, endedAt: now, goesOn: true });
         seen.ended += gesture > 16 ? 1 : 0;
         if (isSetTimer(h.store.getState().currentTimer)) seen.ledOn += 1;
       } else if (timer !== null) {
@@ -300,7 +300,9 @@ describe('the workout in the store', () => {
         moveRest: counted(() =>
           h.run(COMMAND_KIND.MoveRestEnd, { setId: id, bySec: 15, movedAt: TEST_NOW }),
         ),
-        endRest: counted(() => h.run(COMMAND_KIND.EndRest, { setId: id, endedAt: testIsoAt(20) })),
+        endRest: counted(() =>
+          h.run(COMMAND_KIND.EndRest, { setId: id, endedAt: testIsoAt(20), goesOn: true }),
+        ),
         next: counted(() =>
           h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(1_002), doneAt: testIsoAt(30) }),
         ),
@@ -373,7 +375,7 @@ describe('the workout in the store', () => {
         switchBefore: counted(() => switchTo(SET_TIMER_MODE.UntilStopped, 70)),
         switchPast: counted(() => switchTo(SET_TIMER_MODE.Planned, 100)),
         leadOn: counted(() =>
-          h.run(COMMAND_KIND.EndRest, { setId: second, endedAt: testIsoAt(400) }),
+          h.run(COMMAND_KIND.EndRest, { setId: second, endedAt: testIsoAt(400), goesOn: true }),
         ),
       };
       const done = [first, second].map((id) => h.store.getState().workoutSets[id]?.timeSec);

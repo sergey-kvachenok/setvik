@@ -241,7 +241,7 @@ describe('what the phone is told', () => {
       app.dispatch(
         {
           kind: COMMAND_KIND.EndRest,
-          payload: { setId: setId(0, 0), endedAt: at('19:43:00') },
+          payload: { setId: setId(0, 0), endedAt: at('19:43:00'), goesOn: true },
         },
         { undoable: false },
       );

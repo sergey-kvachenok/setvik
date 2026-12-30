@@ -145,7 +145,7 @@ describe('the phone is told of the rest', () => {
     expect(toldBy(move(15))).toEqual([ends(105)]);
     const edit = { kind: COMMAND_KIND.EditWorkoutSet, payload: { id: SECOND, reps: 9 } } as const;
     expect(toldBy(edit)).toEqual([]);
-    const begin = { setId: FIRST, endedAt: testIsoAt(20) };
+    const begin = { setId: FIRST, endedAt: testIsoAt(20), goesOn: true };
     expect(toldBy({ kind: COMMAND_KIND.EndRest, payload: begin })).toEqual(['stop']);
     expect(toldBy(complete(SECOND, 40))).toEqual([ends(130)]);
     expect(toldBy(complete(setId(0, 2), 100))).toEqual([ends(190)]);

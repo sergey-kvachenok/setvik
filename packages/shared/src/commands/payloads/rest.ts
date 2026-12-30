@@ -14,10 +14,14 @@ export const moveRestEndPayloadSchema = z.strictObject({
   movedAt: endedRestSchema.shape.endedAt,
 });
 
-/** EndRest: «Начать подход» and the time of the tap, or the time at which the end of a chained rest was seen. */
+/**
+ * EndRest: «Начать подход» or «Перейти к этому упражнению» and the time of the tap, or the time at which the end of
+ * a chained rest was seen. `goesOn`: a rest in a chain leads to the next set; false: it stops here.
+ */
 export const endRestPayloadSchema = z.strictObject({
   ...whichRest,
   endedAt: endedRestSchema.shape.endedAt,
+  goesOn: currentTimerSchema.shape.goesOn,
 });
 
 /** StopTimerChain: which timer goes on by itself no more, by the set it is of. */

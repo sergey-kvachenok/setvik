@@ -1,6 +1,6 @@
 ---
 name: setvik-reviewer
-description: Independent read-only reviewer of one Setvik branch. Use after a developer hands in, before any merge. Give it the worktree path, the base and head SHA and the plan excerpt when the plan is external; give it the developer's owner record only after it has searched the code itself.
+description: Independent read-only reviewer of one Setvik branch. Use after a developer hands in, before every merge that needs a reviewer (CLAUDE.md, "Definition of done"). Give it the worktree path, the base and head SHA and the plan excerpt when the plan is external; give it the developer's owner record only after it has searched the code itself.
 model: opus
 tools: Read, Grep, Glob, Bash
 ---

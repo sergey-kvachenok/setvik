@@ -222,6 +222,7 @@ export const MESSAGE_KEY = {
   WorkoutStartSet: 'workout.startSet',
   WorkoutLocked: 'workout.locked',
   WorkoutToRest: 'workout.toRest',
+  WorkoutToThisExercise: 'workout.toThisExercise',
   // A set that is timed (requirements 5.4), and what is said of it at the others (5.2).
   TimerStart: 'timer.start',
   TimerStop: 'timer.stop',

@@ -96,6 +96,10 @@ export const readWorkoutProgress = (state: AppState): SetsProgress => progressOf
 /** Whether the running workout can be finished; otherwise it can be cancelled. */
 export const selectCanFinish = (state: AppState): boolean => hasDoneSet(allSets(state));
 
+/** Whether the running workout is still to begin: no set of it is done, and none runs (requirements 5.2). */
+export const selectIsToBegin = (state: AppState): boolean =>
+  !hasDoneSet(allSets(state)) && selectRunningSetId(state) === null;
+
 /** The cards of a workout as their turns are counted; a new list each time. */
 export const readTurnCards = (state: AppState, workoutId: string): readonly TurnCard[] =>
   turnCardsOf(
@@ -285,6 +289,10 @@ export const readSetToDo = (
 /** The rest that runs. */
 export const selectRunningRest = ({ currentTimer }: AppState): RestTimer | null =>
   isRestTimer(currentTimer) ? currentTimer : null;
+
+/** The set that rest follows, which names it; null: none runs. */
+export const selectRestingSetId = (state: AppState): string | null =>
+  selectRunningRest(state)?.setId ?? null;
 
 /** When that rest began. */
 export const selectRestBeganAt = (state: AppState): string | null =>

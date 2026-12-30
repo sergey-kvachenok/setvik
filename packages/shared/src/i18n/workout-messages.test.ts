@@ -55,24 +55,9 @@ describe('how many sets are done', () => {
 
 describe('why an exercise waits for the rest of another one, or for that after a round of a superset', () => {
   it.each([
-    [
-      'ru',
-      'Приседания со штангой',
-      'Отдых · Приседания со штангой. Чтобы делать это упражнение, нажмите «Начать подход».',
-      'Отдых после круга. Чтобы делать это упражнение, нажмите «Начать подход».',
-    ],
-    [
-      'en',
-      'Squat',
-      'Rest · Squat. To do this exercise, tap “Start set”.',
-      'Rest after the round. To do this exercise, tap “Start set”.',
-    ],
-    [
-      'pl',
-      'Przysiad',
-      'Przerwa · Przysiad. Aby robić to ćwiczenie, dotknij „Zacznij serię”.',
-      'Przerwa po rundzie. Aby robić to ćwiczenie, dotknij „Zacznij serię”.',
-    ],
+    ['ru', 'Приседания со штангой', 'Отдых · Приседания со штангой.', 'Отдых после круга.'],
+    ['en', 'Squat', 'Rest · Squat.', 'Rest after the round.'],
+    ['pl', 'Przysiad', 'Przerwa · Przysiad.', 'Przerwa po rundzie.'],
   ] as const)('%s: instead of «Готово»', (locale, name, ofOne, afterRound) => {
     const said = [false, true].map((is) => formatParam(locale, lockedMessage(name, is)));
     expect(said).toEqual([ofOne, afterRound]);

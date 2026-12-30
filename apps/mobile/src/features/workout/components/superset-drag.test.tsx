@@ -124,4 +124,31 @@ it('a superset is dragged whole by its head, stays one, and joins nothing on its
   }
   finger.up();
   expect(stored()).toBe('c a +b d');
+  // Before a set is done it opens only at the first place.
+  expect(byTestId(card(3)).contains(byTestId(SET))).toBe(true);
+});
+
+it.each([
+  ['opens there at its first exercise before a set is done', false, 0],
+  ['leaves the open exercise as it is after one', true, 3],
+])('a superset dragged to the first place %s', (_name, isAnyDone, opened) => {
+  if (isAnyDone)
+    seedCard(
+      app,
+      0,
+      SQUAT.slug,
+      [
+        [80, 8],
+        [80, 8],
+      ],
+      [0],
+    );
+  seedSuperset(app, [ids.b, ids.c]);
+  open();
+  const finger = drag(handle(1));
+  finger.by(0, -500);
+  finger.up();
+  pass(DOUBLE_TAP_MS);
+  expect(stored()).toBe('b +c a d');
+  expect(byTestId(card(opened)).contains(byTestId(SET))).toBe(true);
 });

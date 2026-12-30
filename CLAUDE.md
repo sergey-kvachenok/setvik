@@ -228,6 +228,11 @@ Wire-format and malformed-input tests may spell protocol values literally. Area 
   files of a head contain is a command run on a clean checkout of that SHA or a command that
   reads the commit itself. Who pushes the step branch, and how and on whose word it is merged:
   `decisions/platform.md`, "Branches".
+- **One exception to the gate** (owner, 30 Dec 2026). A trivial pull request, only a library
+  version in the lockfile or only docs without binding text, needs no reviewer agent: the
+  orchestrator reads its whole diff and gives the final sign-off itself; every check and green CI
+  stay required. Requirements, decisions, this file, the area rules, the agent files and the
+  wording of acceptance rows are binding text and always get a reviewer.
 - The step's rows in `docs/acceptance.md` carry a date or a reason.
 - A schema change: a migration of the phone's database (`decisions/local-data.md`, "Migrations")
   and, once the file exists (step 16), its place in the file (`decisions/backup-file.md`).

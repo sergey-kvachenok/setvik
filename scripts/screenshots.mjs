@@ -605,6 +605,7 @@ const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun, TimerMode } = WORK
 const { StartTimer, StopTimer, RunningTime } = WORKOUT_TEST_ID;
 /** Of the bar of the rest, and of what waits for a timer. */
 const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToTimer } = WORKOUT_TEST_ID;
+const { TakeExercise } = WORKOUT_TEST_ID;
 /** «⋯» of the open exercise. */
 const { MenuNote, MenuLocked, numbers } = WORKOUT_TEST_ID;
 const { MenuSheet, Replace, EditInLibrary, Remove } = EXERCISE_LIST_TEST_ID;
@@ -1289,7 +1290,7 @@ const workoutStates = (words) => [
     state: 'workout-superset-rest-locked',
     workout: PREVIEW_WORKOUT.Superset,
     act: inOrder(tap(Complete), apart, tap(Complete), apart, tap(card(2))),
-    shows: [Locked, ToTimer, RestOpen],
+    shows: [Locked, TakeExercise, ToTimer, RestOpen],
     inside: [card(2), WORKOUT_TEST_ID.Set],
     hides: [Complete],
     scrollTo: ToTimer,
@@ -1420,7 +1421,7 @@ const workoutStates = (words) => [
     state: 'workout-rest-locked',
     workout: PREVIEW_WORKOUT.Resting,
     act: tap(EXERCISE_LIST_TEST_ID.card(1)),
-    shows: [Locked, ToTimer, RestEnd],
+    shows: [Locked, TakeExercise, ToTimer, RestEnd],
     inside: [EXERCISE_LIST_TEST_ID.card(1), Locked],
     hides: [Complete, WORKOUT_TEST_ID.WeightStep],
   },
@@ -1479,13 +1480,13 @@ const workoutStates = (words) => [
     hides: [Locked],
   },
   {
-    // Another exercise waits for that set.
+    // Another exercise waits for that set, and only stopping it helps.
     state: 'workout-timed-locked',
     workout: PREVIEW_WORKOUT.TimedOver,
     act: tap(EXERCISE_LIST_TEST_ID.card(1)),
     shows: [Locked, ToTimer],
     inside: [EXERCISE_LIST_TEST_ID.card(1), Locked],
-    hides: [Complete, StopTimer],
+    hides: [Complete, StopTimer, TakeExercise],
   },
   {
     // So does another set of its exercise.

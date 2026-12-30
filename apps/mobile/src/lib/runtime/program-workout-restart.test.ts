@@ -122,7 +122,7 @@ const complete =
 const endRest: Gesture = ({ run }) =>
   run({
     kind: COMMAND_KIND.EndRest,
-    payload: ({ now }) => ({ setId: setAt(0), endedAt: now }),
+    payload: ({ now }) => ({ setId: setAt(0), endedAt: now, goesOn: true }),
   });
 const finish: Gesture = ({ run }) =>
   run({

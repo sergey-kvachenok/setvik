@@ -52,6 +52,7 @@ const {
   RestEnd,
   Rows,
   Locked,
+  TakeExercise,
   ToTimer,
   StartTimer,
   StopTimer,
@@ -201,13 +202,48 @@ describe('a superset of two with three sets, before another exercise', () => {
     expect(find(Locked)).toBeNull();
     tapSlowly(card(2));
     expect(byTestId(Locked).textContent).toBe(
-      'Отдых после круга. Чтобы делать это упражнение, нажмите «Начать подход».К отдыху',
+      'Отдых после круга.Перейти к этому упражнениюК отдыху',
     );
     tapSlowly(ToTimer);
     expect(openSet()).toBe('Присед: Подход 2 из 3');
     for (let set = 0; set < 4; set += 1) complete();
     expect(head()).toBe('Суперсет');
     expect(openSet()).toBe('Планка: Подход 1');
+  });
+
+  it('is left in the rest after a round for another exercise, which is done then', () => {
+    openCard(squat);
+    open();
+    complete();
+    complete();
+    tapSlowly(card(2));
+    tapSlowly(TakeExercise);
+    expect([find(Rest), find(Locked)]).toEqual([null, null]);
+    expect(openSet()).toBe('Планка: Подход 1');
+    expect(find(StartTimer)).not.toBeNull();
+    pass(200_000);
+    expect(app.rows(TABLE_NAME.CurrentTimer)).toEqual([]);
+    tapSlowly(card(0));
+    expect(openSet()).toBe('Присед: Подход 2 из 3');
+  });
+
+  it('taken in the rest of another exercise, opens at its turn and not where it was looked at', () => {
+    openCard(squat);
+    open();
+    complete();
+    app.seed({
+      [TABLE_NAME.WorkoutSets]: app
+        .rows(TABLE_NAME.WorkoutSets)
+        .filter(({ workoutExerciseId }) => workoutExerciseId === plank)
+        .map((set) => ({ ...set, doneAt: TEST_NOW })),
+      [TABLE_NAME.CurrentTimer]: [makeRestTimer({ setId: setId(2, 0), restEndsAt: testIsoAt(90) })],
+    });
+    tapSlowly(card(0));
+    tapSlowly(PART_TEST_ID.row(within(0, Rows), 2));
+    expect(openSet()).toBe('Присед: Подход 3 из 3');
+    tapSlowly(TakeExercise);
+    expect(openSet()).toBe('Становая: Подход 1 из 3');
+    expect(find(Complete)).not.toBeNull();
   });
 
   it('closed and then opened again, goes on with the turn and not where it was left', () => {

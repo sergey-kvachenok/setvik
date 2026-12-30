@@ -139,10 +139,18 @@ describe('the last action of the running workout', () => {
     // Each step as the app writes it when it opens: the set at 19:42, its rest at 19:45, and so on.
     run(model, makeCommand(COMMAND_KIND.EndTimedSet, { id: set(0), endedAt: at(late) }), late);
     expect(kept(model)).toEqual([at('19:42:00'), 0]);
-    run(model, makeCommand(COMMAND_KIND.EndRest, { setId: set(0), endedAt: at(late) }), late);
+    run(
+      model,
+      makeCommand(COMMAND_KIND.EndRest, { setId: set(0), endedAt: at(late), goesOn: true }),
+      late,
+    );
     expect(kept(model)).toEqual([at('19:45:00'), 0]);
     run(model, makeCommand(COMMAND_KIND.EndTimedSet, { id: set(1), endedAt: at(late) }), late);
-    run(model, makeCommand(COMMAND_KIND.EndRest, { setId: set(1), endedAt: at(late) }), late);
+    run(
+      model,
+      makeCommand(COMMAND_KIND.EndRest, { setId: set(1), endedAt: at(late), goesOn: true }),
+      late,
+    );
     run(model, makeCommand(COMMAND_KIND.EndTimedSet, { id: set(2), endedAt: at(late) }), late);
     expect(kept(model)).toEqual([at('19:48:40'), 0]);
     // Only now is it paused, and only the last action says since when.
@@ -175,7 +183,9 @@ describe('a paused workout', () => {
     const model = doneAt1942();
     const before = model.domainState();
     // 30 minutes after the end of the rest it is asked about, and 5 later it is paused.
-    for (const command of [edit, complete(1, '20:20:00')]) {
+    const leave = { setId: set(0), endedAt: at('20:20:00'), goesOn: false };
+    const gestures = [edit, complete(1, '20:20:00'), makeCommand(COMMAND_KIND.EndRest, leave)];
+    for (const command of gestures) {
       expect(model.execute(command, at('20:20:00'))).toEqual(PAUSED);
     }
     expect(model.domainState()).toEqual(before);
@@ -222,7 +232,11 @@ describe('a paused workout', () => {
 
   it('nor does it record a rest that «Начать подход» ended before the user left', () => {
     const model = doneAt1942();
-    const begin = makeCommand(COMMAND_KIND.EndRest, { setId: set(0), endedAt: at('19:45:00') });
+    const begin = makeCommand(COMMAND_KIND.EndRest, {
+      setId: set(0),
+      endedAt: at('19:45:00'),
+      goesOn: true,
+    });
     run(model, begin, '19:45:00');
     run(model, resume('20:40:00'), '20:40:00');
     expect(model.rows(EndedRest)).toEqual([]);
@@ -395,7 +409,11 @@ describe('any action while the question stands is the answer «Продолжи�
     ],
     [
       '«Начать подход»',
-      makeCommand(COMMAND_KIND.EndRest, { setId: set(0), endedAt: at('20:16:00') }),
+      makeCommand(COMMAND_KIND.EndRest, { setId: set(0), endedAt: at('20:16:00'), goesOn: true }),
+    ],
+    [
+      '«Перейти к этому упражнению»',
+      makeCommand(COMMAND_KIND.EndRest, { setId: set(0), endedAt: at('20:16:00'), goesOn: false }),
     ],
   ])('%s of that rest is no more than the answer', (_name, command) => {
     const model = doneAt1942();

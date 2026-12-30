@@ -18,8 +18,8 @@ type Props = {
   readonly cardId: string | null;
   /** What stands in the list as one; `place` is of its first exercise. The same function until it draws another thing. */
   readonly renderBlock: (ids: BlockIds, place: number, isLifted: boolean) => ReactNode;
-  /** A drag that ended over another order. */
-  readonly onOrder: (order: readonly string[]) => void;
+  /** A drag that ended over another order, and what was dragged: a superset by its first exercise. */
+  readonly onOrder: (order: readonly string[], draggedId: string) => void;
   /** An exercise dragged onto another one. */
   readonly onJoin: (id: string, withId: string) => void;
   readonly onAdd: () => void;
@@ -33,8 +33,8 @@ export const ExerciseFeed = ({ blocks, cardId, renderBlock, onOrder, onJoin, onA
   const ids = useMemo(() => blocks.map(([id = '']) => id), [blocks]);
   const blockOf = useCallback((id: string) => blocks[ids.indexOf(id)] ?? [id], [blocks, ids]);
   const reorder = useCallback(
-    (firsts: readonly string[]) => {
-      onOrder(firsts.flatMap(blockOf));
+    (firsts: readonly string[], draggedId: string) => {
+      onOrder(firsts.flatMap(blockOf), draggedId);
     },
     [onOrder, blockOf],
   );

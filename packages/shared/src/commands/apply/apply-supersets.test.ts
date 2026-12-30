@@ -398,7 +398,10 @@ describe('timed exercises of a superset', () => {
     run(model, end('B1', 65));
     // The rest after the round is an ordinary one, and its end begins no set.
     expect(model.getCurrentTimer()).toMatchObject({ setId: set('B1'), goesOn: false });
-    run(model, makeCommand(COMMAND_KIND.EndRest, { setId: set('B1'), endedAt: testIsoAt(80) }));
+    run(
+      model,
+      makeCommand(COMMAND_KIND.EndRest, { setId: set('B1'), endedAt: testIsoAt(80), goesOn: true }),
+    );
     expect(model.getCurrentTimer()).toBeNull();
   });
 
@@ -407,7 +410,11 @@ describe('timed exercises of a superset', () => {
     run(model, start('A1', 0));
     run(model, end('A1', 25));
     const undo = run(model, join('A', 'B'));
-    const over = makeCommand(COMMAND_KIND.EndRest, { setId: set('A1'), endedAt: testIsoAt(40) });
+    const over = makeCommand(COMMAND_KIND.EndRest, {
+      setId: set('A1'),
+      endedAt: testIsoAt(40),
+      goesOn: true,
+    });
     const apart = workoutOf('AB', { A: timed, B: timed });
     run(model, over);
     expect(model.getCurrentTimer()).toBeNull();

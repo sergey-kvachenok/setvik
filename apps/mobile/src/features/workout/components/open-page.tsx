@@ -9,10 +9,11 @@ import { type SetFieldLook, useSetTitle } from '@/features/exercise';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useAppStore } from '@/lib/store/use-app-store';
 
-import { selectIsLocked, selectRunningSet } from '../lib/read-workout';
+import { selectIsLocked, selectRestingSetId, selectRunningSet } from '../lib/read-workout';
 import { CurrentSet } from './current-set';
 import { LockedNote } from './locked-note';
 import { LockedSetNote } from './locked-set-note';
+import { RestingNote } from './resting-note';
 import { TimedSet } from './timed-set';
 
 type Props = {
@@ -47,14 +48,17 @@ export const OpenPage = ({
   const format = useFormatMessage();
   const titleOf = useSetTitle();
   const running = useAppStore(selectRunningSet);
+  const restingSetId = useAppStore(selectRestingSetId);
   const isLocked = useAppStore((state) => selectIsLocked(state, card.id));
   const isReadOnly = isLocked || isSetLocked(set, running);
   // One of the same superset may be prepared while another one runs, and done once that is over.
   const isWaiting = isReadOnly || (!isDone(set) && isSetHeldUp(set.id, running?.id ?? null));
   const runningAt = sets.findIndex(({ id }) => id === running?.id);
   const waitingNote =
-    !isWaiting || timedId === null ? null : timedId !== card.id ? (
-      <LockedNote timedId={timedId} isSet={running !== undefined} onOpen={onOpenCard} />
+    !isWaiting || timedId === null ? null : restingSetId !== null ? (
+      <RestingNote card={card} restingId={timedId} setId={restingSetId} onOpen={onOpenCard} />
+    ) : timedId !== card.id ? (
+      <LockedNote timedId={timedId} onOpen={onOpenCard} />
     ) : (
       <LockedSetNote
         number={runningAt + 1}

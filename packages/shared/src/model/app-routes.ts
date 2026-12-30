@@ -254,8 +254,9 @@ export const WORKOUT_TEST_ID = {
   RestLess: 'workout-rest-less',
   RestMore: 'workout-rest-more',
   RestEnd: 'workout-rest-end',
-  /** Why the open set waits, and «К отдыху» or «К подходу». */
+  /** Why the open set waits, with «Перейти к этому упражнению» during a rest, and «К отдыху» or «К подходу». */
   Locked: 'workout-locked',
+  TakeExercise: 'workout-take-exercise',
   ToTimer: 'workout-to-timer',
   /** The line of all sets under the open one, and the edges of the sets before it and after it. */
   Line: 'workout-sets',

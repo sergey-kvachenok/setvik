@@ -70,6 +70,8 @@ const {
   RestEnd,
   Finish,
   FinishSheet,
+  Complete,
+  TakeExercise,
 } = WORKOUT_TEST_ID;
 
 let app: AppHarness;
@@ -196,6 +198,50 @@ describe('in front', () => {
     expect(find(Rest)).toBeNull();
     expect(nameOfOpen()).toContain('Подход 3 из 3');
     expect(byTestId(RunningTime).textContent).toMatch(/^0:(20|19)$/);
+  });
+
+  it.each([
+    [Planned, 25, 'Следующий подход через'],
+    [UntilStopped, 30, 'Отдых · Планка'],
+  ])(
+    'in «%s» «Перейти к этому упражнению» of another one ends the rest, and no set begins',
+    (by, sec, said) => {
+      open();
+      tapSlowly(mode(by));
+      tapSlowly(StartTimer);
+      pass(sec);
+      if (by === UntilStopped) tapSlowly(StopTimer);
+      expect(byTestId(RestOpen).textContent).toBe(said);
+      tapSlowly(card(1));
+      phone.stop.mockClear();
+      tapSlowly(TakeExercise);
+      // No signal and no line of that rest is left on the phone.
+      expect(phone.stop).toHaveBeenCalled();
+      phone.follow.mockClear();
+      pass(120);
+      expect(timer()).toEqual([]);
+      expect(phone.follow).not.toHaveBeenCalled();
+      expect(find(Rest)).toBeNull();
+      expect(byTestId(card(1)).contains(byTestId(Complete))).toBe(true);
+      expect(planks().slice(1)).toEqual([
+        [null, null],
+        [null, null],
+      ]);
+    },
+  );
+
+  it('a rest that led to its next set by the tap is not left: that set runs', () => {
+    open();
+    tapSlowly(StartTimer);
+    pass(25);
+    tapSlowly(card(1));
+    act(() => {
+      const button = byTestId(TakeExercise);
+      vi.advanceTimersByTime(15_000);
+      button.click();
+    });
+    expect(timer()).toEqual(runsSince(1, 40));
+    expect(byTestId(card(0)).contains(byTestId(RunningTime))).toBe(true);
   });
 
   it('«До остановки» in the rest says at once that the next set waits, and its end ends the chain', () => {
