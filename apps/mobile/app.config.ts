@@ -7,7 +7,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 // Secrets never live here; EXPO_PUBLIC_* come from .env locally and EAS Secrets in CI.
 const APP_ENV = process.env.APP_ENV === 'prod' ? 'prod' : 'dev';
 
-// Filled once by `eas init` (docs/setup.md). Empty until then; EAS Update needs it.
+// Set only in the environment (docs/setup.md, "Identifiers"), never here. EAS Update needs it.
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID ?? '';
 
 // Sentry: the config plugin wires source-map upload into EAS Build. Org, project and the auth

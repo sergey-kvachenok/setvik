@@ -44,9 +44,9 @@ work: the app uses native modules).
    environment variables, a signing key, builds and updates of its own, so steps 3, 5 and 6 and the EAS
    variables of §4 are done again for it.
 3. Put the id into the environment of every build and CI run, where `app.config.ts` reads it. First
-   `EAS_PROJECT_ID=<id>` in your local env file ("Identifiers"; load it again) and in `.env`: with the id
-   of another project left there the next `eas` command stops on the slug. Then a GitHub secret, and
-   every EAS environment:
+   `EAS_PROJECT_ID=<id>` in your local env file ("Identifiers"), loaded again: `eas` reads the id from the
+   shell, not from `.env`, and with the id of another project there it stops on the slug. Then `.env`, a
+   GitHub secret, and every EAS environment:
 
    ```bash
    eas env:set --name EAS_PROJECT_ID --value "$EAS_PROJECT_ID" --environment development --environment preview --environment production --visibility plaintext --non-interactive
