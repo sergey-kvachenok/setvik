@@ -50,7 +50,8 @@ conditions.
   a name is text: a user may name an exercise like that and their own file must open, so it is
   stored and shown as typed and nothing runs. Codex makes a separate security review of step 16.
 - **Remaining risk:** a well-formed file with invented workouts. It changes the data of this phone,
-  where «Вернуть как было» is there.
+  where «Вернуть как было» is there. From step 22 a stranger's or an edited file with an earlier date
+  can also end the trial, and «Вернуть как было» does not undo that (requirements 8.2).
 
 ## Restore, add mine, go back, erase
 
@@ -69,9 +70,12 @@ conditions.
   ids are. Rows with one id and different content (one own exercise changed on two phones) are never
   replaced silently; the rule for them is decided before step 16v.
 - **A repeated restore of one file doubles nothing.**
-- **«Стереть всё с телефона»** leaves the state of a first start, but for the trial and the
-  purchase; what was set aside goes too (requirements 8.1), and so do the snapshots made before a
+- **«Стереть всё с телефона»** leaves the state of a first start, but for what the next bullet
+  names; what was set aside goes too (requirements 8.1), and so do the snapshots made before a
   migration.
+- **The start date of the trial and the purchase** (steps 21 and 22) are not replaced, put back or
+  erased with the rest of the data: what a restore, «Вернуть как было» and the erase each do with them
+  is requirements 8.2, «Срок не начинается заново».
 - **None of them is a command.** They never dispatch, are not undone by «Отменить», and none runs
   while a workout runs or a draft is there; saving to a file works then too, without the two in it
   (requirements 8.1). An open «Отменить» is closed, and the timers and the notifications are reset
