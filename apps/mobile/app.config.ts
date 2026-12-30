@@ -31,6 +31,10 @@ const ICONS_DIR = 'assets/icons';
 const iconPath = (file: string): string => `./${ICONS_DIR}/${file}`;
 const ICON = iconPath('icon.png');
 
+// Android cuts the splash icon to a circle 192 dp across: at this width the whole tile of the logo is
+// inside it (its corners end 93 dp from the centre).
+const SPLASH_ICON_WIDTH = 148;
+
 const SVG_FILL = /\bfill="(#[0-9A-Fa-f]{6})"/;
 
 /** The logo's ground colour: the fill of its first painted element, the tile under the sign. */
@@ -102,7 +106,12 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => ({
     'expo-updates',
     [
       'expo-splash-screen',
-      { image: ICON, imageWidth: 160, resizeMode: 'contain', backgroundColor: '#FFFFFF' },
+      {
+        image: ICON,
+        imageWidth: SPLASH_ICON_WIDTH,
+        resizeMode: 'contain',
+        backgroundColor: '#FFFFFF',
+      },
     ],
     ['expo-font', { fonts: FONTS }],
     ['@sentry/react-native/expo', SENTRY_PLUGIN],
