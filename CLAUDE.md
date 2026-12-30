@@ -89,13 +89,13 @@ structural number, an unrelated policy that happens to have the same value.
   checks run through the package script, never a re-typed list of steps.
 - Tests, fakes and the preview: §6. Docs: §7.
 
-| What                                                                   | Home                                                                             |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Domain model, Zod schemas, command vocabulary and appliers             | `packages/shared/src/<domain>/`                                                  |
-| Mobile-only pure logic                                                 | `apps/mobile/src/features/<d>/lib/` or `apps/mobile/src/lib/`                    |
-| Named literals: statuses, keys, limits, timeouts, meaningful numbers   | the domain's `constants.ts`; app-wide → `packages/shared/src/model/constants.ts` |
-| Shapes crossing a boundary: DB rows, commands, env, file, model output | a Zod schema; the type is `z.infer`                                              |
-| Test fixtures                                                          | factories in `packages/shared/src/testing/`                                      |
+| What                                                                 | Home                                                                             |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Domain model, Zod schemas, command vocabulary and appliers           | `packages/shared/src/<domain>/`                                                  |
+| Mobile-only pure logic                                               | `apps/mobile/src/features/<d>/lib/` or `apps/mobile/src/lib/`                    |
+| Named literals: statuses, keys, limits, timeouts, meaningful numbers | the domain's `constants.ts`; app-wide → `packages/shared/src/model/constants.ts` |
+| Shapes crossing a boundary: DB rows, commands, env, file             | a Zod schema; the type is `z.infer`                                              |
+| Test fixtures                                                        | factories in `packages/shared/src/testing/`                                      |
 
 **Reviewer question, asked of every change:** "Does this change write a literal, list, default,
 rule or column that already exists in another language, layer, doc or test — which copy is the
