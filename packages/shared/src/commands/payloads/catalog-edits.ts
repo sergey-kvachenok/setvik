@@ -17,7 +17,7 @@ export const catalogEditsPayloadSchema = z
   .superRefine(keepsSteps);
 
 /**
- * RestoreCatalogExercise: the edits, their sets and the places in programs that lost something, as they were stored;
+ * RestoreCatalogExercise: the edits, their sets and every place in programs, as they were stored;
  * `saved`: the save that is undone, null of a reset.
  */
 export const restoreCatalogExercisePayloadSchema = z

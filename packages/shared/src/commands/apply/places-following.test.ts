@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import { describe, expect, it } from 'vitest';
 
 import { newSet, weightIn } from '../../exercise/set-editor';
@@ -6,7 +8,7 @@ import { type PlannedSet, plannedSetOf } from '../../model/exercise';
 import { NO_CATALOG_EDITS } from '../../model/exercise-edits';
 import { groupFieldsOf } from '../../model/group';
 import { namedExerciseOf } from '../../model/named-exercise';
-import { NO_PROGRAM_DIFFERENCES } from '../../model/program';
+import { NO_PROGRAM_DIFFERENCES, type ProgramDifferences } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { differencesOf, type OwnInProgram } from '../../program/program-exercise';
 import {
@@ -29,6 +31,7 @@ import {
   type MemoryModel,
   type MemorySeed,
   roundTrip,
+  seededPick,
   SQUAT,
   TEST_ID,
   testUuid,
@@ -218,7 +221,7 @@ describe('«Сбросить свои правки»', () => {
     ]);
   });
 
-  it('that keeps the type changes no program', () => {
+  it('that keeps the type changes no program, nor does its «Отменить»', () => {
     const model = createMemoryModel(
       {
         ...inPrograms(SQUAT.slug, CALVES),
@@ -229,7 +232,8 @@ describe('«Сбросить свои правки»', () => {
     const before = placesOf(model);
     const undo = run(model, reset);
     expect(placesOf(model)).toEqual(before);
-    expect(undo?.payload).toMatchObject({ places: [] });
+    if (undo !== null) run(model, undo);
+    expect(placesOf(model)).toEqual(before);
   });
 
   it('is undone where a program was not changed since; what was chosen later stays', () => {
@@ -377,7 +381,7 @@ describe('the «Отменить» of a save that took something from a program'
     expect(undoResult?.ok).toBe(true);
     expect(after).toEqual(before);
     // The library and the programs are what the next save finds: it takes the same, and is undone the same.
-    expect(undoOf(model, save).payload).toMatchObject({ places: [{ id: PLACES[0] }] });
+    expect(roundTrip(model, save).after).toEqual(before);
   });
 
   it('leaves no row of edits after the first one, and brings back the row a save took away', () => {
@@ -407,6 +411,23 @@ describe('the «Отменить» of a save that took something from a program'
     );
     expect(undoResult?.ok).toBe(true);
     expect(after).toEqual(before);
+  });
+
+  it('gives back what waits in a place the change never touched', () => {
+    const run = { type: 'cardio', ...cardioFlagsOf(['distance', 'time']) } as const;
+    const model = createMemoryModel({
+      ...inPrograms(TEST_ID.Exercise, [
+        { timerMode: 'until_stopped' },
+        { sets: [set(500, { distance: 5, distanceUnit: 'km', timeSec: 1800 })] },
+      ]),
+      [TABLE_NAME.Exercises]: [makeExercise(run)],
+      [TABLE_NAME.ExerciseSets]: [makeExerciseSet()],
+    });
+    model.execute(saveOwn({ type: 'cardio', ...cardioFlagsOf(['distance']) }));
+    const { before, undoResult, after } = roundTrip(model, saveOwn({ type: 'time' }));
+    expect(undoResult?.ok).toBe(true);
+    expect(after).toEqual(before);
+    expect(placesOf(model)[0]).toMatchObject({ timerMode: 'until_stopped' });
   });
 
   it('is not there when no program lost anything, of another type too', () => {
@@ -552,5 +573,92 @@ describe('the «Отменить» of a save that took something from a program'
     const undo = undoOf(model, saveCalves);
     run(model, undo);
     expect(model.execute(undo)).toEqual({ ok: false, refusal: 'edits_changed' });
+  });
+});
+
+describe('any change of the library with an «Отменить»', () => {
+  const RECORDINGS = [
+    { type: 'weight_reps' },
+    { type: 'bodyweight' },
+    { type: 'time' },
+    { type: 'cardio', ...cardioFlagsOf(['distance', 'time']) },
+    { type: 'cardio', ...cardioFlagsOf(['distance']) },
+    { type: 'cardio', ...cardioFlagsOf(['time', 'reps']) },
+  ] as const;
+  type Recording = (typeof RECORDINGS)[number];
+  /** What may differ in a program, whether the exercise has it now or it waits. */
+  const DIFFERENCES: readonly Partial<ProgramDifferences>[] = [
+    { restSec: 60 },
+    { timerMode: 'until_stopped' },
+    { distanceUnit: 'mi' },
+    { weightUnit: 'lb' },
+    { weightStep: 5, weightStepUnit: 'kg' },
+    { equipment: 'machine', changesEquipment: true },
+  ];
+  const VALUES: readonly Partial<PlannedSet>[] = [
+    { ...weightIn(60, 'kg'), reps: 5 },
+    { timeSec: 60 },
+    { distance: 5, distanceUnit: 'km' },
+    { distance: 5, distanceUnit: 'km', timeSec: 1800 },
+  ];
+  const editsAs = (recording: Recording) => ({
+    ...recording,
+    changesCardioFields: recording.type === 'cardio',
+  });
+
+  it('gives every row back, whatever stands in the programs', () => {
+    /** How many changes of each kind took nothing from a place that has something of its own. */
+    const seen = new Map<string, number>();
+    for (let seed = 1; seed <= 400; seed += 1) {
+      const pick = seededPick(seed);
+      const any = <T>(of: readonly T[]): T => of[pick(of.length)] as T;
+      const own = PLACES.map((_, at) => ({
+        ...DIFFERENCES.filter(() => pick(3) === 0).reduce((all, one) => ({ ...all, ...one }), {}),
+        sets: Array.from({ length: pick(3) }, (_one, n) => set(500 + 10 * at + n, any(VALUES))),
+      }));
+      const [was, next] = [any(RECORDINGS), any(RECORDINGS)];
+      const isOwn = pick(2) === 0;
+      const model = isOwn
+        ? createMemoryModel({
+            ...inPrograms(TEST_ID.Exercise, own),
+            [TABLE_NAME.Exercises]: [makeExercise(was)],
+            [TABLE_NAME.ExerciseSets]: [makeExerciseSet()],
+          })
+        : createMemoryModel(
+            {
+              ...inPrograms(SQUAT.slug, own),
+              [TABLE_NAME.ExerciseEdits]: [makeExerciseEdits(editsAs(was))],
+            },
+            makeCatalog(1, SQUAT),
+          );
+      const inCatalog = any([
+        makeCommand(COMMAND_KIND.ResetCatalogExercise, { exerciseSlug: SQUAT.slug }),
+        makeCommand(COMMAND_KIND.SaveCatalogExercise, {
+          id: TEST_ID.ExerciseEdits,
+          exerciseSlug: SQUAT.slug,
+          ...NO_CATALOG_EDITS,
+          ...editsAs(next),
+          sets: [],
+        }),
+      ]);
+      const command: Command = isOwn ? saveOwn(next) : inCatalog;
+      const placesBefore = placesOf(model);
+      const { before, result, undoResult, after } = roundTrip(model, command);
+      if (!result.ok) throw new Error(result.refusal);
+      if (undoResult === null) continue;
+      expect(undoResult.ok, `seed ${String(seed)}`).toBe(true);
+      expect(after, `seed ${String(seed)}`).toEqual(before);
+      model.execute(command);
+      const isAnyLeft = placesOf(model).some((place, at) => {
+        const { sets, ...differences } = own[at] ?? { sets: [] };
+        const isSomething = sets.length > 0 || Object.keys(differences).length > 0;
+        return isSomething && isDeepStrictEqual(place, placesBefore[at]);
+      });
+      if (isAnyLeft) seen.set(command.kind, (seen.get(command.kind) ?? 0) + 1);
+    }
+    const { SaveExercise, SaveCatalogExercise, ResetCatalogExercise } = COMMAND_KIND;
+    for (const kind of [SaveExercise, SaveCatalogExercise, ResetCatalogExercise]) {
+      expect(seen.get(kind) ?? 0, kind).toBeGreaterThan(10);
+    }
   });
 });

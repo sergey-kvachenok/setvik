@@ -15,7 +15,7 @@ import type { Applier } from './apply-result';
 import { isForm } from './is-form';
 import { catalogExerciseOf, openCatalogExerciseOf } from './library-exercise-of';
 import { putRefusal } from './known-groups';
-import { placesFollowing, placesGivenBack } from './places-following';
+import { isSaveUndoable, placesFollowing, placesGivenBack } from './places-following';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
@@ -59,15 +59,15 @@ export const applySaveCatalogExercise: Applier<typeof COMMAND_KIND.SaveCatalogEx
   const refusal = putRefusal(found.groups, edits.changesGroup ? edits : exercise);
   if (refusal !== null) return refusal;
   const change = { before: found.exercise, after: exercise };
-  const places = placesFollowing(model, edits.exerciseSlug, change);
+  const following = placesFollowing(model, edits.exerciseSlug, change);
   const changes = [
     ...editsWritten(model, { ...edits, sets: [...placed(sets)] }),
-    ...places.changes,
+    ...following.changes,
   ];
-  if (places.changed.length === 0) return applied(changes);
+  if (!isSaveUndoable(following)) return applied(changes);
   const row = found.edits ?? { ...edits, ...NO_CATALOG_EDITS };
   const stored = found.edits === null ? [] : model.getExerciseEditSets(row.id);
-  const undone = { places: places.changed, saved: command.payload };
+  const undone = { places: following.places, saved: command.payload };
   return applied(changes, {
     kind: COMMAND_KIND.RestoreCatalogExercise,
     payload: restoreCatalogExercisePayloadOf(row, stored, undone),
@@ -92,11 +92,11 @@ export const applyResetCatalogExercise: Applier<typeof COMMAND_KIND.ResetCatalog
   }
   const none = { id: row.id, exerciseSlug, ...resetEdits(isCatalogGroupArchived), sets: [] };
   const after = exerciseAsEdited(found.catalog, none);
-  const places = placesFollowing(model, exerciseSlug, { before: found.exercise, after });
-  return applied([...editsWritten(model, none), ...places.changes], {
+  const following = placesFollowing(model, exerciseSlug, { before: found.exercise, after });
+  return applied([...editsWritten(model, none), ...following.changes], {
     kind: COMMAND_KIND.RestoreCatalogExercise,
     payload: restoreCatalogExercisePayloadOf(row, stored, {
-      places: places.changed,
+      places: following.places,
       saved: null,
     }),
   });

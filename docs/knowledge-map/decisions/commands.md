@@ -232,9 +232,9 @@ adds its rules here.
   the catalog never keeps an «Отменить» from bringing back what was there. It is refused once the exercise
   is edited anew, but for a new choice of no group, which a reset may have left by itself.
 - **A save of the library is undone when a program lost something by it** (requirements 4.7; owner, 30 Dec 2026), and
-  only then: `placesFollowing` says which places did. The inverse of `SaveExercise` is `UndoSaveExercise`, that of
+  only then (`isSaveUndoable`, beside `placesFollowing`). The inverse of `SaveExercise` is `UndoSaveExercise`, that of
   `SaveCatalogExercise` is `RestoreCatalogExercise`, as of a reset. Both carry the exercise with its sets as the rows
-  were, held to the tables' rules only, the places as they were, and what was saved: the undo is refused once the
+  were, held to the tables' rules only, every place as it was, and what was saved: the undo is refused once the
   exercise is not exactly that any more (edited again, reset, deleted). It is refused in the archive too, where an
   exercise is not changed, and when the group the exercise goes back to is there by then, since nothing is put into
   such a group. A first edit of a catalog exercise leaves no row when it is undone. The programs get back what they lost
@@ -304,9 +304,10 @@ adds its rules here.
   (`placesFollowing`, `packages/shared/src/commands/apply/places-following.ts`; what that is: `data-model.md`, "Programs
   store differences only"). `SaveExercise`, `SaveCatalogExercise` and `ResetCatalogExercise` ask it with the exercise as
   it was and as it is now, and only a place that loses something is written; the places are read and written in as many
-  statements whatever their number. The inverse of each carries those places as they were (`placesGivenBack`, beside it):
-  one that is still as the change left it gets back what it lost, where it stands by then; one the user set since keeps
-  what they chose, but for what the exercise does not have again; one that is gone stays so. The
+  statements whatever their number. The inverse of each carries every place as it was, also one that lost nothing
+  (`placesGivenBack`, beside it): one that nobody changed since is exactly as before, with what waited there too, where
+  it stands by then; one the user set since keeps what they chose, but for what the exercise does not have again; one
+  that is gone stays so. The
   running workout is written by none of them, nor by their inverses: a card keeps the settings it entered with (requirements 3.2).
 - **A new thing in a numbered list is named by one function** (`newNumberedName`,
   `packages/shared/src/program/new-name.ts`): «Программа 3», «Тренировка 5». The number is the next one by the

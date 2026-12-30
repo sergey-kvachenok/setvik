@@ -7,8 +7,7 @@ import { type StoredProgramExercise, storedProgramExercisesSchema } from './prog
 import { type StoredSet, storedSetsOf, storedSetsSchema } from './stored-sets';
 
 /**
- * UndoSaveExercise: an own exercise, its sets and the places in programs that lost something, as they were stored
- * before the save, and `saved`, the form that was saved over them.
+ * UndoSaveExercise: an own exercise, its sets and every place in programs, as they were stored before the save, and `saved`, the form that was saved over them.
  */
 export const undoSaveExercisePayloadSchema = z
   .strictObject({

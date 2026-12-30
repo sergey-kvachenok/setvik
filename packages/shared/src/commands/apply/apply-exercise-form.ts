@@ -8,7 +8,7 @@ import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { knownGroups, putRefusal } from './known-groups';
 import { openOwnExerciseOf } from './library-exercise-of';
-import { placesFollowing, placesGivenBack } from './places-following';
+import { isSaveUndoable, placesFollowing, placesGivenBack } from './places-following';
 import type { RowChange } from './row-change';
 import { applied, insertRow, refuse, upsertRow } from './row-change-builders';
 import { isSameSets, placed, setChanges } from './set-changes';
@@ -50,13 +50,13 @@ export const applySaveExercise: Applier<typeof COMMAND_KIND.SaveExercise> = (mod
   const refusal = putRefusal(found.groups, payload);
   if (refusal !== null) return refusal;
   const stored = model.getExerciseSets(id);
-  const places = placesFollowing(model, id, { before: found.exercise, after: payload });
-  const changes = [...formChanges(command, stored), ...places.changes];
-  if (places.changed.length === 0) return applied(changes);
+  const following = placesFollowing(model, id, { before: found.exercise, after: payload });
+  const changes = [...formChanges(command, stored), ...following.changes];
+  if (!isSaveUndoable(following)) return applied(changes);
   return applied(changes, {
     kind: COMMAND_KIND.UndoSaveExercise,
     payload: undoSaveExercisePayloadOf(found.own, stored, {
-      places: places.changed,
+      places: following.places,
       saved: payload,
     }),
   });
