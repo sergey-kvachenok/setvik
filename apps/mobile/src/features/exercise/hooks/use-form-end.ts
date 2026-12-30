@@ -85,10 +85,12 @@ export const useFormEnd = (
   const markAfterUndo = () => {
     markAgain(id);
   };
-  /** An «Отменить» gave the exercise back as it was: a form of it that is open now opens again. */
-  const restored = () => {
-    // Over a workout there is no list to mark it in.
-    if (returnTo === null) markAfterUndo();
+  /**
+   * What an «Отменить» that gives the exercise back as it was does: a form of it that is open then opens again, and its
+   * row is marked when the gesture opened its list.
+   */
+  const restoredIn = (isListOpen: boolean) => () => {
+    if (isListOpen) markAfterUndo();
     noteRestored(id);
   };
   const save = () => {
@@ -103,7 +105,7 @@ export const useFormEnd = (
     // Each save is one kind's own shape; the union of them joins Dispatch's generic.
     const input = { ...saveOf(now.opened, saved) } as DispatchInput;
     const message = savedMessage(origin, saved.name);
-    if (!applyAndSay(input, { message, onUndone: restored })) return;
+    if (!applyAndSay(input, { message, onUndone: restoredIn(returnTo === null) })) return;
     if (returnTo === null) leave(true);
     else endAt(returnTo);
   };
@@ -169,13 +171,7 @@ export const useFormEnd = (
   const reset = () => {
     run(
       { kind: COMMAND_KIND.ResetCatalogExercise, payload: { exerciseSlug } },
-      {
-        isMarked: true,
-        onUndone: () => {
-          markAfterUndo();
-          noteRestored(id);
-        },
-      },
+      { isMarked: true, onUndone: restoredIn(true) },
     );
   };
   return {

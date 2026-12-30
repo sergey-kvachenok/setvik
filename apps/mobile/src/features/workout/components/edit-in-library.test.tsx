@@ -3,6 +3,7 @@ import {
   EXERCISE_TEST_ID,
   TABLE_NAME,
   EXERCISE_LIST_TEST_ID,
+  LIBRARY_TEST_ID,
   WORKOUT_TEST_ID,
 } from '@tally/shared/model';
 import {
@@ -27,6 +28,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PART_TEST_ID, TOAST_TEST_ID } from '@/components/ui';
 import { DOUBLE_TAP_MS } from '@/components/ui/use-one-at-a-time';
 import { StoredExercise } from '@/features/exercise';
+import { GroupScreen } from '@/features/library';
 import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
@@ -150,6 +152,10 @@ it('another type leaves the workout as it is, and so does its «Отменить
   expect([workout(), inProgram()]).toEqual(before);
   expect(app.rows(TABLE_NAME.ExerciseEdits)).toEqual([]);
   expect(byTestId(Line).textContent).toBe('80×8 · 80×8');
+  // Its row in the library is not marked: a marked one says the name twice.
+  m.unmount();
+  show(<GroupScreen groupKey={SQUAT.muscleGroup} />);
+  expect(byTestId(LIBRARY_TEST_ID.exercise(SQUAT.slug)).textContent).toBe('Присед');
 });
 
 it('the form offers nothing there that takes the exercise out of the library', () => {

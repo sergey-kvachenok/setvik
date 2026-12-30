@@ -41,8 +41,9 @@ export type DispatchOptions = {
    */
   readonly undoable?: boolean;
   /**
-   * What the toast says, when only the screen knows it: how many exercises it lists in a group. Without
-   * it the toast says what describeCommand does.
+   * What the toast says, when only the screen knows it (how many exercises it lists in a group), or when the
+   * gesture says the same with an "Undo" and without (a save of the library). Without it the toast says what
+   * describeCommand does.
    */
   readonly message?: MessageRef;
   /** What the screen does once the toast's "Undo" was applied. */
