@@ -1,4 +1,4 @@
-import type { Group } from '@tally/shared/exercise';
+import type { Group } from '@setvik/shared/exercise';
 import { View } from 'react-native';
 
 import { UiText } from '@/components/ui';

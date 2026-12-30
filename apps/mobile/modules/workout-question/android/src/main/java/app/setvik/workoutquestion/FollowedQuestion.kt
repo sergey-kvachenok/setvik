@@ -1,4 +1,4 @@
-package app.tally.workoutquestion
+package app.setvik.workoutquestion
 
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record

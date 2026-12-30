@@ -1,5 +1,5 @@
-import { leavesProgramsMessage, leavesWorkoutMessage, MESSAGE_KEY } from '@tally/shared/i18n';
-import { EXERCISE_TEST_ID } from '@tally/shared/model';
+import { leavesProgramsMessage, leavesWorkoutMessage, MESSAGE_KEY } from '@setvik/shared/i18n';
+import { EXERCISE_TEST_ID } from '@setvik/shared/model';
 import { useRef, useState } from 'react';
 
 import { ConfirmSheet, ICON, OutlinedButton, dropFocusedField } from '@/components/ui';

@@ -1,4 +1,4 @@
-import { CYCLING, DEADLIFT, JUMP_ROPE, makeCatalog, PLANK, SQUAT } from '@tally/shared/testing';
+import { CYCLING, DEADLIFT, JUMP_ROPE, makeCatalog, PLANK, SQUAT } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import {

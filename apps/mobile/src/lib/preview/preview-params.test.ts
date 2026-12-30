@@ -1,4 +1,4 @@
-import { THEME_MODE, THEME_NAME } from '@tally/shared/model';
+import { THEME_MODE, THEME_NAME } from '@setvik/shared/model';
 import { describe, expect, it } from 'vitest';
 
 import { DATABASE_REFUSAL } from '../db/database-refused';

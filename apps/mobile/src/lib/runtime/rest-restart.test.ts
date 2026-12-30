@@ -1,7 +1,7 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { EMPTY_SET_VALUES, weightIn } from '@tally/shared/exercise';
-import { namedExerciseOf } from '@tally/shared/model';
-import { SQUAT, TEST_DAY, TEST_ID, testIsoAt, testUuid } from '@tally/shared/testing';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { EMPTY_SET_VALUES, weightIn } from '@setvik/shared/exercise';
+import { namedExerciseOf } from '@setvik/shared/model';
+import { SQUAT, TEST_DAY, TEST_ID, testIsoAt, testUuid } from '@setvik/shared/testing';
 import { it } from 'vitest';
 
 import { expectKept, expectUndone } from './testing/expect-kept';

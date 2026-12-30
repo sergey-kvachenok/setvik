@@ -22,7 +22,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Node loads these import-free files directly; the @tally/shared/model barrel needs a bundler.
+// Node loads these import-free files directly; the @setvik/shared/model barrel needs a bundler.
 // eslint-disable-next-line no-restricted-imports -- see above
 import {
   APP_ROUTES,

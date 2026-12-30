@@ -1,4 +1,4 @@
-import { localDayOf } from '@tally/shared/workout';
+import { localDayOf } from '@setvik/shared/workout';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { systemZone } from './system-clock';

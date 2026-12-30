@@ -8,15 +8,15 @@ import {
   switchType,
   switchWeightUnit,
   withToggledCardioField,
-} from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+} from '@setvik/shared/exercise';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import {
   type CardioField,
   type DistanceUnit,
   type ExerciseType,
   type SetValues,
   type WeightUnit,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import { useCallback, useRef, useState } from 'react';
 
 import { groupsOf, type InArchive, useGroups } from '@/features/library';

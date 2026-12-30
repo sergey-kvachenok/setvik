@@ -1,4 +1,4 @@
-import type { MuscleGroup } from '@tally/shared/model';
+import type { MuscleGroup } from '@setvik/shared/model';
 import { Fragment, memo } from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 

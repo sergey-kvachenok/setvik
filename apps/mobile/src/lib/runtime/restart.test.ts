@@ -1,8 +1,8 @@
-import catalogSource from '@tally/shared/catalog.json';
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { chosenOwnStep, newSet, weightIn } from '@tally/shared/exercise';
-import { namedExerciseOf } from '@tally/shared/model';
-import { NO_PAST_TIMES, startSets } from '@tally/shared/workout';
+import catalogSource from '@setvik/shared/catalog.json';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { chosenOwnStep, newSet, weightIn } from '@setvik/shared/exercise';
+import { namedExerciseOf } from '@setvik/shared/model';
+import { NO_PAST_TIMES, startSets } from '@setvik/shared/workout';
 import {
   DEADLIFT,
   makeExerciseForm,
@@ -10,7 +10,7 @@ import {
   TEST_ID,
   testIsoAt,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { storedCatalog } from '../db/testing/stored-catalog';

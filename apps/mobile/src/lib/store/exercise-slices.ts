@@ -1,5 +1,5 @@
-import type { ReadModel } from '@tally/shared/commands';
-import { TABLE_NAME } from '@tally/shared/model';
+import type { ReadModel } from '@setvik/shared/commands';
+import { TABLE_NAME } from '@setvik/shared/model';
 
 import type { AppState } from './app-state';
 import type { ProgramSlices } from './program-slices';

@@ -1,4 +1,4 @@
-import { MS_PER_SECOND } from '@tally/shared/model';
+import { MS_PER_SECOND } from '@setvik/shared/model';
 import { useEffect } from 'react';
 
 import { watchActivity } from '@/lib/runtime/watch-activity';

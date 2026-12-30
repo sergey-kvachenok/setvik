@@ -1,5 +1,5 @@
-import { formatTimeOfDay } from '@tally/shared/i18n';
-import type { Locale } from '@tally/shared/model';
+import { formatTimeOfDay } from '@setvik/shared/i18n';
+import type { Locale } from '@setvik/shared/model';
 import { getCalendars } from 'expo-localization';
 
 import { systemZone } from '../runtime/system-clock';

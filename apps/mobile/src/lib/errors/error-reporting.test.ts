@@ -51,7 +51,7 @@ describe('what is sent', () => {
   ])('of the kind %s: %s; the log has it either way', (kind, isSent) => {
     reportError(kind, 'broke', new Error('why'));
     expect(sent()).toEqual(isSent ? [[kind, 'broke', 'why']] : []);
-    expect(logged).toHaveBeenCalledExactlyOnceWith(`[tally] ${kind}: broke: why`);
+    expect(logged).toHaveBeenCalledExactlyOnceWith(`[setvik] ${kind}: broke: why`);
   });
 
   it('is one failure once per start; another cause or operation of the kind is another', () => {

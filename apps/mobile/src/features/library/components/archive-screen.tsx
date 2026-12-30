@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { APP_ROUTES, LIBRARY_TEST_ID, TAB } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { APP_ROUTES, LIBRARY_TEST_ID, TAB } from '@setvik/shared/model';
 
 import { Screen } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';

@@ -1,5 +1,10 @@
-import { COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
-import { MESSAGE_KEY, type MessageRef, replacedMessage, supersetMessage } from '@tally/shared/i18n';
+import { COMMAND_KIND, type PayloadOf } from '@setvik/shared/commands';
+import {
+  MESSAGE_KEY,
+  type MessageRef,
+  replacedMessage,
+  supersetMessage,
+} from '@setvik/shared/i18n';
 
 import type { AnyDispatchInput } from '@/lib/store/dispatch-types';
 import { dispatchGroup } from '@/lib/store/dispatcher-registry';

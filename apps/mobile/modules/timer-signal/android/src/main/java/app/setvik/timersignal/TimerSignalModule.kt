@@ -1,4 +1,4 @@
-package app.tally.timersignal
+package app.setvik.timersignal
 
 import android.Manifest
 import android.content.Context
@@ -6,7 +6,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.core.os.bundleOf
-import app.tally.nativeshared.SignalFailures
+import app.setvik.nativeshared.SignalFailures
 import expo.modules.interfaces.permissions.PermissionsStatus
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions

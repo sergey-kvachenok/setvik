@@ -1,4 +1,4 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';

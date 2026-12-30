@@ -1,6 +1,6 @@
-import type { Group } from '@tally/shared/exercise';
-import { exerciseCountMessage, MESSAGE_KEY } from '@tally/shared/i18n';
-import { APP_ROUTES, type GroupKey, LIBRARY_TEST_ID, TAB } from '@tally/shared/model';
+import type { Group } from '@setvik/shared/exercise';
+import { exerciseCountMessage, MESSAGE_KEY } from '@setvik/shared/i18n';
+import { APP_ROUTES, type GroupKey, LIBRARY_TEST_ID, TAB } from '@setvik/shared/model';
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 

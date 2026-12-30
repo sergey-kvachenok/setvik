@@ -1,4 +1,4 @@
-import type { UserSettings } from '@tally/shared/model';
+import type { UserSettings } from '@setvik/shared/model';
 
 import { ERROR_KIND } from '@/lib/errors/constants';
 import { reportError } from '@/lib/errors/error-sink';

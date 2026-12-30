@@ -5,7 +5,7 @@ import {
   THEME_MODE,
   type ThemeMode,
   type ThemeName,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import { createContext, type ReactNode, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
 

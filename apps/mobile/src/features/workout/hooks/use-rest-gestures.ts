@@ -1,4 +1,4 @@
-import { COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
+import { COMMAND_KIND, type PayloadOf } from '@setvik/shared/commands';
 import { useContext, useMemo } from 'react';
 
 import { OneAtATimeContext, takeFocusedField } from '@/components/ui';

@@ -9,7 +9,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { testUuid } from '@tally/shared/testing';
+import { testUuid } from '@setvik/shared/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { checkOpenDatabase } from './check-database';
@@ -23,8 +23,8 @@ import { nodeDriver, nodeFileSource, openNodeFileDb } from './testing/node-local
 let folder: string;
 let path: string;
 beforeEach(() => {
-  folder = mkdtempSync(join(tmpdir(), 'tally-'));
-  path = join(folder, 'tally.db');
+  folder = mkdtempSync(join(tmpdir(), 'setvik-'));
+  path = join(folder, 'setvik.db');
 });
 afterEach(() => {
   rmSync(folder, { recursive: true });
@@ -150,8 +150,8 @@ describe('a database is refused', () => {
   };
 
   describe.each([
-    ['alone', false, ['tally.db']],
-    ['with a journal beside it', true, ['tally.db', 'tally.db-wal']],
+    ['alone', false, ['setvik.db']],
+    ['with a journal beside it', true, ['setvik.db', 'setvik.db-wal']],
   ])('%s', (_where, isKilled, names) => {
     it.each([
       ['that is newer than the app', 'newer', NEWER, unbroken],
@@ -174,7 +174,7 @@ describe('a database is refused', () => {
       // What a start that was cut short left.
       writeFileSync(`${path}-check`, 'half a copy');
       openNodeFileDb(path).close();
-      expect(files().map(([name]) => name)).toEqual(['tally.db']);
+      expect(files().map(([name]) => name)).toEqual(['setvik.db']);
       expect(rowsIn(path)).toBe(GROUPS + 1);
     });
   });
@@ -243,7 +243,7 @@ describe('a database is refused', () => {
     if (reason === null) open().close();
     else expect(refusalOf(open).reason).toBe(reason);
     expect(said).toHaveBeenCalledExactlyOnceWith(
-      '[tally] runtime: the database not checked as a copy: no space',
+      '[setvik] runtime: the database not checked as a copy: no space',
     );
     said.mockRestore();
   });

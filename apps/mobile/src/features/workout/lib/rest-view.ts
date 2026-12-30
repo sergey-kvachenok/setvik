@@ -1,5 +1,5 @@
-import { MS_PER_SECOND, type RestTimer } from '@tally/shared/model';
-import { isRestOver } from '@tally/shared/workout';
+import { MS_PER_SECOND, type RestTimer } from '@setvik/shared/model';
+import { isRestOver } from '@setvik/shared/workout';
 
 import { timeLeft } from './time-left';
 

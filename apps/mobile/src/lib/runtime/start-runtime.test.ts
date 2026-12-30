@@ -1,4 +1,4 @@
-import { TABLE_NAME } from '@tally/shared/model';
+import { TABLE_NAME } from '@setvik/shared/model';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { LocalDb } from '../db/local-db';

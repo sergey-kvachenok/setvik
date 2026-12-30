@@ -1,5 +1,5 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { isRestTimer } from '@tally/shared/model';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { isRestTimer } from '@setvik/shared/model';
 
 import { readAppState } from '@/lib/store/use-app-store';
 import type { useGesture } from '@/lib/store/use-gesture';

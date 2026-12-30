@@ -1,5 +1,5 @@
-import type { Locale, MuscleGroup } from '@tally/shared/model';
-import { makeExercise } from '@tally/shared/testing';
+import type { Locale, MuscleGroup } from '@setvik/shared/model';
+import { makeExercise } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { shippedCatalogView } from '@/lib/db/shipped-catalog';

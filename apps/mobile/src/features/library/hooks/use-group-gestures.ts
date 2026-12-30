@@ -1,7 +1,7 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import type { Group } from '@tally/shared/exercise';
-import { groupArchivedMessage, MESSAGE_KEY } from '@tally/shared/i18n';
-import { APP_ROUTES, groupFieldsOf, type GroupKey, TAB } from '@tally/shared/model';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import type { Group } from '@setvik/shared/exercise';
+import { groupArchivedMessage, MESSAGE_KEY } from '@setvik/shared/i18n';
+import { APP_ROUTES, groupFieldsOf, type GroupKey, TAB } from '@setvik/shared/model';
 import { router } from 'expo-router';
 
 import { newUuid } from '@/lib/store/new-uuid';

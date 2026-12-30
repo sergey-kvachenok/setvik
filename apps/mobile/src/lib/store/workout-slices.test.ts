@@ -1,13 +1,13 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { chosenOwnStep, chosenStep } from '@tally/shared/exercise';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { chosenOwnStep, chosenStep } from '@setvik/shared/exercise';
 import {
   isRestTimer,
   isSetTimer,
   SET_TIMER_MODE,
   type SetTimerMode,
   TABLE_NAME,
-} from '@tally/shared/model';
-import { blocksOf, isDone } from '@tally/shared/workout';
+} from '@setvik/shared/model';
+import { blocksOf, isDone } from '@setvik/shared/workout';
 import {
   besideLastAction,
   DEADLIFT,
@@ -19,7 +19,7 @@ import {
   TEST_NOW,
   testIsoAt,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { countingDb } from '../db/testing/counting-db';

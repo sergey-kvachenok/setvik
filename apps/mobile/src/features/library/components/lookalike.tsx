@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { type ExerciseType, LIBRARY_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { type ExerciseType, LIBRARY_TEST_ID } from '@setvik/shared/model';
 import { memo } from 'react';
 
 import { Icon, ICON, TapArea, UiText } from '@/components/ui';

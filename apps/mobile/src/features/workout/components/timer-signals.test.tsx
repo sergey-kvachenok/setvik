@@ -1,5 +1,5 @@
-import { type Command, COMMAND_KIND } from '@tally/shared/commands';
-import { TABLE_NAME } from '@tally/shared/model';
+import { type Command, COMMAND_KIND } from '@setvik/shared/commands';
+import { TABLE_NAME } from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -11,7 +11,7 @@ import {
   TEST_ID,
   TEST_NOW,
   testIsoAt,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -39,7 +39,7 @@ const sink = vi.hoisted(() => ({ reportError: vi.fn() }));
 vi.mock('@/lib/timer-signal/timer-signal-module', () => ({ timerSignal: phone }));
 vi.mock('@/lib/errors/error-sink', () => sink);
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
-vi.mock('expo-linking', () => ({ createURL: (path: string) => `tally-test:/${path}` }));
+vi.mock('expo-linking', () => ({ createURL: (path: string) => `setvik-test:/${path}` }));
 
 const db = { current: failingDb(openSettingsDb()) };
 let app: AppHarness;
@@ -134,7 +134,7 @@ describe('the phone is told of the rest', () => {
         ],
         withSound: false,
         channelName: 'Таймер',
-        url: 'tally-test://workout',
+        url: 'setvik-test://workout',
       },
     ]);
   });

@@ -5,7 +5,7 @@ import {
   EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
   type WorkoutExercise,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -13,7 +13,7 @@ import {
   makeWorkout,
   SQUAT,
   TEST_NOW,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

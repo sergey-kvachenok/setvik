@@ -1,5 +1,5 @@
-import { type Program, TABLE_NAME } from '@tally/shared/model';
-import { makeProgram, makeProgramWorkouts, makeSettings, testUuid } from '@tally/shared/testing';
+import { type Program, TABLE_NAME } from '@setvik/shared/model';
+import { makeProgram, makeProgramWorkouts, makeSettings, testUuid } from '@setvik/shared/testing';
 
 import type { AppHarness } from './app-harness';
 

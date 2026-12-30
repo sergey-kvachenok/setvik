@@ -4,8 +4,8 @@ import {
   type RowChange,
   type RowWrite,
   WRONG_KEY,
-} from '@tally/shared/commands';
-import { ONLY_ROW, TABLE_NAME } from '@tally/shared/model';
+} from '@setvik/shared/commands';
+import { ONLY_ROW, TABLE_NAME } from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -16,7 +16,7 @@ import {
   makeSettings,
   TEST_ID,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { storeShippedCatalog } from './catalog-store';

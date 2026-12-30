@@ -1,6 +1,6 @@
-import { isLiveGroup } from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { LIBRARY_TEST_ID } from '@tally/shared/model';
+import { isLiveGroup } from '@setvik/shared/exercise';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { LIBRARY_TEST_ID } from '@setvik/shared/model';
 import { useCallback, useMemo } from 'react';
 import { View } from 'react-native';
 

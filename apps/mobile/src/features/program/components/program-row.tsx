@@ -1,5 +1,5 @@
-import { programRowMessage } from '@tally/shared/i18n';
-import { PROGRAM_TEST_ID } from '@tally/shared/model';
+import { programRowMessage } from '@setvik/shared/i18n';
+import { PROGRAM_TEST_ID } from '@setvik/shared/model';
 import { memo, useCallback } from 'react';
 
 import { ICON, ListRow } from '@/components/ui';

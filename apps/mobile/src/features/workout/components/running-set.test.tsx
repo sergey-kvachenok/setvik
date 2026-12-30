@@ -1,4 +1,4 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
+import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
   EXERCISE_TYPE,
   SET_TIMER_MODE,
@@ -6,7 +6,7 @@ import {
   TABLE_NAME,
   EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   JUMP_ROPE,
   makeCatalog,
@@ -18,7 +18,7 @@ import {
   SQUAT,
   TEST_NOW,
   testIsoAt,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { act } from 'react';
 import { AppState, Dimensions } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

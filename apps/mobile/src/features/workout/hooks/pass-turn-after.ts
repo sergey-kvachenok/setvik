@@ -1,5 +1,5 @@
-import type { WorkoutExercise } from '@tally/shared/model';
-import { nextTurn } from '@tally/shared/workout';
+import type { WorkoutExercise } from '@setvik/shared/model';
+import { nextTurn } from '@setvik/shared/workout';
 
 import { readAppState } from '@/lib/store/use-app-store';
 

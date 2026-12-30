@@ -75,19 +75,19 @@ describe('RuntimeGate', () => {
     expect(screen?.textContent).toContain('Не удалось запустить');
     expect(byTestId(`${RUNTIME_FAILED_TEST_ID}-detail`)?.textContent).toBe(MIGRATION_ERROR);
     expect(byTestId('app')).toBeNull();
-    expect(logged).toHaveBeenCalledWith(`[tally] runtime: did not start: ${MIGRATION_ERROR}`);
+    expect(logged).toHaveBeenCalledWith(`[setvik] runtime: did not start: ${MIGRATION_ERROR}`);
   });
 
   it.each([
     [
       DATABASE_REFUSAL.Newer,
-      'Нужна новая версия Tally',
+      'Нужна новая версия Setvik',
       'Данные на телефоне записаны более новой версией. Обновите приложение, данные на месте.',
     ],
     [
       DATABASE_REFUSAL.Damaged,
       'Данные повреждены',
-      'Tally не может их прочитать. Ничего не удалено и не изменено.',
+      'Setvik не может их прочитать. Ничего не удалено и не изменено.',
     ],
   ])('says what is wrong with a database that is %s, and reports it', async (...c) => {
     const [reason, title, detail] = c;
@@ -102,7 +102,7 @@ describe('RuntimeGate', () => {
     expect(byTestId(RUNTIME_FAILED_TEST_ID)?.textContent).toContain(title);
     expect(byTestId(`${RUNTIME_FAILED_TEST_ID}-detail`)?.textContent).toBe(detail);
     expect(logged).toHaveBeenLastCalledWith(
-      `[tally] runtime: the database is ${reason}: why: the database is ${reason}: why`,
+      `[setvik] runtime: the database is ${reason}: why: the database is ${reason}: why`,
     );
   });
 

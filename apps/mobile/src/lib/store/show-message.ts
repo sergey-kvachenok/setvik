@@ -1,4 +1,4 @@
-import type { MessageRef } from '@tally/shared/i18n';
+import type { MessageRef } from '@setvik/shared/i18n';
 
 import { dismissToast, showToast, TOAST_KIND, type ToastRequest, toastStore } from './toast-store';
 

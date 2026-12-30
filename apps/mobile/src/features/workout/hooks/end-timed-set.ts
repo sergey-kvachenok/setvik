@@ -1,5 +1,5 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { endedByStop } from '@tally/shared/workout';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { endedByStop } from '@setvik/shared/workout';
 
 import { readAppState } from '@/lib/store/use-app-store';
 import type { useGesture } from '@/lib/store/use-gesture';

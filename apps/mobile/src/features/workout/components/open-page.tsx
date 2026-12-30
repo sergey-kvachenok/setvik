@@ -1,7 +1,7 @@
-import { hasTime, isOnlySet } from '@tally/shared/exercise';
-import { runningSetMessage } from '@tally/shared/i18n';
-import type { WorkoutExercise, WorkoutSet } from '@tally/shared/model';
-import { isDone, isSetHeldUp, isSetLocked } from '@tally/shared/workout';
+import { hasTime, isOnlySet } from '@setvik/shared/exercise';
+import { runningSetMessage } from '@setvik/shared/i18n';
+import type { WorkoutExercise, WorkoutSet } from '@setvik/shared/model';
+import { isDone, isSetHeldUp, isSetLocked } from '@setvik/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
 import type { View } from 'react-native';
 

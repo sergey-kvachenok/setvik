@@ -1,7 +1,7 @@
-import { resolveSettings, setsShown } from '@tally/shared/exercise';
-import { programPlanMessage } from '@tally/shared/i18n';
-import type { ExerciseFields, Locale, SetValues, UserSettings } from '@tally/shared/model';
-import { exerciseInProgram, programSets } from '@tally/shared/program';
+import { resolveSettings, setsShown } from '@setvik/shared/exercise';
+import { programPlanMessage } from '@setvik/shared/i18n';
+import type { ExerciseFields, Locale, SetValues, UserSettings } from '@setvik/shared/model';
+import { exerciseInProgram, programSets } from '@setvik/shared/program';
 import { useMemo } from 'react';
 
 import { setFieldLooks, setText } from '@/features/exercise';

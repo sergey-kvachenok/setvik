@@ -1,4 +1,4 @@
-import { testUuid } from '@tally/shared/testing';
+import { testUuid } from '@setvik/shared/testing';
 
 // Tests only: stands in for lib/store/new-uuid.ts, with ids a test can name:
 // vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));

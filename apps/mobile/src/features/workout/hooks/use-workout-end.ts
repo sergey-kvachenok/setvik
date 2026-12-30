@@ -1,4 +1,4 @@
-import { COMMAND_KIND, type ImplementedKind } from '@tally/shared/commands';
+import { COMMAND_KIND, type ImplementedKind } from '@setvik/shared/commands';
 
 import type { DispatchInput } from '@/lib/store/dispatch-types';
 import { readAppState } from '@/lib/store/use-app-store';

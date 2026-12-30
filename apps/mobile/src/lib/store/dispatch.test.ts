@@ -1,12 +1,12 @@
-import { COMMAND_KIND, REFUSAL_REASON } from '@tally/shared/commands';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { COMMAND_KIND, REFUSAL_REASON } from '@setvik/shared/commands';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import {
   columnNamesOf,
   NO_CATALOG_EDITS,
   TABLE_NAME,
   userSettingsSchema,
-} from '@tally/shared/model';
-import { makeCatalog, SQUAT, TEST_ID } from '@tally/shared/testing';
+} from '@setvik/shared/model';
+import { makeCatalog, SQUAT, TEST_ID } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { storeShippedCatalog } from '../db/catalog-store';

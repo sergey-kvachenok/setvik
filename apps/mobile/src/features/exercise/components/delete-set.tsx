@@ -1,4 +1,4 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { type StyleProp, useWindowDimensions, type ViewStyle } from 'react-native';
 
 import { Icon, ICON, PART_TEST_ID, TapArea, typeStyle, UiText } from '@/components/ui';

@@ -1,5 +1,5 @@
-import { MESSAGE_KEY, programCircleMessage } from '@tally/shared/i18n';
-import { type Program, PROGRAM_NAME_MAX_LENGTH, PROGRAM_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY, programCircleMessage } from '@setvik/shared/i18n';
+import { type Program, PROGRAM_NAME_MAX_LENGTH, PROGRAM_TEST_ID } from '@setvik/shared/model';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon, ICON, TapArea, TitleField, typeStyle, UiText } from '@/components/ui';

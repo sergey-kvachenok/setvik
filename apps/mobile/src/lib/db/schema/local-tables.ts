@@ -16,7 +16,7 @@ import {
   TABLE_REFERENCES,
   TABLE_UNIQUE,
   type TableName,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import type { z } from 'zod';
 
 import {

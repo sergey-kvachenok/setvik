@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, LOCALE, TABLE_NAME, TABLE_NAMES } from '@tally/shared/model';
+import { DEFAULT_SETTINGS, LOCALE, TABLE_NAME, TABLE_NAMES } from '@setvik/shared/model';
 import {
   fixedClock,
   makeCatalog,
@@ -6,7 +6,7 @@ import {
   TEST_ID,
   TEST_ZONE,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { storeShippedCatalog } from '../db/catalog-store';

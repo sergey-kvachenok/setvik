@@ -8,8 +8,8 @@ import {
   type ShownIn,
   weightBoundsOf,
   weightIn,
-} from '@tally/shared/exercise';
-import { MESSAGE_KEY, type MessageKey } from '@tally/shared/i18n';
+} from '@setvik/shared/exercise';
+import { MESSAGE_KEY, type MessageKey } from '@setvik/shared/i18n';
 import {
   CARDIO_TIME_STEP_SEC,
   DISTANCE_MAX,
@@ -27,7 +27,7 @@ import {
   WEIGHT_STEP_MAX,
   WEIGHT_STEP_MIN,
   type WeightUnit,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 
 import { DISTANCE_UNIT_LABEL, WEIGHT_UNIT_LABEL } from '@/lib/i18n/unit-labels';
 import { NUMBER_KIND } from '@/lib/number-entry/number-kind';

@@ -1,4 +1,4 @@
-import type { Locale, SetNumbers } from '@tally/shared/model';
+import type { Locale, SetNumbers } from '@setvik/shared/model';
 
 import { NO_NUMBER } from '@/components/ui';
 

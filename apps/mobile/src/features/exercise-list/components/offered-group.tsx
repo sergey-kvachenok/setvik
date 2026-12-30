@@ -1,6 +1,6 @@
-import type { Group } from '@tally/shared/exercise';
-import { exerciseCountMessage } from '@tally/shared/i18n';
-import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
+import type { Group } from '@setvik/shared/exercise';
+import { exerciseCountMessage } from '@setvik/shared/i18n';
+import { EXERCISE_LIST_TEST_ID } from '@setvik/shared/model';
 
 import { ListFold } from '@/components/ui';
 import { GroupPicture, useGroupName } from '@/features/library';

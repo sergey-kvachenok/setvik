@@ -1,4 +1,9 @@
-import { type ColumnSpec, type RowRule, STORAGE_KIND, type StorageKind } from '@tally/shared/model';
+import {
+  type ColumnSpec,
+  type RowRule,
+  STORAGE_KIND,
+  type StorageKind,
+} from '@setvik/shared/model';
 
 import { toSqlValue } from '../row-mapper';
 import { sqlText } from '../sql-text';

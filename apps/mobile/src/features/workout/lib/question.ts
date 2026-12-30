@@ -4,9 +4,9 @@ import {
   MESSAGE_KEY,
   setsSaidMessage,
   stillOnMessage,
-} from '@tally/shared/i18n';
-import { APP_ROUTES, TAB } from '@tally/shared/model';
-import { FORGOTTEN_END, writeAskedAbout } from '@tally/shared/workout';
+} from '@setvik/shared/i18n';
+import { APP_ROUTES, TAB } from '@setvik/shared/model';
+import { FORGOTTEN_END, writeAskedAbout } from '@setvik/shared/workout';
 import { createURL } from 'expo-linking';
 
 import { timeOfDay } from '@/lib/i18n/time-of-day';

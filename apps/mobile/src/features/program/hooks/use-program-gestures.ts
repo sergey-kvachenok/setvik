@@ -1,7 +1,7 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { programNumberMessage, programWorkoutNumberMessage } from '@tally/shared/i18n';
-import { isBlank } from '@tally/shared/model';
-import { newNumberedName } from '@tally/shared/program';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { programNumberMessage, programWorkoutNumberMessage } from '@setvik/shared/i18n';
+import { isBlank } from '@setvik/shared/model';
+import { newNumberedName } from '@setvik/shared/program';
 
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { newUuid } from '@/lib/store/new-uuid';

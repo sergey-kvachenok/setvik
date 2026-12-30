@@ -1,4 +1,4 @@
-import type { ExerciseType } from '@tally/shared/model';
+import type { ExerciseType } from '@setvik/shared/model';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 

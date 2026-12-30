@@ -1,4 +1,4 @@
-import type { ApplyProblem, Command, ReadModel, RowChange } from '@tally/shared/commands';
+import type { ApplyProblem, Command, ReadModel, RowChange } from '@setvik/shared/commands';
 
 import { applyLocally } from '../db/apply-locally';
 import { readThrough } from '../db/read-through';

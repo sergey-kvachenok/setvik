@@ -1,4 +1,4 @@
-import { makeSettings } from '@tally/shared/testing';
+import { makeSettings } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { reuseRow } from './stable-rows';

@@ -1,4 +1,4 @@
-import { MESSAGE_KEY, type MessageRef, restRunsMessage, setRunsMessage } from '@tally/shared/i18n';
+import { MESSAGE_KEY, type MessageRef, restRunsMessage, setRunsMessage } from '@setvik/shared/i18n';
 
 import { useAppStore } from '@/lib/store/use-app-store';
 

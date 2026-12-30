@@ -1,18 +1,18 @@
-import { mainMeasureNameOf } from '@tally/shared/exercise';
+import { mainMeasureNameOf } from '@setvik/shared/exercise';
 import {
   bestTimeMessage,
   MESSAGE_KEY,
   numbersFromMessage,
   numbersOfDayMessage,
-} from '@tally/shared/i18n';
+} from '@setvik/shared/i18n';
 import {
   exerciseKeyOf,
   NUMBERS_FROM,
   type NumbersFrom,
   WORKOUT_TEST_ID,
   type WorkoutExercise,
-} from '@tally/shared/model';
-import { type PastTime, readInCard, unitsOfCard } from '@tally/shared/workout';
+} from '@setvik/shared/model';
+import { type PastTime, readInCard, unitsOfCard } from '@setvik/shared/workout';
 import { View } from 'react-native';
 
 import { ChoiceRow, SectionTitle, UiText } from '@/components/ui';

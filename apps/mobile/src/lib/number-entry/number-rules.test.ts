@@ -3,7 +3,7 @@ import {
   setValuesShape,
   SET_TIME_MAX_SEC,
   WEIGHT_STEP_MIN,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import { describe, expect, it } from 'vitest';
 
 import { formatMinutesSeconds } from './minutes-seconds';

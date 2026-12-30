@@ -4,7 +4,7 @@ import {
   PROGRAM_NAME_MAX_LENGTH,
   PROGRAM_TEST_ID,
   TABLE_NAME,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeArchivedExercise,
@@ -17,7 +17,7 @@ import {
   PLANK,
   SQUAT,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { router } from 'expo-router';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

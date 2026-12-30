@@ -1,6 +1,6 @@
 {
   "platforms": ["android"],
   "android": {
-    "modules": ["app.tally.timersignal.TimerSignalModule"]
+    "modules": ["app.setvik.timersignal.TimerSignalModule"]
   }
 }

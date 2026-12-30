@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TABLE_NAME, userSettingsSchema } from '@tally/shared/model';
+import { TABLE_NAME, userSettingsSchema } from '@setvik/shared/model';
 
 import { PART_TEST_ID, TOAST_TEST_ID } from '@/components/ui';
 import { createSqliteReadModel } from '@/lib/db/sqlite-read-model';

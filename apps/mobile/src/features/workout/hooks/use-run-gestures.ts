@@ -1,4 +1,4 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
+import { COMMAND_KIND } from '@setvik/shared/commands';
 import { useCallback, useContext } from 'react';
 
 import { OneAtATimeContext, takeFocusedField } from '@/components/ui';

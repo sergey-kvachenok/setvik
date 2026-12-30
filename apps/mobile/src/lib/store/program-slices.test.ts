@@ -1,6 +1,6 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { TABLE_NAME } from '@tally/shared/model';
-import { draggedBefore, seededPick, testUuid } from '@tally/shared/testing';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { TABLE_NAME } from '@setvik/shared/model';
+import { draggedBefore, seededPick, testUuid } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { countingDb } from '../db/testing/counting-db';

@@ -1,5 +1,5 @@
-import { COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
-import type { UserSettings } from '@tally/shared/model';
+import { COMMAND_KIND, type PayloadOf } from '@setvik/shared/commands';
+import type { UserSettings } from '@setvik/shared/model';
 import { useCallback } from 'react';
 
 import { useGesture } from '@/lib/store/use-gesture';

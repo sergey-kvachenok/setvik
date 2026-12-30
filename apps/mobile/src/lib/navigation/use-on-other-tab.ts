@@ -1,4 +1,4 @@
-import type { Tab } from '@tally/shared/model';
+import type { Tab } from '@setvik/shared/model';
 import { useNavigation } from 'expo-router';
 import { useEffect } from 'react';
 

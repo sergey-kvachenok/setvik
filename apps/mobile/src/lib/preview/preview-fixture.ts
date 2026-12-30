@@ -1,4 +1,4 @@
-import { distanceIn, nextGroupPlace } from '@tally/shared/exercise';
+import { distanceIn, nextGroupPlace } from '@setvik/shared/exercise';
 import {
   DISTANCE_UNIT,
   type ExerciseSet,
@@ -7,7 +7,7 @@ import {
   MUSCLE_GROUP,
   TABLE_NAME,
   WEIGHT_UNIT,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   makeArchivedExercise,
   makeArchivedGroup,
@@ -20,7 +20,7 @@ import {
   makeSettings,
   type MemorySeed,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 
 import { detectLocale } from '../i18n/use-messages';
 import type { PreviewParams } from './preview-params';

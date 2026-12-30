@@ -1,4 +1,4 @@
-import type { ReadModel } from '@tally/shared/commands';
+import type { ReadModel } from '@setvik/shared/commands';
 
 import type { AppState } from './app-state';
 import { exerciseSlices } from './exercise-slices';

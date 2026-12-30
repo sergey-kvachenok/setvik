@@ -1,6 +1,6 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
-import { canBeStarted, timedRunOf } from '@tally/shared/workout';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
+import { canBeStarted, timedRunOf } from '@setvik/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 

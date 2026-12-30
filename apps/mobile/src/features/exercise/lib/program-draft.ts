@@ -1,18 +1,18 @@
-import { openedSets, recordedForm, saysAnything, setsOrNew } from '@tally/shared/exercise';
+import { openedSets, recordedForm, saysAnything, setsOrNew } from '@setvik/shared/exercise';
 import {
   type ExerciseFields,
   NO_PROGRAM_DIFFERENCES,
   type PlannedSet,
   plannedSetOf,
   type ProgramExercise,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   differencesOf,
   exerciseInProgram,
   programDifferencesOf,
   type SetsOfEach,
   setsInProgram,
-} from '@tally/shared/program';
+} from '@setvik/shared/program';
 
 import type { ExerciseDraft, NewId, OpenedForm, OriginOf } from './exercise-draft';
 

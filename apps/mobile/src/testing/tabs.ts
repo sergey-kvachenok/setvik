@@ -1,4 +1,4 @@
-import { TAB, type Tab } from '@tally/shared/model';
+import { TAB, type Tab } from '@setvik/shared/model';
 import { act } from 'react';
 
 import { leaveFront, returnToFront } from './screen-focus';

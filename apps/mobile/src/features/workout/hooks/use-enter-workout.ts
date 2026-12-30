@@ -1,7 +1,7 @@
-import { COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
-import type { Recording } from '@tally/shared/exercise';
-import { exerciseKeyOf, type Locale, type SetValues } from '@tally/shared/model';
-import { setsLeftOf, startSets } from '@tally/shared/workout';
+import { COMMAND_KIND, type PayloadOf } from '@setvik/shared/commands';
+import type { Recording } from '@setvik/shared/exercise';
+import { exerciseKeyOf, type Locale, type SetValues } from '@setvik/shared/model';
+import { setsLeftOf, startSets } from '@setvik/shared/workout';
 import { useMemo } from 'react';
 
 import {

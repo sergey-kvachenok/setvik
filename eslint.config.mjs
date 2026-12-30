@@ -137,8 +137,8 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['@tally/shared/src/*', '**/packages/shared/src/*'],
-              message: 'Import shared through its public entry points (@tally/shared/<domain>).',
+              group: ['@setvik/shared/src/*', '**/packages/shared/src/*'],
+              message: 'Import shared through its public entry points (@setvik/shared/<domain>).',
             },
             FEATURE_BARREL,
           ],
@@ -244,8 +244,8 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['@tally/shared/src/*', '**/packages/shared/src/*'],
-              message: 'Import shared through its public entry points (@tally/shared/<domain>).',
+              group: ['@setvik/shared/src/*', '**/packages/shared/src/*'],
+              message: 'Import shared through its public entry points (@setvik/shared/<domain>).',
             },
           ],
         },
@@ -261,7 +261,7 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['@tally/shared', '@tally/shared/*', '@/features/*'],
+              group: ['@setvik/shared', '@setvik/shared/*', '@/features/*'],
               message: 'components/ui is domain-free.',
             },
           ],

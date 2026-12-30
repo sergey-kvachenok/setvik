@@ -1,4 +1,4 @@
-import { EXERCISE_TYPE, MUSCLE_GROUP, TABLE_NAME, WEIGHT_UNIT } from '@tally/shared/model';
+import { EXERCISE_TYPE, MUSCLE_GROUP, TABLE_NAME, WEIGHT_UNIT } from '@setvik/shared/model';
 import {
   makeCatalog,
   makeExercise,
@@ -11,7 +11,7 @@ import {
   SQUAT,
   TEST_ID,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { act, useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

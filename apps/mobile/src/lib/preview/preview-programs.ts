@@ -1,4 +1,9 @@
-import { type ProgramExercise, type SetValues, TABLE_NAME, WEIGHT_UNIT } from '@tally/shared/model';
+import {
+  type ProgramExercise,
+  type SetValues,
+  TABLE_NAME,
+  WEIGHT_UNIT,
+} from '@setvik/shared/model';
 import {
   makeProgram,
   makeProgramExercise,
@@ -6,7 +11,7 @@ import {
   makeProgramWorkouts,
   type MemorySeed,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 
 import {
   PREVIEW_CATALOG,

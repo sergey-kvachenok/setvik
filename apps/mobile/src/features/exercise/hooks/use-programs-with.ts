@@ -1,4 +1,4 @@
-import type { ProgramWith } from '@tally/shared/program';
+import type { ProgramWith } from '@setvik/shared/program';
 
 import { readProgramsWith } from '@/lib/store/selectors';
 import { useAppValue } from '@/lib/store/use-app-store';

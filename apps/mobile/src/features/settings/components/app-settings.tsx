@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import type { ThemeName, UserSettings } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import type { ThemeName, UserSettings } from '@setvik/shared/model';
 
 import { type OpenFold, RowGroup } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';

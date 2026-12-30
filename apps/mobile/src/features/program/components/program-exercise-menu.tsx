@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { APP_ROUTES } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { APP_ROUTES } from '@setvik/shared/model';
 import { router } from 'expo-router';
 
 import { ExerciseMenuSheet, useExerciseName } from '@/features/exercise-list';

@@ -1,5 +1,5 @@
-import type { SetField } from '@tally/shared/exercise';
-import type { SetNumbers } from '@tally/shared/model';
+import type { SetField } from '@setvik/shared/exercise';
+import type { SetNumbers } from '@setvik/shared/model';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 

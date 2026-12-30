@@ -1,5 +1,5 @@
-import { MESSAGE_KEY, programWorkoutMessage } from '@tally/shared/i18n';
-import { exerciseKeyOf, PROGRAM_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY, programWorkoutMessage } from '@setvik/shared/i18n';
+import { exerciseKeyOf, PROGRAM_TEST_ID } from '@setvik/shared/model';
 import { memo } from 'react';
 import { View } from 'react-native';
 

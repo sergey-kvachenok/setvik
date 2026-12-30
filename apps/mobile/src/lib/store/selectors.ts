@@ -1,6 +1,6 @@
-import { exerciseKeyOf, type NamedExercise, namedExerciseOf } from '@tally/shared/model';
-import { type ProgramWith, programsWith } from '@tally/shared/program';
-import { doneCount, isCardOfOwn } from '@tally/shared/workout';
+import { exerciseKeyOf, type NamedExercise, namedExerciseOf } from '@setvik/shared/model';
+import { type ProgramWith, programsWith } from '@setvik/shared/program';
+import { doneCount, isCardOfOwn } from '@setvik/shared/workout';
 
 import type { AppState } from './app-state';
 

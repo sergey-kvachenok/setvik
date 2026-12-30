@@ -1,5 +1,5 @@
-import { SET_TIMER_MODE } from '@tally/shared/model';
-import { TEST_NOW, testIsoAt } from '@tally/shared/testing';
+import { SET_TIMER_MODE } from '@setvik/shared/model';
+import { TEST_NOW, testIsoAt } from '@setvik/shared/testing';
 import { expect, it } from 'vitest';
 
 import { runView } from './run-view';

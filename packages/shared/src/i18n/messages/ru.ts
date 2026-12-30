@@ -317,12 +317,12 @@ export const ru: Messages = {
   [MESSAGE_KEY.Retry]: 'Повторить',
   [MESSAGE_KEY.ErrorSomethingWrong]: 'Что-то пошло не так',
   [MESSAGE_KEY.ErrorStartFailed]: 'Не удалось запустить',
-  [MESSAGE_KEY.ErrorNewerDatabase]: 'Нужна новая версия Tally',
+  [MESSAGE_KEY.ErrorNewerDatabase]: 'Нужна новая версия Setvik',
   [MESSAGE_KEY.ErrorNewerDatabaseDetail]:
     'Данные на телефоне записаны более новой версией. Обновите приложение, данные на месте.',
   [MESSAGE_KEY.ErrorDamagedDatabase]: 'Данные повреждены',
   [MESSAGE_KEY.ErrorDamagedDatabaseDetail]:
-    'Tally не может их прочитать. Ничего не удалено и не изменено.',
+    'Setvik не может их прочитать. Ничего не удалено и не изменено.',
   [MESSAGE_KEY.ProgramNumber]: 'Программа {number}',
   [MESSAGE_KEY.ProgramWorkoutNumber]: 'Тренировка {number}',
   [MESSAGE_KEY.ProgramName]: 'Название программы',

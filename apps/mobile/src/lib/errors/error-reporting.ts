@@ -8,7 +8,7 @@ import { errorDetail } from './error-detail';
 import { attachRemoteSink, reportError } from './error-sink';
 import { REPORT_TAG, reportEventOf } from './report-event';
 
-// Sentry for the phone app (project tally-mobile). Starts only with a DSN; release and dist are the
+// Sentry for the phone app. Starts only with a DSN; release and dist are the
 // runtime version (fingerprint), so an OTA update and its native build share them. What is sent, and
 // what a report holds: decisions/local-data.md, "Errors".
 

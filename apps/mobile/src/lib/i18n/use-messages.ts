@@ -1,5 +1,5 @@
-import { type MessageKey, MESSAGES } from '@tally/shared/i18n';
-import { FALLBACK_LOCALE, type Locale, LOCALES } from '@tally/shared/model';
+import { type MessageKey, MESSAGES } from '@setvik/shared/i18n';
+import { FALLBACK_LOCALE, type Locale, LOCALES } from '@setvik/shared/model';
 import { getLocales } from 'expo-localization';
 
 import type { AppState } from '../store/app-state';

@@ -1,4 +1,4 @@
-import { isSuperset } from '@tally/shared/workout';
+import { isSuperset } from '@setvik/shared/workout';
 import { useCallback } from 'react';
 
 import { type BlockIds, ExerciseFeed, RowFrame } from '@/features/exercise-list';

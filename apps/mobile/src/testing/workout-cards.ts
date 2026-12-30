@@ -3,14 +3,14 @@ import {
   type SetNumbers,
   TABLE_NAME,
   type WorkoutExercise,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   makeWorkoutExercise,
   makeWorkoutSet,
   PLANK,
   TEST_NOW,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 
 import type { AppHarness } from './app-harness';
 

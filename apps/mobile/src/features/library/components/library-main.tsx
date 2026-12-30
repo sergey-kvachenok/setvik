@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { APP_ROUTES, LIBRARY_TEST_ID, TAB, tabScreenTestId } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { APP_ROUTES, LIBRARY_TEST_ID, TAB, tabScreenTestId } from '@setvik/shared/model';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, StyleSheet } from 'react-native';

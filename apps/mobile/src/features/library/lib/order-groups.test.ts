@@ -1,5 +1,5 @@
-import { type GroupKey, MUSCLE_GROUPS, TABLE_NAME } from '@tally/shared/model';
-import { draggedBefore } from '@tally/shared/testing';
+import { type GroupKey, MUSCLE_GROUPS, TABLE_NAME } from '@setvik/shared/model';
+import { draggedBefore } from '@setvik/shared/testing';
 import { expect, it } from 'vitest';
 
 import { countingDb } from '@/lib/db/testing/counting-db';

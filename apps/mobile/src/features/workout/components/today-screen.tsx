@@ -1,6 +1,6 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { TAB, tabScreenTestId, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { TAB, tabScreenTestId, WORKOUT_TEST_ID } from '@setvik/shared/model';
 import { ScrollView, View } from 'react-native';
 
 import { ICON, OneAtATimeContext, OutlinedButton, Screen, useOneAtATime } from '@/components/ui';

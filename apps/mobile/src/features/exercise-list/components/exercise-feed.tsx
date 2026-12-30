@@ -1,6 +1,6 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
-import { isSuperset } from '@tally/shared/workout';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { EXERCISE_LIST_TEST_ID } from '@setvik/shared/model';
+import { isSuperset } from '@setvik/shared/workout';
 import { type ReactNode, useCallback, useMemo } from 'react';
 import { View } from 'react-native';
 

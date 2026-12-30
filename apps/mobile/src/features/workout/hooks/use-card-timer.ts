@@ -1,4 +1,4 @@
-import { MESSAGE_KEY, type MessageKey } from '@tally/shared/i18n';
+import { MESSAGE_KEY, type MessageKey } from '@setvik/shared/i18n';
 
 import { useAppStore } from '@/lib/store/use-app-store';
 

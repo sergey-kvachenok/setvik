@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { APP_ROUTES, TAB, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { APP_ROUTES, TAB, WORKOUT_TEST_ID } from '@setvik/shared/model';
 
 import { FormScroll, LeaveScreen, OneAtATimeContext, Screen, useOneAtATime } from '@/components/ui';
 import { useListSheets } from '@/features/exercise-list';

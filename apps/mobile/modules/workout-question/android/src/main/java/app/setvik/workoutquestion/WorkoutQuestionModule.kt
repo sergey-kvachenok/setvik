@@ -1,4 +1,4 @@
-package app.tally.workoutquestion
+package app.setvik.workoutquestion
 
 import android.content.Context
 import expo.modules.kotlin.exception.Exceptions

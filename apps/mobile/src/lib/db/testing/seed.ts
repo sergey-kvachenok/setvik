@@ -1,6 +1,6 @@
-import { ROW_CHANGE_OP, type RowWrite, type StoredRow } from '@tally/shared/commands';
-import type { MemorySeed } from '@tally/shared/testing';
-import { TABLE_KEY, type TableName } from '@tally/shared/model';
+import { ROW_CHANGE_OP, type RowWrite, type StoredRow } from '@setvik/shared/commands';
+import type { MemorySeed } from '@setvik/shared/testing';
+import { TABLE_KEY, type TableName } from '@setvik/shared/model';
 
 /** Seed rows as upserts, for writeRowChanges in tests. */
 export const seedChanges = (seed: MemorySeed): readonly RowWrite[] =>

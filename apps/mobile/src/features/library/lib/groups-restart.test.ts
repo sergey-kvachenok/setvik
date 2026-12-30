@@ -1,7 +1,7 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { isLiveGroup } from '@tally/shared/exercise';
-import { groupFieldsOf, type GroupKey } from '@tally/shared/model';
-import { draggedBefore, TEST_ID, testUuid } from '@tally/shared/testing';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { isLiveGroup } from '@setvik/shared/exercise';
+import { groupFieldsOf, type GroupKey } from '@setvik/shared/model';
+import { draggedBefore, TEST_ID, testUuid } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { expectKept, expectUndone } from '@/lib/runtime/testing/expect-kept';

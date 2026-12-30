@@ -1,12 +1,12 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { numbersFromMessage } from '@tally/shared/i18n';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { numbersFromMessage } from '@setvik/shared/i18n';
 import {
   APP_ROUTES,
   exerciseKeyOf,
   type NumbersFrom,
   type WorkoutExercise,
-} from '@tally/shared/model';
-import { givenSets, type PastTime } from '@tally/shared/workout';
+} from '@setvik/shared/model';
+import { givenSets, type PastTime } from '@setvik/shared/workout';
 import { router } from 'expo-router';
 
 import { useCloseThen } from '@/components/ui';

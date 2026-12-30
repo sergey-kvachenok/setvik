@@ -1,6 +1,6 @@
-import { exerciseKeyOf, type PlannedSet, type ProgramExercise } from '@tally/shared/model';
-import { programRounds, type SetsOfEach } from '@tally/shared/program';
-import { type Block, blocksOf, partnersOf, supersetWith } from '@tally/shared/workout';
+import { exerciseKeyOf, type PlannedSet, type ProgramExercise } from '@setvik/shared/model';
+import { programRounds, type SetsOfEach } from '@setvik/shared/program';
+import { type Block, blocksOf, partnersOf, supersetWith } from '@setvik/shared/workout';
 
 import type { AppState } from '@/lib/store/app-state';
 import { readLibrarySets } from '@/lib/store/selectors';

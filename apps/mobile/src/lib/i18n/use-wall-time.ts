@@ -1,5 +1,5 @@
-import type { WallTime } from '@tally/shared/i18n';
-import { localDayOf } from '@tally/shared/workout';
+import type { WallTime } from '@setvik/shared/i18n';
+import { localDayOf } from '@setvik/shared/workout';
 import { useSyncExternalStore } from 'react';
 
 import { systemClock, systemZone } from '../runtime/system-clock';

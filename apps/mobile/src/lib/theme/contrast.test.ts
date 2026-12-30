@@ -1,4 +1,4 @@
-import { COLOR_SCHEME } from '@tally/shared/model';
+import { COLOR_SCHEME } from '@setvik/shared/model';
 import { describe, expect, it } from 'vitest';
 
 import { blended, contrastRatio } from './contrast';

@@ -21,15 +21,19 @@ const SENTRY_PLUGIN = {
 };
 
 const APP = {
-  dev: { name: 'Tally Dev', applicationId: 'app.tally.dev', scheme: 'tally-dev' },
-  prod: { name: 'Tally', applicationId: 'app.tally', scheme: 'tally' },
+  dev: { name: 'Setvik Dev', applicationId: 'app.setvik.dev', scheme: 'setvik-dev' },
+  prod: { name: 'Setvik', applicationId: 'app.setvik', scheme: 'setvik' },
 }[APP_ENV];
 
-// The approved logo (logo.svg) and, beside it, its PNG renders for the launchers; both apps
-// use the same ones.
+// The approved logo (logo.svg) and, beside it, the PNG renders of the approved sign for the
+// launchers; both apps use the same ones.
 const ICONS_DIR = 'assets/icons';
 const iconPath = (file: string): string => `./${ICONS_DIR}/${file}`;
 const ICON = iconPath('icon.png');
+
+// Android cuts the splash icon to a circle 192 dp across: at this width the whole tile of the logo is
+// inside it (its corners end 93 dp from the centre).
+const SPLASH_ICON_WIDTH = 148;
 
 const SVG_FILL = /\bfill="(#[0-9A-Fa-f]{6})"/;
 
@@ -69,7 +73,7 @@ const FONTS = [
 export default ({ config, projectRoot }: ConfigContext): ExpoConfig => ({
   ...config,
   name: APP.name,
-  slug: 'tally',
+  slug: 'setvik',
   scheme: APP.scheme,
   version: '0.1.0',
   orientation: 'portrait',
@@ -102,7 +106,12 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => ({
     'expo-updates',
     [
       'expo-splash-screen',
-      { image: ICON, imageWidth: 160, resizeMode: 'contain', backgroundColor: '#FFFFFF' },
+      {
+        image: ICON,
+        imageWidth: SPLASH_ICON_WIDTH,
+        resizeMode: 'contain',
+        backgroundColor: '#FFFFFF',
+      },
     ],
     ['expo-font', { fonts: FONTS }],
     ['@sentry/react-native/expo', SENTRY_PLUGIN],

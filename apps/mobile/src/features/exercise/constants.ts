@@ -1,5 +1,5 @@
-import { MESSAGE_KEY, type MessageKey } from '@tally/shared/i18n';
-import { EQUIPMENT, type Equipment, EXERCISE_TYPE, type ExerciseType } from '@tally/shared/model';
+import { MESSAGE_KEY, type MessageKey } from '@setvik/shared/i18n';
+import { EQUIPMENT, type Equipment, EXERCISE_TYPE, type ExerciseType } from '@setvik/shared/model';
 
 type TypeText = {
   /** When the library's short name of the type is not enough. */

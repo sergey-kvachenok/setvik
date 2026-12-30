@@ -1,4 +1,4 @@
-import { TAB } from '@tally/shared/model';
+import { TAB } from '@setvik/shared/model';
 
 import { StubScreen } from '@/components/stub-screen';
 

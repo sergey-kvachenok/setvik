@@ -1,4 +1,4 @@
-import { APP_ROUTES, FIRST_TAB } from '@tally/shared/model';
+import { APP_ROUTES, FIRST_TAB } from '@setvik/shared/model';
 import { Redirect } from 'expo-router';
 
 /** The start route ("/", a cold start or a bare deep link): opens the first tab. */

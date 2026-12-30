@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { makeSettings } from '@tally/shared/testing';
+import { makeSettings } from '@setvik/shared/testing';
 
 import { appStore } from '@/lib/store/app-store';
 import { mount } from '@/testing/render-harness';

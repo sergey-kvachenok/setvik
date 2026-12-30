@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { SET_TIMER_MODE, WORKOUT_TEST_ID, type WorkoutExercise } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { SET_TIMER_MODE, WORKOUT_TEST_ID, type WorkoutExercise } from '@setvik/shared/model';
 
 import { Switch } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';

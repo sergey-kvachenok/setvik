@@ -1,4 +1,4 @@
-import type { MemoryModel } from '@tally/shared/testing';
+import type { MemoryModel } from '@setvik/shared/testing';
 
 import { systemClock, systemZone } from '../runtime/system-clock';
 import type { AppStore } from '../store/app-store';

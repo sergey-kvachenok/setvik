@@ -1,6 +1,6 @@
 {
   "platforms": ["android"],
   "android": {
-    "modules": ["app.tally.workoutquestion.WorkoutQuestionModule"]
+    "modules": ["app.setvik.workoutquestion.WorkoutQuestionModule"]
   }
 }

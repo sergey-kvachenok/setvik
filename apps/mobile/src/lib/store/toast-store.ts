@@ -1,6 +1,6 @@
-import type { Command } from '@tally/shared/commands';
-import type { MessageRef } from '@tally/shared/i18n';
-import { UNDO_WINDOW_MS } from '@tally/shared/model';
+import type { Command } from '@setvik/shared/commands';
+import type { MessageRef } from '@setvik/shared/i18n';
+import { UNDO_WINDOW_MS } from '@setvik/shared/model';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 // The toast channel: dispatch posts an "Undo" toast; a gesture, an undo, a typed text or a

@@ -1,5 +1,5 @@
-import { PROGRAM_TEST_ID, TABLE_NAME } from '@tally/shared/model';
-import { testUuid } from '@tally/shared/testing';
+import { PROGRAM_TEST_ID, TABLE_NAME } from '@setvik/shared/model';
+import { testUuid } from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

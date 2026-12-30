@@ -1,6 +1,6 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { EMPTY_SET_VALUES, newSet, weightIn } from '@tally/shared/exercise';
-import { namedExerciseOf, NO_PROGRAM_DIFFERENCES, TABLE_NAME } from '@tally/shared/model';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { EMPTY_SET_VALUES, newSet, weightIn } from '@setvik/shared/exercise';
+import { namedExerciseOf, NO_PROGRAM_DIFFERENCES, TABLE_NAME } from '@setvik/shared/model';
 import {
   makeExerciseForm,
   PLANK,
@@ -9,8 +9,8 @@ import {
   TEST_ID,
   testIsoAt,
   testUuid,
-} from '@tally/shared/testing';
-import { blocksOf, blockWith } from '@tally/shared/workout';
+} from '@setvik/shared/testing';
+import { blocksOf, blockWith } from '@setvik/shared/workout';
 import { describe, expect, it } from 'vitest';
 
 import { countingDb } from '../db/testing/counting-db';

@@ -1,8 +1,8 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { EMPTY_SET_VALUES, newSet, weightIn } from '@tally/shared/exercise';
-import { namedExerciseOf } from '@tally/shared/model';
-import { makeExercise, makeExerciseForm, SQUAT, TEST_ID, testUuid } from '@tally/shared/testing';
-import type { ZoneOffset } from '@tally/shared/workout';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { EMPTY_SET_VALUES, newSet, weightIn } from '@setvik/shared/exercise';
+import { namedExerciseOf } from '@setvik/shared/model';
+import { makeExercise, makeExerciseForm, SQUAT, TEST_ID, testUuid } from '@setvik/shared/testing';
+import type { ZoneOffset } from '@setvik/shared/workout';
 import { describe, expect, it } from 'vitest';
 
 import { readPastTimes, readWorkoutCount } from '../store/history-reader';

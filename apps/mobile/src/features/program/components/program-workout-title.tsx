@@ -1,5 +1,9 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { PROGRAM_NAME_MAX_LENGTH, PROGRAM_TEST_ID, type ProgramWorkout } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import {
+  PROGRAM_NAME_MAX_LENGTH,
+  PROGRAM_TEST_ID,
+  type ProgramWorkout,
+} from '@setvik/shared/model';
 import { useState } from 'react';
 
 import { TapArea, TitleField, typeStyle, UiText } from '@/components/ui';

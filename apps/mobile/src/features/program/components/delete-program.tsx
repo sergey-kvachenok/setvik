@@ -1,6 +1,6 @@
-import { MESSAGE_KEY, programDeleteMessage } from '@tally/shared/i18n';
-import { type Program, PROGRAM_TEST_ID } from '@tally/shared/model';
-import { activeWithout } from '@tally/shared/program';
+import { MESSAGE_KEY, programDeleteMessage } from '@setvik/shared/i18n';
+import { type Program, PROGRAM_TEST_ID } from '@setvik/shared/model';
+import { activeWithout } from '@setvik/shared/program';
 
 import { ConfirmSheet, ICON, useCloseThen } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';

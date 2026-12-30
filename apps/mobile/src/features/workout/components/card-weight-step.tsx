@@ -1,4 +1,4 @@
-import { WORKOUT_TEST_ID, type WorkoutExercise } from '@tally/shared/model';
+import { WORKOUT_TEST_ID, type WorkoutExercise } from '@setvik/shared/model';
 
 import { WeightStepRow } from '@/features/exercise';
 

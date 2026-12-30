@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { EXERCISE_TEST_ID, type ExerciseType } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { EXERCISE_TEST_ID, type ExerciseType } from '@setvik/shared/model';
 
 import { ChoiceCards, Section } from '@/components/ui';
 import { EXERCISE_TYPES, TYPE_ICON, TYPE_LABEL } from '@/features/library';

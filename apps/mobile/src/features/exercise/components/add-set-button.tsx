@@ -1,6 +1,6 @@
-import { hasRoomForSet } from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { EXERCISE_SETS_MAX } from '@tally/shared/model';
+import { hasRoomForSet } from '@setvik/shared/exercise';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { EXERCISE_SETS_MAX } from '@setvik/shared/model';
 import { View } from 'react-native';
 
 import { AddButton, PART_TEST_ID, useIsReadOnly } from '@/components/ui';

@@ -1,6 +1,6 @@
-import type { Group } from '@tally/shared/exercise';
-import { groupArchiveMessage, groupName, MESSAGE_KEY } from '@tally/shared/i18n';
-import { LIBRARY_TEST_ID } from '@tally/shared/model';
+import type { Group } from '@setvik/shared/exercise';
+import { groupArchiveMessage, groupName, MESSAGE_KEY } from '@setvik/shared/i18n';
+import { LIBRARY_TEST_ID } from '@setvik/shared/model';
 import { useRef } from 'react';
 
 import { ConfirmSheet, ICON, Menu } from '@/components/ui';

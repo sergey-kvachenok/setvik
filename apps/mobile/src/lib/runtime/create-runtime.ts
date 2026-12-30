@@ -1,6 +1,6 @@
-import type { Clock } from '@tally/shared/commands';
-import type { Locale } from '@tally/shared/model';
-import type { ZoneOffset } from '@tally/shared/workout';
+import type { Clock } from '@setvik/shared/commands';
+import type { Locale } from '@setvik/shared/model';
+import type { ZoneOffset } from '@setvik/shared/workout';
 
 import { readCatalog, type ShippedCatalog, storeShippedCatalog } from '../db/catalog-store';
 import type { LocalDb } from '../db/local-db';

@@ -1,7 +1,7 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { catalogFields, distanceIn, newSet, switchType, weightIn } from '@tally/shared/exercise';
-import { NO_GROUP, namedExerciseOf } from '@tally/shared/model';
-import { DEADLIFT, makeCatalog, PLANK, SQUAT, TEST_ID, testUuid } from '@tally/shared/testing';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { catalogFields, distanceIn, newSet, switchType, weightIn } from '@setvik/shared/exercise';
+import { NO_GROUP, namedExerciseOf } from '@setvik/shared/model';
+import { DEADLIFT, makeCatalog, PLANK, SQUAT, TEST_ID, testUuid } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { expectKept, expectUndone } from '@/lib/runtime/testing/expect-kept';

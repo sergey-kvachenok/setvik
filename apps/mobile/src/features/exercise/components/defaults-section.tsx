@@ -5,9 +5,9 @@ import {
   resolveSettings,
   resolveSteps,
   withStepChange,
-} from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { EXERCISE_TEST_ID } from '@tally/shared/model';
+} from '@setvik/shared/exercise';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { EXERCISE_TEST_ID } from '@setvik/shared/model';
 import { View } from 'react-native';
 
 import { NumberStepper } from '@/components/number-stepper';

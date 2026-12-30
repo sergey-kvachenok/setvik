@@ -1,4 +1,4 @@
-import type { Turn } from '@tally/shared/workout';
+import type { Turn } from '@setvik/shared/workout';
 import { create } from 'zustand';
 
 // What the user looks at in the workout. Not stored: after a start the turn decides it (requirements 5.2).

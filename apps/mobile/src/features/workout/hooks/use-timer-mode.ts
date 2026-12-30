@@ -1,6 +1,6 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import type { SetTimerMode, WorkoutExercise } from '@tally/shared/model';
-import { endedBySwitch } from '@tally/shared/workout';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import type { SetTimerMode, WorkoutExercise } from '@setvik/shared/model';
+import { endedBySwitch } from '@setvik/shared/workout';
 import { useCallback } from 'react';
 
 import { takeFocusedField } from '@/components/ui';

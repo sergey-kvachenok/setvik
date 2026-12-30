@@ -1,4 +1,4 @@
-package app.tally.nativeshared
+package app.setvik.nativeshared
 
 import android.content.Context
 import androidx.core.app.NotificationChannelCompat

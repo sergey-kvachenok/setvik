@@ -1,5 +1,5 @@
-import { ROW_CHANGE_OP } from '@tally/shared/commands';
-import { initialSettings, type Locale, TABLE_NAME } from '@tally/shared/model';
+import { ROW_CHANGE_OP } from '@setvik/shared/commands';
+import { initialSettings, type Locale, TABLE_NAME } from '@setvik/shared/model';
 
 import type { LocalDb } from '../db/local-db';
 import { createSqliteReadModel } from '../db/sqlite-read-model';

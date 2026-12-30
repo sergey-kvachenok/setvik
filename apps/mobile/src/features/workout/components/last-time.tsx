@@ -1,6 +1,6 @@
-import { lastTimeMessage } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID, type WorkoutExercise } from '@tally/shared/model';
-import { type PastTime, readInCard, setsInPlaces } from '@tally/shared/workout';
+import { lastTimeMessage } from '@setvik/shared/i18n';
+import { WORKOUT_TEST_ID, type WorkoutExercise } from '@setvik/shared/model';
+import { type PastTime, readInCard, setsInPlaces } from '@setvik/shared/workout';
 import { memo } from 'react';
 import { View } from 'react-native';
 

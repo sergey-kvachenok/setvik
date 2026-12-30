@@ -1,5 +1,5 @@
-import { ROW_CHANGE_OP } from '@tally/shared/commands';
-import { TABLE_NAME, type TableName, type TableOp } from '@tally/shared/model';
+import { ROW_CHANGE_OP } from '@setvik/shared/commands';
+import { TABLE_NAME, type TableName, type TableOp } from '@setvik/shared/model';
 
 // The rows a local apply wrote: what a point update of the store reads back.
 

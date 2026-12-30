@@ -1,4 +1,4 @@
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
+import { WORKOUT_TEST_ID } from '@setvik/shared/model';
 import { act } from 'react';
 import { AppState } from 'react-native';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

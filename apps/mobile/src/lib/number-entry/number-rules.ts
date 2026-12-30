@@ -1,5 +1,5 @@
-import { MESSAGE_KEY, type MessageRef } from '@tally/shared/i18n';
-import { type Locale, MEASURE_SCALE } from '@tally/shared/model';
+import { MESSAGE_KEY, type MessageRef } from '@setvik/shared/i18n';
+import { type Locale, MEASURE_SCALE } from '@setvik/shared/model';
 import type { z } from 'zod';
 
 import type { NumberKind } from './number-kind';

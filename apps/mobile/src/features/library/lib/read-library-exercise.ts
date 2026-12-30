@@ -1,4 +1,4 @@
-import { FALLBACK_LOCALE } from '@tally/shared/model';
+import { FALLBACK_LOCALE } from '@setvik/shared/model';
 
 import type { AppState } from '@/lib/store/app-state';
 import { readShownCatalog } from '@/lib/store/use-app-store';

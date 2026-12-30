@@ -1,4 +1,4 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
+import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
   EXERCISE_TYPE,
   MUSCLE_GROUP,
@@ -6,7 +6,7 @@ import {
   WEIGHT_UNIT,
   EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeArchivedExercise,
@@ -20,7 +20,7 @@ import {
   SQUAT,
   TEST_ID,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { router } from 'expo-router';
 import { act } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

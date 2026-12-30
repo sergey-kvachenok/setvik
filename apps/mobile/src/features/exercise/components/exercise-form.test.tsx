@@ -1,4 +1,4 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
+import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
   type CardioField,
   CATALOG_TABLE,
@@ -18,7 +18,7 @@ import {
   type MuscleGroup,
   type ExerciseType,
   TABLE_NAME,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   DEADLIFT,
   JUMP_ROPE,
@@ -45,7 +45,7 @@ import {
   TEST_ID,
   TEST_NOW,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { router } from 'expo-router';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

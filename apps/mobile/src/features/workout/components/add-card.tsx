@@ -1,4 +1,4 @@
-import { APP_ROUTES } from '@tally/shared/model';
+import { APP_ROUTES } from '@setvik/shared/model';
 import { router } from 'expo-router';
 
 import { AddExerciseSheet, type EntryPlace } from '@/features/exercise-list';

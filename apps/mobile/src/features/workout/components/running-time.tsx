@@ -1,6 +1,6 @@
-import { MESSAGE_KEY, runningSetMessage } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
-import type { TimedRun } from '@tally/shared/workout';
+import { MESSAGE_KEY, runningSetMessage } from '@setvik/shared/i18n';
+import { WORKOUT_TEST_ID } from '@setvik/shared/model';
+import type { TimedRun } from '@setvik/shared/workout';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 

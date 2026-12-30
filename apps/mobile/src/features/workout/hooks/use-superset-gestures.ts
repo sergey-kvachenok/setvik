@@ -1,5 +1,5 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { firstTurnInBlock } from '@tally/shared/workout';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { firstTurnInBlock } from '@setvik/shared/workout';
 import { useMemo } from 'react';
 
 import { takeFocusedField } from '@/components/ui';

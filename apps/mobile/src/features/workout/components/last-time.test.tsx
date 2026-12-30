@@ -6,7 +6,7 @@ import {
   WEIGHT_UNIT,
   EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   makeCatalog,
   makeExercise,
@@ -18,7 +18,7 @@ import {
   type PastCard,
   SQUAT,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

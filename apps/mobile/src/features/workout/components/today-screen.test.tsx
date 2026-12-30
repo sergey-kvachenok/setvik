@@ -1,5 +1,5 @@
-import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
-import { makeFinishedWorkout, makeSettings, makeWorkout, testUuid } from '@tally/shared/testing';
+import { TABLE_NAME, WORKOUT_TEST_ID } from '@setvik/shared/model';
+import { makeFinishedWorkout, makeSettings, makeWorkout, testUuid } from '@setvik/shared/testing';
 import { router } from 'expo-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 

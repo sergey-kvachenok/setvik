@@ -1,4 +1,4 @@
-import { makeCatalog, SQUAT, TEST_ID, testIsoAt, testUuid } from '@tally/shared/testing';
+import { makeCatalog, SQUAT, TEST_ID, testIsoAt, testUuid } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { storeShippedCatalog } from './catalog-store';

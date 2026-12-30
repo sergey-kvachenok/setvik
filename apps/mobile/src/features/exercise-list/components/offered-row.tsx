@@ -1,4 +1,4 @@
-import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
+import { EXERCISE_LIST_TEST_ID } from '@setvik/shared/model';
 import { memo, useCallback } from 'react';
 
 import { ICON, ListRow } from '@/components/ui';

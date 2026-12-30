@@ -1,5 +1,5 @@
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
-import { runningSecondsOf } from '@tally/shared/workout';
+import { WORKOUT_TEST_ID } from '@setvik/shared/model';
+import { runningSecondsOf } from '@setvik/shared/workout';
 
 import { SteadyText, UiText } from '@/components/ui';
 import { formatRunningTime } from '@/lib/number-entry/minutes-seconds';

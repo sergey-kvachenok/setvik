@@ -3,8 +3,8 @@ import {
   finishLeftMessage,
   finishRunningMessage,
   MESSAGE_KEY,
-} from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
+} from '@setvik/shared/i18n';
+import { WORKOUT_TEST_ID } from '@setvik/shared/model';
 import { useContext } from 'react';
 
 import { ConfirmSheet, ICON, OneAtATimeContext, useCloseThen } from '@/components/ui';

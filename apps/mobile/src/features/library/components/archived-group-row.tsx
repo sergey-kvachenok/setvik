@@ -1,6 +1,6 @@
-import type { Group } from '@tally/shared/exercise';
-import { exerciseCountMessage } from '@tally/shared/i18n';
-import { APP_ROUTES, LIBRARY_TEST_ID } from '@tally/shared/model';
+import type { Group } from '@setvik/shared/exercise';
+import { exerciseCountMessage } from '@setvik/shared/i18n';
+import { APP_ROUTES, LIBRARY_TEST_ID } from '@setvik/shared/model';
 import { router } from 'expo-router';
 import { memo, useCallback } from 'react';
 

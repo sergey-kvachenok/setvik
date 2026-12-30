@@ -1,5 +1,5 @@
-import { COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
-import { programSets } from '@tally/shared/program';
+import { COMMAND_KIND, type PayloadOf } from '@setvik/shared/commands';
+import { programSets } from '@setvik/shared/program';
 import { useCallback } from 'react';
 
 import { readAppState } from '@/lib/store/use-app-store';

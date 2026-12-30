@@ -1,4 +1,4 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { useCallback, useState } from 'react';
 
 import { showDone } from '@/lib/store/show-message';
