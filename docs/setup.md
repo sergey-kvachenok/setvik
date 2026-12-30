@@ -10,11 +10,10 @@ Account and project identifiers are not secrets, but they never appear in tracke
 (`pnpm ids:check` refuses them). Each lives in the environment; the commands below read it from the shell. GitHub stores them as secrets, not variables: the
 repository is public and only a secret's value is masked in the workflow logs.
 
-| Variable                   | What                                   | Lives in                                                        |
-| -------------------------- | -------------------------------------- | --------------------------------------------------------------- |
-| `SUPABASE_PROJECT_REF_DEV` | ref of the dev Supabase project        | your local env file                                             |
-| `SENTRY_ORG`               | slug of the Sentry organization        | GitHub secret; EAS `preview`, `production`; your local env file |
-| `EAS_PROJECT_ID`           | EAS project id (`eas init`, §2 step 3) | GitHub secret; EAS environment; `.env`                          |
+| Variable         | What                                   | Lives in                                                        |
+| ---------------- | -------------------------------------- | --------------------------------------------------------------- |
+| `SENTRY_ORG`     | slug of the Sentry organization        | GitHub secret; EAS `preview`, `production`; your local env file |
+| `EAS_PROJECT_ID` | EAS project id (`eas init`, §2 step 3) | GitHub secret; EAS environment; `.env`                          |
 
 Load them into the shell before running any command below from your local, git-ignored env
 file (`NAME=value` lines; keep it outside the repository or in a git-ignored path):
@@ -55,8 +54,8 @@ work: the app uses native modules).
 
 ## 3. Supabase
 
-One empty project is left, dev, `$SUPABASE_PROJECT_REF_DEV`. There is nothing to set up:
-`docs/knowledge-map/decisions/platform.md`, "The dev project of Supabase".
+Nothing to set up: no project exists any more (`docs/knowledge-map/decisions/platform.md`, "The dev
+project of Supabase").
 
 ## 4. Sentry: projects, DSN, token, where they go
 

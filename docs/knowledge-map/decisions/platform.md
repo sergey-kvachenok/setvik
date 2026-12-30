@@ -3,10 +3,8 @@
 - **Stack.** React Native + Expo (development build via EAS; Expo Go is not supported because of
   native modules), TypeScript, expo-router, SQLite on the phone; Android first, iOS after the public
   release (the plan). There is no server of ours (requirements 1).
-- **The dev project of Supabase** is left over from the old server: empty, with no tables, functions
-  or test users. Nothing deploys to it and the app does not contact it. The owner kept it on 26 Dec
-  2026 for a later server; since there is none (owner, 30 Dec 2026) nothing needs it, and it is
-  deleted only on the owner's word.
+- **The dev project of Supabase**, left over from the old server, was deleted on 30 Dec 2026 (owner):
+  no Supabase project exists any more.
 - **Two environments on one phone.** `APP_ENV` (dev / prod) selects `app.tally.dev` / `app.tally`,
   the name "Tally Dev" / "Tally" and the EAS Update channel, which is named as it is. Keys live in GitHub /
   EAS Secrets.
