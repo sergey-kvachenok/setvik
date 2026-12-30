@@ -1,7 +1,7 @@
-import { COMMAND_KIND, REFUSAL_REASON } from '@tally/shared/commands';
-import { EMPTY_SET_VALUES } from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { makeExerciseForm, TEST_DAY, TEST_ID, TEST_NOW, testUuid } from '@tally/shared/testing';
+import { COMMAND_KIND, REFUSAL_REASON } from '@setvik/shared/commands';
+import { EMPTY_SET_VALUES } from '@setvik/shared/exercise';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { makeExerciseForm, TEST_DAY, TEST_ID, TEST_NOW, testUuid } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { failingDb } from '../db/testing/failing-db';

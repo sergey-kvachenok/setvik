@@ -1,4 +1,4 @@
-import type { Turn } from '@tally/shared/workout';
+import type { Turn } from '@setvik/shared/workout';
 
 import { readAppState } from '@/lib/store/use-app-store';
 

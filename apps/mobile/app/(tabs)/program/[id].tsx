@@ -1,4 +1,4 @@
-import { IS_NEW } from '@tally/shared/model';
+import { IS_NEW } from '@setvik/shared/model';
 import { useLocalSearchParams } from 'expo-router';
 
 import { ProgramWorkoutScreen } from '@/features/program';

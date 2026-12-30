@@ -12,7 +12,7 @@ import {
   type StorageKind,
   TIMESTAMP_MIN,
   uuidSchema,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 
 import { sqlText } from '../sql-text';
 

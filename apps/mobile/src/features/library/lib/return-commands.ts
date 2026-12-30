@@ -1,5 +1,5 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { groupFieldsOf, type GroupKey, type NamedExercise } from '@tally/shared/model';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { groupFieldsOf, type GroupKey, type NamedExercise } from '@setvik/shared/model';
 
 import type { DispatchInput } from '@/lib/store/dispatch-types';
 

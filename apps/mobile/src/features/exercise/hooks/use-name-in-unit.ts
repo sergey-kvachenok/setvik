@@ -1,4 +1,4 @@
-import type { MessageKey } from '@tally/shared/i18n';
+import type { MessageKey } from '@setvik/shared/i18n';
 
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';

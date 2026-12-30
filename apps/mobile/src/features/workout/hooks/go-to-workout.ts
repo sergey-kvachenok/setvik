@@ -1,4 +1,4 @@
-import { APP_ROUTES, TAB } from '@tally/shared/model';
+import { APP_ROUTES, TAB } from '@setvik/shared/model';
 import { router } from 'expo-router';
 
 import { readPausedSince } from './use-paused-since';

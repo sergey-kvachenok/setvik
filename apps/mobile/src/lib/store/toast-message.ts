@@ -4,8 +4,8 @@ import {
   type ReadModel,
   REFUSAL_REASON,
   type RefusalReason,
-} from '@tally/shared/commands';
-import { MESSAGE_KEY, type MessageKey, type MessageRef } from '@tally/shared/i18n';
+} from '@setvik/shared/commands';
+import { MESSAGE_KEY, type MessageKey, type MessageRef } from '@setvik/shared/i18n';
 
 import { DISPATCH_FAILURE, type DispatchOptions, type DispatchResult } from './dispatch-types';
 

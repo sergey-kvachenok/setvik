@@ -1,5 +1,5 @@
-import { type ImplementedKind } from '@tally/shared/commands';
-import type { MessageRef } from '@tally/shared/i18n';
+import { type ImplementedKind } from '@setvik/shared/commands';
+import type { MessageRef } from '@setvik/shared/i18n';
 
 import type { DispatchInput, DispatchOptions, DispatchResult } from './dispatch-types';
 import { dispatchCommand } from './dispatcher-registry';

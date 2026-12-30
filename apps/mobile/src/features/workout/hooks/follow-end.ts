@@ -1,5 +1,5 @@
-import { MESSAGE_KEY, setTooShortMessage } from '@tally/shared/i18n';
-import { NOT_RECORDED, type TimedEnd } from '@tally/shared/workout';
+import { MESSAGE_KEY, setTooShortMessage } from '@setvik/shared/i18n';
+import { NOT_RECORDED, type TimedEnd } from '@setvik/shared/workout';
 
 import { showRefused } from '@/lib/store/show-message';
 

@@ -1,4 +1,4 @@
-import type { ReadModel, RowChange } from '@tally/shared/commands';
+import type { ReadModel, RowChange } from '@setvik/shared/commands';
 
 import type { AppState } from './app-state';
 import type { AppStore } from './app-store';

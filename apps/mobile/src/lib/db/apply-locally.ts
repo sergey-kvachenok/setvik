@@ -3,7 +3,7 @@ import {
   type ApplyResult,
   type Command,
   type ReadModel,
-} from '@tally/shared/commands';
+} from '@setvik/shared/commands';
 
 import type { LocalDb } from './local-db';
 import { writeRowChanges } from './write-row-changes';

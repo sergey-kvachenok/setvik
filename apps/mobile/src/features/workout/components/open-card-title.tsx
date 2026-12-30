@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { EXERCISE_LIST_TEST_ID, type WorkoutSet } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { EXERCISE_LIST_TEST_ID, type WorkoutSet } from '@setvik/shared/model';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 

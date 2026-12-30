@@ -1,4 +1,4 @@
-import { exerciseKeyOf } from '@tally/shared/model';
+import { exerciseKeyOf } from '@setvik/shared/model';
 
 import { type ListedPartner, SupersetSheet } from '@/features/exercise-list';
 import { useAppStore, useAppValue } from '@/lib/store/use-app-store';

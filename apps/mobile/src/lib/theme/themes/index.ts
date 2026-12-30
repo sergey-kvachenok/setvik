@@ -1,4 +1,4 @@
-import { THEME_NAME, type ThemeName } from '@tally/shared/model';
+import { THEME_NAME, type ThemeName } from '@setvik/shared/model';
 
 import type { ThemeTokens } from '../tokens';
 import { chalk } from './chalk';

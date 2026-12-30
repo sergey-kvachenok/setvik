@@ -1,4 +1,4 @@
-import type { ColorScheme, ThemeName } from '@tally/shared/model';
+import type { ColorScheme, ThemeName } from '@setvik/shared/model';
 
 // The shape every theme file must fill (themes/*.ts). Adding a theme = one new file; the type
 // refuses a missing field. Components read tokens only through useTheme().

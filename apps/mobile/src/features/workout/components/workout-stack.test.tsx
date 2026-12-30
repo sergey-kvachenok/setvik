@@ -1,5 +1,5 @@
-import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@tally/shared/model';
-import { DEADLIFT, makeCatalog, makeSettings, makeWorkout, SQUAT } from '@tally/shared/testing';
+import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@setvik/shared/model';
+import { DEADLIFT, makeCatalog, makeSettings, makeWorkout, SQUAT } from '@setvik/shared/testing';
 import { act } from 'react';
 import { Dimensions, type PressableProps } from 'react-native';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

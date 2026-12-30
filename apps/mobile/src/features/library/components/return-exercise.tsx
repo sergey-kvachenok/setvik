@@ -1,4 +1,4 @@
-import { LIBRARY_TEST_ID } from '@tally/shared/model';
+import { LIBRARY_TEST_ID } from '@setvik/shared/model';
 
 import { newUuid } from '@/lib/store/new-uuid';
 import { readNamedExercise } from '@/lib/store/selectors';

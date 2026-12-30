@@ -1,4 +1,4 @@
-import { type GroupKey, LIBRARY_TEST_ID, TABLE_NAME } from '@tally/shared/model';
+import { type GroupKey, LIBRARY_TEST_ID, TABLE_NAME } from '@setvik/shared/model';
 import {
   makeArchivedExercise,
   makeCatalog,
@@ -7,7 +7,7 @@ import {
   makeSettings,
   SQUAT,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { router } from 'expo-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

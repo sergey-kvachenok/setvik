@@ -1,4 +1,4 @@
-import type { StoredRow } from '@tally/shared/commands';
+import type { StoredRow } from '@setvik/shared/commands';
 import {
   camelOf,
   ROW_SCHEMAS,
@@ -6,7 +6,7 @@ import {
   STORAGE_KIND,
   storageOf,
   type TableName,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import type { z } from 'zod';
 
 import type { SqlRow, SqlValue } from './local-db';

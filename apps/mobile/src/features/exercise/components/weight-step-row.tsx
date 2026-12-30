@@ -6,8 +6,8 @@ import {
   stepInUse,
   type StepsInUnit,
   WEIGHT_STEPS,
-} from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+} from '@setvik/shared/exercise';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 
 import { ChoiceChips, FoldRow, OwnChip, takeFocusedField } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';

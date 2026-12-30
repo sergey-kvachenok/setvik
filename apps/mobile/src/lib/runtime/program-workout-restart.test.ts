@@ -1,14 +1,14 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { EMPTY_SET_VALUES, newSet, weightIn } from '@tally/shared/exercise';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { EMPTY_SET_VALUES, newSet, weightIn } from '@setvik/shared/exercise';
 import {
   namedExerciseOf,
   NO_CATALOG_EDITS,
   NO_PROGRAM_DIFFERENCES,
   TABLE_NAME,
   WORKOUT_STATE,
-} from '@tally/shared/model';
-import { exerciseInProgram } from '@tally/shared/program';
-import { DEADLIFT, makeExerciseForm, SQUAT, TEST_ID, testUuid } from '@tally/shared/testing';
+} from '@setvik/shared/model';
+import { exerciseInProgram } from '@setvik/shared/program';
+import { DEADLIFT, makeExerciseForm, SQUAT, TEST_ID, testUuid } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { selectSettings } from '../store/selectors';

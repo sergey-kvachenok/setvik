@@ -1,4 +1,4 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
+import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
   catalogRowsOf,
   DISTANCE_UNIT,
@@ -7,7 +7,7 @@ import {
   EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
   namedExerciseOf,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -17,7 +17,7 @@ import {
   SQUAT,
   testIsoAt,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

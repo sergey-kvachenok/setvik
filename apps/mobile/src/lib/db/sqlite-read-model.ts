@@ -1,5 +1,5 @@
-import type { ReadModel, TableRow } from '@tally/shared/commands';
-import { inPlaceOrder } from '@tally/shared/exercise';
+import type { ReadModel, TableRow } from '@setvik/shared/commands';
+import { inPlaceOrder } from '@setvik/shared/exercise';
 import {
   catalogExerciseRowShape,
   columnNamesOf,
@@ -13,8 +13,8 @@ import {
   type ProgramExercise,
   type RunningWorkout,
   type TableName,
-} from '@tally/shared/model';
-import { PAST_SET, type PastSet } from '@tally/shared/workout';
+} from '@setvik/shared/model';
+import { PAST_SET, type PastSet } from '@setvik/shared/workout';
 import { z } from 'zod';
 
 import { readCatalogEntries } from './catalog-store';

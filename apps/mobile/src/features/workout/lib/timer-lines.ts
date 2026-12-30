@@ -3,8 +3,8 @@ import {
   type MessageRef,
   runningRestMessage,
   runningSetMessage,
-} from '@tally/shared/i18n';
-import { PHASE, type TimerPhase } from '@tally/shared/workout';
+} from '@setvik/shared/i18n';
+import { PHASE, type TimerPhase } from '@setvik/shared/workout';
 
 import type { FollowedLine } from '@/lib/timer-signal/timer-signal';
 

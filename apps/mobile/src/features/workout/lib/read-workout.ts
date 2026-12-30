@@ -1,4 +1,4 @@
-import type { SetsProgress } from '@tally/shared/i18n';
+import type { SetsProgress } from '@setvik/shared/i18n';
 import {
   isRestTimer,
   isSetTimer,
@@ -6,7 +6,7 @@ import {
   type SetTimer,
   type WorkoutExercise,
   type WorkoutSet,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   type AskedAbout,
   begunCard,
@@ -43,7 +43,7 @@ import {
   turnInBlock,
   type WhatRuns,
   whatRunsOf,
-} from '@tally/shared/workout';
+} from '@setvik/shared/workout';
 
 import type { AppState } from '@/lib/store/app-state';
 

@@ -1,5 +1,5 @@
-import type { WorkoutSet } from '@tally/shared/model';
-import { isDone } from '@tally/shared/workout';
+import type { WorkoutSet } from '@setvik/shared/model';
+import { isDone } from '@setvik/shared/workout';
 import { View } from 'react-native';
 
 import { Icon, ICON, UiText } from '@/components/ui';

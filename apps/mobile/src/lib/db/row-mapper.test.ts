@@ -4,8 +4,8 @@ import {
   snakeOf,
   TABLE_NAME,
   userSettingsSchema,
-} from '@tally/shared/model';
-import { makeSettings } from '@tally/shared/testing';
+} from '@setvik/shared/model';
+import { makeSettings } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { fromSqlRow, toSqlRow } from './row-mapper';

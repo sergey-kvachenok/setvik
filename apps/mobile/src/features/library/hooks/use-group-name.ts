@@ -1,5 +1,5 @@
-import type { Group } from '@tally/shared/exercise';
-import { formatParam, groupName } from '@tally/shared/i18n';
+import type { Group } from '@setvik/shared/exercise';
+import { formatParam, groupName } from '@setvik/shared/i18n';
 
 import { useLocale } from '@/lib/i18n/use-messages';
 

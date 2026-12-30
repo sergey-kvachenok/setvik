@@ -1,4 +1,4 @@
-import { makeCatalog, SQUAT } from '@tally/shared/testing';
+import { makeCatalog, SQUAT } from '@setvik/shared/testing';
 import type { ErrorEvent } from '@sentry/react-native';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 

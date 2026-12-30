@@ -1,5 +1,5 @@
-import { cardioFlagsOf, EXERCISE_TYPE, NO_GROUP } from '@tally/shared/model';
-import { makeArchivedExercise } from '@tally/shared/testing';
+import { cardioFlagsOf, EXERCISE_TYPE, NO_GROUP } from '@setvik/shared/model';
+import { makeArchivedExercise } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { shippedCatalogView } from '@/lib/db/shipped-catalog';

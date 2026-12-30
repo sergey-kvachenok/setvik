@@ -1,4 +1,4 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { Keyboard, View } from 'react-native';
 
 import { AddButton } from '@/components/ui';

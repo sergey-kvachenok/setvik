@@ -1,5 +1,5 @@
-import type { Clock } from '@tally/shared/commands';
-import { MS_PER_MINUTE, type ZoneOffset } from '@tally/shared/workout';
+import type { Clock } from '@setvik/shared/commands';
+import { MS_PER_MINUTE, type ZoneOffset } from '@setvik/shared/workout';
 
 /** The app's one wall clock, injected into dispatch; domain code never reads time. */
 export const systemClock: Clock = () => new Date();

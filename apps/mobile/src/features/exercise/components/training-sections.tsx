@@ -1,5 +1,5 @@
-import { hasEquipment, hasTime, resolveSettings, withTimerMode } from '@tally/shared/exercise';
-import { EXERCISE_TEST_ID, type SetTimerMode } from '@tally/shared/model';
+import { hasEquipment, hasTime, resolveSettings, withTimerMode } from '@setvik/shared/exercise';
+import { EXERCISE_TEST_ID, type SetTimerMode } from '@setvik/shared/model';
 
 import { Card, takeFocusedField, useOpenFold } from '@/components/ui';
 

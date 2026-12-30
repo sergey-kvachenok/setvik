@@ -1,4 +1,4 @@
-import { MUSCLE_GROUP, type MuscleGroup } from '@tally/shared/model';
+import { MUSCLE_GROUP, type MuscleGroup } from '@setvik/shared/model';
 
 // The body figure of a muscle group: the agreed drawing of the prototype, in a 40 × 62 box. It is seen
 // from the front or from behind, and the part of the group is marked.

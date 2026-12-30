@@ -1,5 +1,5 @@
-import type { Command, ImplementedKind } from '@tally/shared/commands';
-import type { MessageRef } from '@tally/shared/i18n';
+import type { Command, ImplementedKind } from '@setvik/shared/commands';
+import type { MessageRef } from '@setvik/shared/i18n';
 
 import { ERROR_KIND } from '../errors/constants';
 import type { ReportError } from '../errors/error-sink';

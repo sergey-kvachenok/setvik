@@ -1,4 +1,4 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
+import { COMMAND_KIND } from '@setvik/shared/commands';
 import { useMemo } from 'react';
 
 import { takeFocusedField } from '@/components/ui';

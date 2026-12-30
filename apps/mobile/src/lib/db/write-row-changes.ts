@@ -3,8 +3,8 @@ import {
   ROW_CHANGE_OP,
   type RowWrite,
   type StoredRow,
-} from '@tally/shared/commands';
-import { TABLE_KEY, type TableName, TABLE_NAMES } from '@tally/shared/model';
+} from '@setvik/shared/commands';
+import { TABLE_KEY, type TableName, TABLE_NAMES } from '@setvik/shared/model';
 
 import type { LocalDb, SqlValue } from './local-db';
 import { fromSqlRow, toSqlRow } from './row-mapper';

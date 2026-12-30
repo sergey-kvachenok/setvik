@@ -1,6 +1,6 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { TABLE_NAME } from '@tally/shared/model';
-import { SQUAT, TEST_NOW, testIsoAt, testUuid } from '@tally/shared/testing';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { TABLE_NAME } from '@setvik/shared/model';
+import { SQUAT, TEST_NOW, testIsoAt, testUuid } from '@setvik/shared/testing';
 import { expect, it } from 'vitest';
 
 import { failingDb } from '../db/testing/failing-db';

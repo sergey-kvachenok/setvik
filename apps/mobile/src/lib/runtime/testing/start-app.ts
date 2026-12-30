@@ -1,5 +1,5 @@
-import { type Clock, type Command } from '@tally/shared/commands';
-import { LOCALE, TABLE_NAMES } from '@tally/shared/model';
+import { type Clock, type Command } from '@setvik/shared/commands';
+import { LOCALE, TABLE_NAMES } from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -9,8 +9,8 @@ import {
   TEST_ZONE,
   testIsoAt,
   testUuid,
-} from '@tally/shared/testing';
-import type { ZoneOffset } from '@tally/shared/workout';
+} from '@setvik/shared/testing';
+import type { ZoneOffset } from '@setvik/shared/workout';
 
 import type { ShippedCatalog } from '../../db/catalog-store';
 import type { LocalDb } from '../../db/local-db';

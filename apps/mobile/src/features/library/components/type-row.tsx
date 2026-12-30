@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { type ExerciseType, LIBRARY_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { type ExerciseType, LIBRARY_TEST_ID } from '@setvik/shared/model';
 
 import { ICON, type Segment, Segments } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';

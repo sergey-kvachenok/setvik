@@ -1,5 +1,5 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import type { StepChange } from '@tally/shared/exercise';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import type { StepChange } from '@setvik/shared/exercise';
 import { useCallback, useContext } from 'react';
 
 import { OneAtATimeContext, takeFocusedField } from '@/components/ui';

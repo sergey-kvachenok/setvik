@@ -1,6 +1,6 @@
-import { MESSAGE_KEY, pausedSinceMessage } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
-import { runningSecondsOf } from '@tally/shared/workout';
+import { MESSAGE_KEY, pausedSinceMessage } from '@setvik/shared/i18n';
+import { WORKOUT_TEST_ID } from '@setvik/shared/model';
+import { runningSecondsOf } from '@setvik/shared/workout';
 import { useContext } from 'react';
 
 import { OneAtATimeContext, PrimaryButton, TileCard, UiText } from '@/components/ui';

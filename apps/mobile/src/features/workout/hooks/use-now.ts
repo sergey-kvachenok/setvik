@@ -1,4 +1,4 @@
-import { MS_PER_SECOND } from '@tally/shared/model';
+import { MS_PER_SECOND } from '@setvik/shared/model';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 

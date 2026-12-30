@@ -1,5 +1,5 @@
-import { MESSAGE_KEY, runningRestMessage } from '@tally/shared/i18n';
-import { type RestTimer, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY, runningRestMessage } from '@setvik/shared/i18n';
+import { type RestTimer, WORKOUT_TEST_ID } from '@setvik/shared/model';
 import type { ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

@@ -1,5 +1,5 @@
-import { MESSAGE_KEY, supersetLetter } from '@tally/shared/i18n';
-import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY, supersetLetter } from '@setvik/shared/i18n';
+import { EXERCISE_LIST_TEST_ID } from '@setvik/shared/model';
 import { type ComponentRef, memo, type RefObject } from 'react';
 import { View } from 'react-native';
 

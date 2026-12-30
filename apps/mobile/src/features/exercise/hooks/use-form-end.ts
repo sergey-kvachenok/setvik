@@ -1,7 +1,7 @@
-import { COMMAND_KIND, type ImplementedKind } from '@tally/shared/commands';
-import { listOf } from '@tally/shared/exercise';
-import { MESSAGE_KEY, type MessageRef } from '@tally/shared/i18n';
-import { APP_ROUTES, isBlank } from '@tally/shared/model';
+import { COMMAND_KIND, type ImplementedKind } from '@setvik/shared/commands';
+import { listOf } from '@setvik/shared/exercise';
+import { MESSAGE_KEY, type MessageRef } from '@setvik/shared/i18n';
+import { APP_ROUTES, isBlank } from '@setvik/shared/model';
 import { router } from 'expo-router';
 import { useCallback, useRef } from 'react';
 import { Keyboard } from 'react-native';

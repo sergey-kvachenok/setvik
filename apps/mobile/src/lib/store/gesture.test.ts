@@ -1,5 +1,5 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { columnNamesOf, TABLE_NAME, userSettingsSchema } from '@tally/shared/model';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { columnNamesOf, TABLE_NAME, userSettingsSchema } from '@setvik/shared/model';
 import { describe, expect, it } from 'vitest';
 
 import { createSqliteReadModel } from '../db/sqlite-read-model';

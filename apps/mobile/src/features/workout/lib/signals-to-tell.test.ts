@@ -1,5 +1,5 @@
-import { makeRestTimer, makeSetTimer, testIsoAt, testUuid } from '@tally/shared/testing';
-import type { TimedSignal } from '@tally/shared/workout';
+import { makeRestTimer, makeSetTimer, testIsoAt, testUuid } from '@setvik/shared/testing';
+import type { TimedSignal } from '@setvik/shared/workout';
 import { describe, expect, it } from 'vitest';
 
 import { endToTell, signalsToTell, type ToldTimer } from './signals-to-tell';

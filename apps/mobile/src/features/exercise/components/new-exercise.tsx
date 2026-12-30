@@ -1,4 +1,4 @@
-import { groupFieldsOf, type GroupKey, NO_GROUP } from '@tally/shared/model';
+import { groupFieldsOf, type GroupKey, NO_GROUP } from '@setvik/shared/model';
 import { useState } from 'react';
 
 import { newUuid } from '@/lib/store/new-uuid';

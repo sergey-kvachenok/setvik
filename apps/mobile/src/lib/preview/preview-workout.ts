@@ -1,4 +1,4 @@
-import { cardSettingsOf, localDayOf, MS_PER_DAY, restAfter } from '@tally/shared/workout';
+import { cardSettingsOf, localDayOf, MS_PER_DAY, restAfter } from '@setvik/shared/workout';
 import {
   EXERCISE_SETS_MAX,
   EXERCISE_TYPE,
@@ -10,7 +10,7 @@ import {
   WEIGHT_MAX,
   WEIGHT_UNIT,
   type WorkoutExercise,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   makeExercise,
   makeHistory,
@@ -21,7 +21,7 @@ import {
   makeWorkoutSet,
   type MemorySeed,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 
 import { systemZone } from '../runtime/system-clock';
 import {

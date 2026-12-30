@@ -1,5 +1,5 @@
-import { formatMessage, type MessageRef } from '@tally/shared/i18n';
-import type { Locale } from '@tally/shared/model';
+import { formatMessage, type MessageRef } from '@setvik/shared/i18n';
+import type { Locale } from '@setvik/shared/model';
 
 import { useLocale } from './use-messages';
 

@@ -17,7 +17,7 @@ import type {
   UserSettings,
   WorkoutExercise,
   WorkoutSet,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 
 import type { RowsById } from './stable-rows';
 

@@ -1,4 +1,4 @@
-import { ACTIVITY, type Activity, activityOf } from '@tally/shared/workout';
+import { ACTIVITY, type Activity, activityOf } from '@setvik/shared/workout';
 import { useSyncExternalStore } from 'react';
 
 import { systemClock } from '@/lib/runtime/system-clock';

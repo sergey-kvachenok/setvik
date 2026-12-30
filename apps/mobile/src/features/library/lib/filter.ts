@@ -1,5 +1,5 @@
-import { CARDIO_LIST, type Group, WITHOUT_GROUP_LIST } from '@tally/shared/exercise';
-import { EXERCISE_TYPE, type ExerciseType, type GroupKey } from '@tally/shared/model';
+import { CARDIO_LIST, type Group, WITHOUT_GROUP_LIST } from '@setvik/shared/exercise';
+import { EXERCISE_TYPE, type ExerciseType, type GroupKey } from '@setvik/shared/model';
 
 import { type Library, type LibraryExercise, type LibraryList, liveLists } from './library';
 

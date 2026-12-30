@@ -1,6 +1,6 @@
-import { type Clock, COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
-import { TABLE_NAME } from '@tally/shared/model';
-import { makeSettings, TEST_NOW, TEST_ZONE, testUuid } from '@tally/shared/testing';
+import { type Clock, COMMAND_KIND, type PayloadOf } from '@setvik/shared/commands';
+import { TABLE_NAME } from '@setvik/shared/model';
+import { makeSettings, TEST_NOW, TEST_ZONE, testUuid } from '@setvik/shared/testing';
 
 import type { LocalDb } from '../../db/local-db';
 import { openMigratedNodeDb } from '../../db/testing/node-local-db';

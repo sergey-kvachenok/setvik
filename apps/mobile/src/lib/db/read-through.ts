@@ -1,5 +1,5 @@
-import type { ReadModel, TableRow } from '@tally/shared/commands';
-import type { TableName } from '@tally/shared/model';
+import type { ReadModel, TableRow } from '@setvik/shared/commands';
+import type { TableName } from '@setvik/shared/model';
 
 // A read model that reads each row, and each table that is read whole, once while one command is
 // described and applied (both read the rows the command is about). Made per command and dropped before the store reads

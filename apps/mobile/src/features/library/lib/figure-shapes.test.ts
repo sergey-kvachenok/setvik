@@ -1,4 +1,4 @@
-import { MUSCLE_GROUP } from '@tally/shared/model';
+import { MUSCLE_GROUP } from '@setvik/shared/model';
 import { describe, expect, it } from 'vitest';
 
 import { figureParts } from './figure-shapes';

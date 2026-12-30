@@ -1,4 +1,4 @@
-import { TAB, tabScreenTestId } from '@tally/shared/model';
+import { TAB, tabScreenTestId } from '@setvik/shared/model';
 
 import { FormScroll, Screen, useOpenFold } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';

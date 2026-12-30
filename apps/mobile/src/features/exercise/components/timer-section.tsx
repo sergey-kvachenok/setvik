@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { EXERCISE_TEST_ID, SET_TIMER_MODE, type SetTimerMode } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { EXERCISE_TEST_ID, SET_TIMER_MODE, type SetTimerMode } from '@setvik/shared/model';
 
 import { ChoiceCards, Hint, ICON, Section } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';

@@ -1,5 +1,5 @@
-import { formatNumber, MESSAGE_KEY, type MessageKey } from '@tally/shared/i18n';
-import type { Locale } from '@tally/shared/model';
+import { formatNumber, MESSAGE_KEY, type MessageKey } from '@setvik/shared/i18n';
+import type { Locale } from '@setvik/shared/model';
 import type { KeyboardTypeOptions } from 'react-native';
 
 import { formatMinutesSeconds, parseMinutesSeconds } from './minutes-seconds';

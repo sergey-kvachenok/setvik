@@ -1,4 +1,4 @@
-import { TABS, tabTestId } from '@tally/shared/model';
+import { TABS, tabTestId } from '@setvik/shared/model';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Keyboard, View } from 'react-native';
 

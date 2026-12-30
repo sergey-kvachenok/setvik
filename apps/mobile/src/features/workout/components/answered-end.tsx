@@ -1,4 +1,4 @@
-import { FORGOTTEN_END } from '@tally/shared/workout';
+import { FORGOTTEN_END } from '@setvik/shared/workout';
 import { useState } from 'react';
 
 import { selectRunningWorkout } from '@/lib/store/selectors';

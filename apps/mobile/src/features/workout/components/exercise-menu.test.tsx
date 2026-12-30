@@ -1,11 +1,11 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
+import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
   EXERCISE_TYPE,
   TABLE_NAME,
   WEIGHT_UNIT,
   EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -19,7 +19,7 @@ import {
   PLANK,
   SQUAT,
   testIsoAt,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

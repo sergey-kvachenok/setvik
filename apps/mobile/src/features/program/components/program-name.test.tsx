@@ -4,7 +4,7 @@ import {
   TAB,
   TABLE_NAME,
   tabScreenTestId,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

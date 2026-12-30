@@ -1,5 +1,10 @@
-import type { ReadModel } from '@tally/shared/commands';
-import { isStanding, TABLE_NAME, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
+import type { ReadModel } from '@setvik/shared/commands';
+import {
+  isStanding,
+  TABLE_NAME,
+  type WorkoutExercise,
+  type WorkoutSet,
+} from '@setvik/shared/model';
 
 import type { AppState } from './app-state';
 import { readAgain, readWhole, withIds } from './read-again';

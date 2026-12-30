@@ -1,5 +1,5 @@
-import { catalogFields, exerciseAsEdited, type Group } from '@tally/shared/exercise';
-import type { ExerciseFields, GroupKey } from '@tally/shared/model';
+import { catalogFields, exerciseAsEdited, type Group } from '@setvik/shared/exercise';
+import type { ExerciseFields, GroupKey } from '@setvik/shared/model';
 import { useMemo } from 'react';
 
 import type { Catalog } from '@/lib/db/catalog-view';

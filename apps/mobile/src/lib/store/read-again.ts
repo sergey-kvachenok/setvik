@@ -1,6 +1,6 @@
-import type { ReadModel, TableRow } from '@tally/shared/commands';
-import { inPlaceOrder } from '@tally/shared/exercise';
-import type { TABLE_NAME, TableName } from '@tally/shared/model';
+import type { ReadModel, TableRow } from '@setvik/shared/commands';
+import { inPlaceOrder } from '@setvik/shared/exercise';
+import type { TABLE_NAME, TableName } from '@setvik/shared/model';
 
 import type { IdLists } from './app-state';
 import { patchRows, type RowsById } from './stable-rows';

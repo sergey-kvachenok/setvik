@@ -1,4 +1,4 @@
-import { APP_ROUTES, LIBRARY_TEST_ID } from '@tally/shared/model';
+import { APP_ROUTES, LIBRARY_TEST_ID } from '@setvik/shared/model';
 import { router } from 'expo-router';
 import { memo, useCallback } from 'react';
 import { Keyboard } from 'react-native';

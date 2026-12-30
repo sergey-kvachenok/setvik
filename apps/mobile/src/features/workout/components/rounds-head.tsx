@@ -1,4 +1,4 @@
-import { roundsLeftMessage } from '@tally/shared/i18n';
+import { roundsLeftMessage } from '@setvik/shared/i18n';
 
 import { SupersetHead } from '@/features/exercise-list';
 import { useAppStore } from '@/lib/store/use-app-store';

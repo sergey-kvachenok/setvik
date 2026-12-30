@@ -7,7 +7,7 @@ paths:
 
 - Screen files in `app/` are THIN: compose a feature component, read params, delegate.
 - Navigation only through expo-router (`Link`, `router`, `useLocalSearchParams`) and the path
-  builders in `@tally/shared/model` (`APP_ROUTES`, `TAB`); never a path literal.
+  builders in `@setvik/shared/model` (`APP_ROUTES`, `TAB`); never a path literal.
 - At runtime `EXPO_PUBLIC_*` is read only in `src/config/env.ts` (Zod-validated); the build
   config `app.config.ts` reads the build environment. No other `process.env` in the app.
 - Domain data reaches screens only through feature hooks over the store / SQLite
@@ -20,7 +20,7 @@ paths:
   in `src/lib/theme/tokens.ts`. A new theme is one new file in `src/lib/theme/themes/` of
   shape `ThemeTokens` (what themes differ by: `decisions/platform.md`). Every new or changed
   screen is checked in every theme and mode (`pnpm screenshots`).
-- `components/ui/` has zero domain vocabulary: no imports from `@tally/shared`, no feature
+- `components/ui/` has zero domain vocabulary: no imports from `@setvik/shared`, no feature
   imports. Touch zones and actions are at least `TOUCH` (tokens; only a chip, the title of an
   open row and the edges of the stack of sets, whose tap the line of sets under them takes too,
   are smaller, where the prototype's gap leaves no room: zones of neighbours never

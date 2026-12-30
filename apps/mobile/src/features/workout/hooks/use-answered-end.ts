@@ -1,4 +1,4 @@
-import { readAskedAbout } from '@tally/shared/workout';
+import { readAskedAbout } from '@setvik/shared/workout';
 import { useNavigation } from 'expo-router';
 import { useEffect, useRef } from 'react';
 

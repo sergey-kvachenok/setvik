@@ -1,4 +1,4 @@
-import { MS_PER_SECOND } from '@tally/shared/model';
+import { MS_PER_SECOND } from '@setvik/shared/model';
 import { useEffect, useRef } from 'react';
 
 import { systemClock } from '@/lib/runtime/system-clock';

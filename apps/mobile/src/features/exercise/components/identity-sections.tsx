@@ -1,11 +1,11 @@
-import { isCardio } from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { isCardio } from '@setvik/shared/exercise';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import {
   type CardioField,
   EXERCISE_NAME_MAX_LENGTH,
   EXERCISE_TEST_ID,
   type ExerciseType,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import { View } from 'react-native';
 
 import { takeFocusedField, TextField } from '@/components/ui';

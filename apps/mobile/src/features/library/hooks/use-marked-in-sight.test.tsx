@@ -1,4 +1,4 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { act, type RefObject, useLayoutEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

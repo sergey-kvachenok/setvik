@@ -1,4 +1,4 @@
-import { TEST_NOW } from '@tally/shared/testing';
+import { TEST_NOW } from '@setvik/shared/testing';
 import { vi } from 'vitest';
 
 /**

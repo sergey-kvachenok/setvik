@@ -1,4 +1,4 @@
-import { besideLastAction } from '@tally/shared/testing';
+import { besideLastAction } from '@setvik/shared/testing';
 import { expect } from 'vitest';
 
 import { snapshotLocalDb } from '../../db/testing/snapshot';

@@ -1,4 +1,4 @@
-import { TAB, TABS } from '@tally/shared/model';
+import { TAB, TABS } from '@setvik/shared/model';
 import { Tabs } from 'expo-router';
 
 import { TabBar } from '@/components/tab-bar';

@@ -1,4 +1,4 @@
-import { TAB, type Tab } from '@tally/shared/model';
+import { TAB, type Tab } from '@setvik/shared/model';
 
 import { ICON, type IconName } from '@/components/ui';
 

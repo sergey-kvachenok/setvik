@@ -1,5 +1,5 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { DEADLIFT, PLANK, SQUAT, TEST_ID, testUuid } from '@tally/shared/testing';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { DEADLIFT, PLANK, SQUAT, TEST_ID, testUuid } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { expectKept } from './testing/expect-kept';

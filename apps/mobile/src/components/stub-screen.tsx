@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { type Tab, tabScreenTestId } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { type Tab, tabScreenTestId } from '@setvik/shared/model';
 import { View } from 'react-native';
 
 import { Screen, UiText } from '@/components/ui';

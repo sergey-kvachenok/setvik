@@ -1,4 +1,4 @@
-import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -7,7 +7,7 @@ import {
   PLANK,
   SQUAT,
   TEST_NOW,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 

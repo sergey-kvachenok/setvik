@@ -1,5 +1,5 @@
-import { setsDoneMessage } from '@tally/shared/i18n';
-import type { WorkoutSet } from '@tally/shared/model';
+import { setsDoneMessage } from '@setvik/shared/i18n';
+import type { WorkoutSet } from '@setvik/shared/model';
 import { View } from 'react-native';
 
 import { useFormatMessage } from '@/lib/i18n/use-format-message';

@@ -1,5 +1,5 @@
-import { hasGroup } from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { hasGroup } from '@setvik/shared/exercise';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import {
   EXERCISE_NOTE_MAX_LENGTH,
   EXERCISE_TEST_ID,
@@ -7,7 +7,7 @@ import {
   type GroupKey,
   groupKeyOf,
   NO_GROUP,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 
 import { Section, takeFocusedField, TextField } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';

@@ -1,5 +1,5 @@
-import { APP_ROUTES, EXERCISE_TEST_ID, LIBRARY_TEST_ID, TABLE_NAME } from '@tally/shared/model';
-import { makeCatalog, makeProgramExercise, PLANK, SQUAT, testUuid } from '@tally/shared/testing';
+import { APP_ROUTES, EXERCISE_TEST_ID, LIBRARY_TEST_ID, TABLE_NAME } from '@setvik/shared/model';
+import { makeCatalog, makeProgramExercise, PLANK, SQUAT, testUuid } from '@setvik/shared/testing';
 import { router } from 'expo-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 

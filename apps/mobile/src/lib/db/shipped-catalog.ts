@@ -1,5 +1,5 @@
-import catalogSource from '@tally/shared/catalog.json';
-import { catalogRowsOf, catalogSeedSchema } from '@tally/shared/model';
+import catalogSource from '@setvik/shared/catalog.json';
+import { catalogRowsOf, catalogSeedSchema } from '@setvik/shared/model';
 
 import type { ShippedCatalog } from './catalog-store';
 import { type Catalog, catalogOf } from './catalog-view';

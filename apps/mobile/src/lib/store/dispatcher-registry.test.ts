@@ -1,6 +1,6 @@
-import { COMMAND_KIND, type Command } from '@tally/shared/commands';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { testUuid } from '@tally/shared/testing';
+import { COMMAND_KIND, type Command } from '@setvik/shared/commands';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { testUuid } from '@setvik/shared/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { snapshotLocalDb } from '../db/testing/snapshot';

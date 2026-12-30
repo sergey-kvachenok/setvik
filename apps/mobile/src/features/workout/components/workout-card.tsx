@@ -1,4 +1,4 @@
-import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
+import { EXERCISE_LIST_TEST_ID } from '@setvik/shared/model';
 import { type ComponentRef, memo, type RefObject } from 'react';
 import type { View } from 'react-native';
 

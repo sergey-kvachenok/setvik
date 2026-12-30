@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { TABLE_NAME, WORKOUT_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { TABLE_NAME, WORKOUT_TEST_ID } from '@setvik/shared/model';
 import {
   makeCatalog,
   makeRestTimer,
@@ -8,7 +8,7 @@ import {
   SQUAT,
   TEST_NOW,
   testIsoAt,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 

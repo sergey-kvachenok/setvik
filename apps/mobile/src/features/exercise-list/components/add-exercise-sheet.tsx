@@ -1,6 +1,6 @@
-import type { Group } from '@tally/shared/exercise';
-import { MESSAGE_KEY, type MessageRef } from '@tally/shared/i18n';
-import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
+import type { Group } from '@setvik/shared/exercise';
+import { MESSAGE_KEY, type MessageRef } from '@setvik/shared/i18n';
+import { EXERCISE_LIST_TEST_ID } from '@setvik/shared/model';
 import { useCallback, useMemo, useState } from 'react';
 
 import { ICON, LinkButton, ListSheet, SearchField, UiText, useCloseThen } from '@/components/ui';

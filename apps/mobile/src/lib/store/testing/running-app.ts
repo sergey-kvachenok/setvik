@@ -1,6 +1,6 @@
-import { COMMAND_KIND, type ImplementedKind, REFUSAL_REASON } from '@tally/shared/commands';
-import { EMPTY_SET_VALUES, newSet, weightIn } from '@tally/shared/exercise';
-import { EXERCISE_TYPE, namedExerciseOf, NUMBERS_FROM } from '@tally/shared/model';
+import { COMMAND_KIND, type ImplementedKind, REFUSAL_REASON } from '@setvik/shared/commands';
+import { EMPTY_SET_VALUES, newSet, weightIn } from '@setvik/shared/exercise';
+import { EXERCISE_TYPE, namedExerciseOf, NUMBERS_FROM } from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -11,7 +11,7 @@ import {
   TEST_ID,
   TEST_NOW,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 
 import { storeShippedCatalog } from '../../db/catalog-store';
 import { createSqliteReadModel } from '../../db/sqlite-read-model';

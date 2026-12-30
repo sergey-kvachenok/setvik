@@ -1,5 +1,5 @@
-import { type CurrentTimer, isRestTimer, isSetTimer, SIGNAL } from '@tally/shared/model';
-import { isRestOver, type TimedSignal } from '@tally/shared/workout';
+import { type CurrentTimer, isRestTimer, isSetTimer, SIGNAL } from '@setvik/shared/model';
+import { isRestOver, type TimedSignal } from '@setvik/shared/workout';
 
 /** The timer the phone was told of last, the signals it was told, and when that was. */
 export type ToldTimer = {

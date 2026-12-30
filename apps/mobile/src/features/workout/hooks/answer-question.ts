@@ -1,5 +1,5 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { readAskedAbout } from '@tally/shared/workout';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { readAskedAbout } from '@setvik/shared/workout';
 
 import { ERROR_KIND } from '@/lib/errors/constants';
 import { reportError } from '@/lib/errors/error-sink';

@@ -1,5 +1,5 @@
-import type { COMMAND_KIND } from '@tally/shared/commands';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import type { COMMAND_KIND } from '@setvik/shared/commands';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 
 import type { DispatchInput } from '@/lib/store/dispatch-types';
 import { showDone } from '@/lib/store/show-message';

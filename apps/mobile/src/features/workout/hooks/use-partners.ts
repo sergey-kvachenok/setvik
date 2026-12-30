@@ -1,5 +1,5 @@
-import { exerciseKeyOf } from '@tally/shared/model';
-import { partnersOf } from '@tally/shared/workout';
+import { exerciseKeyOf } from '@setvik/shared/model';
+import { partnersOf } from '@setvik/shared/workout';
 
 import type { ListedPartner } from '@/features/exercise-list';
 import type { AppState } from '@/lib/store/app-state';

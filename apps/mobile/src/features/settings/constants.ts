@@ -1,4 +1,4 @@
-import { LOCALE_NAMES, MESSAGE_KEY, type MessageKey } from '@tally/shared/i18n';
+import { LOCALE_NAMES, MESSAGE_KEY, type MessageKey } from '@setvik/shared/i18n';
 import {
   THEME_MODE,
   THEME_NAME,
@@ -6,7 +6,7 @@ import {
   type ThemeName,
   TIMER_SIGNAL,
   type UserSettings,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 
 /** The folded rows of the screen. */
 export type SettingRow = keyof Omit<UserSettings, 'id' | 'defaultRestSec'>;

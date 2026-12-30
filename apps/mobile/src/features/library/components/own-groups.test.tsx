@@ -4,7 +4,7 @@ import {
   LIBRARY_TEST_ID,
   LIBRARY_TEST_ID_PREFIX,
   TABLE_NAME,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   makeArchivedGroup,
   makeCatalog,
@@ -14,7 +14,7 @@ import {
   makeSettings,
   SQUAT,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { router } from 'expo-router';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

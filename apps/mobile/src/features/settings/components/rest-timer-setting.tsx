@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import type { UserSettings } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import type { UserSettings } from '@setvik/shared/model';
 
 import { NumberStepper } from '@/components/number-stepper';
 import { ChoiceChips, FoldRow, type OpenFold } from '@/components/ui';

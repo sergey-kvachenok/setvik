@@ -1,5 +1,5 @@
-import { MESSAGE_KEY, type MessageRef } from '@tally/shared/i18n';
-import { APP_ROUTES, EXERCISE_TEST_ID, isBlank, TAB } from '@tally/shared/model';
+import { MESSAGE_KEY, type MessageRef } from '@setvik/shared/i18n';
+import { APP_ROUTES, EXERCISE_TEST_ID, isBlank, TAB } from '@setvik/shared/model';
 import { router } from 'expo-router';
 import { Keyboard } from 'react-native';
 

@@ -1,4 +1,4 @@
-import { exerciseKeyOf, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
+import { exerciseKeyOf, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
 
 import { useExerciseName } from '@/features/exercise-list';
 import { useExerciseField } from '@/features/library';

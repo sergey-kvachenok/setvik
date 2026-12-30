@@ -1,4 +1,4 @@
-import { TABLE_NAME } from '@tally/shared/model';
+import { TABLE_NAME } from '@setvik/shared/model';
 import {
   makeArchivedExercise,
   makeArchivedGroup,
@@ -20,7 +20,7 @@ import {
   makeWorkoutSet,
   type MemorySeed,
   TEST_NOW,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 
 // Tests only.
 

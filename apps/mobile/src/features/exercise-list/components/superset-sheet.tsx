@@ -1,5 +1,5 @@
-import { MESSAGE_KEY, supersetHintMessage, supersetLetter } from '@tally/shared/i18n';
-import { type ExerciseType, EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY, supersetHintMessage, supersetLetter } from '@setvik/shared/i18n';
+import { type ExerciseType, EXERCISE_LIST_TEST_ID } from '@setvik/shared/model';
 import { View } from 'react-native';
 
 import { AddButton, ICON, ListRow, Sheet, UiText, useCloseThen } from '@/components/ui';

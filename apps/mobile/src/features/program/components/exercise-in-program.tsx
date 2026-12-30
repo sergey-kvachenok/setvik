@@ -4,7 +4,7 @@ import {
   exerciseKeyOf,
   type ProgramExercise,
   TAB,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import { useState } from 'react';
 
 import { LeaveScreen } from '@/components/ui';

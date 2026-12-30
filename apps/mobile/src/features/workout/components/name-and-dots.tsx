@@ -1,5 +1,5 @@
-import type { WorkoutSet } from '@tally/shared/model';
-import { isCardDone } from '@tally/shared/workout';
+import type { WorkoutSet } from '@setvik/shared/model';
+import { isCardDone } from '@setvik/shared/workout';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 

@@ -1,4 +1,4 @@
-import { hasGroup } from '@tally/shared/exercise';
+import { hasGroup } from '@setvik/shared/exercise';
 
 import { useLibrary } from '../hooks/use-library';
 import type { TypeFilter } from '../lib/filter';

@@ -1,4 +1,4 @@
-import type { RunningWorkout } from '@tally/shared/model';
+import type { RunningWorkout } from '@setvik/shared/model';
 import { useMemo } from 'react';
 
 import { selectRunningWorkout } from '@/lib/store/selectors';

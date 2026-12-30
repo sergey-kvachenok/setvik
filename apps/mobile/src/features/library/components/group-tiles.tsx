@@ -1,5 +1,5 @@
-import { APP_ROUTES, LIBRARY_TEST_ID, WITHOUT_GROUP } from '@tally/shared/model';
-import { withoutGroupMessage } from '@tally/shared/i18n';
+import { APP_ROUTES, LIBRARY_TEST_ID, WITHOUT_GROUP } from '@setvik/shared/model';
+import { withoutGroupMessage } from '@setvik/shared/i18n';
 import { router } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 

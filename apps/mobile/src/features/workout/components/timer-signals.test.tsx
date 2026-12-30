@@ -1,5 +1,5 @@
-import { type Command, COMMAND_KIND } from '@tally/shared/commands';
-import { TABLE_NAME } from '@tally/shared/model';
+import { type Command, COMMAND_KIND } from '@setvik/shared/commands';
+import { TABLE_NAME } from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -11,7 +11,7 @@ import {
   TEST_ID,
   TEST_NOW,
   testIsoAt,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

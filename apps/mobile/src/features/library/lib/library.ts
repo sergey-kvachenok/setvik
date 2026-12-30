@@ -9,8 +9,8 @@ import {
   type Recording,
   recordingOf,
   WITHOUT_GROUP_LIST,
-} from '@tally/shared/exercise';
-import { compareNames } from '@tally/shared/i18n';
+} from '@setvik/shared/exercise';
+import { compareNames } from '@setvik/shared/i18n';
 import {
   type Exercise,
   type ExerciseEdits,
@@ -20,7 +20,7 @@ import {
   type GroupKey,
   groupPartOf,
   type Locale,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 
 import type { Catalog, CatalogExercise } from '@/lib/db/catalog-view';
 import type { AppState } from '@/lib/store/app-state';

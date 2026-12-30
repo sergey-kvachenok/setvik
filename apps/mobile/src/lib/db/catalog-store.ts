@@ -9,7 +9,7 @@ import {
   type CatalogTableName,
   columnNamesOf,
   snakeOf,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import type { z } from 'zod';
 
 import { type Catalog, catalogOf, CATALOG_VIEW_SCHEMAS } from './catalog-view';

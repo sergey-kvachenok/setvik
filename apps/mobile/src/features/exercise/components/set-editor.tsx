@@ -1,5 +1,5 @@
-import { isOnlySet } from '@tally/shared/exercise';
-import type { PlannedSet, SetValues } from '@tally/shared/model';
+import { isOnlySet } from '@setvik/shared/exercise';
+import type { PlannedSet, SetValues } from '@setvik/shared/model';
 import { useCallback } from 'react';
 import { View } from 'react-native';
 

@@ -1,12 +1,12 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { TABLE_NAME } from '@tally/shared/model';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { TABLE_NAME } from '@setvik/shared/model';
 import {
   draggedBefore,
   makeProgram,
   makeProgramWorkout,
   TEST_ID,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { expectKept, expectUndone } from './testing/expect-kept';

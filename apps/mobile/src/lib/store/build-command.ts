@@ -1,5 +1,5 @@
-import { type ImplementedKind, parseCommand, type ParseResult } from '@tally/shared/commands';
-import { localDayOf } from '@tally/shared/workout';
+import { type ImplementedKind, parseCommand, type ParseResult } from '@setvik/shared/commands';
+import { localDayOf } from '@setvik/shared/workout';
 
 import type { DispatchDeps, DispatchInput } from './dispatch-types';
 

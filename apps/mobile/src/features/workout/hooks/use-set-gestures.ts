@@ -1,8 +1,8 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { placeAfterRemoved, type SetField } from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import type { WorkoutExercise } from '@tally/shared/model';
-import { isCardDone } from '@tally/shared/workout';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { placeAfterRemoved, type SetField } from '@setvik/shared/exercise';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import type { WorkoutExercise } from '@setvik/shared/model';
+import { isCardDone } from '@setvik/shared/workout';
 import { useCallback, useContext } from 'react';
 
 import { OneAtATimeContext, takeFocusedField } from '@/components/ui';

@@ -14,7 +14,7 @@
   from the previous push: that misses a failed run and a build made by hand. The profiles and steps
   are the deploy workflows' (`.github/workflows/deploy-dev.yml`, `deploy-prod.yml`).
 - **pnpm with `nodeLinker: hoisted`.** Metro expects a flat `node_modules`; the workspace
-  package `@tally/shared` is consumed from TypeScript sources through its `exports` map.
+  package `@setvik/shared` is consumed from TypeScript sources through its `exports` map.
 - **TypeScript 6.0.x, not 7.** typescript-eslint's type-aware rules support `<6.1`; the
   native compiler (7.x) is adopted when that range opens. Re-check each quarter
   (`docs/dependencies.md`).

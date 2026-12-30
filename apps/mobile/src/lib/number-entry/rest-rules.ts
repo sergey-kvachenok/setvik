@@ -4,7 +4,7 @@ import {
   REST_NONE_SEC,
   REST_STEP_SEC,
   restSecondsSchema,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 
 import { NUMBER_KIND } from './number-kind';
 import type { NumberRules } from './number-rules';

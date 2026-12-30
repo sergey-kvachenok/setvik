@@ -5,9 +5,9 @@ import type {
   ParseIssue,
   PayloadOf,
   RefusalReason,
-} from '@tally/shared/commands';
-import type { MessageRef } from '@tally/shared/i18n';
-import type { ZoneOffset } from '@tally/shared/workout';
+} from '@setvik/shared/commands';
+import type { MessageRef } from '@setvik/shared/i18n';
+import type { ZoneOffset } from '@setvik/shared/workout';
 
 import type { LocalDb } from '../db/local-db';
 import type { ReportError } from '../errors/error-sink';

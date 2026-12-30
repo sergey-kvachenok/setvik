@@ -1,5 +1,5 @@
-import { MESSAGE_KEY, roundsMessage, supersetLetter } from '@tally/shared/i18n';
-import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY, roundsMessage, supersetLetter } from '@setvik/shared/i18n';
+import { EXERCISE_LIST_TEST_ID } from '@setvik/shared/model';
 import { View } from 'react-native';
 
 import { type BlockIds, CardFrame, SupersetHead } from '@/features/exercise-list';

@@ -1,4 +1,4 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 
 import { ERROR_KIND } from '../errors/constants';
 import { reportUnlessRefused } from '../db/report-unless-refused';

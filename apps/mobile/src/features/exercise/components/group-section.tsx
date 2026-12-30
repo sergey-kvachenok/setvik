@@ -1,6 +1,6 @@
-import { groupOf } from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { EXERCISE_TEST_ID, type GroupFields, type GroupKey } from '@tally/shared/model';
+import { groupOf } from '@setvik/shared/exercise';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { EXERCISE_TEST_ID, type GroupFields, type GroupKey } from '@setvik/shared/model';
 import { View } from 'react-native';
 
 import { PictureChoice, Section, useCells } from '@/components/ui';

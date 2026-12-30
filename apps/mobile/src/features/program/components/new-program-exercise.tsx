@@ -1,4 +1,4 @@
-import { APP_ROUTES } from '@tally/shared/model';
+import { APP_ROUTES } from '@setvik/shared/model';
 import { useMemo } from 'react';
 
 import { type ExercisePlace, NewExercise } from '@/features/exercise';

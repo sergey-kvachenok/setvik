@@ -1,5 +1,5 @@
-import type { Clock } from '@tally/shared/commands';
-import type { CatalogSeed, TableName } from '@tally/shared/model';
+import type { Clock } from '@setvik/shared/commands';
+import type { CatalogSeed, TableName } from '@setvik/shared/model';
 
 import { readCatalog, storeShippedCatalog } from '@/lib/db/catalog-store';
 import type { LocalDb } from '@/lib/db/local-db';

@@ -1,4 +1,4 @@
-import { isSuperset } from '@tally/shared/workout';
+import { isSuperset } from '@setvik/shared/workout';
 import type { ComponentProps } from 'react';
 
 import { SupersetCard } from './superset-card';

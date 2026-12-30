@@ -1,4 +1,4 @@
-import type { GroupKey } from '@tally/shared/model';
+import type { GroupKey } from '@setvik/shared/model';
 import { useCallback, useState } from 'react';
 
 /** Which groups of a list are unfolded: none at first, and any number of them (requirements 5.5). */

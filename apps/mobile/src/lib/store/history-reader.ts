@@ -1,6 +1,6 @@
-import type { ReadModel } from '@tally/shared/commands';
-import { type Recording, setFieldsOf } from '@tally/shared/exercise';
-import { NO_PAST_TIMES, type PastTime, type PastTimes, pastTimesOf } from '@tally/shared/workout';
+import type { ReadModel } from '@setvik/shared/commands';
+import { type Recording, setFieldsOf } from '@setvik/shared/exercise';
+import { NO_PAST_TIMES, type PastTime, type PastTimes, pastTimesOf } from '@setvik/shared/workout';
 
 import { reportUnlessRefused } from '../db/report-unless-refused';
 import { ERROR_KIND } from '../errors/constants';

@@ -1,11 +1,11 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
+import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
   LOCALE,
   type Locale,
   SET_TIMER_MODE,
   TABLE_NAME,
   WORKOUT_TEST_ID,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   makeCatalog,
   makeRestTimer,
@@ -15,7 +15,7 @@ import {
   PLANK,
   SQUAT,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { getCalendars } from 'expo-localization';
 import { router, useNavigation } from 'expo-router';
 import { act, useEffect, useState } from 'react';

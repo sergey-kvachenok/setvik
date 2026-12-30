@@ -1,5 +1,5 @@
-import { TIMER_SIGNAL, type UserSettings } from '@tally/shared/model';
-import type { TimedSignal } from '@tally/shared/workout';
+import { TIMER_SIGNAL, type UserSettings } from '@setvik/shared/model';
+import type { TimedSignal } from '@setvik/shared/workout';
 
 // The signals of the timers and their line, which the native code of this app plays and holds
 // (decisions/workout-screen.md, "How the signals of a timer are played"). Its Kotlin side: modules/timer-signal.

@@ -1,5 +1,5 @@
-import { catalogSeedSchema } from '@tally/shared/model';
-import { createMemoryModel } from '@tally/shared/testing';
+import { catalogSeedSchema } from '@setvik/shared/model';
+import { createMemoryModel } from '@setvik/shared/testing';
 
 import { SHIPPED_CATALOG, shippedCatalogView } from '../db/shipped-catalog';
 import { systemClock } from '../runtime/system-clock';

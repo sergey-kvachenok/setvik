@@ -1,4 +1,4 @@
-import { COLOR_SCHEME } from '@tally/shared/model';
+import { COLOR_SCHEME } from '@setvik/shared/model';
 import { StatusBar } from 'expo-status-bar';
 
 import { useTheme } from '@/lib/theme/use-theme';

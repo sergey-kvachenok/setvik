@@ -1,6 +1,6 @@
-import { hasWeight, type SetField } from '@tally/shared/exercise';
-import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@tally/shared/model';
-import { canBeDone, editedNumbers, isDone } from '@tally/shared/workout';
+import { hasWeight, type SetField } from '@setvik/shared/exercise';
+import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
+import { canBeDone, editedNumbers, isDone } from '@setvik/shared/workout';
 import { type ComponentRef, type ReactNode, type RefObject, useState } from 'react';
 import { View } from 'react-native';
 

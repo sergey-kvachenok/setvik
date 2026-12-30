@@ -1,6 +1,6 @@
-import { inPlaceOrder } from '@tally/shared/exercise';
-import type { Program } from '@tally/shared/model';
-import { activeProgramOf } from '@tally/shared/program';
+import { inPlaceOrder } from '@setvik/shared/exercise';
+import type { Program } from '@setvik/shared/model';
+import { activeProgramOf } from '@setvik/shared/program';
 
 import type { AppState } from '@/lib/store/app-state';
 

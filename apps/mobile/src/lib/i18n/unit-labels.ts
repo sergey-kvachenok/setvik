@@ -1,10 +1,10 @@
-import { MESSAGE_KEY, type MessageKey } from '@tally/shared/i18n';
+import { MESSAGE_KEY, type MessageKey } from '@setvik/shared/i18n';
 import {
   DISTANCE_UNIT,
   type DistanceUnit,
   WEIGHT_UNIT,
   type WeightUnit,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 
 export const WEIGHT_UNIT_LABEL: Readonly<Record<WeightUnit, MessageKey>> = {
   [WEIGHT_UNIT.Kg]: MESSAGE_KEY.UnitKg,

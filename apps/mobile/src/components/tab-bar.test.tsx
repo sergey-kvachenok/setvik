@@ -1,4 +1,4 @@
-import { TAB, TABS, tabTestId } from '@tally/shared/model';
+import { TAB, TABS, tabTestId } from '@setvik/shared/model';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { act } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

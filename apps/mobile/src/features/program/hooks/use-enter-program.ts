@@ -1,6 +1,6 @@
-import { COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
-import type { Locale, PlannedSet } from '@tally/shared/model';
-import { setsOfReplaced } from '@tally/shared/program';
+import { COMMAND_KIND, type PayloadOf } from '@setvik/shared/commands';
+import type { Locale, PlannedSet } from '@setvik/shared/model';
+import { setsOfReplaced } from '@setvik/shared/program';
 import { useMemo } from 'react';
 
 import {

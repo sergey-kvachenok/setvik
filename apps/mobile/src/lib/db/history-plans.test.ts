@@ -1,4 +1,4 @@
-import { TABLE_NAME, WORKOUT_STATE } from '@tally/shared/model';
+import { TABLE_NAME, WORKOUT_STATE } from '@setvik/shared/model';
 import {
   makeCatalog,
   makeExercise,
@@ -8,7 +8,7 @@ import {
   makeWorkoutSet,
   SQUAT,
   TEST_ID,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { expect, it } from 'vitest';
 
 import { storeShippedCatalog } from './catalog-store';

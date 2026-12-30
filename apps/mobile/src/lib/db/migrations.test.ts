@@ -1,4 +1,4 @@
-import type { ColumnSpec } from '@tally/shared/model';
+import type { ColumnSpec } from '@setvik/shared/model';
 import { describe, expect, it } from 'vitest';
 
 import type { LocalDb } from './local-db';

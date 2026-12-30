@@ -4,7 +4,7 @@ import {
   THEME_NAME,
   type ThemeMode,
   type ThemeName,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 
 import { DATABASE_REFUSAL, type DatabaseRefusal } from '../db/database-refused';
 import {

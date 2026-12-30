@@ -1,5 +1,5 @@
-import { catalogFields } from '@tally/shared/exercise';
-import { APP_ROUTES, TAB } from '@tally/shared/model';
+import { catalogFields } from '@setvik/shared/exercise';
+import { APP_ROUTES, TAB } from '@setvik/shared/model';
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 

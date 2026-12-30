@@ -6,7 +6,7 @@ import {
   WEIGHT_UNIT,
   EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   besideLastAction,
   DEADLIFT,
@@ -20,7 +20,7 @@ import {
   SQUAT,
   TEST_ID,
   testIsoAt,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { router } from 'expo-router';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

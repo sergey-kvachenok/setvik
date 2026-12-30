@@ -5,7 +5,7 @@ import {
   EXERCISE_LIST_TEST_ID,
   LIBRARY_TEST_ID,
   WORKOUT_TEST_ID,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   makeCatalog,
   makeExercise,
@@ -20,7 +20,7 @@ import {
   makeWorkoutExercise,
   makeWorkoutSet,
   SQUAT,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { router } from 'expo-router';
 import { act } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

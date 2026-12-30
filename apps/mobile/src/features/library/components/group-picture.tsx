@@ -1,5 +1,5 @@
-import { CARDIO_LIST, type Group } from '@tally/shared/exercise';
-import { EXERCISE_TYPE, isMuscleGroup, startOfText } from '@tally/shared/model';
+import { CARDIO_LIST, type Group } from '@setvik/shared/exercise';
+import { EXERCISE_TYPE, isMuscleGroup, startOfText } from '@setvik/shared/model';
 
 import { Icon, ICON, Letters } from '@/components/ui';
 import type { Theme } from '@/lib/theme/tokens';

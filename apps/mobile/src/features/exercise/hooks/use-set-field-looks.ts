@@ -3,8 +3,8 @@ import {
   resolveSettings,
   type SettingDefaults,
   type ShownIn,
-} from '@tally/shared/exercise';
-import type { ExerciseSettings } from '@tally/shared/model';
+} from '@setvik/shared/exercise';
+import type { ExerciseSettings } from '@setvik/shared/model';
 import { useMemo } from 'react';
 
 import { type SetFieldLook, setFieldLooks } from '../lib/set-fields';

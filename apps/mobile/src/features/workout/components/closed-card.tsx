@@ -1,6 +1,6 @@
-import { type MessageKey, setsDoneMessage } from '@tally/shared/i18n';
-import { type ExerciseType, EXERCISE_LIST_TEST_ID, type WorkoutSet } from '@tally/shared/model';
-import { isCardDone } from '@tally/shared/workout';
+import { type MessageKey, setsDoneMessage } from '@setvik/shared/i18n';
+import { type ExerciseType, EXERCISE_LIST_TEST_ID, type WorkoutSet } from '@setvik/shared/model';
+import { isCardDone } from '@setvik/shared/workout';
 
 import { SignBox, TapArea } from '@/components/ui';
 import { RowFrame } from '@/features/exercise-list';

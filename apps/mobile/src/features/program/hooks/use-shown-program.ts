@@ -1,4 +1,4 @@
-import { type Program, TAB } from '@tally/shared/model';
+import { type Program, TAB } from '@setvik/shared/model';
 import { useCallback, useState } from 'react';
 
 import { useOnOtherTab } from '@/lib/navigation/use-on-other-tab';

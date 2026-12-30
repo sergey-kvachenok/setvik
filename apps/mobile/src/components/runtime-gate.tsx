@@ -1,4 +1,4 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import type { ReactNode } from 'react';
 
 import { FailureScreen } from '@/components/failure-screen';

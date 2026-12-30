@@ -1,11 +1,11 @@
-import { MESSAGE_KEY, type MessageKey } from '@tally/shared/i18n';
+import { MESSAGE_KEY, type MessageKey } from '@setvik/shared/i18n';
 import {
   CARDIO_FIELD,
   type CardioField,
   cardioFieldsOf,
   type CardioFlags,
   EXERCISE_TEST_ID,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 
 import { ChoiceChips, Section } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';

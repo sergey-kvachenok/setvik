@@ -1,4 +1,4 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
+import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
   catalogFields,
   exerciseAsEdited,
@@ -6,14 +6,14 @@ import {
   hasCatalogEdits,
   isGroupArchived,
   newSet,
-} from '@tally/shared/exercise';
+} from '@setvik/shared/exercise';
 import {
   groupFieldsOf,
   groupKeyOf,
   namedExerciseOf,
   NO_CATALOG_EDITS,
   TABLE_NAME,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
@@ -21,7 +21,7 @@ import {
   seededPick,
   SQUAT,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { readCatalog, storeShippedCatalog } from '../db/catalog-store';

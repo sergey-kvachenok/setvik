@@ -6,7 +6,7 @@ import {
   catalogExerciseRowSchema,
   type Locale,
   LOCALES,
-} from '@tally/shared/model';
+} from '@setvik/shared/model';
 import type { z } from 'zod';
 
 // The catalog as the screens use it, in memory: every exercise, a retired one too, with its names and

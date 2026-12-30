@@ -1,5 +1,5 @@
-import { COMMAND_KIND } from '@tally/shared/commands';
-import { TABLE_NAME } from '@tally/shared/model';
+import { COMMAND_KIND } from '@setvik/shared/commands';
+import { TABLE_NAME } from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeArchivedExercise,
@@ -10,7 +10,7 @@ import {
   SQUAT,
   TEST_ID,
   testUuid,
-} from '@tally/shared/testing';
+} from '@setvik/shared/testing';
 import { expect, it } from 'vitest';
 
 import { storeShippedCatalog } from '../db/catalog-store';

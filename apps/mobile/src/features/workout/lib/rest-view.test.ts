@@ -1,4 +1,4 @@
-import { TEST_NOW, testIsoAt } from '@tally/shared/testing';
+import { TEST_NOW, testIsoAt } from '@setvik/shared/testing';
 import { expect, it } from 'vitest';
 
 import { restView } from './rest-view';

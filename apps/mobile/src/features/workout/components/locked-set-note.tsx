@@ -1,5 +1,5 @@
-import { MESSAGE_KEY, setLockedMessage } from '@tally/shared/i18n';
-import { WORKOUT_TEST_ID } from '@tally/shared/model';
+import { MESSAGE_KEY, setLockedMessage } from '@setvik/shared/i18n';
+import { WORKOUT_TEST_ID } from '@setvik/shared/model';
 
 import { ICON } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';

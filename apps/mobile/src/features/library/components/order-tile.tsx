@@ -1,5 +1,5 @@
-import type { Group } from '@tally/shared/exercise';
-import { LIBRARY_TEST_ID } from '@tally/shared/model';
+import type { Group } from '@setvik/shared/exercise';
+import { LIBRARY_TEST_ID } from '@setvik/shared/model';
 import { memo } from 'react';
 
 import { Tile } from '@/components/ui';

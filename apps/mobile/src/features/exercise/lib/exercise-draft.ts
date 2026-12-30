@@ -1,4 +1,4 @@
-import { COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
+import { COMMAND_KIND, type PayloadOf } from '@setvik/shared/commands';
 import {
   catalogEditsOf,
   type Group,
@@ -13,7 +13,7 @@ import {
   setsOrNew,
   type SettingDefaults,
   takesExercises,
-} from '@tally/shared/exercise';
+} from '@setvik/shared/exercise';
 import {
   type CatalogEdits,
   exerciseSchema,
@@ -30,8 +30,8 @@ import {
   NO_GROUP,
   type PlannedSet,
   startOfText,
-} from '@tally/shared/model';
-import { type OwnInProgram, programDifferencesOf } from '@tally/shared/program';
+} from '@setvik/shared/model';
+import { type OwnInProgram, programDifferencesOf } from '@setvik/shared/program';
 
 /** What the form edits: the whole of an exercise with its sets, as the command takes it. */
 export type ExerciseDraft = PayloadOf<typeof COMMAND_KIND.CreateExercise>;

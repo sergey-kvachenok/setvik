@@ -4,7 +4,7 @@ import {
   isPlanOver,
   plannedEndOf,
   type TimedRun,
-} from '@tally/shared/workout';
+} from '@setvik/shared/workout';
 
 import { formatMinutesSeconds } from '@/lib/number-entry/minutes-seconds';
 

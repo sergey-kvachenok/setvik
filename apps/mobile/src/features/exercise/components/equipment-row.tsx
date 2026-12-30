@@ -1,6 +1,6 @@
-import { withEquipment, withoutOwnEquipment, withOwnEquipment } from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { EQUIPMENT_NAME_MAX_LENGTH, type ExerciseSettings } from '@tally/shared/model';
+import { withEquipment, withoutOwnEquipment, withOwnEquipment } from '@setvik/shared/exercise';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { EQUIPMENT_NAME_MAX_LENGTH, type ExerciseSettings } from '@setvik/shared/model';
 
 import { ChoiceChips, FoldRow, OwnChip, takeFocusedField } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';

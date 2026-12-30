@@ -1,5 +1,5 @@
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import { PROGRAM_TEST_ID, type ProgramWorkout } from '@tally/shared/model';
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { PROGRAM_TEST_ID, type ProgramWorkout } from '@setvik/shared/model';
 import { View } from 'react-native';
 
 import { ICON, OutlinedButton, Sheet, UiText, useCloseThen } from '@/components/ui';

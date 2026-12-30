@@ -9,7 +9,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { testUuid } from '@tally/shared/testing';
+import { testUuid } from '@setvik/shared/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { checkOpenDatabase } from './check-database';
