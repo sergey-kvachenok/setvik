@@ -2,7 +2,7 @@
 
 Everything below is a one-time step outside the repository. Names of secrets are listed here
 and used in `.github/workflows/*`; their values exist only in GitHub Secrets, EAS Secrets and
-the local `.env`.
+the local `apps/mobile/.env`, the only place Expo reads it from.
 
 ## Identifiers
 
@@ -27,7 +27,7 @@ set -a; . /path/to/your-local-ids.env; set +a
 ```bash
 corepack enable && corepack prepare pnpm@12.26.0 --activate   # or: npm i -g pnpm@12
 pnpm install
-cp .env.example .env            # the Sentry DSN; empty = no error reports
+cp .env.example apps/mobile/.env   # the Sentry DSN; empty = no error reports
 pnpm check                      # the repository checks (the `check` script of package.json)
 ```
 
