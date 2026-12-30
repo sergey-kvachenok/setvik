@@ -48,9 +48,10 @@ work: the app uses native modules).
    Without this step the first non-interactive build makes a key by itself (EAS CLI 18.2 and later).
 6. First builds, installed on your own phone:
    `eas build --profile development --platform android` (dev client, "Tally Dev")
-   from step 21, `eas build --profile production --platform android` (AAB for Play; a local APK for
-   yourself: `eas build --profile production --platform android --local` after changing
-   `buildType` for that run).
+   from step 17b, "Tally" for a direct install: a local APK,
+   `eas build --profile production --platform android --local` after changing `buildType` for that run
+   from step 24, the build for the store: `eas build --profile production --platform android` (AAB
+   for Play)
 
 ## 3. Supabase
 
@@ -192,8 +193,9 @@ names no target branch, so Dependabot's pull requests go to the default branch).
 3. Upload the first AAB by hand (Play requires one manual upload before API uploads).
 4. Closed testing → create a track (`internal` is what `eas.json` submits to), add a tester
    list (emails or a Google group), share the opt-in link.
-5. Before publishing the test: privacy policy URL and Data safety form. No data of the user leaves the
-   phone and there is no account, so none is deleted; what Google Play asks for is checked anew
+5. Before publishing the test: privacy policy URL and Data safety form. That no data of the user leaves the
+   phone holds only for a build from which Sentry and the updates through Expo are already removed (step
+   24). There is no account, so none is deleted. What Google Play asks for is checked anew
    (`docs/acceptance.md`, step 24).
 
 ## 7. Every day
