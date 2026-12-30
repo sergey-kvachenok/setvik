@@ -1,6 +1,6 @@
 import { COMMAND_KIND, type ImplementedKind } from '@tally/shared/commands';
 import { listOf } from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
+import { MESSAGE_KEY, type MessageRef } from '@tally/shared/i18n';
 import { APP_ROUTES, isBlank } from '@tally/shared/model';
 import { router } from 'expo-router';
 import { useCallback, useRef } from 'react';
@@ -43,15 +43,25 @@ type Ending = {
   readonly onUndone?: () => void;
 };
 
+/** What a save says it did. */
+const savedMessage = (origin: OpenedForm['origin'], name: string): MessageRef => {
+  if (origin.kind === 'program') {
+    return { key: MESSAGE_KEY.ToastSavedInProgram, params: { workout: origin.workoutName } };
+  }
+  const isNew = origin.kind === 'new';
+  const key = isNew ? MESSAGE_KEY.ToastExerciseCreated : MESSAGE_KEY.ToastExerciseSaved;
+  return { key, params: { name } };
+};
+
 /**
  * How the form of an exercise ends: its one save, the reset of the user's edits, or the exercise
- * leaving the library or coming back to it. `draft` reads the form as it is now, with what the field
+ * leaving the library or coming back to it. `read` gives the form as it is now, with what the field
  * taken a moment ago has changed.
  */
 export const useFormEnd = (
   opened: OpenedForm,
   inArchive: InArchive | null,
-  draft: () => ExerciseDraft,
+  read: () => { readonly opened: OpenedForm; readonly draft: ExerciseDraft },
 ) => {
   const gesture = useGesture();
   const groups = useGroups();
@@ -74,22 +84,20 @@ export const useFormEnd = (
     endAt(APP_ROUTES.libraryGroup(listed));
   };
   const save = () => {
-    if (isDone.current || !takeFocusedField() || isBlank(draft().name)) return;
-    const saved = savedDraft(opened, draft());
+    if (isDone.current || !takeFocusedField()) return;
+    const now = read();
+    if (isBlank(now.draft.name)) return;
+    const saved = savedDraft(now.opened, now.draft);
     if (place !== null) {
       if (place.create(saved)) endAt(place.path);
       return;
     }
     // Each save is one kind's own shape; the union of them joins Dispatch's generic.
-    const input = { ...saveOf(opened, saved) } as DispatchInput;
+    const input = { ...saveOf(now.opened, saved) } as DispatchInput;
     if (!gesture(input, { undoable: false })) return;
     if (returnTo === null) leave(true);
     else endAt(returnTo);
-    showDone({
-      key:
-        origin.kind === 'new' ? MESSAGE_KEY.ToastExerciseCreated : MESSAGE_KEY.ToastExerciseSaved,
-      params: { name: saved.name },
-    });
+    showDone(savedMessage(origin, saved.name));
   };
   /** «Возможно, это: …»: the exercise found instead of a new one. */
   const pickFound = useCallback(
@@ -144,7 +152,7 @@ export const useFormEnd = (
   };
   // Null: the form has no such button.
   const none = { save, pickFound, bringBack, reset: null, archive: null, remove: null };
-  if (inArchive !== null || origin.kind === 'new') return none;
+  if (inArchive !== null || origin.kind === 'new' || origin.kind === 'program') return none;
   // In a workout only what leaves the exercise in the library (requirements 5.5).
   if (origin.kind === 'own' && returnTo !== null) return none;
   // One that could not be counted is as one of the history: the archive loses nothing (requirements 4.7).

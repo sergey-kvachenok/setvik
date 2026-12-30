@@ -4,4 +4,6 @@
 export * from './programs';
 export * from './new-name';
 export * from './programs-with';
+export * from './program-exercise';
+export * from './differences-left';
 export * from './planned-sets';

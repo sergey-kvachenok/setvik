@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { type ProgramExercise, programSchema, programWorkoutSchema } from '../../model/program';
+import { programSchema, programWorkoutSchema } from '../../model/program';
 import {
-  storedProgramExercisesOf,
+  type StoredProgramExercise,
   storedProgramExercisesSchema,
   WRONG_WORKOUT_MESSAGE,
 } from './program-exercises';
@@ -45,9 +45,9 @@ export const restoreProgramPayloadSchema = z
 export const restoreProgramPayloadOf = (
   program: z.input<typeof programSchema>,
   workouts: readonly z.input<typeof programWorkoutSchema>[],
-  exercises: readonly ProgramExercise[],
+  exercises: readonly StoredProgramExercise[],
 ): z.infer<typeof restoreProgramPayloadSchema> => ({
   ...programSchema.parse(program),
   workouts: workouts.map((workout) => storedWorkoutSchema.parse(workout)),
-  exercises: storedProgramExercisesOf(exercises),
+  exercises: [...exercises],
 });

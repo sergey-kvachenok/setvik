@@ -10,6 +10,7 @@ import {
   openedSets,
   recordedForm,
   savedSets,
+  setsOrNew,
   type SettingDefaults,
   takesExercises,
 } from '@tally/shared/exercise';
@@ -30,6 +31,7 @@ import {
   type PlannedSet,
   startOfText,
 } from '@tally/shared/model';
+import { type OwnInProgram, programDifferencesOf } from '@tally/shared/program';
 
 /** What the form edits: the whole of an exercise with its sets, as the command takes it. */
 export type ExerciseDraft = PayloadOf<typeof COMMAND_KIND.CreateExercise>;
@@ -53,7 +55,10 @@ type Done = {
   readonly workouts: number | null;
 };
 
-/** Whose exercise the form is of. */
+/** An exercise of the library with its sets, one empty one when it has none. */
+type WithSets = ExerciseFields & { readonly sets: readonly PlannedSet[] };
+
+/** Whose exercise the form is of, and so what may be changed in it. */
 type Origin =
   /** Null: it is put into the library only. */
   | { readonly kind: 'new'; readonly place: ExercisePlace | null }
@@ -64,7 +69,17 @@ type Origin =
       /** What the catalog said when the form was opened. */
       readonly catalog: ExerciseFields;
       readonly edits: CatalogEdits | undefined;
-    });
+    })
+  /** What a workout of a program has of its own (requirements 6.3): only the settings and the sets are changed. */
+  | {
+      readonly kind: 'program';
+      readonly workoutName: string;
+      /** As the library had it when the form was opened. */
+      readonly library: WithSets;
+      /** What differed there by then. */
+      readonly own: OwnInProgram<PlannedSet>;
+    };
+export type OriginOf<K extends Origin['kind']> = Extract<Origin, { readonly kind: K }>;
 
 /** What a form is opened with; it stays as it is until the form is closed. */
 export type OpenedForm = {
@@ -80,7 +95,7 @@ export type OpenedForm = {
   readonly returnTo: string | null;
 };
 
-type NewId = () => string;
+export type NewId = () => string;
 type Fresh = {
   readonly name: string;
   readonly group: GroupFields;
@@ -160,8 +175,7 @@ export const openCatalog = ({
 }: FromCatalog): OpenedForm => {
   const exercise = openedAsEdited(catalog, row);
   const stored = setRows.map(plannedSetOf);
-  const sets =
-    stored.length === 0 ? newExerciseSets(newId) : openedSets(exercise, stored, defaults);
+  const sets = openedSets(exercise, setsOrNew(stored, newId), defaults);
   return {
     returnTo,
     origin: { kind: 'catalog', slug, catalog, edits: row, workouts },
@@ -208,13 +222,29 @@ export const savedDraft = (
 type SaveKind =
   | typeof COMMAND_KIND.CreateExercise
   | typeof COMMAND_KIND.SaveExercise
-  | typeof COMMAND_KIND.SaveCatalogExercise;
+  | typeof COMMAND_KIND.SaveCatalogExercise
+  | typeof COMMAND_KIND.SaveProgramExercise;
 type Save = { [K in SaveKind]: { readonly kind: K; readonly payload: PayloadOf<K> } }[SaveKind];
 
-/** The command that saves `saved` (savedDraft): of a catalog exercise it says only what is edited. */
-export const saveOf = ({ origin }: OpenedForm, saved: ExerciseDraft): Save => {
+/**
+ * The command that saves `saved` (savedDraft): of a catalog exercise it says only what is edited, of one of a program
+ * what differs there.
+ */
+export const saveOf = ({ origin, defaults }: OpenedForm, saved: ExerciseDraft): Save => {
   if (origin.kind === 'new') return { kind: COMMAND_KIND.CreateExercise, payload: saved };
   if (origin.kind === 'own') return { kind: COMMAND_KIND.SaveExercise, payload: saved };
+  if (origin.kind === 'program') {
+    const { sets, ...differences } = programDifferencesOf(
+      origin.library,
+      origin.own,
+      saved,
+      defaults,
+    );
+    return {
+      kind: COMMAND_KIND.SaveProgramExercise,
+      payload: { id: saved.id, ...differences, sets: [...sets] },
+    };
+  }
   const { sets, ...edits } = catalogEditsOf(origin.catalog, origin.edits, saved);
   return {
     kind: COMMAND_KIND.SaveCatalogExercise,

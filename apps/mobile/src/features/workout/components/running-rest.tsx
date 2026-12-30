@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { TapArea, UiText } from '@/components/ui';
+import { TapArea, typeStyle, UiText } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useRenderProbe } from '@/lib/perf/render-probe';
@@ -81,7 +81,7 @@ export const RunningRest = ({
             isNamed && !isAfterRound ? `${label}. ${open}` : `${label}. ${open}: ${name}`
           }
           onPress={onOpen}
-          drawnHeight={type.caption.size * type.caption.line}
+          drawnHeight={typeStyle(type.caption).lineHeight}
           style={{ flex: 1, minWidth: 0 }}
         >
           <UiText

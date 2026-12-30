@@ -17,7 +17,10 @@ export type ToastRequest =
   | {
       readonly kind: typeof TOAST_KIND.Undo;
       readonly message: MessageRef;
-      /** Dispatched in order by "Undo": one inverse, or a gesture's commands newest first. */
+      /**
+       * Dispatched in order by "Undo": one inverse, or a gesture's commands newest first. None: nothing is saved yet,
+       * and only the screen has something to give back.
+       */
       readonly inverses: readonly Command[];
       /** What the screen does once all of them are applied. */
       readonly onUndone?: (() => void) | undefined;

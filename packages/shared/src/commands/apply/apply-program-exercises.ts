@@ -1,8 +1,10 @@
 import { TABLE_NAME } from '../../model/row-change-tables';
+import { NO_PROGRAM_DIFFERENCES } from '../../model/program';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { rowsInBlocks, supersetIdsOf, withCardBack, withoutCards } from './block-changes';
+import { isForm } from './is-form';
 import { knownProgramWorkout } from './known-programs';
 import { libraryExerciseOf, openExerciseOf } from './library-exercise-of';
 import { rowsJoined, rowsLeft, rowsOrdered, rowsUnjoined } from './list-gestures';
@@ -13,12 +15,16 @@ import {
   programExercisesDeleted,
   programExercisesInserted,
   programExercisesWritten,
+  rowOf,
+  storedInPrograms,
+  storedProgramExercise,
 } from './program-exercises';
 import { applied, refuse } from './row-change-builders';
+import { placed } from './set-changes';
 
-// The exercises of a workout of a program (requirements 6.2). Each names one of the library and its place; what
-// it is there is the library's. The gestures are those of the running workout (list-gestures.ts), and nothing in
-// a workout changes with them.
+// The exercises of a workout of a program (requirements 6.2): each names one of the library, its place and what differs
+// there, which goes and comes back with it (apply-program-differences.ts writes it). The gestures are those of the
+// running workout (list-gestures.ts), and nothing in a workout changes with them.
 
 /** «+ Упражнение»: the last one. Its inverse is for «+ Из библиотеки» of a superset, as in a workout. */
 export const applyAddProgramExercise: Applier<typeof COMMAND_KIND.AddProgramExercise> = (
@@ -33,7 +39,8 @@ export const applyAddProgramExercise: Applier<typeof COMMAND_KIND.AddProgramExer
   const found = openExerciseOf(model, payload);
   if (!found.ok) return found;
   const position = placeAtEnd(model.getProgramExercises([payload.programWorkoutId]));
-  return applied(programExercisesInserted([{ ...payload, position, isWithPrevious: false }]), {
+  const row = { ...payload, position, isWithPrevious: false, ...NO_PROGRAM_DIFFERENCES, sets: [] };
+  return applied(programExercisesInserted([row]), {
     kind: COMMAND_KIND.RemoveProgramExercise,
     payload: { id: payload.id },
   });
@@ -44,49 +51,56 @@ export const applyRemoveProgramExercise: Applier<typeof COMMAND_KIND.RemoveProgr
   model,
   { payload },
 ) => {
-  const found = knownProgramExercise(model, payload.id);
+  const found = storedProgramExercise(model, payload.id);
   if (!found.ok) return found;
-  const { row, blocks } = found;
-  const others = withoutCards(blocks, ({ id }) => id === row.id);
+  const { exercise, blocks } = found;
+  const others = withoutCards(blocks, ({ id }) => id === exercise.id);
   return applied(
-    [...programExercisesDeleted([row]), ...programExercisesWritten(rowsInBlocks(others))],
+    [...programExercisesDeleted([exercise]), ...programExercisesWritten(rowsInBlocks(others))],
     {
       kind: COMMAND_KIND.RestoreProgramExercise,
       payload: {
-        exercise: row,
+        exercise,
         replacedById: null,
-        superset: [...supersetIdsOf(blocks, row.id)],
+        superset: [...supersetIdsOf(blocks, exercise.id)],
       },
     },
   );
 };
 
-/** «Заменить упражнение»: the new one takes the place and the superset of the old one, and nothing else of it. */
+/**
+ * «Заменить упражнение»: the new one takes the place and the superset of the old one, and the sets the gesture says.
+ * What else the old one had of its own goes with it.
+ */
 export const applyReplaceProgramExercise: Applier<typeof COMMAND_KIND.ReplaceProgramExercise> = (
   model,
   { payload },
 ) => {
-  const { replacedId, ...entering } = payload;
-  const found = knownProgramExercise(model, replacedId);
+  const { replacedId, sets, ...entering } = payload;
+  const found = storedProgramExercise(model, replacedId);
   if (!found.ok) return found;
   if (model.rows(TABLE_NAME.ProgramExercises, [entering.id]).length > 0) {
     return refuse(REFUSAL_REASON.ProgramExerciseExists);
   }
   const next = openExerciseOf(model, entering);
   if (!next.ok) return next;
-  const { row, blocks } = found;
-  const { programWorkoutId, position, isWithPrevious } = row;
+  if (!isForm(next.exercise, payload)) return refuse(REFUSAL_REASON.InvalidPayload);
+  const { exercise, blocks } = found;
+  const { programWorkoutId, position, isWithPrevious } = exercise;
+  const place = { programWorkoutId, position, isWithPrevious };
   return applied(
     [
-      ...programExercisesDeleted([row]),
-      ...programExercisesInserted([{ ...entering, programWorkoutId, position, isWithPrevious }]),
+      ...programExercisesDeleted([exercise]),
+      ...programExercisesInserted([
+        { ...entering, ...place, ...NO_PROGRAM_DIFFERENCES, sets: [...placed(sets)] },
+      ]),
     ],
     {
       kind: COMMAND_KIND.RestoreProgramExercise,
       payload: {
-        exercise: row,
+        exercise,
         replacedById: entering.id,
-        superset: [...supersetIdsOf(blocks, row.id)],
+        superset: [...supersetIdsOf(blocks, exercise.id)],
       },
     },
   );
@@ -114,9 +128,9 @@ export const applyRestoreProgramExercise: Applier<typeof COMMAND_KIND.RestorePro
   }
   const others = withoutCards(blocks, ({ id }) => id === replacedById);
   return applied([
-    ...programExercisesDeleted(leaving),
+    ...programExercisesDeleted(storedInPrograms(model, leaving)),
     ...programExercisesInserted([exercise]),
-    ...programExercisesWritten(rowsInBlocks(withCardBack(others, exercise, superset))),
+    ...programExercisesWritten(rowsInBlocks(withCardBack(others, rowOf(exercise), superset))),
   ]);
 };
 

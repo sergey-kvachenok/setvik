@@ -61,6 +61,11 @@ export const ru: Messages = {
   [MESSAGE_KEY.ExerciseHintAddedWeight]: 'Довесок: + пояс с блином, − помощь гравитрона.',
   [MESSAGE_KEY.ExerciseHintSets]:
     'Тап по подходу — настроить его отдельно. Так упражнение попадёт в каждую новую тренировку; изменения в тренировке остаются в ней.',
+  [MESSAGE_KEY.ExerciseInProgram]: 'В «{workout}»',
+  [MESSAGE_KEY.ExerciseInWorkout]: 'В этой тренировке',
+  [MESSAGE_KEY.ExerciseHintInProgram]:
+    'Тап по подходу — настроить его отдельно. Только для «{workout}»; что здесь не меняли, берётся из библиотеки и следует за ней.',
+  [MESSAGE_KEY.ExerciseTakeLibrary]: 'Взять настройки из библиотеки',
   [MESSAGE_KEY.SetNumber]: 'Подход {number}',
   [MESSAGE_KEY.SetNumberDone]: 'Подход {number}, сделан',
   [MESSAGE_KEY.SetsAll]: 'Все подходы',
@@ -349,7 +354,8 @@ export const ru: Messages = {
   [MESSAGE_KEY.ProgramWorkoutName]: 'Название тренировки',
   [MESSAGE_KEY.ProgramWorkoutMakeNext]: 'Сделать следующей',
   [MESSAGE_KEY.ProgramWorkoutDelete]: 'Удалить тренировку',
-  [MESSAGE_KEY.ProgramWorkoutHint]: 'Перетащите одно упражнение на другое — суперсет.',
+  [MESSAGE_KEY.ProgramWorkoutHint]:
+    'Тап — настройки упражнения в этой тренировке. Перетащите одно упражнение на другое — суперсет.',
   [MESSAGE_KEY.ProgramWorkoutStart]: 'Начать эту тренировку',
   [MESSAGE_KEY.ProgramWorkoutStartEmpty]: 'Сначала добавьте упражнения',
   [MESSAGE_KEY.ProgramEditInLibraryHint]:
@@ -378,6 +384,8 @@ export const ru: Messages = {
   [MESSAGE_KEY.ToastLastField]: 'Хотя бы одно поле',
   [MESSAGE_KEY.ToastExerciseCreated]: 'Создано: {name}',
   [MESSAGE_KEY.ToastExerciseSaved]: 'Сохранено: {name}',
+  [MESSAGE_KEY.ToastSavedInProgram]: 'Сохранено в «{workout}»',
+  [MESSAGE_KEY.ToastAsInLibrary]: 'Как в библиотеке',
   [MESSAGE_KEY.ToastAsInCatalog]: 'Как в каталоге: {name}',
   [MESSAGE_KEY.ToastDeleted]: 'Удалено: {name}',
   [MESSAGE_KEY.ToastExerciseArchived]: 'В архиве: {name}',

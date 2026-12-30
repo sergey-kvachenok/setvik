@@ -1,7 +1,8 @@
-import { type ProgramExercise, TABLE_NAME } from '@tally/shared/model';
+import { type ProgramExercise, type SetValues, TABLE_NAME, WEIGHT_UNIT } from '@tally/shared/model';
 import {
   makeProgram,
   makeProgramExercise,
+  makeProgramExerciseSet,
   makeProgramWorkouts,
   type MemorySeed,
   testUuid,
@@ -45,12 +46,17 @@ const { First, Next, Third, Empty } = PREVIEW_PROGRAM_WORKOUT;
 const IDS_OF_ACTIVE = [First, Next, Third, Empty];
 const IDS_OF_OTHER = [testUuid(0x141), testUuid(0x142)];
 
-type Planned = Pick<ProgramExercise, 'exerciseSlug' | 'exerciseId'> & {
-  readonly isWithPrevious?: boolean;
-};
+type Planned = Pick<ProgramExercise, 'exerciseSlug' | 'exerciseId'> &
+  Partial<Pick<ProgramExercise, 'isWithPrevious' | 'restSec'>> & {
+    /** Its own there; without them those of the library. */
+    readonly sets?: readonly Partial<SetValues>[];
+  };
 const catalog = (exerciseSlug: string): Planned => ({ exerciseSlug, exerciseId: null });
 const own = (exerciseId: string): Planned => ({ exerciseSlug: null, exerciseId });
 const inSuperset = (exercise: Planned): Planned => ({ ...exercise, isWithPrevious: true });
+
+/** Of the one that differs from the library, which has three sets of 60 and 70 kg. */
+const OWN_SETS = [12, 10].map((reps) => ({ weight: 65, weightUnit: WEIGHT_UNIT.Kg, reps }));
 
 /** What is in each workout of the active program. */
 const EXERCISES: readonly (readonly [string, readonly Planned[]])[] = [
@@ -59,7 +65,7 @@ const EXERCISES: readonly (readonly [string, readonly Planned[]])[] = [
     [
       own(PREVIEW_EXERCISE.InOwnGroup),
       catalog(PREVIEW_CATALOG.Edited),
-      inSuperset(own(PREVIEW_EXERCISE.InGroup)),
+      { ...inSuperset(own(PREVIEW_EXERCISE.InGroup)), restSec: 90, sets: OWN_SETS },
       catalog(PREVIEW_CATALOG.Archived),
       own(PREVIEW_EXERCISE.WithoutGroup),
     ],
@@ -78,17 +84,29 @@ const LONGEST_EXERCISES: typeof EXERCISES = [
   ],
 ];
 
-const exerciseRows = (exercises: typeof EXERCISES): readonly ProgramExercise[] =>
-  exercises.flatMap(([programWorkoutId, planned], at) =>
-    planned.map((exercise, position) =>
-      makeProgramExercise({
-        ...exercise,
-        id: testUuid(0x150 + at * 16 + position),
-        programWorkoutId,
-        position,
-      }),
-    ),
+const exerciseRows = (exercises: typeof EXERCISES) => {
+  const rows = exercises.flatMap(([programWorkoutId, planned], at) =>
+    planned.map(({ sets = [], ...exercise }, position) => {
+      const number = at * 16 + position;
+      const id = testUuid(0x150 + number);
+      return {
+        row: makeProgramExercise({ ...exercise, id, programWorkoutId, position }),
+        sets: sets.map((values, place) =>
+          makeProgramExerciseSet({
+            ...values,
+            id: testUuid(0x300 + number * 16 + place),
+            programExerciseId: id,
+            position: place,
+          }),
+        ),
+      };
+    }),
   );
+  return {
+    [TABLE_NAME.ProgramExercises]: rows.map(({ row }) => row),
+    [TABLE_NAME.ProgramExerciseSets]: rows.flatMap(({ sets }) => sets),
+  };
+};
 
 /** The rows of the programs a preview opens with. */
 export const previewProgramSeed = (programs: PreviewPrograms): MemorySeed => {
@@ -104,6 +122,6 @@ export const previewProgramSeed = (programs: PreviewPrograms): MemorySeed => {
       ...makeProgramWorkouts(PREVIEW_PROGRAM.Active, IDS_OF_ACTIVE, ofActive, 1),
       ...makeProgramWorkouts(PREVIEW_PROGRAM.Other, IDS_OF_OTHER, ofOther),
     ],
-    [TABLE_NAME.ProgramExercises]: exerciseRows(isLongest ? LONGEST_EXERCISES : EXERCISES),
+    ...exerciseRows(isLongest ? LONGEST_EXERCISES : EXERCISES),
   };
 };

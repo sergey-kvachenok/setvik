@@ -65,6 +65,11 @@ export const MESSAGE_KEY = {
   Units: 'field.units',
   ExerciseHintAddedWeight: 'exercise.hint.addedWeight',
   ExerciseHintSets: 'exercise.hint.sets',
+  /** The form of an exercise of a program: its title, its section, its hint and what gives the library's back. */
+  ExerciseInProgram: 'exercise.inProgram',
+  ExerciseInWorkout: 'exercise.inWorkout',
+  ExerciseHintInProgram: 'exercise.hint.inProgram',
+  ExerciseTakeLibrary: 'exercise.takeLibrary',
   SetNumber: 'set.number',
   /** Of a set that is done, for a screen reader. */
   SetNumberDone: 'set.numberDone',
@@ -388,6 +393,8 @@ export const MESSAGE_KEY = {
   // An exercise was created or saved: a message without «Отменить».
   ToastExerciseCreated: 'toast.exerciseCreated',
   ToastExerciseSaved: 'toast.exerciseSaved',
+  ToastSavedInProgram: 'toast.savedInProgram',
+  ToastAsInLibrary: 'toast.asInLibrary',
   ToastAsInCatalog: 'toast.asInCatalog',
   /** An exercise or a program is deleted. */
   ToastDeleted: 'toast.deleted',

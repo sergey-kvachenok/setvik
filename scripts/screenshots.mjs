@@ -606,8 +606,8 @@ const { StartTimer, StopTimer, RunningTime } = WORKOUT_TEST_ID;
 /** Of the bar of the rest, and of what waits for a timer. */
 const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToTimer } = WORKOUT_TEST_ID;
 /** «⋯» of the open exercise. */
-const { MenuSheet, MenuNote, MenuLocked, Replace, EditInLibrary, Remove, numbers } =
-  WORKOUT_TEST_ID;
+const { MenuNote, MenuLocked, numbers } = WORKOUT_TEST_ID;
+const { MenuSheet, Replace, EditInLibrary, Remove } = EXERCISE_LIST_TEST_ID;
 /** Of a superset. */
 const { SupersetHead, partner, card } = EXERCISE_LIST_TEST_ID;
 const openMenu = tap(EXERCISE_LIST_TEST_ID.Menu);
@@ -773,6 +773,12 @@ const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
 /** «⋯» of the exercise at this place, and one of its lines. */
 const openLine = (place, ...lines) =>
   inOrder(tap(LIST.within(place, LIST.Menu)), ...lines.flatMap((line) => [apart, tap(line)]));
+/** What an exercise has of its own in the workout (requirements 6.3): the one at this place. */
+const { TakeLibrary, Save: SaveForm, Screen: Form, Name: FormName } = EXERCISE_TEST_ID;
+const openSettings = (place, ...taps) =>
+  inOrder(tap(LIST.card(place)), ...taps.flatMap((testId) => [apart, tap(testId)]));
+/** What the form of the library has and that of a program does not. */
+const LIBRARY_ONLY = [formTypeId(''), FORM_GROUP, Fields, Note, Reset, EXERCISE_TEST_ID.History];
 /** The form of a new exercise, from the sheet of the library. */
 const openProgramForm = inOrder(
   tap(LIST.Add),
@@ -914,6 +920,83 @@ const programWorkoutStates = [
     act: openLine(0, LIST.EditInLibrary),
     shows: [EXERCISE_TEST_ID.Save],
     hides: [LIST.MenuSheet, WorkoutScreen],
+  },
+  ...[
+    {
+      state: 'settings',
+      act: openSettings(0),
+      shows: [FormName, WeightStep, Equipment],
+      hides: [TakeLibrary, TIMER],
+    },
+    // The one that differs from the library: its form, its end, after the tap on the button, and what is saved then.
+    { state: 'settings-own', act: openSettings(2), shows: [TakeLibrary], hides: [TOAST_TEST_ID] },
+    {
+      state: 'settings-own-end',
+      act: openSettings(2),
+      shows: [TakeLibrary],
+      hides: [TOAST_TEST_ID],
+      scrollTo: TakeLibrary,
+    },
+    {
+      state: 'settings-taken',
+      act: openSettings(2, TakeLibrary),
+      shows: [TOAST_TEST_ID, UNDO, Equipment],
+      hides: [TakeLibrary],
+    },
+    {
+      state: 'settings-archived',
+      act: openSettings(3),
+      shows: [SaveForm, Equipment],
+      hides: [EXERCISE_TEST_ID.Archived, EXERCISE_TEST_ID.Return],
+    },
+    {
+      state: 'settings-time',
+      act: openSettings(4),
+      chosen: TIMER_PLANNED,
+      shows: [TIMER_PLANNED],
+      hides: [WeightStep, Equipment],
+    },
+    {
+      state: 'settings-cardio',
+      path: APP_ROUTES.programWorkout(Next),
+      act: openSettings(1),
+      shows: [TIMER_PLANNED],
+      hides: [WeightStep, Equipment],
+    },
+    {
+      state: 'settings-bodyweight',
+      programs: PREVIEW_PROGRAMS.LongestNames,
+      isNarrowToo: true,
+      act: openSettings(3),
+      shows: [FormName, WeightStep],
+      hides: [Equipment, TIMER],
+    },
+    ...[0, 1].map((place) => ({
+      state: `settings-longest-names-${place === 0 ? 'words' : 'word'}`,
+      programs: PREVIEW_PROGRAMS.LongestNames,
+      isNarrowToo: true,
+      act: openSettings(place),
+      shows: [FormName, Equipment],
+      hides: [TakeLibrary],
+    })),
+  ].map((state) => ({
+    ...state,
+    hides: [...state.hides, WorkoutScreen, ...LIBRARY_ONLY],
+    exists: [Form],
+  })),
+  {
+    state: 'settings-saved',
+    act: openSettings(2, TakeLibrary, SaveForm),
+    shows: [WorkoutName, TOAST_TEST_ID],
+    hides: [Form, UNDO],
+  },
+  {
+    state: 'settings-longest-names-saved',
+    programs: PREVIEW_PROGRAMS.LongestNames,
+    isNarrowToo: true,
+    act: openSettings(0, SaveForm),
+    shows: [WorkoutName, TOAST_TEST_ID],
+    hides: [Form],
   },
   {
     state: 'one-lifted',

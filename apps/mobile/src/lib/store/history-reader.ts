@@ -6,8 +6,8 @@ import { reportUnlessRefused } from '../db/report-unless-refused';
 import { ERROR_KIND } from '../errors/constants';
 
 // What the app asks of the history. The store holds none of it (state-model.md): the answer is read from the
-// database, registered with the dispatcher once the runtime has one. What a running workout asks is kept
-// here while it runs, so an exercise is read once.
+// database, registered with the dispatcher once the runtime has one. What a workout asks, running or of a program, is
+// kept here until one begins or ends, so an exercise is read once.
 
 export type HistoryReader = Pick<ReadModel, 'countFinishedWorkouts' | 'getPastSets'>;
 
@@ -18,7 +18,7 @@ const pastTimes = new Map<string, PastTimes | null>();
 
 /**
  * Called when a workout begins, ends or comes back, and when rows come from no command: what was read may
- * be old, and it is of the workout that runs, so there is never more of it than that one has exercises.
+ * be old. There is no more of it than exercises entered since.
  */
 export const forgetPastTimes = (): void => {
   pastTimes.clear();

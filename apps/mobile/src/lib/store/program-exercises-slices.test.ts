@@ -1,17 +1,32 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
-import { EMPTY_SET_VALUES, weightIn } from '@tally/shared/exercise';
-import { namedExerciseOf, TABLE_NAME } from '@tally/shared/model';
-import { PLANK, TEST_DAY, TEST_ID, testIsoAt, testUuid } from '@tally/shared/testing';
+import { EMPTY_SET_VALUES, newSet, weightIn } from '@tally/shared/exercise';
+import { namedExerciseOf, NO_PROGRAM_DIFFERENCES, TABLE_NAME } from '@tally/shared/model';
+import {
+  makeExerciseForm,
+  PLANK,
+  seededPick,
+  TEST_DAY,
+  TEST_ID,
+  testIsoAt,
+  testUuid,
+} from '@tally/shared/testing';
 import { blocksOf, blockWith } from '@tally/shared/workout';
 import { describe, expect, it } from 'vitest';
 
 import { countingDb } from '../db/testing/counting-db';
 import type { AppState } from './app-state';
 import { openSettingsDb } from './testing/harness';
-import { expectProjected, seededPick } from './testing/projected';
+import { expectProjected } from './testing/projected';
 import { EXERCISES, runningApp, SLUGS } from './testing/running-app';
 
-const { ProgramExercises, ProgramWorkouts, Workouts, WorkoutExercises, WorkoutSets } = TABLE_NAME;
+const {
+  ProgramExercises,
+  ProgramExerciseSets,
+  ProgramWorkouts,
+  Workouts,
+  WorkoutExercises,
+  WorkoutSets,
+} = TABLE_NAME;
 const LIBRARY = [...SLUGS, PLANK.slug, ...EXERCISES];
 const LEGS = TEST_ID.ProgramWorkout;
 
@@ -118,7 +133,22 @@ describe('the exercises of program workouts in the store', () => {
                 id: testUuid(n),
                 replacedId: id,
                 ...h.named(key),
+                sets: Array.from({ length: pick(3) }, (_, at) => newSet(testUuid(n + 1 + at))),
               }),
+        save: () => {
+          const row = before.programExercises[id ?? ''];
+          if (row === undefined) return null;
+          const values = row.exerciseSlug === PLANK.slug ? { timeSec: 20 } : { reps: 5 };
+          const sets = Array.from({ length: pick(3) }, (_, at) => ({
+            id: testUuid(n + 1 + at),
+            ...EMPTY_SET_VALUES,
+            ...values,
+            isCustomized: false,
+          }));
+          const restSec = [null, 60, 120][pick(3)] ?? null;
+          const payload = { id: row.id, ...NO_PROGRAM_DIFFERENCES, restSec, sets };
+          return run(COMMAND_KIND.SaveProgramExercise, payload);
+        },
         order: () => {
           if (id === undefined || other === undefined) return null;
           // Those of a superset go together, and stand before the others of the one they come to.
@@ -187,7 +217,7 @@ describe('the exercises of program workouts in the store', () => {
     for (const seed of [1, 2, 3, 4, 5, 6]) play(seed);
     expect([...seen.keys()].sort()).toEqual(
       ['add', 'addAgain', 'deleteExercise', 'deleteWorkout', 'finish', 'join', 'leave', 'next']
-        .concat('order', 'remove', 'rename', 'replace', 'undone')
+        .concat('order', 'remove', 'rename', 'replace', 'save', 'undone')
         .sort(),
     );
   });
@@ -221,6 +251,96 @@ describe('the statements', () => {
     });
     expect(few).not.toHaveProperty(`insert ${ProgramWorkouts}`);
     expect(few).not.toHaveProperty(`insert ${ProgramExercises}`);
+  });
+});
+
+describe('a delete with what differs in a program', () => {
+  /** Two sets of its own for each of `count` exercises of a program workout. */
+  const withOwnSets = (count: number, db: ReturnType<typeof countingDb>) => {
+    const app = programApp(3, db);
+    for (let at = 0; at < count; at += 1) {
+      const id = testUuid(2000 + at);
+      app.add(2000 + at, LEGS, SLUGS[at % SLUGS.length] ?? '');
+      app.run(COMMAND_KIND.SaveProgramExercise, {
+        id,
+        ...NO_PROGRAM_DIFFERENCES,
+        restSec: 60,
+        sets: [0, 1].map((n) => ({
+          id: testUuid(4000 + 2 * at + n),
+          ...EMPTY_SET_VALUES,
+          reps: 5,
+          isCustomized: false,
+        })),
+      });
+    }
+    return app;
+  };
+  const statementsOf = (count: number) => {
+    const db = countingDb(openSettingsDb());
+    const app = withOwnSets(count, db);
+    // The first gesture on a table also reads its columns.
+    const first = app.run(COMMAND_KIND.DeleteProgramWorkout, { id: LEGS });
+    if (first.inverse !== null) app.run(first.inverse.kind, first.inverse.payload);
+    const before = app.store.getState();
+    db.reset();
+    const { inverse } = app.run(COMMAND_KIND.DeleteProgramWorkout, { id: LEGS });
+    if (inverse !== null) app.run(inverse.kind, inverse.payload);
+    expect(app.store.getState()).toEqual(before);
+    expect(Object.keys(before.programExerciseSets)).toHaveLength(2 * count);
+    return db.byOp();
+  };
+
+  it('is of as many statements as without, however many exercises and sets', () => {
+    const few = statementsOf(4);
+    expect(statementsOf(40)).toEqual(few);
+    expect(few).toMatchObject({
+      [`delete ${ProgramExerciseSets}`]: 1,
+      [`insert ${ProgramExerciseSets}`]: 1,
+    });
+  });
+});
+
+describe('another type in the library', () => {
+  const [own] = EXERCISES;
+  /** What a save of another type reads and writes with the exercise at `count` places, each with two sets. */
+  const statementsOf = (count: number) => {
+    const db = countingDb(openSettingsDb());
+    const app = programApp(3, db);
+    const form = (type: 'bodyweight' | 'weight_reps') =>
+      makeExerciseForm({ id: own, name: 'Жим', type, sets: [newSet(testUuid(900))] });
+    // The first gesture on a table also reads its columns.
+    app.run(COMMAND_KIND.SaveExercise, form('weight_reps'));
+    for (let at = 0; at < count; at += 1) {
+      app.add(2000 + at, LEGS, own);
+      app.run(COMMAND_KIND.SaveProgramExercise, {
+        id: testUuid(2000 + at),
+        ...NO_PROGRAM_DIFFERENCES,
+        restSec: 60,
+        sets: [0, 1].map((n) => ({ ...newSet(testUuid(4000 + 2 * at + n)), reps: 5 + n })),
+      });
+    }
+    const setId = app.start(60_000, LEGS);
+    db.reset();
+    app.run(COMMAND_KIND.SaveExercise, form('bodyweight'));
+    const counted = db.byOp();
+    expectProjected(app);
+    const { programExercises, programExerciseSets, workoutExercises, workoutSets } =
+      app.store.getState();
+    expect(Object.keys(programExerciseSets)).toEqual([]);
+    expect(Object.values(programExercises).every(({ restSec }) => restSec === 60)).toBe(true);
+    // The workout that runs took its settings when the exercise entered it (requirements 3.2).
+    expect(Object.values(workoutExercises).every(({ type }) => type === 'weight_reps')).toBe(true);
+    expect(workoutSets[setId]).toMatchObject({ weight: 60, reps: 5 });
+    return counted;
+  };
+
+  it('writes to every program in as many statements, however many the places', () => {
+    const few = statementsOf(3);
+    expect(statementsOf(40)).toEqual(few);
+    expect(few).toMatchObject({
+      [`insert ${ProgramExercises}`]: 1,
+      [`delete ${ProgramExerciseSets}`]: 1,
+    });
   });
 });
 

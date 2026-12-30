@@ -1,4 +1,4 @@
-import { areNewSets, newExerciseSets } from '../exercise/exercise-form';
+import { areNewSets, setsOrNew } from '../exercise/exercise-form';
 import { type SettingDefaults, resolveSettings, resolveSteps } from '../exercise/exercise-settings';
 import { type Recording, recordingOf, setFieldsOf } from '../exercise/exercise-type';
 import { EMPTY_SET_VALUES } from '../exercise/set-editor';
@@ -32,6 +32,9 @@ export const cardSettingsOf = (
   };
 };
 
+/** The times a new card may start from, the first one there is. */
+const START_FROM: readonly NumbersFrom[] = [NUMBERS_FROM.Best, NUMBERS_FROM.Last];
+
 /** The numbers a card can start with, by where they come from. */
 export type StartSources = {
   /** The best and the last time of the exercise in the history. */
@@ -43,21 +46,35 @@ export type StartSources = {
 };
 
 /**
- * The sets of a replaced exercise that are not done, as another one may take them (requirements 5.5): their
- * repetitions, when both have any, and nothing else. A weight of one means nothing for the other.
+ * The `sets` of a replaced exercise as another one may take them (requirements 5.5): their repetitions, when both have
+ * any, and nothing else. A weight of one means nothing for the other.
  */
+export const setsForAnother = <S extends Pick<SetValues, 'reps'>>(
+  replaced: Recording,
+  sets: readonly S[],
+  exercise: Recording,
+): readonly (S & SetValues)[] => {
+  const hasReps = [replaced, exercise].every((one) => setFieldsOf(one).includes('reps'));
+  return sets.map((set) => ({ ...set, ...EMPTY_SET_VALUES, reps: hasReps ? set.reps : null }));
+};
+
+/** Those of a card that are not done. */
 export const setsLeftOf = (
   replaced: { readonly card: Recording; readonly sets: readonly WorkoutSet[] },
   exercise: Recording,
-): readonly SetValues[] => {
-  const hasReps = [replaced.card, exercise].every((one) => setFieldsOf(one).includes('reps'));
-  return replaced.sets
-    .filter((set) => !isDone(set))
-    .map(({ reps }) => ({ ...EMPTY_SET_VALUES, reps: hasReps ? reps : null }));
-};
+): readonly SetValues[] =>
+  setsForAnother(
+    replaced.card,
+    replaced.sets.filter((set) => !isDone(set)),
+    exercise,
+  );
 
-/** The times a new card may start from, the first one there is. */
-const START_FROM: readonly NumbersFrom[] = [NUMBERS_FROM.Best, NUMBERS_FROM.Last];
+/**
+ * Whether an exercise takes the sets of the one it replaces: it was never done, and nobody gave it any in the library
+ * (requirements 5.5). It is the same in a workout and in a program (requirements 6.2).
+ */
+export const takesReplaced = ({ past, library }: Pick<StartSources, 'past' | 'library'>): boolean =>
+  START_FROM.every((from) => past[from] === null) && (library.length === 0 || areNewSets(library));
 
 /** What the sets of a card are to hold, in the units it was entered in. */
 type GivenSet = SetValues & { readonly id: string };
@@ -79,14 +96,13 @@ export const startSets = (
   newId: () => string,
 ): Start => {
   const numbersFrom = START_FROM.find((from) => past[from] !== null) ?? null;
-  const own =
-    replaced.length > 0 && (library.length === 0 || areNewSets(library)) ? replaced : library;
+  const own = replaced.length > 0 && takesReplaced({ past, library }) ? replaced : library;
   const sets = (numbersFrom === null ? null : past[numbersFrom])?.sets ?? own;
   return {
     numbersFrom,
-    sets:
-      sets.length === 0
-        ? newExerciseSets(newId).map((set) => ({ id: set.id, ...setValuesSchema.parse(set) }))
-        : givenSets(sets, newId),
+    sets: givenSets(
+      setsOrNew(sets, () => ''),
+      newId,
+    ),
   };
 };

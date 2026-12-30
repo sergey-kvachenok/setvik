@@ -37,7 +37,7 @@ type KnownOwnExercise = KnownExercise & { readonly own: Exercise };
  * A catalog exercise, in the archive or not; refused when the catalog has none. Its name is in `locale`,
  * which only a text for the user gives: a command compares no name.
  */
-const catalogExerciseOf = (
+export const catalogExerciseOf = (
   model: ReadModel,
   exerciseSlug: string,
   locale: Locale = FALLBACK_LOCALE,

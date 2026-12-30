@@ -1,7 +1,11 @@
-import type { ProgramExercise } from '../../model/program';
+import { isSame, keysOf } from '../../exercise/exercise-parts';
+import { type ProgramExercise, programExerciseSchema } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { isCardOfOwn } from '../../workout/entry';
 import { blocksOf } from '../../workout/superset';
+import { differencesOf, type OwnInProgram } from '../../program/program-exercise';
+import { type StoredProgramExercise, storedProgramExerciseOf } from '../payloads/program-exercises';
+import type { StoredSet } from '../payloads/stored-sets';
 import { REFUSAL_REASON } from '../refusal';
 import type { Found } from './apply-result';
 import {
@@ -15,6 +19,7 @@ import {
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
+import { setChanges } from './set-changes';
 
 // The exercises of the workouts of programs as blocks (block-changes.ts), and the rows that say where they stand.
 
@@ -35,20 +40,102 @@ export const knownProgramExercise = (
     : { ok: true, row, blocks: programBlocks(model, row.programWorkoutId) };
 };
 
+/** The same exercise as it is stored, with the sets of its own. */
+export const storedProgramExercise = (
+  model: ReadModel,
+  id: string,
+): Found<{
+  readonly exercise: StoredProgramExercise;
+  readonly blocks: Blocks<ProgramExercise>;
+}> => {
+  const found = knownProgramExercise(model, id);
+  if (!found.ok) return found;
+  const [exercise] = storedInPrograms(model, [found.row]);
+  return exercise === undefined
+    ? refuse(REFUSAL_REASON.ProgramExerciseNotFound)
+    : { ok: true, exercise, blocks: found.blocks };
+};
+
 export const programExercisesWritten = (rows: readonly ProgramExercise[]): readonly RowChange[] =>
   rows.map((row) => upsertRow(TABLE_NAME.ProgramExercises, row));
 
-export const programExercisesInserted = (rows: readonly ProgramExercise[]): readonly RowChange[] =>
-  rows.map((row) => insertRow(TABLE_NAME.ProgramExercises, row));
+/** The rows as they are stored, each with the sets of its own: in one statement, whatever their number. */
+export const storedInPrograms = (
+  model: ReadModel,
+  rows: readonly ProgramExercise[],
+): readonly StoredProgramExercise[] => {
+  const sets = rows.length === 0 ? [] : model.getProgramExerciseSets(rows.map(({ id }) => id));
+  return rows.map((row) =>
+    storedProgramExerciseOf(
+      row,
+      sets.filter(({ programExerciseId }) => programExerciseId === row.id),
+    ),
+  );
+};
 
-export const programExercisesDeleted = (rows: readonly ProgramExercise[]): readonly RowChange[] =>
-  rows.map(({ id }) => deleteRow(TABLE_NAME.ProgramExercises, id));
+/** New rows, each with the sets of its own. */
+export const programExercisesInserted = (
+  exercises: readonly StoredProgramExercise[],
+): readonly RowChange[] =>
+  exercises.flatMap(({ sets, ...row }) => [
+    insertRow(TABLE_NAME.ProgramExercises, row),
+    ...setChanges(
+      TABLE_NAME.ProgramExerciseSets,
+      { programExerciseId: row.id },
+      { sets, stored: [] },
+    ),
+  ]);
+
+/** What an exercise of a program has of its own, as it is stored. */
+export type Own = OwnInProgram<StoredSet>;
+
+export const ownOf = (place: StoredProgramExercise): Own => ({
+  ...differencesOf(place),
+  sets: place.sets,
+});
+
+export const isSameOwn = (a: Own, b: Own): boolean =>
+  isSame(a, b, keysOf(differencesOf(a))) &&
+  a.sets.length === b.sets.length &&
+  a.sets.every((set, at) => {
+    const other = b.sets[at];
+    return other !== undefined && isSame(set, other, keysOf(set));
+  });
+
+/** A row with other differences, in its place, and nothing when they are the same; `was`: as it is stored. */
+export const programExerciseWritten = (
+  was: StoredProgramExercise,
+  own: Own,
+): readonly RowChange[] => {
+  if (isSameOwn(ownOf(was), own)) return [];
+  const { sets, ...differences } = own;
+  return [
+    ...programExercisesWritten([{ ...rowOf(was), ...differences }]),
+    ...setChanges(
+      TABLE_NAME.ProgramExerciseSets,
+      { programExerciseId: was.id },
+      { sets, stored: was.sets },
+    ),
+  ];
+};
+
+export const programExercisesDeleted = (
+  exercises: readonly StoredProgramExercise[],
+): readonly RowChange[] =>
+  exercises.flatMap(({ id, sets }) => [
+    ...sets.map((set) => deleteRow(TABLE_NAME.ProgramExerciseSets, set.id)),
+    deleteRow(TABLE_NAME.ProgramExercises, id),
+  ]);
 
 type Places = {
-  readonly places: readonly ProgramExercise[];
+  readonly places: readonly StoredProgramExercise[];
   /** The supersets they were in, as they were. */
   readonly supersets: readonly (readonly string[])[];
 };
+
+/** The row alone, without the sets. */
+export const rowOf = (exercise: StoredProgramExercise): ProgramExercise =>
+  programExerciseSchema.parse(exercise);
 
 /** The exercises of each of `workoutIds`, in their blocks. */
 const blocksOfEach = (
@@ -68,7 +155,7 @@ export const placesRemoved = (
   model: ReadModel,
   exerciseId: string,
 ): Places & { readonly changes: readonly RowChange[] } => {
-  const places = model.getPlacesInPrograms(exerciseId);
+  const places = storedInPrograms(model, model.getPlacesInPrograms(exerciseId));
   const isIt = isCardOfOwn(exerciseId);
   const lists = blocksOfEach(model, workoutIdsOf(places));
   return {
@@ -97,7 +184,7 @@ export const placesRestored = (
   const lists = blocksOfEach(model, there).map((blocks, at) =>
     withCardsBack(
       blocks,
-      back.filter(({ programWorkoutId }) => programWorkoutId === there[at]),
+      back.filter(({ programWorkoutId }) => programWorkoutId === there[at]).map(rowOf),
       supersets,
     ),
   );
@@ -113,7 +200,7 @@ export const placesRestored = (
  */
 export const programExercisesBack = (
   model: ReadModel,
-  rows: readonly ProgramExercise[],
+  rows: readonly StoredProgramExercise[],
 ): readonly RowChange[] => {
   const own = [...new Set(rows.flatMap(({ exerciseId }) => exerciseId ?? []))];
   const there = own.length === 0 ? [] : model.rows(TABLE_NAME.Exercises, own).map(({ id }) => id);

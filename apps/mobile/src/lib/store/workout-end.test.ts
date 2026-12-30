@@ -4,6 +4,7 @@ import {
   besideLastAction,
   makeExercise,
   makeHistory,
+  seededPick,
   SQUAT,
   TEST_DAY,
   TEST_ID,
@@ -23,7 +24,7 @@ import { INITIAL_APP_STATE } from './app-state';
 import { readPastTimes, registerHistory } from './history-reader';
 import { projectModel } from './project-model';
 import { openSettingsDb } from './testing/harness';
-import { expectProjected, projectionOf, seededPick } from './testing/projected';
+import { expectProjected, projectionOf } from './testing/projected';
 import { EXERCISES, runningApp, SLUGS } from './testing/running-app';
 
 const { Workouts, WorkoutExercises, WorkoutSets } = TABLE_NAME;

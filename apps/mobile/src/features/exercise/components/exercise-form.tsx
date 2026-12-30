@@ -1,66 +1,38 @@
-import {
-  hasEquipment,
-  hasGroup,
-  hasTime,
-  isCardio,
-  resolveSettings,
-  withTimerMode,
-} from '@tally/shared/exercise';
-import { MESSAGE_KEY } from '@tally/shared/i18n';
-import {
-  APP_ROUTES,
-  type CardioField,
-  EXERCISE_NAME_MAX_LENGTH,
-  EXERCISE_NOTE_MAX_LENGTH,
-  EXERCISE_TEST_ID,
-  type ExerciseType,
-  groupFieldsOf,
-  type GroupKey,
-  groupKeyOf,
-  isBlank,
-  NO_GROUP,
-  type SetTimerMode,
-  TAB,
-} from '@tally/shared/model';
+import { MESSAGE_KEY, type MessageRef } from '@tally/shared/i18n';
+import { APP_ROUTES, EXERCISE_TEST_ID, isBlank, TAB } from '@tally/shared/model';
 import { router } from 'expo-router';
-import { Keyboard, View } from 'react-native';
+import { Keyboard } from 'react-native';
 
-import {
-  Card,
-  Footer,
-  FormScroll,
-  ICON,
-  OutlinedButton,
-  PrimaryButton,
-  ReadOnly,
-  Screen,
-  Section,
-  takeFocusedField,
-  TextField,
-  useOpenFold,
-} from '@/components/ui';
-import { type InArchive, Lookalike } from '@/features/library';
+import { Footer, FormScroll, ICON, PrimaryButton, ReadOnly, Screen, UiText } from '@/components/ui';
+import type { InArchive } from '@/features/library';
+import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import type { FormRow } from '../constants';
-import { useExerciseForm } from '../hooks/use-exercise-form';
+import { type ExerciseFormModel, useExerciseForm } from '../hooks/use-exercise-form';
 import type { OpenedForm } from '../lib/exercise-draft';
 import { ArchivedHint } from './archived-hint';
-import { DeleteButton } from './delete-button';
-import { DefaultsSection } from './defaults-section';
-import { EquipmentRow } from './equipment-row';
-import { FieldsSection } from './fields-section';
-import { GroupSection } from './group-section';
-import { HistoryAction } from './history-action';
-import { TimerSection } from './timer-section';
-import { TypeSection } from './type-section';
+import { FormActions } from './form-actions';
+import { IdentitySections } from './identity-sections';
+import { LibrarySections } from './library-sections';
+import { TrainingSections } from './training-sections';
 
 /** Back to where the form was opened from, or to `home` when nothing is under it; nothing is saved. */
 const close = (home: string): void => {
   Keyboard.dismiss();
   if (router.canGoBack()) router.back();
   else router.replace(home);
+};
+
+const titleOf = (
+  { workoutName, isNew }: ExerciseFormModel,
+  inArchive: InArchive | null,
+): MessageRef => {
+  if (workoutName !== null) {
+    return { key: MESSAGE_KEY.ExerciseInProgram, params: { workout: workoutName } };
+  }
+  if (inArchive !== null) return { key: MESSAGE_KEY.ExerciseArchived };
+  return { key: isNew ? MESSAGE_KEY.ExerciseNew : MESSAGE_KEY.ExerciseEdit };
 };
 
 type Props = {
@@ -70,54 +42,24 @@ type Props = {
 };
 
 /**
- * The form of a new exercise, of the user's own one and of one of the catalog (requirements 4.6, 4.7);
- * of one in the archive to look at (4.9).
+ * The form of a new exercise, of the user's own one and of one of the catalog (requirements 4.6, 4.7); of one in the
+ * archive to look at (4.9); of one of a program, whose name and what the library alone keeps are not changed there
+ * (6.3).
  */
 export const ExerciseForm = ({ opened, inArchive }: Props) => {
   const t = useMessages();
-  const { theme } = useTheme();
+  const format = useFormatMessage();
+  const { top, side, bottom, gap } = useTheme().theme.layout.content;
   const form = useExerciseForm(opened, inArchive);
-  const fold = useOpenFold<FormRow>();
   const { draft } = form.state;
-  const { edit, isNew } = form;
-  const isReadOnly = inArchive !== null;
+  const isOfLibrary = form.workoutName === null;
   const goBack = () => {
     close(opened.returnTo ?? APP_ROUTES.tab(TAB.Library));
-  };
-  const { top, side, bottom, gap } = theme.layout.content;
-  // A typed own value folds its row by itself: a tap on the title must not open it again.
-  const toggle = (row: FormRow) => {
-    const wasOpen = fold.open === row;
-    if (!takeFocusedField()) return;
-    if (wasOpen) fold.fold();
-    else fold.toggle(row);
-  };
-  const chooseType = (type: ExerciseType) => {
-    if (takeFocusedField()) form.chooseType(type);
-  };
-  const toggleField = (field: CardioField) => {
-    if (takeFocusedField()) form.toggleField(field);
-  };
-  const chooseTimer = (mode: SetTimerMode) => {
-    if (takeFocusedField()) edit((now) => withTimerMode(now, mode, form.defaults));
-  };
-  const chooseGroup = (group: GroupKey) => {
-    if (!takeFocusedField()) return;
-    edit((now) => ({
-      ...now,
-      ...(groupKeyOf(now) === group ? NO_GROUP : groupFieldsOf(group)),
-    }));
   };
   return (
     <Screen
       testID={EXERCISE_TEST_ID.Screen}
-      title={t(
-        isReadOnly
-          ? MESSAGE_KEY.ExerciseArchived
-          : isNew
-            ? MESSAGE_KEY.ExerciseNew
-            : MESSAGE_KEY.ExerciseEdit,
-      )}
+      title={format(titleOf(form, inArchive))}
       back={{ label: t(MESSAGE_KEY.Close), icon: ICON.Close, onPress: goBack }}
     >
       <FormScroll
@@ -132,7 +74,7 @@ export const ExerciseForm = ({ opened, inArchive }: Props) => {
             {inArchive === null ? (
               <PrimaryButton
                 testID={EXERCISE_TEST_ID.Save}
-                label={t(isNew ? MESSAGE_KEY.Create : MESSAGE_KEY.Save)}
+                label={t(form.isNew ? MESSAGE_KEY.Create : MESSAGE_KEY.Save)}
                 isInactive={isBlank(draft.name)}
                 onPress={form.save}
               />
@@ -149,84 +91,18 @@ export const ExerciseForm = ({ opened, inArchive }: Props) => {
         }
       >
         {inArchive === null ? null : <ArchivedHint inArchive={inArchive} />}
-        <ReadOnly isReadOnly={isReadOnly}>
-          <View style={{ gap: theme.layout.lookalike.top }}>
-            <TextField
-              testID={EXERCISE_TEST_ID.Name}
-              look="title"
-              label={t(MESSAGE_KEY.ExerciseName)}
-              placeholder={t(MESSAGE_KEY.ExerciseName)}
-              maxLength={EXERCISE_NAME_MAX_LENGTH}
-              value={draft.name}
-              onChangeText={(name) => {
-                edit((now) => ({ ...now, name }));
-              }}
-              autoFocus={opened.draft.name === ''}
-            />
-            {isNew ? <Lookalike name={draft.name} onPick={form.pickFound} /> : null}
-          </View>
-          <TypeSection selected={draft.type} onChoose={chooseType} />
-          {isCardio(draft) ? <FieldsSection recorded={draft} onToggle={toggleField} /> : null}
-          <DefaultsSection form={form} fold={fold} onToggle={toggle} />
-          {hasTime(draft) ? (
-            <TimerSection
-              selected={resolveSettings(draft, form.defaults).timerMode}
-              plannedSec={draft.sets[0]?.timeSec ?? null}
-              onChoose={chooseTimer}
-            />
-          ) : null}
-          {hasEquipment(draft) ? (
-            <Card>
-              <EquipmentRow
-                testID={EXERCISE_TEST_ID.Equipment}
-                settings={draft}
-                isOpen={fold.open === 'equipment'}
-                onToggle={() => {
-                  toggle('equipment');
-                }}
-                onChange={(change, isChosen) => {
-                  edit(change);
-                  if (isChosen) fold.fold();
-                }}
-              />
-            </Card>
-          ) : null}
-          {hasGroup(draft) ? <GroupSection selected={draft} onChoose={chooseGroup} /> : null}
-          <Section title={t(MESSAGE_KEY.Note)}>
-            <TextField
-              testID={EXERCISE_TEST_ID.Note}
-              look="note"
-              label={t(MESSAGE_KEY.Note)}
-              placeholder={t(MESSAGE_KEY.NotePlaceholder)}
-              maxLength={EXERCISE_NOTE_MAX_LENGTH}
-              value={draft.note ?? ''}
-              onChangeText={(note) => {
-                edit((now) => ({ ...now, note }));
-              }}
-            />
-          </Section>
+        <ReadOnly isReadOnly={inArchive !== null}>
+          {isOfLibrary ? (
+            <IdentitySections form={form} isUnnamed={opened.draft.name === ''} />
+          ) : (
+            <UiText testID={EXERCISE_TEST_ID.Name} size="formName" weight="heading" heading>
+              {draft.name}
+            </UiText>
+          )}
+          <TrainingSections form={form} />
+          {isOfLibrary ? <LibrarySections form={form} /> : null}
         </ReadOnly>
-        {opened.origin.kind === 'new' ? null : <HistoryAction workouts={opened.origin.workouts} />}
-        {form.reset === null ? null : (
-          <OutlinedButton
-            testID={EXERCISE_TEST_ID.Reset}
-            label={t(MESSAGE_KEY.ResetEdits)}
-            icon={ICON.Restore}
-            onPress={form.reset}
-          />
-        )}
-        {form.archive === null ? null : (
-          <OutlinedButton
-            testID={EXERCISE_TEST_ID.Archive}
-            label={t(MESSAGE_KEY.ExerciseArchive)}
-            icon={ICON.Box}
-            tone="warning"
-            onPress={form.archive}
-          />
-        )}
-        {form.remove === null ? null : (
-          <DeleteButton id={opened.draft.id} name={opened.draft.name} onDelete={form.remove} />
-        )}
+        <FormActions opened={opened} form={form} />
       </FormScroll>
     </Screen>
   );

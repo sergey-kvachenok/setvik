@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CATALOG_EDITS_RULES, exerciseEditsSchema } from '../../model/exercise-edits';
 import { keepsRowRules } from '../../model/table-shape/row-rules';
 import { formSetsSchema, keepsSteps } from './exercise-form';
+import { type StoredProgramExercise, storedProgramExercisesSchema } from './program-exercises';
 import { type StoredSet, storedSetsOf, storedSetsSchema } from './stored-sets';
 
 /**
@@ -15,18 +16,24 @@ export const catalogEditsPayloadSchema = z
   .superRefine(keepsRowRules(CATALOG_EDITS_RULES))
   .superRefine(keepsSteps);
 
-/** RestoreCatalogExercise: the edits and their sets as they were stored. */
+/** RestoreCatalogExercise: the edits, their sets and the places in programs that lost something, as they were stored. */
 export const restoreCatalogExercisePayloadSchema = z
-  .strictObject({ ...exerciseEditsSchema.shape, sets: storedSetsSchema })
+  .strictObject({
+    ...exerciseEditsSchema.shape,
+    sets: storedSetsSchema,
+    places: storedProgramExercisesSchema,
+  })
   .superRefine(keepsRowRules(CATALOG_EDITS_RULES));
 
 /** The payload that brings the stored rows back. */
 export const restoreCatalogExercisePayloadOf = (
   edits: z.input<typeof exerciseEditsSchema>,
   sets: readonly StoredSet[],
+  places: readonly StoredProgramExercise[],
 ): z.infer<typeof restoreCatalogExercisePayloadSchema> => ({
   ...exerciseEditsSchema.parse(edits),
   sets: storedSetsOf(sets),
+  places: [...places],
 });
 
 /** ResetCatalogExercise: which one. */

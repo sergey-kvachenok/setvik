@@ -1,11 +1,10 @@
 import { z } from 'zod';
 
 import { exerciseSchema, EXERCISE_RULES } from '../../model/exercise';
-import type { ProgramExercise } from '../../model/program';
 import { keepsRowRules } from '../../model/table-shape/row-rules';
 import { type StoredSet, storedSetsOf, storedSetsSchema } from './stored-sets';
 import { isOfSets, type StoredTimers, storedTimersShape, WRONG_TIMER_MESSAGE } from './timers';
-import { storedProgramExercisesOf, storedProgramExercisesSchema } from './program-exercises';
+import { type StoredProgramExercise, storedProgramExercisesSchema } from './program-exercises';
 import { supersetSchema } from './supersets';
 import { type StoredCard, storedCardsSchema } from './workout';
 
@@ -38,7 +37,7 @@ export const restoreExercisePayloadSchema = z
 
 type Stands = {
   readonly cards: readonly StoredCard[];
-  readonly places: readonly ProgramExercise[];
+  readonly places: readonly StoredProgramExercise[];
   readonly supersets: readonly (readonly string[])[];
 };
 
@@ -52,7 +51,7 @@ export const restoreExercisePayloadOf = (
   ...exerciseSchema.parse(exercise),
   sets: storedSetsOf(sets),
   cards: [...cards],
-  places: storedProgramExercisesOf(places),
+  places: [...places],
   supersets: supersets.map((ids) => [...ids]),
   ...timers,
 });

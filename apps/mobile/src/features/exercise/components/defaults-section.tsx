@@ -12,6 +12,7 @@ import { View } from 'react-native';
 
 import { NumberStepper } from '@/components/number-stepper';
 import { Card, Hint, type OpenFold, Section } from '@/components/ui';
+import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import {
   DISTANCE_UNIT_LABEL,
@@ -35,9 +36,11 @@ type Props = {
   readonly onToggle: (row: FormRow) => void;
 };
 
-/** «По умолчанию»: the unit, the planned sets, the rest and the weight step. */
+/** «По умолчанию», in a program «В этой тренировке»: the unit, the planned sets, the rest and the weight step. */
 export const DefaultsSection = ({ form, fold, onToggle }: Props) => {
   const t = useMessages();
+  const format = useFormatMessage();
+  const { workoutName } = form;
   const { card } = useTheme().theme.layout;
   const { draft, openSet, isRestEmpty } = form.state;
   const { weightUnit, distanceUnit, restSec } = resolveSettings(draft, form.defaults);
@@ -45,11 +48,13 @@ export const DefaultsSection = ({ form, fold, onToggle }: Props) => {
   const isWeighted = hasWeight(draft);
   const hints = [
     ...(isWeightAdded(draft) ? [t(MESSAGE_KEY.ExerciseHintAddedWeight)] : []),
-    t(MESSAGE_KEY.ExerciseHintSets),
+    workoutName === null
+      ? t(MESSAGE_KEY.ExerciseHintSets)
+      : format({ key: MESSAGE_KEY.ExerciseHintInProgram, params: { workout: workoutName } }),
   ];
   return (
     <Section
-      title={t(MESSAGE_KEY.ExerciseDefaults)}
+      title={t(workoutName === null ? MESSAGE_KEY.ExerciseDefaults : MESSAGE_KEY.ExerciseInWorkout)}
       aside={
         isWeighted ? (
           <UnitSwitch

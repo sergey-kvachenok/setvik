@@ -56,13 +56,10 @@ export const weightStepSchema = decimalBetweenSchema(
 );
 
 /**
- * The settings of an exercise in the library: its own values over what applies without them (an empty
- * unit or rest follows the app's settings, an empty step the equipment, an empty timer mode is the
- * planned one: exercise/exercise-settings.ts). The edits of a catalog exercise reuse this shape.
+ * How an exercise is done, whatever it records: what a workout of a program may have in its own way too
+ * (requirements 6.3; model/program.ts).
  */
-export const exerciseSettingsShape = {
-  /** What a cardio exercise records; none of them: nothing of its own. */
-  ...cardioFlagsShape,
+export const trainingSettingsShape = {
   /** The chosen equipment; empty when none is, or when the own one is (usesOwnEquipment). */
   equipment: z.enum(EQUIPMENT).nullable(),
   /** The own equipment's name; kept while another one is chosen. */
@@ -82,6 +79,18 @@ export const exerciseSettingsShape = {
   distanceUnit: z.enum(DISTANCE_UNIT).nullable(),
   timerMode: z.enum(SET_TIMER_MODE).nullable(),
   restSec: restSecondsSchema.nullable(),
+};
+export type TrainingSettings = z.infer<z.ZodObject<typeof trainingSettingsShape>>;
+
+/**
+ * The settings of an exercise in the library: its own values over what applies without them (an empty
+ * unit or rest follows the app's settings, an empty step the equipment, an empty timer mode is the
+ * planned one: exercise/exercise-settings.ts). The edits of a catalog exercise reuse this shape.
+ */
+export const exerciseSettingsShape = {
+  /** What a cardio exercise records; none of them: nothing of its own. */
+  ...cardioFlagsShape,
+  ...trainingSettingsShape,
   note: filledTextSchema(
     { maxLength: EXERCISE_NOTE_MAX_LENGTH },
     WRONG_VALUE_MESSAGE.Note,
@@ -96,7 +105,7 @@ export const OWN_STEP_RULE: RowRule<'usesOwnWeightStep' | 'ownWeightStep'> = {
   must: 'set',
 };
 
-export const EXERCISE_SETTINGS_RULES: readonly RowRule<keyof ExerciseSettings>[] = [
+export const TRAINING_SETTINGS_RULES: readonly RowRule<keyof TrainingSettings>[] = [
   { when: 'usesOwnEquipment', field: 'ownEquipment', must: 'set' },
   { when: 'usesOwnEquipment', field: 'equipment', must: 'empty' },
   OWN_STEP_RULE,
@@ -105,9 +114,21 @@ export const EXERCISE_SETTINGS_RULES: readonly RowRule<keyof ExerciseSettings>[]
   { when: 'ownWeightStep', field: 'weightStepUnit', must: 'set' },
 ];
 
-/** The settings of an exercise nobody set (requirements 2.3 «Новое упражнение без настроек»). */
-export const EMPTY_EXERCISE_SETTINGS: ExerciseSettings = {
-  ...cardioFlagsOf([]),
+/**
+ * Where the exercise has equipment without the row, this flag of the row tells "another one, or none" from "the same":
+ * in the edits of a catalog exercise, and in a workout of a program.
+ */
+export const equipmentFlagShape = { changesEquipment: z.boolean() };
+
+export const EQUIPMENT_FLAG_RULES: readonly RowRule<
+  keyof TrainingSettings | keyof typeof equipmentFlagShape
+>[] = [
+  { when: 'equipment', field: 'changesEquipment', must: 'set' },
+  { when: 'usesOwnEquipment', field: 'changesEquipment', must: 'set' },
+];
+
+/** Nothing is set. */
+export const NO_TRAINING_SETTINGS: TrainingSettings = {
   equipment: null,
   ownEquipment: null,
   usesOwnEquipment: false,
@@ -119,6 +140,12 @@ export const EMPTY_EXERCISE_SETTINGS: ExerciseSettings = {
   distanceUnit: null,
   timerMode: null,
   restSec: null,
+};
+
+/** The settings of an exercise nobody set (requirements 2.3 «Новое упражнение без настроек»). */
+export const EMPTY_EXERCISE_SETTINGS: ExerciseSettings = {
+  ...cardioFlagsOf([]),
+  ...NO_TRAINING_SETTINGS,
   note: null,
 };
 
@@ -190,7 +217,7 @@ export type Exercise = z.infer<typeof exerciseSchema>;
 
 export const EXERCISE_RULES: readonly RowRule<keyof Exercise>[] = [
   ...GROUP_RULES,
-  ...EXERCISE_SETTINGS_RULES,
+  ...TRAINING_SETTINGS_RULES,
 ];
 
 /** What is said of an exercise whoever made it, the user or the catalog. */

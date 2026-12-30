@@ -3,7 +3,7 @@ import { EXERCISE_LIST_TEST_ID } from '@tally/shared/model';
 import { memo } from 'react';
 import { View } from 'react-native';
 
-import { ICON, IconButton, SignBox, UiText } from '@/components/ui';
+import { ICON, IconButton, SignBox, TapArea, UiText } from '@/components/ui';
 import { LetterBox, useExerciseName } from '@/features/exercise-list';
 import { TYPE_ICON, useExerciseField } from '@/features/library';
 import { useMessages } from '@/lib/i18n/use-messages';
@@ -20,18 +20,25 @@ type Props = {
   readonly place: number;
   /** Its letter in its superset, in the place of the icon of its type; null: it stands alone. */
   readonly letter: string | null;
+  readonly onOpen: (id: string) => void;
   readonly onMenu: (id: string) => void;
 };
 
-/** An exercise of a program workout: its sign, its name, what is planned of it, and «⋯» (requirements 6.2). */
-export const ExerciseLine = memo(function ExerciseLine({ id, place, letter, onMenu }: Props) {
+/** An exercise of a program workout: its sign, its name and what is planned of it, which open its settings there, and «⋯» (requirements 6.2). */
+export const ExerciseLine = memo(function ExerciseLine({
+  id,
+  place,
+  letter,
+  onOpen,
+  onMenu,
+}: Props) {
   useRenderProbe('ExerciseLine');
   const t = useMessages();
   const { line } = useTheme().theme.layout.program;
   const key = useAppStore((state) => selectExerciseKey(state, id)) ?? '';
   const name = useExerciseName(key);
   const type = useExerciseField(key, 'type');
-  const plan = useExercisePlan(key);
+  const plan = useExercisePlan(id);
   const said = [letter === null ? name : `${letter}. ${name}`, ...(plan === null ? [] : [plan])];
   return (
     <View
@@ -43,15 +50,18 @@ export const ExerciseLine = memo(function ExerciseLine({ id, place, letter, onMe
         paddingRight: line.right,
       }}
     >
-      <View
+      <TapArea
         testID={EXERCISE_LIST_TEST_ID.card(place)}
-        accessible
         accessibilityLabel={said.join(', ')}
+        onPress={() => {
+          onOpen(id);
+        }}
         style={{
           flex: 1,
           minWidth: 0,
           flexDirection: 'row',
           alignItems: 'center',
+          justifyContent: 'flex-start',
           gap: line.gap,
           minHeight: letter === null ? line.minHeight : line.memberMinHeight,
           paddingVertical: line.vertical,
@@ -74,7 +84,7 @@ export const ExerciseLine = memo(function ExerciseLine({ id, place, letter, onMe
             </UiText>
           )}
         </View>
-      </View>
+      </TapArea>
       <IconButton
         testID={EXERCISE_LIST_TEST_ID.within(place, EXERCISE_LIST_TEST_ID.Menu)}
         icon={ICON.More}

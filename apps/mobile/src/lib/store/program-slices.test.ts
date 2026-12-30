@@ -1,13 +1,13 @@
 import { COMMAND_KIND } from '@tally/shared/commands';
 import { TABLE_NAME } from '@tally/shared/model';
-import { draggedBefore, testUuid } from '@tally/shared/testing';
+import { draggedBefore, seededPick, testUuid } from '@tally/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { countingDb } from '../db/testing/counting-db';
 import type { AppState } from './app-state';
 import type { DispatchResult } from './dispatch-types';
 import { createHarness, type Harness, openSettingsDb } from './testing/harness';
-import { expectProjected, seededPick } from './testing/projected';
+import { expectProjected } from './testing/projected';
 
 const { Programs, ProgramWorkouts } = TABLE_NAME;
 

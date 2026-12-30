@@ -14,7 +14,14 @@ import {
   NO_CATALOG_EDITS,
   TABLE_NAME,
 } from '@tally/shared/model';
-import { DEADLIFT, makeCatalog, makeExerciseForm, SQUAT, testUuid } from '@tally/shared/testing';
+import {
+  DEADLIFT,
+  makeCatalog,
+  makeExerciseForm,
+  seededPick,
+  SQUAT,
+  testUuid,
+} from '@tally/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { readCatalog, storeShippedCatalog } from '../db/catalog-store';
@@ -22,7 +29,7 @@ import { countingDb } from '../db/testing/counting-db';
 import { createSqliteReadModel } from '../db/sqlite-read-model';
 import { projectInto } from './store-writes';
 import { createHarness, openSettingsDb, settingsInput } from './testing/harness';
-import { expectProjected, seededPick } from './testing/projected';
+import { expectProjected } from './testing/projected';
 
 const input = (
   kind: typeof COMMAND_KIND.CreateExercise | typeof COMMAND_KIND.SaveExercise,

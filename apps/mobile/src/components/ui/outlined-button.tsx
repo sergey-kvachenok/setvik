@@ -1,3 +1,5 @@
+import { View } from 'react-native';
+
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { Icon } from './icon';
@@ -41,7 +43,7 @@ export const OutlinedButton = ({
         alignItems: 'center',
         gap: outlinedButton.gap,
         minHeight: outlinedButton.minHeight,
-        // None at the sides, as in the prototype: a long label with its icon still stands in one line.
+        paddingHorizontal: outlinedButton.side,
         paddingVertical: theme.spacing.sm,
         borderWidth: border,
         borderColor: theme.colors[tone],
@@ -49,7 +51,11 @@ export const OutlinedButton = ({
         opacity: isInactive ? theme.opacity.inactive : 1,
       }}
     >
-      {icon === undefined ? null : <Icon name={icon} color={theme.colors[tone]} />}
+      {icon === undefined ? null : (
+        <View style={{ flexShrink: 0 }}>
+          <Icon name={icon} color={theme.colors[tone]} />
+        </View>
+      )}
       <UiText
         size="outlined"
         weight="bold"

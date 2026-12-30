@@ -10,6 +10,7 @@ export * from './set-editor';
 export * from './main-measure';
 export * from './place-order';
 export * from './recorded-form';
+export { saysAnything } from './exercise-parts';
 export * from './exercise-form';
 export * from './catalog-edits';
 export * from './groups';

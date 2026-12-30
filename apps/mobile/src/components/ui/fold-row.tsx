@@ -8,6 +8,7 @@ import { ICON } from './icon-shapes';
 import { LabelRow } from './label-row';
 import { PART_TEST_ID } from './part-test-ids';
 import { TapArea } from './tap-area';
+import { typeStyle } from './type-style';
 import { UiText } from './ui-text';
 
 type Props = {
@@ -55,7 +56,7 @@ export const FoldRow = ({
           accessibilityLabel={openTitle}
           accessibilityState={{ expanded: true }}
           onPress={onToggle}
-          drawnHeight={theme.type.body.size * theme.type.body.line}
+          drawnHeight={typeStyle(theme.type.body).lineHeight}
           // Up to the row above, and halfway to the controls under the title.
           room={{ top: row.openPadding, bottom: row.gap / 2 }}
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}

@@ -1,5 +1,6 @@
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { typeStyle } from './type-style';
 import { UiText } from './ui-text';
 
 type Props = {
@@ -10,7 +11,7 @@ type Props = {
 
 /** The upper-case name over a part of a screen or of a list. */
 export const SectionTitle = ({ children, value }: Props) => {
-  const { size, line } = useTheme().theme.type.small;
+  const { lineHeight } = typeStyle(useTheme().theme.type.small);
   return (
     <UiText
       size="overline"
@@ -25,7 +26,7 @@ export const SectionTitle = ({ children, value }: Props) => {
         <UiText
           size="small"
           weight="bold"
-          style={{ textTransform: 'none', lineHeight: size * line }}
+          style={{ textTransform: 'none', lineHeight }}
         >{`· ${value}`}</UiText>
       )}
     </UiText>

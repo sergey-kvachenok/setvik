@@ -87,10 +87,10 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   to a superset, the lines of «⋯» and how an exercise enters are in `apps/mobile/src/features/exercise-list`, which reads
   no row of a workout. The running workout and the workout of a program give it their blocks, what they draw of one, and
   their commands. The workout and the program import nothing of each other.
-- **A workout of a program shows what one begun from it would start with** (requirements 3.2, 6.2): the sets the library
-  has now, never the best or the last time (`programSets`, `packages/shared/src/program/planned-sets.ts`). Its rows, the
-  rounds of its supersets and «Начать эту тренировку» ask that one function, so what a program is to change of an
-  exercise (step 9v) enters there. A row takes no tap until then.
+- **A workout of a program shows what one begun from it would start with** (requirements 3.2, 6.2): the
+  exercise as the program has it (`data-model.md`, "Programs store differences only") with its own sets or those the
+  library has now, never the best or the last time (`programSets`, `packages/shared/src/program/planned-sets.ts`). Its
+  rows, the rounds of its supersets and «Начать эту тренировку» ask that one function.
 - **A workout of a program is a screen in the tab «Программа»**, and the forms it opens stand over the tabs. Only another
   tab brings «Программа» back to the active program and closes the workout (`popToTopOnBlur`,
   `apps/mobile/app/(tabs)/_layout.tsx`). Each sheet over it keeps the id of the exercise or the workout it was opened

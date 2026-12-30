@@ -12,6 +12,7 @@ import {
   makeExercise,
   makeExerciseSet,
   makeProgramExercise,
+  makeProgramExerciseSet,
   makeWorkout,
   PLANK,
   SQUAT,
@@ -134,18 +135,49 @@ afterEach(() => {
 });
 
 describe('what it shows', () => {
-  it('each exercise with its name and what the library has of it, and a tap on a row opens nothing', () => {
+  it('each exercise with its name and what is planned of it, whose tap opens its settings there', () => {
     open();
     expect(lines()).toEqual([
       'Присед, 1 × —×— · отдых 1:30',
       'Жим гири, 3 подхода · отдых 2:00',
       'Планка, 1 × — · отдых 1:30',
     ]);
-    tap(LIST.card(0));
-    expect(router.push).not.toHaveBeenCalled();
     expect(byTestId(WorkoutScreen).textContent).toContain(
-      'Перетащите одно упражнение на другое — суперсет.',
+      'Тап — настройки упражнения в этой тренировке. Перетащите одно упражнение на другое — суперсет.',
     );
+    tapTwice(LIST.card(0));
+    expect(router.push).toHaveBeenCalledExactlyOnceWith(
+      APP_ROUTES.programExerciseSettings(SQUAT_ROW),
+    );
+  });
+
+  it('what differs in the program over the library', () => {
+    app.seed({
+      [TABLE_NAME.ProgramExercises]: [
+        makeProgramExercise({
+          id: PRESS_ROW,
+          programWorkoutId: LEGS_A,
+          position: 1,
+          exerciseId: PRESS.id,
+          weightUnit: 'lb',
+          restSec: 45,
+        }),
+      ],
+      [TABLE_NAME.ProgramExerciseSets]: [0, 1].map((position) =>
+        makeProgramExerciseSet({
+          id: testUuid(520 + position),
+          programExerciseId: PRESS_ROW,
+          position,
+          weight: 40,
+          weightUnit: 'kg',
+          reps: 8,
+        }),
+      ),
+    });
+    open();
+    expect(lines()[1]).toBe('Жим гири, 2 × 90×8 · отдых 0:45');
+    tapEach(menuOf(1), LIST.SupersetWith, LIST.partner(0));
+    expect(byTestId(LIST.SupersetHead).textContent).toContain('2 круга');
   });
 
   it('a change in the library is in the row and in the card of the program at once', () => {
@@ -397,6 +429,27 @@ describe('the exercises', () => {
     expect(stored()).toBe('squat +deadlift plank');
     tap(UNDO);
     expect(stored()).toBe('squat +own plank');
+  });
+
+  it('one that nobody ever gave any sets takes those of the other one: as many, no weight', () => {
+    open();
+    tapEach(menuOf(1), LIST.Replace);
+    typeIn(LIST.AddSearch, 'стан');
+    tapEach(LIST.offered(DEADLIFT.slug));
+    const taken = app.rows(TABLE_NAME.ProgramExerciseSets);
+    expect(taken.map(({ weight, reps }) => [weight, reps])).toEqual([
+      [null, 5],
+      [null, 5],
+      [null, 5],
+    ]);
+    expect(lines()[1]).toContain('3 × —×5');
+    // The press has sets in the library, and nothing of its own is written then.
+    tapEach(menuOf(1), LIST.Replace);
+    typeIn(LIST.AddSearch, 'гири');
+    tapEach(LIST.offered(PRESS.id));
+    expect(app.rows(TABLE_NAME.ProgramExerciseSets)).toEqual([]);
+    tap(UNDO);
+    expect(app.rows(TABLE_NAME.ProgramExerciseSets)).toEqual(taken);
   });
 
   it('«Создать» opens the form of a new one for the place the sheet was opened for', () => {

@@ -2,6 +2,7 @@ import { type StartedFrom, STARTED_FROM_NONE } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { type Workout, WORKOUT_STATE } from '../../model/workout';
 import type { PayloadOf } from '../command';
+import { exerciseInProgram } from '../../program/program-exercise';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
 import type { Applier, Found } from './apply-result';
@@ -68,13 +69,14 @@ const programCards = (
   const library = libraryFieldsOf(model, exercises);
   if (!library.ok) return library;
   const rows: RowChange[] = [];
-  for (const { id, position, isWithPrevious, exerciseSlug, exerciseId } of exercises) {
-    const card = given.get(id);
-    const exercise = library.fieldsOf({ exerciseSlug, exerciseId });
-    if (card === undefined || exercise === null) return refuse(REFUSAL_REASON.ExerciseNotFound);
+  for (const row of exercises) {
+    const { position, isWithPrevious, exerciseSlug, exerciseId } = row;
+    const card = given.get(row.id);
+    const fields = library.fieldsOf(row);
+    if (card === undefined || fields === null) return refuse(REFUSAL_REASON.ExerciseNotFound);
     const next = newCardRows(
       { id: card.id, workoutId, exerciseSlug, exerciseId, numbersFrom: null },
-      { exercise, defaults, sets: card.sets },
+      { exercise: exerciseInProgram(fields, row, defaults), defaults, sets: card.sets },
     );
     if (!next.ok) return next;
     rows.push(...next.at({ position, isWithPrevious }).rows);

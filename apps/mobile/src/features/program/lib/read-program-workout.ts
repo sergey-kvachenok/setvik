@@ -1,5 +1,5 @@
-import { exerciseKeyOf, type ProgramExercise } from '@tally/shared/model';
-import { programRounds } from '@tally/shared/program';
+import { exerciseKeyOf, type PlannedSet, type ProgramExercise } from '@tally/shared/model';
+import { programRounds, type SetsOfEach } from '@tally/shared/program';
 import { type Block, blocksOf, partnersOf, supersetWith } from '@tally/shared/workout';
 
 import type { AppState } from '@/lib/store/app-state';
@@ -44,6 +44,18 @@ export const readSupersetOf = (state: AppState, id: string): readonly ProgramExe
 export const readJoinable = (state: AppState, id: string) =>
   partnersOf(readNeighbours(state, id), id);
 
+/** The sets an exercise has of its own in the program, in their order; none when they are the library's. */
+export const readOwnSetsOf = (state: AppState, id: string) =>
+  (state.programExerciseSetIds[id] ?? []).flatMap(
+    (setId) => state.programExerciseSets[setId] ?? [],
+  );
+
+/** Those and the library's: what programSets makes the sets of the exercise of. */
+export const readSetsOfEach = (state: AppState, id: string): SetsOfEach<PlannedSet> => ({
+  library: readLibrarySets(state, selectExerciseKey(state, id) ?? ''),
+  own: readOwnSetsOf(state, id),
+});
+
 /** How many rounds a superset has, by the ids of its exercises. */
 export const selectRounds = (state: AppState, ids: readonly string[]): number =>
-  programRounds(ids.map((id) => readLibrarySets(state, selectExerciseKey(state, id) ?? '')));
+  programRounds(ids.map((id) => readSetsOfEach(state, id)));

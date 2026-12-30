@@ -5,9 +5,11 @@ import { catalogExerciseRowShape } from './catalog-exercise-row';
 import { CARDIO_FLAG } from './cardio-fields';
 import {
   EMPTY_EXERCISE_SETTINGS,
-  EXERCISE_SETTINGS_RULES,
+  EQUIPMENT_FLAG_RULES,
+  equipmentFlagShape,
   exerciseSettingsShape,
   setRowSchemaOf,
+  TRAINING_SETTINGS_RULES,
 } from './exercise';
 import { EXERCISE_TYPE } from './exercise-constants';
 import { GROUP_RULES, groupShape, NO_GROUP } from './group';
@@ -28,19 +30,17 @@ const catalogEditsShape = {
   /** Of the group of either kind. */
   changesGroup: z.boolean(),
   ...exerciseSettingsShape,
-  /** Of the equipment that is chosen, or that none is. */
-  changesEquipment: z.boolean(),
+  ...equipmentFlagShape,
   changesCardioFields: z.boolean(),
 };
 export type CatalogEdits = z.infer<z.ZodObject<typeof catalogEditsShape>>;
 
 export const CATALOG_EDITS_RULES: readonly RowRule<keyof CatalogEdits>[] = [
   ...GROUP_RULES,
-  ...EXERCISE_SETTINGS_RULES,
+  ...TRAINING_SETTINGS_RULES,
+  ...EQUIPMENT_FLAG_RULES,
   { when: 'muscleGroup', field: 'changesGroup', must: 'set' },
   { when: 'ownGroupId', field: 'changesGroup', must: 'set' },
-  { when: 'equipment', field: 'changesEquipment', must: 'set' },
-  { when: 'usesOwnEquipment', field: 'changesEquipment', must: 'set' },
   ...Object.values(CARDIO_FLAG).map(
     (flag) => ({ when: flag, field: 'changesCardioFields', must: 'set' }) as const,
   ),

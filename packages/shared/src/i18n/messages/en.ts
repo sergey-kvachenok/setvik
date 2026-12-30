@@ -62,6 +62,11 @@ export const en: Messages = {
     'Added weight: + a belt with a plate, − help from an assisted machine.',
   [MESSAGE_KEY.ExerciseHintSets]:
     'Tap a set to change it on its own. The exercise enters every new workout like this; changes in a workout stay in it.',
+  [MESSAGE_KEY.ExerciseInProgram]: 'In “{workout}”',
+  [MESSAGE_KEY.ExerciseInWorkout]: 'In this workout',
+  [MESSAGE_KEY.ExerciseHintInProgram]:
+    'Tap a set to change it on its own. Only for “{workout}”; what you did not change here comes from the library and follows it.',
+  [MESSAGE_KEY.ExerciseTakeLibrary]: 'Use the library settings',
   [MESSAGE_KEY.SetNumber]: 'Set {number}',
   [MESSAGE_KEY.SetNumberDone]: 'Set {number}, done',
   [MESSAGE_KEY.SetsAll]: 'All sets',
@@ -353,7 +358,8 @@ export const en: Messages = {
   [MESSAGE_KEY.ProgramWorkoutName]: 'Name of the workout',
   [MESSAGE_KEY.ProgramWorkoutMakeNext]: 'Make it the next one',
   [MESSAGE_KEY.ProgramWorkoutDelete]: 'Delete the workout',
-  [MESSAGE_KEY.ProgramWorkoutHint]: 'Drag one exercise onto another one to make a superset.',
+  [MESSAGE_KEY.ProgramWorkoutHint]:
+    'Tap an exercise for its settings in this workout. Drag one exercise onto another one to make a superset.',
   [MESSAGE_KEY.ProgramWorkoutStart]: 'Start this workout',
   [MESSAGE_KEY.ProgramWorkoutStartEmpty]: 'Add exercises first',
   [MESSAGE_KEY.ProgramEditInLibraryHint]:
@@ -383,6 +389,8 @@ export const en: Messages = {
   [MESSAGE_KEY.ToastLastField]: 'At least one field',
   [MESSAGE_KEY.ToastExerciseCreated]: 'Created: {name}',
   [MESSAGE_KEY.ToastExerciseSaved]: 'Saved: {name}',
+  [MESSAGE_KEY.ToastSavedInProgram]: 'Saved in “{workout}”',
+  [MESSAGE_KEY.ToastAsInLibrary]: 'As in the library',
   [MESSAGE_KEY.ToastAsInCatalog]: 'As in the catalog: {name}',
   [MESSAGE_KEY.ToastDeleted]: 'Deleted: {name}',
   [MESSAGE_KEY.ToastExerciseArchived]: 'Archived: {name}',

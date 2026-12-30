@@ -54,7 +54,7 @@ adds its rules here.
   card back at its place; it is refused once that workout runs no more. It says the rows as they were,
   each set at its place, and is held to the tables' rules only, so an «Отменить» brings back what was
   there whatever a form would say of it. The places the exercise has in the programs go and come back the same way
-  (`placesRemoved`, `packages/shared/src/commands/apply/program-exercises.ts`); a program workout that was deleted
+  with what differs there (`placesRemoved`, `packages/shared/src/commands/apply/program-exercises.ts`); a program workout that was deleted
   since has no place to give, and the exercise comes back without it. When the draft of a past workout (step 12g)
   names exercises, the delete and its restore carry those too (requirements 4.7).
 - **A workout is written by its gestures** (requirements 5.1, 5.2). `StartWorkout` and
@@ -101,9 +101,9 @@ adds its rules here.
   command says so (`isLeft`), since «Завершить» under the exercises ends it now. Cancelled in a pause it comes back
   paused.
 - **A workout of a program begins by one command** (`StartProgramWorkout`; requirements 3.2, 6.2). It carries a card
-  for each exercise of the program workout with the numbers its sets start with, which until step 9v are the
-  library's, and the applier takes the exercises, their places and supersets from the program and the rest of each card
-  from the library (`newCardRows`, which `AddWorkoutExercise` uses too). So it is one transaction with as many
+  for each exercise of the program workout with the numbers its sets start with (`programSets`), and the applier takes
+  the exercises, their places and supersets from the program and the rest of each card from the exercise as the program
+  has it (`exerciseInProgram`; `newCardRows`, which `AddWorkoutExercise` uses too). So it is one transaction with as many
   statements whatever the number of the exercises (`libraryFieldsOf`,
   `packages/shared/src/commands/apply/library-exercise-of.ts`). An exercise of the archive begins too (requirements
   4.9). It writes nothing of the program: «Следующая» moves at the finish.
@@ -266,12 +266,38 @@ adds its rules here.
 - **An exercise of a program is written by its own commands** (requirements 6.2; owner, 29 Dec 2026).
   `AddProgramExercise`, `RemoveProgramExercise`, `ReplaceProgramExercise`, `OrderProgramExercises`,
   `JoinProgramSuperset` and `LeaveProgramSuperset` are saved at once, touch no workout and are refused by no timer.
-  The one that replaces another takes its place and its superset, and nothing else of it. `RestoreProgramExercise`
+  The one that replaces another takes its place and its superset. When it was never done and nobody gave it any sets in
+  the library, it takes the sets of the other one too, as many and with their repetitions, as in a running workout
+  (requirements 5.5; `takesReplaced`, `packages/shared/src/workout/entry.ts`); in a program they are a difference
+  (`setsOfReplaced`, `packages/shared/src/program/planned-sets.ts`). The gesture chooses them and the command carries
+  them, as `AddWorkoutExercise` does. Nothing else that differed there passes to it. `RestoreProgramExercise`
   is the «Отменить» of a removal and of a replacement: the row as it was, in its superset wherever that stands by
   then. It is refused once the program workout, the own exercise or the one that came instead is gone. An exercise
   of the archive stays and comes back as it stood, but none enters (requirements 4.9). `DeleteProgram` carries the
   exercises of its workouts in its inverse; one of the user's own that was deleted between the two does not come
   back with the program, as it is in no program any more.
+- **What differs in a program is saved whole** (`SaveProgramExercise`; requirements 6.3). The form says all that
+  differs (`programDifferencesOf`; `data-model.md`, "Programs store differences only"), and the command writes the
+  row and its sets so. It has no «Отменить», as a save of the library has none. An exercise of the archive is saved
+  like any other (owner, 29 Dec 2026). A difference the exercise does not have is refused, unless it is the one that
+  waits in the row (`absentDifferences`, beside `differencesLeft`). Every inverse that brings back an exercise of a
+  program carries it with its sets as one thing (`storedProgramExerciseOf`).
+- **The form of an exercise is one, and whose exercise it is says what it may change** (`OpenedForm.origin`,
+  `apps/mobile/src/features/exercise/lib/exercise-draft.ts`; requirements 4.6, 4.7, 6.3): of one in a program the
+  settings and the sets, which are the same sections there as of one of the library. It keeps the library's settings it
+  was opened with. «Взять настройки из библиотеки» puts them into the form and saves nothing, so its «Отменить» has no
+  command: the form itself gives the values from before the tap back (`showUndoable`,
+  `apps/mobile/src/lib/store/show-message.ts`), and the message goes with the form. The button is there only while
+  a save would leave something of the program's own by `programDifferencesOf`, the rule of the save; after the tap the
+  form is one that was opened with nothing of its own.
+- **A change of the library writes to the programs what they lose by it, in its own transaction**
+  (`placesFollowing`, `packages/shared/src/commands/apply/places-following.ts`; what that is: `data-model.md`, "Programs
+  store differences only"). `SaveExercise`, `SaveCatalogExercise` and `ResetCatalogExercise` ask it with the exercise as
+  it was and as it is now, and only a place that loses something is written; the places are read and written in as many
+  statements whatever their number. A save has no «Отменить», so what the programs lost by one is not given back. The
+  inverse of a reset carries those places as they were: one that is still as the reset left it gets them back, where it
+  stands by then; one the user set since keeps what they chose, but for what the exercise does not have again. The
+  running workout is written by none of them: a card keeps the settings it entered with (requirements 3.2).
 - **A new thing in a numbered list is named by one function** (`newNumberedName`,
   `packages/shared/src/program/new-name.ts`): «Программа 3», «Тренировка 5». The number is the next one by the
   count, and a name that is taken is passed over (requirements 6.1). The name is stored as it was given: the

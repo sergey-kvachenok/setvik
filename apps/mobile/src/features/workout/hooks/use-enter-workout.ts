@@ -1,6 +1,6 @@
 import { COMMAND_KIND, type PayloadOf } from '@tally/shared/commands';
 import type { Recording } from '@tally/shared/exercise';
-import { exerciseKeyOf, FALLBACK_LOCALE, type Locale, type SetValues } from '@tally/shared/model';
+import { exerciseKeyOf, type Locale, type SetValues } from '@tally/shared/model';
 import { setsLeftOf, startSets } from '@tally/shared/workout';
 import { useMemo } from 'react';
 
@@ -10,11 +10,11 @@ import {
   readExerciseName,
   writeEntry,
 } from '@/features/exercise-list';
-import { exerciseIn } from '@/features/library';
+import { readLibraryExercise } from '@/features/library';
 import { useLocale } from '@/lib/i18n/use-messages';
 import { knowNoPastTimes, readPastTimes } from '@/lib/store/history-reader';
 import { readLibrarySets, readNamedExercise } from '@/lib/store/selectors';
-import { readAppState, readShownCatalog } from '@/lib/store/use-app-store';
+import { readAppState } from '@/lib/store/use-app-store';
 
 import { readSets, readSuperset, selectCard } from '../lib/read-workout';
 import { openOtherCard } from './open-other-card';
@@ -44,10 +44,8 @@ const cardOf = (
   const state = readAppState((now) => now);
   const named = readNamedExercise(state, exerciseId);
   const library = readLibrarySets(state, exerciseId);
-  const exercise = exerciseIn(readShownCatalog() ?? [], state, exerciseId, FALLBACK_LOCALE);
-  // Its history cannot be asked for then, which is not the same as «never done»: nothing is written.
-  if (exercise === undefined)
-    throw new Error(`the screen does not know the exercise ${exerciseId}`);
+  // Without it its history cannot be asked for, which is not the same as «never done»: nothing is written.
+  const exercise = readLibraryExercise(state, exerciseId);
   const past = readPastTimes(exerciseId, exercise);
   const replaced = replacedId === null ? [] : leftOf(replacedId, exercise);
   return {

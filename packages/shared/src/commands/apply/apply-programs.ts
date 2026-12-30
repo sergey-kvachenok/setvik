@@ -6,7 +6,11 @@ import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { knownProgram, programsInOrder, programsListed } from './known-programs';
 import { placeAtEnd, placeOfReturn, withRowsBack } from './place-changes';
-import { programExercisesBack, programExercisesDeleted } from './program-exercises';
+import {
+  programExercisesBack,
+  programExercisesDeleted,
+  storedInPrograms,
+} from './program-exercises';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
 
 // The list of the programs (requirements 6.1; decisions/commands.md, "One program is active and each has a
@@ -60,7 +64,10 @@ export const applyDeleteProgram: Applier<typeof COMMAND_KIND.DeleteProgram> = (m
   const active = activeWithout(found.programs, id);
   if (active === null) return refuse(REFUSAL_REASON.ProgramOnly);
   const workouts = model.getProgramWorkouts(id);
-  const exercises = model.getProgramExercises(workouts.map((row) => row.id));
+  const exercises = storedInPrograms(
+    model,
+    model.getProgramExercises(workouts.map((row) => row.id)),
+  );
   const others = found.programs.filter((row) => row.id !== id);
   return applied(
     [

@@ -8,7 +8,7 @@ import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
 type Props = {
-  /** Of the shown program. */
+  /** Of the program it was opened for. */
   readonly name: string;
   readonly onClose: () => void;
   /** The sheet is gone by then, as for `onCreate`. */

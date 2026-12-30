@@ -1,6 +1,7 @@
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { TapArea } from './tap-area';
+import { typeStyle } from './type-style';
 import { UiText } from './ui-text';
 
 type Props = {
@@ -23,13 +24,12 @@ export const SmallAction = ({
 }: Props) => {
   const { theme } = useTheme();
   const { side, padding } = theme.layout.smallAction[look];
-  const { size, line } = theme.type.notice;
   return (
     <TapArea
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      drawnHeight={size * line + 2 * padding}
+      drawnHeight={typeStyle(theme.type.notice).lineHeight + 2 * padding}
       style={{
         paddingHorizontal: side,
         borderRadius: theme.radii.chip,

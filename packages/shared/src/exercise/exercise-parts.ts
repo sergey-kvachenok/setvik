@@ -21,8 +21,8 @@ export type ExercisePart = {
   readonly fields: readonly (keyof PartFields)[];
 };
 
-const keysOf = <T extends Partial<PartFields>>(values: T) =>
-  Object.keys(values) as (keyof T & keyof PartFields)[];
+/** The fields of an object that has every one of its type. */
+export const keysOf = <T extends object>(values: T) => Object.keys(values) as (keyof T)[];
 
 /** What only some exercises have, and the fields that hold it (requirements 2.1-2.3). */
 export const EXERCISE_PART = {
@@ -44,6 +44,17 @@ export const EXERCISE_PART = {
 export const withEquipmentOfType = <E extends ExerciseSettings & Pick<Recording, 'type'>>(
   exercise: E,
 ): E => (hasEquipment(exercise) ? exercise : { ...exercise, ...NO_EQUIPMENT });
+
+/** Whether two hold the same in `fields`. */
+export const isSame = <T extends object>(a: T, b: T, fields: readonly (keyof T)[]): boolean =>
+  fields.every((field) => a[field] === b[field]);
+
+/** Whether a row or the sets of its own say anything over what the exercise is without them; `none`: a row that does not. */
+export const saysAnything = <T extends object>(
+  row: T,
+  none: T,
+  sets: { readonly length: number },
+): boolean => sets.length > 0 || !isSame(row, none, keysOf(none));
 
 /** The `fields` of `from`, and nothing else of it. */
 export const picked = <T extends object>(from: T, fields: readonly (keyof T)[]): Partial<T> =>
