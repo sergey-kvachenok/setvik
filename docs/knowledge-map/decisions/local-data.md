@@ -144,5 +144,5 @@ knows that the database is whole and not newer than the app it writes nothing to
   Sentry removes them by no rule; they name nobody. A filter in the native code would keep all of it on
   the phone; it is not built, since a native message holds text of the system, not of the user.
 
-- **A report carries no data of the user:** no row, no name of an exercise, no note, no address. The
-  reports and the updates of the app do not go to our server and stay on for Free.
+- **A report carries no data of the user:** no row, no name of an exercise, no note, no address. How
+  long the app sends reports: `platform.md`, "Sentry and the updates through Expo".

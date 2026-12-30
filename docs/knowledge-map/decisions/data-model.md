@@ -301,7 +301,6 @@ database is opened, checked and migrated: `local-data.md`.
   of them have an "Undo" or a sheet: requirements 1 and those sections). Where an "Undo"
   follows, the inverse brings the rows back (`commands.md`, "Restore = the same create
   command"); there is no trash and no soft delete.
-- **Account deletion** touches no row of the phone (`account.md`).
 
 ## Statistics
 
@@ -310,7 +309,7 @@ database is opened, checked and migrated: `local-data.md`.
   total is stored, so an edit of an old workout changes every number at once. A slow query is made
   faster; no second store of totals is built (step 13).
 - **One owner per formula** (the measure of each type, the estimated maximum, the week, the
-  average), whichever screen, period or plan asks for it (requirements 7.3, 8.2). The calculation of
+  average), whichever screen or period asks for it, paid or not (requirements 7.3, 8.2). The calculation of
   «Лучший раз» is built in step 5b, for the start values, and reused in 13v. The measure of a set is
   `mainMeasureOf` and which measure a type has `mainMeasureNameOf`, for the texts too
   (`packages/shared/src/exercise/main-measure.ts`); which times count, which is the best

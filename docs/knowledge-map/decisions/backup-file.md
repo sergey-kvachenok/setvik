@@ -1,19 +1,20 @@
 # Decisions — the file and the restore
 
-What the user sees, each sheet and text: requirements 8.1; a cloud copy is the same file
-(requirements 8.3; who keeps it: `account.md`). The rules below are what the implementation adds.
-Nothing of it is built yet: step 16 builds the file, step 17a what an update of the app does to it.
+What the user sees, each sheet and text: requirements 8.1. The rules below are what the implementation
+adds. Nothing of it is built yet: step 16 builds the file, step 17a what an update of the app does to
+it.
 
 ## The file
 
 - **What is in it.** Every table of the user's rows (requirements 8.1). Left out: the running
   workout and the draft of a past one (requirements 8.1); the tables `current_timer` and `ended_rest`,
-  which say what the phone is doing now (`workout-screen.md`, "One current timer"); a session, a key, an id of the account or
-  of the phone; what was set aside for «Вернуть как было»; the catalog, of which only the version
+  which say what the phone is doing now (`workout-screen.md`, "One current timer"); a key, an id of the
+  phone; what was set aside for «Вернуть как было»; the catalog, of which only the version
   is named. The list of tables is derived from the registry of row schemas, never typed again; step 16
-  marks there the tables that stay out.
-- **One format for the file and the cloud copy** (requirements 8.3): compressed JSON with the rows,
-  the number of the format, the version of the schema and the version of the catalog.
+  marks there the tables that stay out. What of the trial and the purchase is in it: requirements 8.2
+  (step 22).
+- **The format:** compressed JSON with the rows, the number of the format, the version of the schema
+  and the version of the catalog.
 - **The file is not encrypted** (requirements 8.1): a known limitation.
 - **«Сохранить в файл» reads one consistent state** of the database. A closed system window is not a
   saved file: the app says «Файл сохранён» only when it was not cancelled (step 16a).
@@ -24,8 +25,8 @@ Nothing of it is built yet: step 16 builds the file, step 17a what an update of 
 
 ## Security of the file
 
-Owner, 25 Dec 2026. **Every file counts as a stranger's,** one loaded from the cloud too. This list
-is the only home of these conditions.
+Owner, 25 Dec 2026. **Every file counts as a stranger's.** This list is the only home of these
+conditions.
 
 - **The file is data only.** Nothing in it is executed. The names of tables and columns come from
   our schema, never from the file; an unknown key or table refuses the file. Its values reach SQL
@@ -40,22 +41,17 @@ is the only home of these conditions.
   type and unit, a set in every exercise, the places, no running workout. The predicates are the
   commands' own, shared, never a copy. All of it comes before anything is replaced, for a restore and
   for «Добавить мои» alike, and one bad row refuses the whole file.
-- **No session, key or id of the phone** is in a file or in the data set aside; one found in a file
-  is an unknown key, so the file is refused. A restore never touches the sign-in.
-- **The server neither reads nor unpacks a copy.** It chooses the name and the folder by the account
-  of the session, never the phone; the storage is closed to the public; it limits the size, the
-  frequency and the number of copies and checks the right to write.
-- **The session** is in the phone's secure storage (Keychain, Keystore), not in SQLite, and is in
-  neither the system backup nor a transfer from phone to phone (step 19).
+- **No key and no id of the phone** is in a file or in the data set aside; one found in a file
+  is an unknown key, so the file is refused.
 - **Proof:** a set of harmful files in the tests — SQL in the place of a table or a column name (an
   unknown key), `__proto__` and unknown keys, foreign tables, an archive bomb, a million rows, a cut
   file, broken references, numbers out of bounds, 1,500 kg, an own exercise without sets, a version
-  from the future. Each is refused, and the rows of the phone and the sign-in are as before. SQL in
+  from the future. Each is refused, and the rows of the phone are as before. SQL in
   a name is text: a user may name an exercise like that and their own file must open, so it is
   stored and shown as typed and nothing runs. Codex makes a separate security review of step 16.
 - **Remaining risk:** a well-formed file with invented workouts. It changes the data of this phone,
-  where «Вернуть как было» is there, and the cloud copies made afterwards, which push out the oldest
-  as any copy does (requirements 8.3).
+  where «Вернуть как было» is there. From step 22 a stranger's or an edited file with an earlier date
+  can also end the trial, and «Вернуть как было» does not undo that (requirements 8.2).
 
 ## Restore, add mine, go back, erase
 
@@ -74,11 +70,13 @@ is the only home of these conditions.
   ids are. Rows with one id and different content (one own exercise changed on two phones) are never
   replaced silently; the rule for them is decided before step 16v.
 - **A repeated restore of one file doubles nothing.**
-- **«Стереть всё с телефона»** leaves the state of a first start; what was set aside goes too
-  (requirements 8.1), and so do the snapshots made before a migration.
+- **«Стереть всё с телефона»** leaves the state of a first start, but for what the next bullet
+  names; what was set aside goes too (requirements 8.1), and so do the snapshots made before a
+  migration.
+- **The start date of the trial and the purchase** (steps 21 and 22) are not replaced, put back or
+  erased with the rest of the data: what a restore, «Вернуть как было» and the erase each do with them
+  is requirements 8.2, «Срок не начинается заново».
 - **None of them is a command.** They never dispatch, are not undone by «Отменить», and none runs
   while a workout runs or a draft is there; saving to a file works then too, without the two in it
   (requirements 8.1). An open «Отменить» is closed, and the timers and the notifications are reset
   (proposed); a button of an old notification: `workout-screen.md`, "The lock-screen card".
-- **A started upload of a cloud copy is cancelled** by a replacement, a return and an erase (step
-  20).
