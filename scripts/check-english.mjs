@@ -1,6 +1,6 @@
 // pnpm english:check — documentation and code comments are English (CLAUDE.md, "Invariants"). Fails on
 // Cyrillic in Markdown prose, in TS/JS and YAML comments and in the native code of our own modules. Data
-// paths (i18n catalogs, voice grammar, fixtures) are skipped; string literals in TS/JS are data and never
+// paths (i18n catalogs, fixtures) are skipped; string literals in TS/JS are data and never
 // checked. A quoted example ("…", «…», „…“, `…`) inside prose or a comment is allowed: it quotes a UI
 // string. Native code shows no text of its own, so there a "…" is a string and is checked, all of it.
 // Exit 1 on any problem.
@@ -13,7 +13,7 @@ import ts from 'typescript';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CYRILLIC = /[Ѐ-ӿ]/;
 const QUOTED = /"[^"\n]*"|«[^»\n]*»|„[^“”\n]*[“”]|`[^`\n]*`/g;
-const DATA_PATHS = [/\/i18n\/messages\//, /\/grammar\//, /\/fixtures?\//];
+const DATA_PATHS = [/\/i18n\/messages\//, /\/fixtures?\//];
 const TS_EXT = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|json5)$/;
 
 const NATIVE_EXT = /\.(kt|gradle|xml)$/;
