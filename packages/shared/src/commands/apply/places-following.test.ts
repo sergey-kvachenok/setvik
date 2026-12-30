@@ -556,6 +556,20 @@ describe('the «Отменить» of a save that took something from a program'
       archiveGroup(SQUAT.muscleGroup),
       'group_archived',
     ],
+    [
+      'of the catalog had edits with a group that is there now, under a type without one',
+      () =>
+        catalog({
+          type: 'cardio',
+          ...cardioFlagsOf(['time']),
+          changesCardioFields: true,
+          muscleGroup: 'glutes',
+          changesGroup: true,
+        }),
+      byWeight,
+      archiveGroup('glutes'),
+      'group_archived',
+    ],
   ])(
     'is refused, and changes nothing, once the exercise %s',
     (_name, modelOf, save, since, why) => {
