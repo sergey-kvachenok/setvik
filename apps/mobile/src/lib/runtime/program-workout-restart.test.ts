@@ -129,6 +129,18 @@ const finish: Gesture = ({ run }) =>
     kind: COMMAND_KIND.FinishWorkout,
     payload: ({ now }) => ({ id: TEST_ID.Workout, finishedAt: now, isLeft: false }),
   });
+/** The own exercise gets another type, name and sets in the library. */
+const saveOtherType: Gesture = ({ run }) =>
+  run({
+    kind: COMMAND_KIND.SaveExercise,
+    payload: makeExerciseForm({
+      id: OWN,
+      name: 'Планка',
+      type: 'time',
+      restSec: 200,
+      sets: [newSet(testUuid(171))],
+    }),
+  });
 const removeProgram: Gesture = ({ run }) =>
   run({ kind: COMMAND_KIND.DeleteProgram, payload: { id: TEST_ID.Program } });
 const removeWorkout: Gesture = ({ run }) =>
@@ -219,6 +231,23 @@ describe('a workout of a program', () => {
           payload: { exerciseSlug: SQUAT.slug },
         }),
     ],
+    ['a save of the library that takes the sets of an own exercise', [], saveOtherType],
+    ['the same while the workout runs', [start, complete(0)], saveOtherType],
+    [
+      'a save of the library that takes the sets of a catalog exercise edited before',
+      [],
+      ({ run }) =>
+        run({
+          kind: COMMAND_KIND.SaveCatalogExercise,
+          payload: {
+            id: testUuid(180),
+            exerciseSlug: SQUAT.slug,
+            ...NO_CATALOG_EDITS,
+            type: 'time',
+            sets: [{ ...newSet(testUuid(181)), timeSec: 40 }],
+          },
+        }),
+    ],
     ['a delete of the workout that is next', [], removeWorkout],
     ['a delete of the program', [], removeProgram],
     [
@@ -267,15 +296,7 @@ describe('a workout of a program', () => {
     const app = after(start, complete(0));
     const before = past(app);
     differ(PRESS, 99)(app);
-    app.run({
-      kind: COMMAND_KIND.SaveExercise,
-      payload: makeExerciseForm({
-        id: OWN,
-        type: 'time',
-        restSec: 200,
-        sets: [newSet(testUuid(170))],
-      }),
-    });
+    saveOtherType(app);
     expect(app.state().programExercises[PRESS]).toMatchObject({ restSec: 99 });
     expect(app.state().programExerciseSetIds[PRESS]).toBeUndefined();
     expect(past(app)).toEqual(before);

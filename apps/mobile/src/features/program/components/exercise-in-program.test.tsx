@@ -474,6 +474,72 @@ describe('a change in the library', () => {
     open();
     expect([shown(WEIGHT), shown(REPS), shown(REST)]).toEqual(['', '12', '1:00']);
   });
+
+  describe('of the type, undone', () => {
+    const rows = () => [
+      app.rows(TABLE_NAME.Exercises),
+      app.rows(TABLE_NAME.ExerciseSets).toSorted((a, b) => a.position - b.position),
+      app.rows(TABLE_NAME.ProgramExercises),
+      app.rows(TABLE_NAME.ProgramExerciseSets),
+    ];
+    const seedOwnSets = () => {
+      app.seed({
+        [TABLE_NAME.ProgramExercises]: [pressRow({ restSec: 60 })],
+        [TABLE_NAME.ProgramExerciseSets]: ownSets({ weight: 90, weightUnit: 'kg', reps: 5 }),
+      });
+    };
+    const saveOtherType = () => {
+      openInLibrary();
+      enter(Name, 'Отжимания');
+      tap(EXERCISE_TEST_ID.type('bodyweight'));
+      tap(Save);
+    };
+
+    it('gives the exercise and the programs back, once for two fast taps', () => {
+      seedOwnSets();
+      const before = rows();
+      saveOtherType();
+      expect(said()).toContain('Сохранено: Отжимания');
+      expect(stored()).toEqual({ restSec: 60, sets: [] });
+      const applied = app.applied();
+      tapTwice(UNDO);
+      expect(rows()).toEqual(before);
+      expect(app.applied()).toBe(applied + 1);
+      expect(said()).toBe('');
+    });
+
+    it('that fails halfway changes nothing, and can be tapped again', () => {
+      seedOwnSets();
+      const before = rows();
+      saveOtherType();
+      const saved = rows();
+      disk.failOnce(TABLE_NAME.ProgramExerciseSets);
+      tap(UNDO);
+      expect(rows()).toEqual(saved);
+      expect(said()).toContain('Сохранено: Отжимания');
+      tap(UNDO);
+      expect(rows()).toEqual(before);
+    });
+
+    it('opens a form of the program again with what is back, and what was typed in it is given up', () => {
+      seedOwnSets();
+      saveOtherType();
+      m.unmount();
+      open();
+      expect(byTestId(Name).textContent).toBe('Отжимания');
+      enter(REPS, '30');
+      tap(UNDO);
+      expect(byTestId(Name).textContent).toBe('Жим лёжа');
+      expect([shown(WEIGHT), shown(REPS)]).toEqual(['90', '5']);
+    });
+
+    it('is not offered when no program had anything that went', () => {
+      app.seed({ [TABLE_NAME.ProgramExercises]: [pressRow({ restSec: 60 })] });
+      saveOtherType();
+      expect(said()).toBe('Сохранено: Отжимания');
+      expect(find(UNDO)).toBeNull();
+    });
+  });
 });
 
 describe('an exercise of the archive', () => {

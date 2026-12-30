@@ -1,3 +1,4 @@
+import { isSame, keysOf } from '../../exercise/exercise-parts';
 import type { PlannedSet } from '../../model/exercise';
 import type { TABLE_NAME } from '../../model/row-change-tables';
 import type { StoredSet } from '../payloads/stored-sets';
@@ -13,6 +14,14 @@ type SetTable =
 /** The sets of a form: the place of each is its place in the list. */
 export const placed = (sets: readonly PlannedSet[]): readonly StoredSet[] =>
   sets.map((set, position) => ({ ...set, position }));
+
+/** Whether two lists are of the same sets, with the same numbers at the same places; a row of `b` may say more. */
+export const isSameSets = (a: readonly StoredSet[], b: readonly StoredSet[]): boolean =>
+  a.length === b.length &&
+  a.every((set, at) => {
+    const other = b[at];
+    return other !== undefined && isSame(set, other, keysOf(set));
+  });
 
 /**
  * The `sets` as whole rows, changed or not, and those of the `stored` ones that are not among them

@@ -4,6 +4,7 @@ import { newSet, weightIn } from '../../exercise/set-editor';
 import { cardioFlagsOf } from '../../model/cardio-fields';
 import { type PlannedSet, plannedSetOf } from '../../model/exercise';
 import { NO_CATALOG_EDITS } from '../../model/exercise-edits';
+import { groupFieldsOf } from '../../model/group';
 import { namedExerciseOf } from '../../model/named-exercise';
 import { NO_PROGRAM_DIFFERENCES } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
@@ -15,9 +16,11 @@ import {
   makeCatalog,
   makeCommand,
   makeExerciseEdits,
+  makeExerciseEditSet,
   makeExerciseForm,
   makeExerciseSet,
   makeExercise,
+  makeOwnGroup,
   makeProgram,
   makeProgramExercise,
   makeProgramExerciseSet,
@@ -30,7 +33,7 @@ import {
   TEST_ID,
   testUuid,
 } from '../../testing';
-import { type Command, parseCommand } from '../command';
+import { type Command, parseCommand, type PayloadOf } from '../command';
 import { COMMAND_KIND } from '../vocabulary';
 
 // A change of the library and the programs (requirements 3.2 «Тип в истории»; owner, 29 Dec 2026).
@@ -89,6 +92,13 @@ const CALVES = [
   {},
 ] as const;
 
+const run = (model: MemoryModel, command: Command): Command | null => {
+  const result = model.execute(command);
+  if (!result.ok) throw new Error(result.refusal);
+  const inverse = inverseOf(result);
+  if (inverse !== null) expect(parseCommand(inverse).ok).toBe(true);
+  return inverse;
+};
 const saveOwn = (form: Parameters<typeof makeExerciseForm>[0]) =>
   makeCommand(COMMAND_KIND.SaveExercise, makeExerciseForm(form));
 
@@ -195,13 +205,6 @@ describe('«Сбросить свои правки»', () => {
     { sets: [set(502, { reps: 12 })] },
     { restSec: 30 },
   ];
-  const run = (model: MemoryModel, command: Command): Command | null => {
-    const result = model.execute(command);
-    if (!result.ok) throw new Error(result.refusal);
-    const inverse = inverseOf(result);
-    if (inverse !== null) expect(parseCommand(inverse).ok).toBe(true);
-    return inverse;
-  };
 
   it('gives the type of the catalog back to the programs too, and «Отменить» the very rows', () => {
     const model = byWeight(OWN);
@@ -306,5 +309,248 @@ describe('«Сбросить свои правки»', () => {
     expect(placesOf(model)).toMatchObject([
       { distanceUnit: 'mi', sets: [{ distance: null, distanceUnit: null, timeSec: 60 }] },
     ]);
+  });
+});
+
+describe('the «Отменить» of a save that took something from a program', () => {
+  const GROUP = testUuid(170);
+  const own = (rows: readonly Partial<OwnInProgram<PlannedSet>>[] = CALVES) =>
+    createMemoryModel({
+      ...inPrograms(TEST_ID.Exercise, rows),
+      [TABLE_NAME.OwnGroups]: [makeOwnGroup({ id: GROUP })],
+      [TABLE_NAME.Exercises]: [makeExercise({ name: 'Икры', ownGroupId: GROUP, note: 'Носок' })],
+      [TABLE_NAME.ExerciseSets]: [
+        makeExerciseSet({ ...weightIn(60, 'kg'), reps: 15 }),
+        makeExerciseSet({ id: testUuid(701), position: 1, reps: 12 }),
+      ],
+    });
+  /** Another type, name, group and sets: one of the two stays, one is new. */
+  const saveCalves = saveOwn({
+    name: 'Икры без веса',
+    type: 'bodyweight',
+    muscleGroup: 'calves',
+    sets: [
+      { ...newSet(testUuid(702)), reps: 20 },
+      { ...newSet(testUuid(701)), reps: 25 },
+    ],
+  });
+  const catalog = (edits: Parameters<typeof makeExerciseEdits>[0] | null) =>
+    createMemoryModel(
+      {
+        ...inPrograms(SQUAT.slug, CALVES),
+        ...(edits === null
+          ? {}
+          : {
+              [TABLE_NAME.ExerciseEdits]: [makeExerciseEdits({ id: testUuid(180), ...edits })],
+              [TABLE_NAME.ExerciseEditSets]: [
+                makeExerciseEditSet({ editsId: testUuid(180), reps: 7 }),
+              ],
+            }),
+      },
+      makeCatalog(1, SQUAT),
+    );
+  const saveSquat = (values: Partial<PayloadOf<typeof COMMAND_KIND.SaveCatalogExercise>>) =>
+    makeCommand(COMMAND_KIND.SaveCatalogExercise, {
+      id: TEST_ID.ExerciseEdits,
+      exerciseSlug: SQUAT.slug,
+      ...NO_CATALOG_EDITS,
+      sets: [],
+      ...values,
+    });
+  const undoOf = (model: MemoryModel, save: Command): Command => {
+    const undo = run(model, save);
+    if (undo === null) throw new Error('no inverse');
+    return undo;
+  };
+
+  it.each<[string, () => MemoryModel, Command]>([
+    ['an own exercise, its name, group and sets too', own, saveCalves],
+    ['a catalog exercise never edited', () => catalog(null), saveSquat({ type: 'bodyweight' })],
+    [
+      'a catalog exercise edited before',
+      () => catalog({ name: 'Мой присед', restSec: 200 }),
+      saveSquat({ type: 'time', sets: [{ ...newSet(testUuid(703)), timeSec: 40 }] }),
+    ],
+  ])('gives back the very rows of %s', (_name, modelOf, save) => {
+    const model = modelOf();
+    const { before, undoResult, after } = roundTrip(model, save);
+    expect(undoResult?.ok).toBe(true);
+    expect(after).toEqual(before);
+    // The library and the programs are what the next save finds: it takes the same, and is undone the same.
+    expect(undoOf(model, save).payload).toMatchObject({ places: [{ id: PLACES[0] }] });
+  });
+
+  it('leaves no row of edits after the first one, and brings back the row a save took away', () => {
+    const first = catalog(null);
+    run(first, undoOf(first, saveSquat({ type: 'bodyweight' })));
+    expect(first.rows(TABLE_NAME.ExerciseEdits)).toEqual([]);
+    const byWeight = catalog({ type: 'bodyweight' });
+    const { before, after } = roundTrip(byWeight, saveSquat({}));
+    expect(after).toEqual(before);
+    run(byWeight, saveSquat({}));
+    expect(byWeight.rows(TABLE_NAME.ExerciseEdits)).toEqual([]);
+  });
+
+  it('gives back the numbers of a field that cardio records no more', () => {
+    const model = createMemoryModel({
+      ...inPrograms(TEST_ID.Exercise, [
+        { sets: [set(500, { distance: 5, distanceUnit: 'km', timeSec: 1800 })] },
+      ]),
+      [TABLE_NAME.Exercises]: [
+        makeExercise({ type: 'cardio', ...cardioFlagsOf(['distance', 'time']) }),
+      ],
+      [TABLE_NAME.ExerciseSets]: [makeExerciseSet()],
+    });
+    const { before, undoResult, after } = roundTrip(
+      model,
+      saveOwn({ type: 'cardio', ...cardioFlagsOf(['time']) }),
+    );
+    expect(undoResult?.ok).toBe(true);
+    expect(after).toEqual(before);
+  });
+
+  it('is not there when no program lost anything, of another type too', () => {
+    const [, rest, none] = CALVES;
+    expect(run(own([rest, none]), saveCalves)).toBeNull();
+    expect(run(own(), saveOwn({ restSec: 60, name: 'Икры сидя' }))).toBeNull();
+    expect(run(catalog(null), saveSquat({ note: 'Пояс' }))).toBeNull();
+  });
+
+  it('leaves what was chosen in a program since, and what is gone from it', () => {
+    const [calves] = CALVES;
+    const model = own(
+      [calves, calves, calves].map((row, at) => ({
+        ...row,
+        sets: row.sets.map((one, n) => ({ ...one, id: testUuid(500 + 10 * at + n) })),
+      })),
+    );
+    const before = placesOf(model);
+    const undo = undoOf(model, saveCalves);
+    const [first = '', second = '', third = ''] = PLACES;
+    run(
+      model,
+      makeCommand(COMMAND_KIND.SaveProgramExercise, {
+        id: first,
+        ...NO_PROGRAM_DIFFERENCES,
+        restSec: 200,
+        sets: [{ ...newSet(testUuid(600)), reps: 30 }],
+      }),
+    );
+    const instead = testUuid(300);
+    run(
+      model,
+      makeCommand(COMMAND_KIND.ReplaceProgramExercise, {
+        id: instead,
+        replacedId: second,
+        exerciseSlug: null,
+        exerciseId: TEST_ID.Exercise,
+        sets: [],
+      }),
+    );
+    run(model, undo);
+    expect(placesOf(model)).toEqual([
+      // The sets of the other type go, as after a save of that type.
+      { ...before[0], ...differencesOf({ ...NO_PROGRAM_DIFFERENCES, restSec: 200 }), sets: [] },
+      before[2],
+    ]);
+    expect(model.rows(TABLE_NAME.ProgramExercises, [instead, third])).toHaveLength(2);
+    expect(model.getProgramExerciseSets([instead])).toEqual([]);
+  });
+
+  it('gives the exercise back when the program went since', () => {
+    const model = own(CALVES.slice(0, 1));
+    const before = model.getExercise(TEST_ID.Exercise);
+    const undo = undoOf(model, saveCalves);
+    run(model, makeCommand(COMMAND_KIND.DeleteProgram, { id: TEST_ID.Program }));
+    run(model, undo);
+    expect(model.getExercise(TEST_ID.Exercise)).toEqual(before);
+    expect(placesOf(model)).toEqual([]);
+  });
+
+  const named = { exerciseSlug: null, exerciseId: TEST_ID.Exercise };
+  const squat = { exerciseSlug: SQUAT.slug, exerciseId: null };
+  const intoArchive = (one: typeof named | typeof squat) =>
+    makeCommand(COMMAND_KIND.ArchiveExercise, {
+      id: testUuid(190),
+      ...one,
+      editsId: testUuid(191),
+    });
+  const archiveGroup = (group: string) =>
+    makeCommand(COMMAND_KIND.ArchiveGroup, { id: testUuid(192), ...groupFieldsOf(group) });
+  const savedAgain = (values: Partial<typeof saveCalves.payload>) =>
+    makeCommand(COMMAND_KIND.SaveExercise, { ...saveCalves.payload, ...values });
+  const byWeight = saveSquat({ type: 'bodyweight' });
+
+  it.each<[string, () => MemoryModel, Command, Command, string]>([
+    ['was renamed', own, saveCalves, savedAgain({ name: 'Другое' }), 'edits_changed'],
+    [
+      'has another number in a set',
+      own,
+      saveCalves,
+      savedAgain({ sets: saveCalves.payload.sets.map((one) => ({ ...one, reps: 1 })) }),
+      'edits_changed',
+    ],
+    ['is in the archive', own, saveCalves, intoArchive(named), 'exercise_archived'],
+    [
+      'was deleted',
+      own,
+      saveCalves,
+      makeCommand(COMMAND_KIND.DeleteExercise, { id: TEST_ID.Exercise }),
+      'exercise_not_found',
+    ],
+    ['is in a group of the archive', own, saveCalves, archiveGroup('calves'), 'group_archived'],
+    ['was in a group that is there now', own, saveCalves, archiveGroup(GROUP), 'group_archived'],
+    [
+      'of the catalog was edited',
+      () => catalog(null),
+      byWeight,
+      saveSquat({ type: 'bodyweight', note: 'Пояс' }),
+      'edits_changed',
+    ],
+    [
+      'of the catalog has another set',
+      () => catalog(null),
+      byWeight,
+      saveSquat({ type: 'bodyweight', sets: [{ ...newSet(testUuid(704)), reps: 9 }] }),
+      'edits_changed',
+    ],
+    [
+      'of the catalog was reset',
+      () => catalog({ name: 'Мой присед' }),
+      byWeight,
+      makeCommand(COMMAND_KIND.ResetCatalogExercise, { exerciseSlug: SQUAT.slug }),
+      'edits_changed',
+    ],
+    [
+      'of the catalog is in the archive',
+      () => catalog(null),
+      byWeight,
+      intoArchive(squat),
+      'exercise_archived',
+    ],
+    [
+      'of the catalog was in a group that is there now',
+      () => catalog(null),
+      saveSquat({ type: 'bodyweight', muscleGroup: 'glutes', changesGroup: true }),
+      archiveGroup(SQUAT.muscleGroup),
+      'group_archived',
+    ],
+  ])(
+    'is refused, and changes nothing, once the exercise %s',
+    (_name, modelOf, save, since, why) => {
+      const model = modelOf();
+      const undo = undoOf(model, save);
+      run(model, since);
+      const before = model.domainState();
+      expect(model.execute(undo)).toEqual({ ok: false, refusal: why });
+      expect(model.domainState()).toEqual(before);
+    },
+  );
+
+  it('is refused the second time', () => {
+    const model = own();
+    const undo = undoOf(model, saveCalves);
+    run(model, undo);
+    expect(model.execute(undo)).toEqual({ ok: false, refusal: 'edits_changed' });
   });
 });

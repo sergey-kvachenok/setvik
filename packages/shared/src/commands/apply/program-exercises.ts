@@ -19,7 +19,7 @@ import {
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
-import { setChanges } from './set-changes';
+import { isSameSets, setChanges } from './set-changes';
 
 // The exercises of the workouts of programs as blocks (block-changes.ts), and the rows that say where they stand.
 
@@ -95,12 +95,7 @@ export const ownOf = (place: StoredProgramExercise): Own => ({
 });
 
 export const isSameOwn = (a: Own, b: Own): boolean =>
-  isSame(a, b, keysOf(differencesOf(a))) &&
-  a.sets.length === b.sets.length &&
-  a.sets.every((set, at) => {
-    const other = b.sets[at];
-    return other !== undefined && isSame(set, other, keysOf(set));
-  });
+  isSame(a, b, keysOf(differencesOf(a))) && isSameSets(a.sets, b.sets);
 
 /** A row with other differences, in its place, and nothing when they are the same; `was`: as it is stored. */
 export const programExerciseWritten = (

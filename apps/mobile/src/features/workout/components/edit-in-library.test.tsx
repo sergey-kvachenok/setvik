@@ -10,6 +10,10 @@ import {
   makeExercise,
   makeExerciseEdits,
   makeExerciseSet,
+  makeProgram,
+  makeProgramExercise,
+  makeProgramExerciseSet,
+  makeProgramWorkout,
   makeSettings,
   makeWorkout,
   makeWorkoutExercise,
@@ -110,6 +114,42 @@ it('«Сохранить» goes back to the workout, where only the name and the
   expect(byTestId(Line).textContent).toBe('80×8 · 80×8');
   tap(Menu);
   expect(byTestId(MenuNote).textContent).toBe('Колени наружу');
+});
+
+it('another type leaves the workout as it is, and so does its «Отменить», which gives the programs their sets back', () => {
+  seedCard(app, 0, SQUAT.slug, [
+    [80, 8],
+    [80, 8],
+  ]);
+  const place = makeProgramExercise({ exerciseSlug: SQUAT.slug, exerciseId: null });
+  app.seed({
+    [TABLE_NAME.Programs]: [makeProgram()],
+    [TABLE_NAME.ProgramWorkouts]: [makeProgramWorkout()],
+    [TABLE_NAME.ProgramExercises]: [place],
+    [TABLE_NAME.ProgramExerciseSets]: [
+      makeProgramExerciseSet({
+        programExerciseId: place.id,
+        weight: 90,
+        weightUnit: 'kg',
+        reps: 5,
+      }),
+    ],
+  });
+  const workout = () =>
+    [TABLE_NAME.Workouts, TABLE_NAME.WorkoutExercises, TABLE_NAME.WorkoutSets].map(app.rows);
+  const inProgram = () => app.rows(TABLE_NAME.ProgramExerciseSets);
+  const before = [workout(), inProgram()];
+  showForm(SQUAT.slug);
+  tap(EXERCISE_TEST_ID.type('bodyweight'));
+  tap(Save);
+  expect(router.dismissTo).toHaveBeenCalledExactlyOnceWith(WORKOUT);
+  expect([workout(), inProgram()]).toEqual([before[0], []]);
+  m.unmount();
+  show();
+  tap(PART_TEST_ID.action(TOAST_TEST_ID));
+  expect([workout(), inProgram()]).toEqual(before);
+  expect(app.rows(TABLE_NAME.ExerciseEdits)).toEqual([]);
+  expect(byTestId(Line).textContent).toBe('80×8 · 80×8');
 });
 
 it('the form offers nothing there that takes the exercise out of the library', () => {

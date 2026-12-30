@@ -16,24 +16,34 @@ export const catalogEditsPayloadSchema = z
   .superRefine(keepsRowRules(CATALOG_EDITS_RULES))
   .superRefine(keepsSteps);
 
-/** RestoreCatalogExercise: the edits, their sets and the places in programs that lost something, as they were stored. */
+/**
+ * RestoreCatalogExercise: the edits, their sets and the places in programs that lost something, as they were stored;
+ * `saved`: the save that is undone, null of a reset.
+ */
 export const restoreCatalogExercisePayloadSchema = z
   .strictObject({
     ...exerciseEditsSchema.shape,
     sets: storedSetsSchema,
     places: storedProgramExercisesSchema,
+    saved: catalogEditsPayloadSchema.nullable(),
   })
   .superRefine(keepsRowRules(CATALOG_EDITS_RULES));
+
+type Undone = {
+  readonly places: readonly StoredProgramExercise[];
+  readonly saved: z.infer<typeof catalogEditsPayloadSchema> | null;
+};
 
 /** The payload that brings the stored rows back. */
 export const restoreCatalogExercisePayloadOf = (
   edits: z.input<typeof exerciseEditsSchema>,
   sets: readonly StoredSet[],
-  places: readonly StoredProgramExercise[],
+  { places, saved }: Undone,
 ): z.infer<typeof restoreCatalogExercisePayloadSchema> => ({
   ...exerciseEditsSchema.parse(edits),
   sets: storedSetsOf(sets),
   places: [...places],
+  saved,
 });
 
 /** ResetCatalogExercise: which one. */

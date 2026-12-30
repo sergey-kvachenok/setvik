@@ -35,6 +35,7 @@ import {
   makeOwnGroup,
   makeProgram,
   makeProgramExercise,
+  makeProgramExerciseSet,
   makeProgramWorkout,
   makeSettings,
   makeWorkout,
@@ -1630,6 +1631,33 @@ describe('an exercise of the catalog', () => {
       rows: [{ ...EDITED, note: 'Пояс и стойки' }],
       sets: EDITED_ROWS[TABLE_NAME.ExerciseEditSets],
     });
+  });
+
+  it('of another type, saved over sets of a program: «Отменить» gives both back, marked, to an open form too', () => {
+    const place = makeProgramExercise({ exerciseSlug: 'squat', exerciseId: null });
+    const ownSet = makeProgramExerciseSet({ programExerciseId: place.id, weight: 80, reps: 5 });
+    openCatalog('squat', {
+      [TABLE_NAME.Programs]: [makeProgram()],
+      [TABLE_NAME.ProgramWorkouts]: [makeProgramWorkout()],
+      [TABLE_NAME.ProgramExercises]: [place],
+      [TABLE_NAME.ProgramExerciseSets]: [{ ...ownSet, weightUnit: 'kg' }],
+    });
+    const inProgram = () => h.rows(TABLE_NAME.ProgramExerciseSets);
+    const before = inProgram();
+    chooseType('bodyweight');
+    tap(Save);
+    expect(edits().rows).toMatchObject([{ type: 'bodyweight' }]);
+    expect(inProgram()).toEqual([]);
+    expect(toast()).toBe('toast.exerciseSaved Присед');
+    // It takes the mark of the save with it.
+    expect(isMarked()).toBe(true);
+    openAgain();
+    expect(isChosen(EXERCISE_TEST_ID.type('bodyweight'))).toBe(true);
+    undo();
+    expect(edits()).toEqual({ rows: [], sets: [] });
+    expect(inProgram()).toEqual(before);
+    expect(isChosen(EXERCISE_TEST_ID.type('weight_reps'))).toBe(true);
+    expect([isMarked(), isMarked()]).toEqual([true, false]);
   });
 
   it('is reset at once to the group of the catalog, the typed text dropped; «Отменить» brings all back', () => {

@@ -1,8 +1,9 @@
 import { type ImplementedKind } from '@tally/shared/commands';
+import type { MessageRef } from '@tally/shared/i18n';
 
 import type { DispatchInput, DispatchOptions } from './dispatch-types';
 import { dispatchCommand } from './dispatcher-registry';
-import { showRefused } from './show-message';
+import { showDone, showRefused } from './show-message';
 import { failureMessageOf } from './toast-message';
 
 export type Gesture = <K extends ImplementedKind>(
@@ -14,6 +15,17 @@ export type Gesture = <K extends ImplementedKind>(
 export const applyGesture: Gesture = (input, options) => {
   const result = dispatchCommand(input, options);
   if (!result.ok) showRefused(failureMessageOf(result));
+  return result.ok;
+};
+
+/** The same of a gesture that always says what it did: with an «Отменить» when the command gave one. */
+export const applyAndSay = <K extends ImplementedKind>(
+  input: DispatchInput<K>,
+  said: { readonly message: MessageRef; readonly onUndone: () => void },
+): boolean => {
+  const result = dispatchCommand(input, said);
+  if (!result.ok) showRefused(failureMessageOf(result));
+  else if (result.inverse === null) showDone(said.message);
   return result.ok;
 };
 

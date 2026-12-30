@@ -54,9 +54,10 @@ const M = MESSAGE_KEY;
 const K = COMMAND_KIND;
 
 /**
- * describeCommand row per kind whose gesture has an «Отменить»: its toast is the one shown. Two have none,
+ * describeCommand row per kind whose gesture has an «Отменить»: its toast is the one shown. Four have none,
  * and the gesture gives the text: of ArchiveGroup it says how many exercises the library lists in the group
- * (groupArchivedMessage), and ReplaceWorkoutExercise may name one the same gesture creates (replacedMessage).
+ * (groupArchivedMessage), ReplaceWorkoutExercise may name one the same gesture creates (replacedMessage), and
+ * SaveExercise and SaveCatalogExercise say the same whether they have an «Отменить» or not.
  */
 export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> } = {
   [K.UpdateSettings]: () => say(M.ToastUpdateSettings),

@@ -180,6 +180,16 @@ describe('the exercises of program workouts in the store', () => {
           if (!(own in before.exercises) || trained.has(own)) return null;
           return run(COMMAND_KIND.DeleteExercise, { id: own });
         },
+        saveInLibrary: () => {
+          const own = before.exercises[EXERCISES[1]];
+          if (own === undefined) return null;
+          const type = own.type === 'bodyweight' ? 'weight_reps' : 'bodyweight';
+          const sets = [newSet(testUuid(n)), newSet(testUuid(n + 1))];
+          const form = { id: own.id, name: `Жим ${String(step)}`, type, sets } as const;
+          const done = run(COMMAND_KIND.SaveExercise, makeExerciseForm(form));
+          // It has an «Отменить» when it took the sets of a program.
+          return done.inverse === null ? null : done;
+        },
         finish: () => {
           if (ids.length === 0) return null;
           const setId = h.start(n, workoutId);
@@ -217,7 +227,7 @@ describe('the exercises of program workouts in the store', () => {
     for (const seed of [1, 2, 3, 4, 5, 6]) play(seed);
     expect([...seen.keys()].sort()).toEqual(
       ['add', 'addAgain', 'deleteExercise', 'deleteWorkout', 'finish', 'join', 'leave', 'next']
-        .concat('order', 'remove', 'rename', 'replace', 'save', 'undone')
+        .concat('order', 'remove', 'rename', 'replace', 'save', 'saveInLibrary', 'undone')
         .sort(),
     );
   });
@@ -321,25 +331,32 @@ describe('another type in the library', () => {
     }
     const setId = app.start(60_000, LEGS);
     db.reset();
-    app.run(COMMAND_KIND.SaveExercise, form('bodyweight'));
-    const counted = db.byOp();
+    const before = app.store.getState();
+    const { inverse } = app.run(COMMAND_KIND.SaveExercise, form('bodyweight'));
+    const saving = db.byOp();
     expectProjected(app);
-    const { programExercises, programExerciseSets, workoutExercises, workoutSets } =
-      app.store.getState();
+    const saved = app.store.getState();
+    if (inverse === null) throw new Error('no «Отменить»');
+    db.reset();
+    app.run(inverse.kind, inverse.payload);
+    const undoing = db.byOp();
+    expect(app.store.getState()).toEqual(before);
+    expectProjected(app);
+    const { programExercises, programExerciseSets, workoutExercises, workoutSets } = saved;
     expect(Object.keys(programExerciseSets)).toEqual([]);
     expect(Object.values(programExercises).every(({ restSec }) => restSec === 60)).toBe(true);
     // The workout that runs took its settings when the exercise entered it (requirements 3.2).
     expect(Object.values(workoutExercises).every(({ type }) => type === 'weight_reps')).toBe(true);
     expect(workoutSets[setId]).toMatchObject({ weight: 60, reps: 5 });
-    return counted;
+    return { saving, undoing };
   };
 
-  it('writes to every program in as many statements, however many the places', () => {
+  it('writes to every program in as many statements, however many the places, and so does its «Отменить»', () => {
     const few = statementsOf(3);
     expect(statementsOf(40)).toEqual(few);
     expect(few).toMatchObject({
-      [`insert ${ProgramExercises}`]: 1,
-      [`delete ${ProgramExerciseSets}`]: 1,
+      saving: { [`insert ${ProgramExercises}`]: 1, [`delete ${ProgramExerciseSets}`]: 1 },
+      undoing: { [`insert ${ProgramExercises}`]: 1, [`insert ${ProgramExerciseSets}`]: 1 },
     });
   });
 });
