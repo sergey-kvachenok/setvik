@@ -23,7 +23,7 @@ Two environments on one phone: "Setvik Dev" (`app.setvik.dev`, update channel `d
 
 ```bash
 pnpm install
-cp .env.example .env          # the variables the app reads; the file names each
+cp .env.example apps/mobile/.env   # the variables the app reads; the file names each
 pnpm check                    # the standard local suite (package.json); CI adds the rest (ci.yml)
 pnpm mobile:start             # Metro for the dev build on the phone
 ```
