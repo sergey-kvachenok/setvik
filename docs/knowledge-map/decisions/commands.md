@@ -236,8 +236,8 @@ adds its rules here.
   `SaveCatalogExercise` is `RestoreCatalogExercise`, as of a reset. Both carry the exercise with its sets as the rows
   were, held to the tables' rules only, every place as it was, and what was saved: the undo is refused once the
   exercise is not exactly that any more (edited again, reset, deleted). It is refused in the archive too, where an
-  exercise is not changed, and when the group the exercise goes back to is there by then, since nothing is put into
-  such a group. A first edit of a catalog exercise leaves no row when it is undone. The programs get back what they lost
+  exercise is not changed, and when the group its stored rows name is there by then, whether its type then has one or
+  not, as the save itself would be: nothing is put into such a group. A first edit of a catalog exercise leaves no row when it is undone. The programs get back what they lost
   as after a reset ("A change of the library writes to the programs what they lose by it", below).
 - **The archive is no edit.** `ArchiveExercise` and its inverse `UnarchiveExercise`, of an exercise of
   the catalog and of an own one, write and delete one row of their own (`data-model.md`, "The archive is
@@ -306,8 +306,8 @@ adds its rules here.
   it was and as it is now, and only a place that loses something is written; the places are read and written in as many
   statements whatever their number. The inverse of each carries every place as it was, also one that lost nothing
   (`placesGivenBack`, beside it): one that nobody changed since is exactly as before, with what waited there too, where
-  it stands by then; one the user set since keeps what they chose, but for what the exercise does not have again; one
-  that is gone stays so. The
+  it stands by then; one the user set or added since keeps what they chose, but for what the exercise does not have
+  again; one that is gone stays so. The
   running workout is written by none of them, nor by their inverses: a card keeps the settings it entered with (requirements 3.2).
 - **A new thing in a numbered list is named by one function** (`newNumberedName`,
   `packages/shared/src/program/new-name.ts`): «Программа 3», «Тренировка 5». The number is the next one by the
