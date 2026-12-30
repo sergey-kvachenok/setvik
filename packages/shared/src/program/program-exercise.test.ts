@@ -182,6 +182,16 @@ describe('a save changes only what the user changed', () => {
     expect(savedOver(waits, (form) => switchWeightUnit(form, 'kg', DEFAULTS))).toEqual(own({}));
   });
 
+  it('own sets with a number the exercise does not record go out as the form has them', () => {
+    const planks = { ...makeExercise({ type: 'time' }), sets: [set({ timeSec: 60 })] };
+    const row = own({ sets: [kg(100, 5)] });
+    const one = { restSec: 60, sets: [set({})] };
+    expect(savedOver(row, (form) => ({ ...form, restSec: 60 }), planks)).toEqual(own(one));
+    // Also when the library has as many, and nothing entered.
+    const none = { ...planks, sets: [set({})] };
+    expect(savedOver(row, (form) => ({ ...form, restSec: 60 }), none)).toEqual(own(one));
+  });
+
   it('what waits for a field of cardio stays', () => {
     const timed = { ...makeExercise({ type: 'cardio', ...cardioFlagsOf(['reps']) }), sets: FIVE };
     const row = own({ distanceUnit: 'mi', timerMode: 'until_stopped', restSec: 60 });

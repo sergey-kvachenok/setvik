@@ -305,6 +305,18 @@ describe('«Сохранить»', () => {
     expect(stored()).toEqual(NOTHING);
   });
 
+  it('is taken with own sets of another type, which a catalog update or a restored file may leave', () => {
+    app.seed({
+      [TABLE_NAME.Exercises]: [{ ...PRESS, ...EMPTY_EXERCISE_SETTINGS, ...NO_GROUP, type: 'time' }],
+      [TABLE_NAME.ProgramExerciseSets]: ownSets({ weight: 100, weightUnit: 'kg', reps: 5 }),
+    });
+    open();
+    enter(REST, '0:45');
+    tap(Save);
+    expect(stored()).toEqual({ restSec: 45, sets: [[null, null, null]] });
+    expect(router.dismissTo).toHaveBeenCalledOnce();
+  });
+
   it('is one for two fast taps, and takes what is typed in a field', () => {
     open();
     typeIn(REST, '0:45');

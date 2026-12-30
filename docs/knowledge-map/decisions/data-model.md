@@ -199,7 +199,8 @@ database is opened, checked and migrated: `local-data.md`.
     the program's own, what waits (below) too. The parts are each unit, the timer, the rest, the step, the equipment
     and the sets together. Two values are compared as they apply: «Как в приложении» in kilograms and a chosen
     kilogram are one, a step is compared with the one the exercise would have there without a step of the program's,
-    and the sets as they are read in the units of the program.
+    and the sets as they are read in the units of the program. Own sets with a number the exercise may not hold, which
+    a catalog update or a restored file may leave, are the one thing not kept: they are saved as the form shows them.
   - **A number of the program says what it was typed as**: a set keeps the unit of its weight and of its distance, as
     every set does, so a change of the units in the library changes how it is read and not what is stored. A step says
     nothing in another unit than its own: while the exercise is in the other one, the program's step waits in its row

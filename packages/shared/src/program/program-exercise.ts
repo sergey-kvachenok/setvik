@@ -9,7 +9,7 @@ import {
 } from '../exercise/exercise-settings';
 import { hasEquipment, SET_FIELDS, setFieldsOf } from '../exercise/exercise-type';
 import { laidOver, type OwnPart } from '../exercise/laid-over';
-import { absentFrom, recordedExercise, recordedSets } from '../exercise/recorded-form';
+import { absentFrom, allowedSets, recordedExercise, recordedSets } from '../exercise/recorded-form';
 import type { ExerciseFields, SetValues } from '../model/exercise';
 import { NO_PROGRAM_DIFFERENCES, type ProgramDifferences } from '../model/program';
 
@@ -162,7 +162,9 @@ const fieldDifferences = ({
  * what the user changed: a part the form still shows as it was opened keeps what its row said, though the library came to
  * the same since, and though it says nothing now, as a step in the other unit. A part that was changed to what the
  * library has is no difference, and follows it again. Values are compared as they apply: with what an empty one follows,
- * and the sets as the exercise shows them in the program. The library has at least one set, an empty one of none.
+ * and the sets as the exercise shows them in the program. Own sets with a number the exercise may not hold, which a write
+ * past the commands may leave, go out as the form has them: no save would be taken with them. The library has at least
+ * one set, an empty one of none.
  */
 export const programDifferencesOf = <S extends SetValues>(
   library: WithSets<SetValues>,
@@ -184,7 +186,8 @@ export const programDifferencesOf = <S extends SetValues>(
   const read = (sets: readonly SetValues[]) => setsAsRecorded(shown, sets, defaults);
   const isAsForm = (sets: readonly SetValues[]) => isSameSets(read(form.sets), read(sets));
   if (isAsForm(setsInProgram<SetValues>(library.sets, own.sets))) {
-    return { ...differences, sets: own.sets };
+    const isAllowed = isSameSets(own.sets, allowedSets(shown, own.sets));
+    return { ...differences, sets: isAllowed ? own.sets : form.sets };
   }
   return { ...differences, sets: isAsForm(library.sets) ? [] : form.sets };
 };
