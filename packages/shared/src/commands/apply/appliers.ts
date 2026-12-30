@@ -11,7 +11,11 @@ import {
   applySaveCatalogExercise,
 } from './apply-catalog-edits';
 import { applyDeleteExercise, applyRestoreExercise } from './apply-delete-exercise';
-import { applyCreateExercise, applySaveExercise } from './apply-exercise-form';
+import {
+  applyCreateExercise,
+  applySaveExercise,
+  applyUndoSaveExercise,
+} from './apply-exercise-form';
 import {
   applyArchiveGroup,
   applyCreateGroup,
@@ -82,6 +86,7 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.UpdateSettings]: applyUpdateSettings,
   [COMMAND_KIND.CreateExercise]: applyCreateExercise,
   [COMMAND_KIND.SaveExercise]: applySaveExercise,
+  [COMMAND_KIND.UndoSaveExercise]: applyUndoSaveExercise,
   [COMMAND_KIND.DeleteExercise]: applyDeleteExercise,
   [COMMAND_KIND.RestoreExercise]: applyRestoreExercise,
   [COMMAND_KIND.SaveCatalogExercise]: applySaveCatalogExercise,

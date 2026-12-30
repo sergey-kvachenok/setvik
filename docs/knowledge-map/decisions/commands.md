@@ -22,7 +22,8 @@ adds its rules here.
   about to change (a deleted set is gone afterwards) and returns an i18n key + params. Only a kind whose gesture has an «Отменить» is
   described (`DESCRIBERS`); what another one did, its screen says. A gesture whose toast says what no
   command knows gives the text itself (`DispatchOptions.message`): how many exercises went to the archive
-  with a group is what the library lists in it (`ArchiveGroup`). `toastMessageOf`
+  with a group is what the library lists in it (`ArchiveGroup`). So does a save of the library, which says the same
+  text whether it has an «Отменить» or not (`applyAndSay`, `apps/mobile/src/lib/store/use-gesture.ts`). `toastMessageOf`
   (`apps/mobile/src/lib/store/toast-message.ts`) decides between the two, and that a gesture without an
   «Отменить» has neither.
 - **Voice flag:** `voice.md`.
@@ -214,8 +215,9 @@ adds its rules here.
   what was typed.
 - **The form of an own exercise is one command.** `CreateExercise` and `SaveExercise` carry the
   whole form with its sets in their order (`exerciseFormPayloadSchema`); a set's place is its place
-  in the list, a set the form has no more is deleted. Neither has an inverse: the requirements give
-  them no «Отменить» (4.6, 4.7). What a set of each type records and which type has equipment is the
+  in the list, a set the form has no more is deleted. `CreateExercise` has no inverse, and a save has one only when
+  it took something from a program ("A save of the library is undone when a program lost something by it", below).
+  What a set of each type records and which type has equipment is the
   payload's rule (`packages/shared/src/exercise/exercise-type.ts`), not the tables'.
 - **The form of a catalog exercise is saved as its edits.** The form and its save are those of an
   own exercise; `SaveCatalogExercise` then carries every edit of the exercise and, when they are
@@ -223,12 +225,20 @@ adds its rules here.
   joined in one place"). An exercise without an edit has no row (`data-model.md`, "A catalog
   exercise is referred to directly"); a row that stays keeps its id. The applier refuses edits that
   over the catalog do not make an exercise a form could save (`exerciseFormPayloadSchema`). It has
-  no inverse, as `SaveExercise`. `ResetCatalogExercise` takes the edits back with their sets (what
+  an inverse when `SaveExercise` has one. `ResetCatalogExercise` takes the edits back with their sets (what
   then becomes of the row: the same section); its inverse, `RestoreCatalogExercise`, brings all of
   them back as the rows were, the sets in the shape `RestoreExercise` has (`storedSetsSchema`: a set
   too many and two at one place too), and is not checked against the catalog, so that a change of
   the catalog never keeps an «Отменить» from bringing back what was there. It is refused once the exercise
   is edited anew, but for a new choice of no group, which a reset may have left by itself.
+- **A save of the library is undone when a program lost something by it** (requirements 4.7; owner, 30 Dec 2026), and
+  only then (`isSaveUndoable`, beside `placesFollowing`). The inverse of `SaveExercise` is `UndoSaveExercise`, that of
+  `SaveCatalogExercise` is `RestoreCatalogExercise`, as of a reset. Both carry the exercise with its sets as the rows
+  were, held to the tables' rules only, every place as it was, and what was saved: the undo is refused once the
+  exercise is not exactly that any more (edited again, reset, deleted). It is refused in the archive too, where an
+  exercise is not changed, and when the group its stored rows name is there by then, whether its type then has one or
+  not, as the save itself would be: nothing is put into such a group. A first edit of a catalog exercise leaves no row when it is undone. The programs get back what they lost
+  as after a reset ("A change of the library writes to the programs what they lose by it", below).
 - **The archive is no edit.** `ArchiveExercise` and its inverse `UnarchiveExercise`, of an exercise of
   the catalog and of an own one, write and delete one row of their own (`data-model.md`, "The archive is
   rows of its own"), never the exercise or its edits, and no save, reset or «Отменить» of a reset writes
@@ -278,7 +288,7 @@ adds its rules here.
   back with the program, as it is in no program any more.
 - **What differs in a program is saved whole** (`SaveProgramExercise`; requirements 6.3). The form says all that
   differs (`programDifferencesOf`; `data-model.md`, "Programs store differences only"), and the command writes the
-  row and its sets so. It has no «Отменить», as a save of the library has none. An exercise of the archive is saved
+  row and its sets so. It has no «Отменить»: the requirements give it none. An exercise of the archive is saved
   like any other (owner, 29 Dec 2026). A difference the exercise does not have is refused, unless it is the one that
   waits in the row (`absentDifferences`, beside `differencesLeft`). Every inverse that brings back an exercise of a
   program carries it with its sets as one thing (`storedProgramExerciseOf`).
@@ -294,10 +304,11 @@ adds its rules here.
   (`placesFollowing`, `packages/shared/src/commands/apply/places-following.ts`; what that is: `data-model.md`, "Programs
   store differences only"). `SaveExercise`, `SaveCatalogExercise` and `ResetCatalogExercise` ask it with the exercise as
   it was and as it is now, and only a place that loses something is written; the places are read and written in as many
-  statements whatever their number. A save has no «Отменить», so what the programs lost by one is not given back. The
-  inverse of a reset carries those places as they were: one that is still as the reset left it gets them back, where it
-  stands by then; one the user set since keeps what they chose, but for what the exercise does not have again. The
-  running workout is written by none of them: a card keeps the settings it entered with (requirements 3.2).
+  statements whatever their number. The inverse of each carries every place as it was, also one that lost nothing
+  (`placesGivenBack`, beside it): one that nobody changed since is exactly as before, with what waited there too, where
+  it stands by then; one the user set or added since keeps what they chose, but for what the exercise does not have
+  again; one that is gone stays so. The
+  running workout is written by none of them, nor by their inverses: a card keeps the settings it entered with (requirements 3.2).
 - **A new thing in a numbered list is named by one function** (`newNumberedName`,
   `packages/shared/src/program/new-name.ts`): «Программа 3», «Тренировка 5». The number is the next one by the
   count, and a name that is taken is passed over (requirements 6.1). The name is stored as it was given: the
@@ -331,9 +342,9 @@ adds its rules here.
   «Создать» or «Сохранить», so leaving it needs no undo, and it is not among the actions that ask
   first (requirements 1 «Общее»). A save takes the field that is still being typed in first, and a
   value refused there stops the save. What changes behind it does not reach an open form, except the
-  «Отменить» of a reset: a form of that exercise, opened since the reset, opens again with the edits
-  that are back, and what was typed in it is given up, or its save would write them away
-  (`apps/mobile/src/features/exercise/components/stored-exercise.tsx`).
+  «Отменить» of a save or a reset: a form of that exercise, in the library or in a program, opened since, opens again
+  with what is back, and what was typed in it is given up, or its save would write that away
+  (`noteRestored`, `apps/mobile/src/features/exercise/hooks/exercise-ui-store.ts`).
 - **Replace and remove keep done sets.** A card with done sets is never deleted by replace or
   remove: its done sets go to history as that exercise's (requirements 5.5).
   - `RemoveWorkoutExercise` and `ReplaceWorkoutExercise` take the undone sets away, and the card too when no

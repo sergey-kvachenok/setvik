@@ -3,8 +3,11 @@ import { z } from 'zod';
 import { CATALOG_EDITS_RULES, exerciseEditsSchema } from '../../model/exercise-edits';
 import { keepsRowRules } from '../../model/table-shape/row-rules';
 import { formSetsSchema, keepsSteps } from './exercise-form';
-import { type StoredProgramExercise, storedProgramExercisesSchema } from './program-exercises';
-import { type StoredSet, storedSetsOf, storedSetsSchema } from './stored-sets';
+import {
+  type StoredWithPlaces,
+  storedWithPlacesOf,
+  storedWithPlacesShape,
+} from './stored-with-places';
 
 /**
  * SaveCatalogExercise: all the edits of a catalog exercise with the sets the
@@ -16,24 +19,27 @@ export const catalogEditsPayloadSchema = z
   .superRefine(keepsRowRules(CATALOG_EDITS_RULES))
   .superRefine(keepsSteps);
 
-/** RestoreCatalogExercise: the edits, their sets and the places in programs that lost something, as they were stored. */
+/**
+ * RestoreCatalogExercise: the edits, their sets and every place in programs, as they were stored;
+ * `saved`: the save that is undone, null of a reset.
+ */
 export const restoreCatalogExercisePayloadSchema = z
   .strictObject({
     ...exerciseEditsSchema.shape,
-    sets: storedSetsSchema,
-    places: storedProgramExercisesSchema,
+    ...storedWithPlacesShape,
+    saved: catalogEditsPayloadSchema.nullable(),
   })
   .superRefine(keepsRowRules(CATALOG_EDITS_RULES));
 
 /** The payload that brings the stored rows back. */
 export const restoreCatalogExercisePayloadOf = (
   edits: z.input<typeof exerciseEditsSchema>,
-  sets: readonly StoredSet[],
-  places: readonly StoredProgramExercise[],
+  stored: StoredWithPlaces,
+  saved: z.infer<typeof catalogEditsPayloadSchema> | null,
 ): z.infer<typeof restoreCatalogExercisePayloadSchema> => ({
   ...exerciseEditsSchema.parse(edits),
-  sets: storedSetsOf(sets),
-  places: [...places],
+  ...storedWithPlacesOf(stored),
+  saved,
 });
 
 /** ResetCatalogExercise: which one. */

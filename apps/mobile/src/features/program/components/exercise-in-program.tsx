@@ -58,7 +58,7 @@ const Gone = ({ programWorkoutId }: GoneProps) => {
 /**
  * The form of an exercise as a workout of a program has it (requirements 6.3), one of the archive like any other, as
  * it was when the form was opened. It leaves once the exercise is not in the program any more, by an «Отменить» of
- * what put it there. One of a reset in the library, which changes what the form begins with, opens it again.
+ * what put it there. One of a save or a reset in the library, which changes what the form begins with, opens it again.
  */
 export const ExerciseInProgram = ({ id }: { readonly id: string }) => {
   useRenderProbe('ExerciseInProgram');

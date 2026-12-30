@@ -60,6 +60,7 @@ import {
   endTimedSetPayloadSchema,
   startTimedSetPayloadSchema,
 } from './timed-set';
+import { undoSaveExercisePayloadSchema } from './undo-save-exercise';
 import { updateSettingsPayloadSchema } from './update-settings';
 import {
   addWorkoutExercisePayloadSchema,
@@ -90,6 +91,7 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.UpdateSettings]: updateSettingsPayloadSchema,
   [COMMAND_KIND.CreateExercise]: exerciseFormPayloadSchema,
   [COMMAND_KIND.SaveExercise]: exerciseFormPayloadSchema,
+  [COMMAND_KIND.UndoSaveExercise]: undoSaveExercisePayloadSchema,
   [COMMAND_KIND.DeleteExercise]: deleteExercisePayloadSchema,
   [COMMAND_KIND.RestoreExercise]: restoreExercisePayloadSchema,
   [COMMAND_KIND.SaveCatalogExercise]: catalogEditsPayloadSchema,

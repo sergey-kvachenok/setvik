@@ -6,6 +6,7 @@ export const COMMAND_KIND = {
   UpdateSettings: 'UpdateSettings',
   CreateExercise: 'CreateExercise',
   SaveExercise: 'SaveExercise',
+  UndoSaveExercise: 'UndoSaveExercise',
   DeleteExercise: 'DeleteExercise',
   RestoreExercise: 'RestoreExercise',
   SaveCatalogExercise: 'SaveCatalogExercise',

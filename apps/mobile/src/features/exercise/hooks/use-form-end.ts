@@ -20,9 +20,8 @@ import {
 import type { DispatchInput } from '@/lib/store/dispatch-types';
 import { newUuid } from '@/lib/store/new-uuid';
 import { readNamedExercise } from '@/lib/store/selectors';
-import { showDone } from '@/lib/store/show-message';
 import { readAppState, readShownCatalog } from '@/lib/store/use-app-store';
-import { useGesture } from '@/lib/store/use-gesture';
+import { applyAndSay, useGesture } from '@/lib/store/use-gesture';
 
 import {
   type ExerciseDraft,
@@ -33,7 +32,7 @@ import {
   savedDraft,
   saveOf,
 } from '../lib/exercise-draft';
-import { noteEditsRestored } from './exercise-ui-store';
+import { noteRestored } from './exercise-ui-store';
 
 /** What a gesture on the exercise of a form does besides its command. */
 type Ending = {
@@ -83,6 +82,17 @@ export const useFormEnd = (
     );
     endAt(APP_ROUTES.libraryGroup(listed));
   };
+  const markAfterUndo = () => {
+    markAgain(id);
+  };
+  /**
+   * What an «Отменить» that gives the exercise back as it was does: a form of it that is open then opens again, and its
+   * row is marked when the gesture opened its list.
+   */
+  const restoredIn = (isListOpen: boolean) => () => {
+    if (isListOpen) markAfterUndo();
+    noteRestored(id);
+  };
   const save = () => {
     if (isDone.current || !takeFocusedField()) return;
     const now = read();
@@ -94,10 +104,10 @@ export const useFormEnd = (
     }
     // Each save is one kind's own shape; the union of them joins Dispatch's generic.
     const input = { ...saveOf(now.opened, saved) } as DispatchInput;
-    if (!gesture(input, { undoable: false })) return;
+    const message = savedMessage(origin, saved.name);
+    if (!applyAndSay(input, { message, onUndone: restoredIn(returnTo === null) })) return;
     if (returnTo === null) leave(true);
     else endAt(returnTo);
-    showDone(savedMessage(origin, saved.name));
   };
   /** «Возможно, это: …»: the exercise found instead of a new one. */
   const pickFound = useCallback(
@@ -115,9 +125,6 @@ export const useFormEnd = (
     [endAt, place],
   );
 
-  const markAfterUndo = () => {
-    markAgain(id);
-  };
   /** A gesture that has an «Отменить»: what is typed in the form and not saved goes too. False: the form stays. */
   const run = <K extends ImplementedKind>(
     input: DispatchInput<K>,
@@ -164,13 +171,7 @@ export const useFormEnd = (
   const reset = () => {
     run(
       { kind: COMMAND_KIND.ResetCatalogExercise, payload: { exerciseSlug } },
-      {
-        isMarked: true,
-        onUndone: () => {
-          markAfterUndo();
-          noteEditsRestored(exerciseSlug);
-        },
-      },
+      { isMarked: true, onUndone: restoredIn(true) },
     );
   };
   return {

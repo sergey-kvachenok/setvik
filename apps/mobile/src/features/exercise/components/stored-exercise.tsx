@@ -104,7 +104,7 @@ type Props = {
  * its id, of a catalog one by its slug; one in the archive is only looked at (requirements 4.9). The
  * library when it is not there or not whole. The catalog stays the one there was then, for the exercise
  * and for whether it is in the archive. Nothing changes an open form from outside but an
- * «Отменить»: of a reset, or of what took the exercise to the archive or out of it. The user asked for
+ * «Отменить»: of a save or a reset, or of what took the exercise to the archive or out of it. The user asked for
  * it, so the form opens again as the exercise is then, and what was typed in it since is given up.
  */
 export const StoredExercise = ({ id, returnTo = null }: Props) => {

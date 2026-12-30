@@ -20,31 +20,36 @@ type Change = { readonly before: ExerciseFields; readonly after: ExerciseFields 
 const leftOf = (place: StoredProgramExercise, { before, after }: Change): Own =>
   differencesLeft(ownOf(place), before, after);
 
-/** Every place of the exercise of `key` in the programs, with what `next` says differs there from then on. */
+/** Every place of the exercise of `key` in the programs, as it is stored. */
+const placesOf = (model: ReadModel, key: string): readonly StoredProgramExercise[] =>
+  storedInPrograms(model, model.getPlacesInPrograms(key));
+
+/** The places with what `next` says differs there from then on; one where that is the same is not written. */
 const written = (
-  model: ReadModel,
-  key: string,
+  places: readonly StoredProgramExercise[],
   next: (place: StoredProgramExercise) => Own,
-): {
+): readonly RowChange[] => places.flatMap((place) => programExerciseWritten(place, next(place)));
+
+type Following = {
+  /** What the programs lose. */
   readonly changes: readonly RowChange[];
-  readonly changed: readonly StoredProgramExercise[];
-} => {
-  const changed = storedInPrograms(model, model.getPlacesInPrograms(key)).filter(
-    (place) => !isSameOwn(ownOf(place), next(place)),
-  );
-  return {
-    changed,
-    changes: changed.flatMap((place) => programExerciseWritten(place, next(place))),
-  };
+  /** Every place as it was, for the «Отменить»: one that lost nothing too, or it could not tell it from a changed one. */
+  readonly places: readonly StoredProgramExercise[];
 };
 
-/** The programs after a change of the exercise; `changed`: the places that lost something, as they were. */
-export const placesFollowing = (model: ReadModel, key: string, change: Change) =>
-  written(model, key, (place) => leftOf(place, change));
+/** The programs after a change of the exercise. */
+export const placesFollowing = (model: ReadModel, key: string, change: Change): Following => {
+  const places = placesOf(model, key);
+  return { places, changes: written(places, (place) => leftOf(place, change)) };
+};
+
+/** Whether a save has an «Отменить» (requirements 4.7): only one that took something from a program. */
+export const isSaveUndoable = ({ changes }: Following): boolean => changes.length > 0;
 
 /**
- * The «Отменить» of that change. A place that is as the change left it is as it was before; one the user set since
- * keeps what they chose there, but for what the exercise does not have again; one that is gone stays so.
+ * The «Отменить» of that change; `places`: as it found them. One that is as the change left it is as it was before; one
+ * the user set since keeps what they chose there, but for what the exercise does not have again; one that is gone stays
+ * so.
  */
 export const placesGivenBack = (
   model: ReadModel,
@@ -52,9 +57,9 @@ export const placesGivenBack = (
   { before, after }: Change,
   places: readonly StoredProgramExercise[],
 ): readonly RowChange[] =>
-  written(model, key, (place) => {
+  written(placesOf(model, key), (place) => {
     const was = places.find(({ id }) => id === place.id);
     return was !== undefined && isSameOwn(ownOf(place), leftOf(was, { before, after }))
       ? ownOf(was)
       : leftOf(place, { before: after, after: before });
-  }).changes;
+  });

@@ -46,12 +46,8 @@ export const applyDeleteExercise: Applier<typeof COMMAND_KIND.DeleteExercise> = 
       kind: COMMAND_KIND.RestoreExercise,
       payload: restoreExercisePayloadOf(
         found.own,
-        sets,
-        {
-          cards: removed,
-          places: inPrograms.places,
-          supersets: [...supersets, ...inPrograms.supersets],
-        },
+        { sets, places: inPrograms.places },
+        { cards: removed, supersets: [...supersets, ...inPrograms.supersets] },
         timers,
       ),
     },
