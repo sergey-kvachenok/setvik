@@ -53,7 +53,10 @@ const complete = (app: StartedApp, id: string) =>
   });
 /** «Начать подход», which ends the rest after that set. */
 const beginSet = (app: StartedApp, setId: string) =>
-  app.run({ kind: COMMAND_KIND.EndRest, payload: ({ now }) => ({ setId, endedAt: now }) });
+  app.run({
+    kind: COMMAND_KIND.EndRest,
+    payload: ({ now }) => ({ setId, endedAt: now, goesOn: true }),
+  });
 const finish = (app: StartedApp, id: string = TEST_ID.Workout) =>
   app.run({
     kind: COMMAND_KIND.FinishWorkout,

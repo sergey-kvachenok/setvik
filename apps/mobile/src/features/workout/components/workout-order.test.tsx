@@ -97,6 +97,10 @@ const stored = () =>
     .toSorted((a, b) => (a.position ?? 9) - (b.position ?? 9))
     .map(({ id, position }) => [id, position]);
 const timer = () => app.rows(TABLE_NAME.CurrentTimer);
+/** A set of the workout is done. */
+const beginPlank = () => {
+  seedTimedCard(app, 2, [{ timeSec: 20, isDone: true }, { timeSec: 20 }]);
+};
 /** Drags the exercise at a place by its handle and lets it go. */
 const move = (place: number, by: number) => {
   const finger = drag(handle(place));
@@ -132,6 +136,7 @@ afterEach(() => {
 
 describe('a drag by ⠿', () => {
   it('puts the first last, the last first and a neighbour beside it, and each order is saved', () => {
+    beginPlank();
     openCard(plank);
     open();
     expect(shown()).toEqual(['Присед', 'Становая', 'ПЛАНКА']);
@@ -239,6 +244,42 @@ describe('a drag by ⠿', () => {
   });
 });
 
+describe('before a set is done', () => {
+  it('the exercise dragged to the first place opens, whichever is open', () => {
+    openCard(squat);
+    open();
+    move(2, -1000);
+    expect(shown()).toEqual(['ПЛАНКА', 'Присед', 'Становая']);
+    // To the first place from right under it too.
+    move(1, -1000);
+    expect(shown()).toEqual(['ПРИСЕД', 'Планка', 'Становая']);
+  });
+
+  it('no other drag opens one: the first dragged down, or one to a place further on', () => {
+    openCard(plank);
+    open();
+    // Past the next one, which is the first then.
+    move(0, 80);
+    expect(shown()).toEqual(['Становая', 'Присед', 'ПЛАНКА']);
+    move(1, 1000);
+    expect(shown()).toEqual(['Становая', 'ПЛАНКА', 'Присед']);
+  });
+
+  it('none opens while a set runs, nor when the order was not saved', () => {
+    app.seed({ [TABLE_NAME.CurrentTimer]: [makeSetTimer({ setId: setId(2, 0) })] });
+    openCard(plank);
+    open();
+    move(1, -1000);
+    expect(shown()).toEqual(['Становая', 'Присед', 'ПЛАНКА']);
+    m.unmount();
+    app.dispatch({ kind: COMMAND_KIND.DropTimedSet, payload: { id: setId(2, 0) } });
+    open();
+    disk.failOnce(`INTO ${TABLE_NAME.WorkoutExercises}`);
+    move(1, -1000);
+    expect(shown()).toEqual(['Становая', 'Присед', 'ПЛАНКА']);
+  });
+});
+
 describe('what a drag leaves with its exercise', () => {
   it('the open one stays open with its set, dragged itself or passed by another', () => {
     openCard(deadlift);
@@ -255,6 +296,7 @@ describe('what a drag leaves with its exercise', () => {
   });
 
   it('the one that is open because the turn is in it stays open when another gets before it', () => {
+    seedCard(app, 0, SQUAT.slug, THREE, [0]);
     open();
     expect(shown()).toEqual(['ПРИСЕД', 'Становая', 'Планка']);
     move(1, -1000);

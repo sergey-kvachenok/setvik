@@ -172,13 +172,10 @@ export const restMessage = (name: string): MessageRef => ({
 export const runningRestMessage = (name: string, isAfterRound: boolean): MessageRef =>
   isAfterRound ? { key: MESSAGE_KEY.WorkoutRestAfterRound } : restMessage(name);
 
-/** Why a set of another exercise cannot be done now, and what the button of the rest is called. */
+/** Why a set of another exercise cannot be done now: «Отдых · Планка.», of a superset «Отдых после круга.» */
 export const lockedMessage = (restingName: string, isAfterRound: boolean): MessageRef => ({
   key: MESSAGE_KEY.WorkoutLocked,
-  params: {
-    rest: runningRestMessage(restingName, isAfterRound),
-    start: { key: MESSAGE_KEY.WorkoutStartSet },
-  },
+  params: { rest: runningRestMessage(restingName, isAfterRound) },
 });
 
 /** Why something waits: «Идёт отдых · Планка», of a superset «Идёт отдых после круга», «Идёт подход · Планка». */

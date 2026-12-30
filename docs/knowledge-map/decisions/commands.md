@@ -125,9 +125,11 @@ adds its rules here.
     next set records none, as after no rest. While a set runs the rows stay, for they are that set's. Of a workout
     that is neither paused nor asked about it changes nothing.
   - Any other command that changes the workout while the question stands is that answer too, so the same rows go before
-    it (`appliedWithout`, `rest-left.ts` beside the appliers): «Готово» then records no rest. «+15 с» and
-    «Начать подход» of that very rest are no more than the answer. A gesture in an exercise of another block is refused by
-    the lock of that rest, as while it runs, and so is no answer: the user goes back to the rest or taps «Продолжить».
+    it (`appliedWithout`, `rest-left.ts` beside the appliers): «Готово» then records no rest. «+15 с»,
+    «Начать подход» and «Перейти к этому упражнению» of that very rest are no more than the answer, and after the last
+    one the other exercise is open and free; in a pause that button is refused, as every gesture. Any other gesture
+    in an exercise of another block is refused by the lock of that rest, as while it runs, and so is no answer: the
+    user leaves the rest, goes back to it or taps «Продолжить».
   - An «Отменить» is an action too, so it brings back every row but this one time. That of a finish is none: the
     workout is back as if it had never ended (requirements 5.5), so the question and the pause come when they
     would have come.
@@ -138,9 +140,9 @@ adds its rules here.
   `packages/shared/src/commands/apply/set-done.ts`): the set takes the rest before it, and the next one takes
   the row of the timer that ended. None begins while «Таймер отдыха» is off, for a planned rest of none and after the
   last set to do of the workout. `EditWorkoutSet` of a done set touches no rest.
-  - `MoveRestEnd` («−15 с», «+15 с») and `EndRest` («Начать подход») carry the time of the tap and name the set
-    the rest follows, so a late tap never reaches the rest after it. Neither has an inverse: the requirements
-    give them no «Отменить».
+  - `MoveRestEnd` («−15 с», «+15 с») and `EndRest` («Начать подход», «Перейти к этому упражнению») carry the
+    time of the tap and name the set the rest follows, so a late tap never reaches the rest after it. Neither has an
+    inverse: the requirements give them no «Отменить».
   - What takes a set along takes the timer and the ended rest of that set, and carries their rows in its inverse
     (`RestoreWorkoutSet`, `RestoreExercise`, `RestoreWorkout`, one shape: `storedTimersShape`,
     `packages/shared/src/commands/payloads/timers.ts`). The restore leaves a timer out while another one
@@ -173,11 +175,15 @@ adds its rules here.
   `EndRest` ends it and begins the next set in one transaction. At its own end the rest takes that end, not the
   time it was seen at, so an app that was closed writes the rows that an open one does. Whether the timer goes
   on is `goesOn` in its row; whether the next set begins by itself is asked of the card when the rest ends.
-  - «Старт» begins a chain while «Таймер отдыха» is on, and nothing else does. «Стоп», the setting switched off
-    and `StopTimerChain` end it for good; the timer that runs goes on. The app sends the last one as the sheet
-    of the finish opens, at the end of a rest that did not lead on, and in a rest whose signals broke off. In a
-    set whose signals broke off it sends `DropTimedSet`: the set is still to be done.
-  - `EndRest` during such a rest begins the next set at the tap, and so does `MoveRestEnd` when «−15 с» goes
+  - «Старт» begins a chain while «Таймер отдыха» is on, and nothing else does. «Стоп», the setting switched off,
+    «Перейти к этому упражнению» (below) and `StopTimerChain` end it for good; after the last one the timer that runs
+    goes on. The app sends that one as the sheet of the finish opens, at the end of a rest that did not lead on, and
+    in a rest whose signals broke off. In a set whose signals broke off it sends `DropTimedSet`: the set is still to
+    be done.
+  - «Перейти к этому упражнению» is `EndRest` with `goesOn` false: the chain ends with the rest, in one command, so
+    there is no state between the two in which the next set could begin. The rest is recorded up to the tap, also when
+    its 0 is not written yet.
+  - Any other `EndRest` during such a rest begins the next set at the tap, and so does `MoveRestEnd` when «−15 с» goes
     past the end; any other «−15 с» or «+15 с» only moves the start of that set.
 - **The weight step of a workout is of its card.** `ChangeWorkoutWeightStep` carries one choice of the row
   «Шаг веса» (`StepChange`, `packages/shared/src/exercise/step-change.ts`), which the form of an exercise

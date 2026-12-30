@@ -177,7 +177,8 @@ describe('the end of a workout in the store', () => {
     h.add(FIRST_CARD + 30, EXERCISES[1], 1);
     for (const set of [1, 11, 21]) {
       const rest = h.store.getState().currentTimer;
-      if (rest !== null) h.run(COMMAND_KIND.EndRest, { setId: rest.setId, endedAt: TEST_NOW });
+      if (rest !== null)
+        h.run(COMMAND_KIND.EndRest, { setId: rest.setId, endedAt: TEST_NOW, goesOn: true });
       h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(FIRST_CARD + set), doneAt: TEST_NOW });
     }
     expect(counts()).toEqual([2, 0, 0]);

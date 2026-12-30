@@ -22,11 +22,13 @@ export const LockedSetNote = ({ number, onOpen }: Props) => {
       testID={WORKOUT_TEST_ID.Locked}
       icon={ICON.Lock}
       text={format(setLockedMessage(number))}
-      action={{
-        testID: WORKOUT_TEST_ID.ToTimer,
-        label: t(MESSAGE_KEY.WorkoutToSet),
-        onPress: onOpen,
-      }}
+      actions={[
+        {
+          testID: WORKOUT_TEST_ID.ToTimer,
+          label: t(MESSAGE_KEY.WorkoutToSet),
+          onPress: onOpen,
+        },
+      ]}
       isInstead
     />
   );

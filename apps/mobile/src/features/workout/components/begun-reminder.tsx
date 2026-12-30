@@ -24,14 +24,16 @@ export const BegunReminder = ({ id, onOpen }: Props) => {
       testID={WORKOUT_TEST_ID.Begun}
       icon={ICON.History}
       text={format(begunMessage(name, progressOf(sets)))}
-      action={{
-        testID: WORKOUT_TEST_ID.OpenBegun,
-        label: open,
-        accessibilityLabel: `${open}: ${name}`,
-        onPress: () => {
-          onOpen(id);
+      actions={[
+        {
+          testID: WORKOUT_TEST_ID.OpenBegun,
+          label: open,
+          accessibilityLabel: `${open}: ${name}`,
+          onPress: () => {
+            onOpen(id);
+          },
         },
-      }}
+      ]}
     />
   );
 };

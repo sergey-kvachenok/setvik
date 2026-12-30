@@ -50,7 +50,10 @@ it('runs on with the same end, moved too, and is recorded exactly after «Нач
     payload: { setId: FIRST, bySec: 15, movedAt: testIsoAt(20) },
   });
   app = expectKept(app, rest(FIRST, 115));
-  app.run({ kind: COMMAND_KIND.EndRest, payload: { setId: FIRST, endedAt: testIsoAt(140) } });
+  app.run({
+    kind: COMMAND_KIND.EndRest,
+    payload: { setId: FIRST, endedAt: testIsoAt(140), goesOn: true },
+  });
   app = expectKept(app, { currentTimer: null });
   complete(app, SECOND, 200);
   app = expectKept(app, {

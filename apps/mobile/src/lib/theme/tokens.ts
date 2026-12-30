@@ -422,7 +422,7 @@ export const LAYOUT = {
     complete: { top: 8, bottom: 10, height: 56, radius: 14, gap: 8 },
     /**
      * What an exercise says of another one, before «Готово» or instead of it; `labelLeast`: with less room
-     * for its icon and text the button goes under them.
+     * for its icon and text the button goes under them. `actionsTop`: over more buttons than one, which are under the text.
      */
     note: {
       top: 8,
@@ -430,6 +430,7 @@ export const LAYOUT = {
       side: 12,
       radius: 12,
       gap: 8,
+      actionsTop: 8,
       before: { bottom: 2, iconTop: 0, labelLeast: 164 },
       instead: { bottom: 10, iconTop: 1, labelLeast: 130 },
     },

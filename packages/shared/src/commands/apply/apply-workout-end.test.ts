@@ -286,7 +286,7 @@ describe('the «Отменить» of a finished workout', () => {
 
   it('gives back the rest that waits to be recorded with the next set', () => {
     const model = begun();
-    const begin = { setId: setId(1, 0), endedAt: minute(15.5) };
+    const begin = { setId: setId(1, 0), endedAt: minute(15.5), goesOn: true };
     expect(model.execute(makeCommand(COMMAND_KIND.EndRest, begin), minute(15.5)).ok).toBe(true);
     const before = model.domainState();
     const undo = finished(model);

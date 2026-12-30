@@ -43,10 +43,13 @@ it('a failure in the middle of a gesture leaves neither the set nor the rest', (
   if (undo === null) throw new Error('no «Отменить»');
   tryAll(undo, both);
   tryAll(complete(SECOND, 40), both);
-  tryAll({ kind: COMMAND_KIND.EndRest, payload: { setId: SECOND, endedAt: testIsoAt(70) } }, [
-    `DELETE FROM ${CurrentTimer}`,
-    `INTO ${EndedRest}`,
-  ]);
+  tryAll(
+    {
+      kind: COMMAND_KIND.EndRest,
+      payload: { setId: SECOND, endedAt: testIsoAt(70), goesOn: true },
+    },
+    [`DELETE FROM ${CurrentTimer}`, `INTO ${EndedRest}`],
+  );
   expect(h.store.getState().workoutSets[SECOND]).toMatchObject({ restBeforeSec: 40 });
   // The last one: the rest before it is recorded, and none begins.
   tryAll(complete(THIRD, 90), [both[0] ?? '', `DELETE FROM ${EndedRest}`]);
@@ -66,7 +69,7 @@ it('a button of the rest leaves the objects of the sets and the cards', () => {
   const before = h.store.getState();
   h.run(COMMAND_KIND.MoveRestEnd, { setId: FIRST, bySec: 15, movedAt: TEST_NOW });
   expect(h.store.getState().currentTimer).toMatchObject({ restEndsAt: testIsoAt(105) });
-  h.run(COMMAND_KIND.EndRest, { setId: FIRST, endedAt: testIsoAt(5) });
+  h.run(COMMAND_KIND.EndRest, { setId: FIRST, endedAt: testIsoAt(5), goesOn: true });
   const after = h.store.getState();
   expect(after).toMatchObject({ currentTimer: null, endedRest: { setId: FIRST } });
   for (const slice of Object.keys(before) as (keyof typeof before)[]) {

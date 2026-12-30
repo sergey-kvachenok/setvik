@@ -63,7 +63,10 @@ const start = (id: string = FIRST, at = 0) =>
 const end = (at: number, id: string = FIRST) =>
   makeCommand(COMMAND_KIND.EndTimedSet, { id, endedAt: testIsoAt(at) });
 const restEnds = (at: number, setId: string = FIRST) =>
-  makeCommand(COMMAND_KIND.EndRest, { setId, endedAt: testIsoAt(at) });
+  makeCommand(COMMAND_KIND.EndRest, { setId, endedAt: testIsoAt(at), goesOn: true });
+/** «Перейти к этому упражнению» of another one. */
+const restLeft = (at: number, setId: string = FIRST) =>
+  makeCommand(COMMAND_KIND.EndRest, { setId, endedAt: testIsoAt(at), goesOn: false });
 const move = (bySec: -15 | 15, at: number, setId: string = FIRST) =>
   makeCommand(COMMAND_KIND.MoveRestEnd, { setId, bySec, movedAt: testIsoAt(at) });
 const stopChain = (setId: string = FIRST) => makeCommand(COMMAND_KIND.StopTimerChain, { setId });
@@ -166,6 +169,32 @@ describe('in the rest of a chain', () => {
     expect(model.getCurrentTimer()).toEqual(setFrom(SECOND, 32));
     run(model, end(52, SECOND));
     expect(doneOf(model)[1]).toEqual([testIsoAt(52), 20, 7, false]);
+  });
+
+  it.each([
+    ['before its end', 32, 7],
+    ['as its end is not written yet', 41, 16],
+  ])('left for another exercise %s it begins nothing, and is recorded there', (_name, at, rest) => {
+    const model = resting();
+    run(model, restLeft(at));
+    expect(model.getCurrentTimer()).toBeNull();
+    expect(model.rows(EndedRest)).toEqual([{ id: 'phone', setId: FIRST, endedAt: testIsoAt(at) }]);
+    run(model, makeCommand(COMMAND_KIND.CompleteWorkoutSet, { id: LIFT, doneAt: testIsoAt(60) }));
+    expect(model.getWorkoutSet(LIFT)).toMatchObject({
+      restBeforeSec: rest,
+      isRestApproximate: false,
+    });
+    expect(doneOf(model)).toHaveLength(1);
+    // The rest after it is of the other exercise, and leads to nothing.
+    expect(model.getCurrentTimer()).toMatchObject({ setId: LIFT, goesOn: false });
+  });
+
+  it('is not left once it has led to the next set', () => {
+    const model = resting();
+    run(model, restEnds(40));
+    const before = model.domainState();
+    expect(model.execute(restLeft(40))).toEqual(refused('rest_not_found'));
+    expect(model.domainState()).toEqual(before);
   });
 
   it('«−15 с» and «+15 с» move its start, and «−15 с» past the end begins it at the tap', () => {

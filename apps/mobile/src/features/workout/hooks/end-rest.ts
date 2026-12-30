@@ -8,7 +8,7 @@ import { openRunningSet } from './open-running-set';
 export const endRest = (gesture: ReturnType<typeof useGesture>, setId: string): void => {
   const isEnded = gesture({
     kind: COMMAND_KIND.EndRest,
-    payload: ({ now }) => ({ setId, endedAt: now }),
+    payload: ({ now }) => ({ setId, endedAt: now, goesOn: true }),
   });
   if (isEnded) openRunningSet();
 };

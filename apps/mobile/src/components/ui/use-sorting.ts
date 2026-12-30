@@ -54,7 +54,7 @@ export type Onto = {
 type Sorting = {
   readonly ids: readonly string[];
   readonly measured: Measured;
-  readonly onReorder: (ids: readonly string[]) => void;
+  readonly onReorder: (ids: readonly string[], draggedId: string) => void;
   /** Which elements may be dropped onto another, and what that does; without it a drag only orders. */
   readonly onto?: Onto | undefined;
   /** Where the layout draws an element that is not moved; without it every one at the start of the list. */
@@ -176,7 +176,7 @@ export const useSorting = ({ ids, measured, onReorder, onto, drawnAt }: Sorting)
         if (done?.from !== latest.current.ids) return;
         const { onReorder, onto } = latest.current;
         if (done.onto !== null) onto?.onDrop(done.id, done.onto);
-        else if (!isSameOrder(done.order, done.from)) onReorder(done.order);
+        else if (!isSameOrder(done.order, done.from)) onReorder(done.order, done.id);
       },
       cancel: end,
       loseGrip: (id) => {

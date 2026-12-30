@@ -102,7 +102,7 @@ const switchTo = (timerMode: WorkoutExercise['timerMode'], at: number) =>
 const complete = (id: string, at: number) =>
   makeCommand(COMMAND_KIND.CompleteWorkoutSet, { id, doneAt: testIsoAt(at) });
 const begin = (setId: string, at: number) =>
-  makeCommand(COMMAND_KIND.EndRest, { setId, endedAt: testIsoAt(at) });
+  makeCommand(COMMAND_KIND.EndRest, { setId, endedAt: testIsoAt(at), goesOn: true });
 const edit = (id: string, numbers: Partial<WorkoutSet>) =>
   makeCommand(COMMAND_KIND.EditWorkoutSet, { id, ...numbers });
 const remove = (id: string) => makeCommand(COMMAND_KIND.DeleteWorkoutSet, { id });

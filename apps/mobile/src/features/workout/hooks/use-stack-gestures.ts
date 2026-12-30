@@ -5,10 +5,10 @@ import { useCallback, useContext } from 'react';
 import { OneAtATimeContext, takeFocusedField } from '@/components/ui';
 import { readAppState } from '@/lib/store/use-app-store';
 
-import { readSets, readSetToDo } from '../lib/read-workout';
-import { openOtherCard } from './open-other-card';
+import { readSets } from '../lib/read-workout';
+import { openOtherCard, openSetToDo, setToDoOf } from './open-other-card';
 import { useCardGesture } from './use-card-gesture';
-import { openSet, readWorkoutUi, spreadCard } from './workout-ui-store';
+import { openSet, spreadCard } from './workout-ui-store';
 
 /**
  * What the user does to the pages of an open card. What is being typed is taken first, and a refused
@@ -29,13 +29,6 @@ export const useStackGestures = ({
     },
     [oneAtATime],
   );
-  const setToDo = useCallback(
-    () =>
-      readAppState((state) =>
-        readSetToDo(state, workoutId, cardId, readWorkoutUi().setIds[cardId] ?? null),
-      ),
-    [cardId, workoutId],
-  );
   const spread = useCallback(() => {
     turnPage(() => {
       spreadCard(cardId, true);
@@ -43,11 +36,10 @@ export const useStackGestures = ({
   }, [cardId, turnPage]);
   const fold = useCallback(() => {
     turnPage(() => {
-      const setId = setToDo();
-      if (setId !== null) openSet({ cardId, setId });
+      openSetToDo(workoutId, cardId);
       spreadCard(cardId, false);
     });
-  }, [cardId, setToDo, turnPage]);
+  }, [cardId, turnPage, workoutId]);
   const openAt = useCallback(
     (index: number) => {
       turnPage(() => {
@@ -63,7 +55,7 @@ export const useStackGestures = ({
   const add = useCallback(() => {
     turnPage(() => {
       // Asked before there is one more: the new one waits at the end.
-      const waiting = setToDo();
+      const waiting = setToDoOf(workoutId, cardId);
       let added = '';
       const isAdded = gesture({
         kind: COMMAND_KIND.AddWorkoutSet,
@@ -77,6 +69,6 @@ export const useStackGestures = ({
       openSet({ cardId, setId: waiting ?? added });
       spreadCard(cardId, true);
     });
-  }, [cardId, gesture, setToDo, turnPage, workoutId]);
+  }, [cardId, gesture, turnPage, workoutId]);
   return { spread, fold, openAt, add };
 };

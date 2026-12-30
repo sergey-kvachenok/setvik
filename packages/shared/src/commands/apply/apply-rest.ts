@@ -56,13 +56,14 @@ export const applyMoveRestEnd: Applier<typeof COMMAND_KIND.MoveRestEnd> = (model
 
 /**
  * «Начать подход», and the end of a rest in a chain however late that is seen: `endedAt` is when. Without a
- * chain the rest waits to be recorded with the next set.
+ * chain, or when the user goes to another exercise (`goesOn` is false), the rest waits to be recorded with the next
+ * set, and nothing begins.
  */
 export const applyEndRest: Applier<typeof COMMAND_KIND.EndRest> = (model, command) => {
-  const { setId, endedAt } = command.payload;
+  const { setId, endedAt, goesOn } = command.payload;
   const found = runningRestOf(model, setId);
   if (!found.ok) return found;
-  const next = ledToBy(model, found.rest);
+  const next = goesOn ? ledToBy(model, found.rest) : null;
   return next === null
     ? applied(restEndedAt(found.rest, endedAt))
     : goneOn(found.rest, next, endedAt);

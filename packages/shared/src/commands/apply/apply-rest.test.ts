@@ -85,7 +85,10 @@ const run = (model: MemoryModel, command: Command) => {
 const complete = (id: string, at: number) =>
   makeCommand(COMMAND_KIND.CompleteWorkoutSet, { id, doneAt: testIsoAt(at) });
 const begin = (setId: string, at: number) =>
-  makeCommand(COMMAND_KIND.EndRest, { setId, endedAt: testIsoAt(at) });
+  makeCommand(COMMAND_KIND.EndRest, { setId, endedAt: testIsoAt(at), goesOn: true });
+/** «Перейти к этому упражнению» of another one. */
+const leave = (setId: string, at: number) =>
+  makeCommand(COMMAND_KIND.EndRest, { setId, endedAt: testIsoAt(at), goesOn: false });
 const move = (setId: string, bySec: -15 | 15) =>
   makeCommand(COMMAND_KIND.MoveRestEnd, { setId, bySec, movedAt: testIsoAt(1) });
 const remove = (id: string) => makeCommand(COMMAND_KIND.DeleteWorkoutSet, { id });
@@ -235,7 +238,7 @@ describe('«−15 с» and «+15 с»', () => {
 
 it('a button of a rest that is over, of an earlier one or of none changes nothing', () => {
   const model = workoutOf();
-  const late = [move(set(0, 0), 15), begin(set(0, 0), 60)];
+  const late = [move(set(0, 0), 15), begin(set(0, 0), 60), leave(set(0, 0), 60)];
   const refuse = () => {
     const before = model.domainState();
     for (const command of late) {
@@ -275,6 +278,17 @@ describe('the lock', () => {
     expect(model.domainState()).toEqual(before);
     run(model, begin(set(0, 0), 20));
     for (const command of inSecond()) expect(model.execute(command).ok).toBe(true);
+  });
+
+  it('goes with the rest that is left for the other exercise, whose first set records it exactly', () => {
+    const model = workoutOf();
+    run(model, complete(set(0, 0), 0));
+    // Past its plan of 1:30 too.
+    run(model, leave(set(0, 0), 130));
+    expect(model.getCurrentTimer()).toBeNull();
+    run(model, complete(set(1, 0), 190));
+    expect(restOf(model, set(1, 0))).toEqual([130, false]);
+    expect(model.getWorkoutSet(set(0, 1))).toMatchObject({ doneAt: null });
   });
 
   it('leaves the exercise that rests alone, and the «Отменить» of a set of another one', () => {

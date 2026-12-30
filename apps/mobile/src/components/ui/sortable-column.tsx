@@ -127,8 +127,8 @@ type Props = {
   readonly renderItem: (id: string, isLifted: boolean) => ReactNode;
   /** Whether a line stands between two neighbours; the same function while the answers are. */
   readonly isLined: (over: string, under: string) => boolean;
-  /** A drag ended over another order. The list goes on showing `ids`: an order that is not taken goes back. */
-  readonly onReorder: (ids: readonly string[]) => void;
+  /** A drag of one ended over another order. The list goes on showing `ids`: an order that is not taken goes back. */
+  readonly onReorder: (ids: readonly string[], draggedId: string) => void;
   /** Which elements may be dropped onto another, what that does, and what is drawn over the one meant. */
   readonly onto?: (Onto & { readonly renderTarget: (id: string) => ReactNode }) | undefined;
 };
