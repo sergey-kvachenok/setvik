@@ -10,10 +10,10 @@ Account and project identifiers are not secrets, but they never appear in tracke
 (`pnpm ids:check` refuses them). Each lives in the environment; the commands below read it from the shell. GitHub stores them as secrets, not variables: the
 repository is public and only a secret's value is masked in the workflow logs.
 
-| Variable         | What                                   | Lives in                                                        |
-| ---------------- | -------------------------------------- | --------------------------------------------------------------- |
-| `SENTRY_ORG`     | slug of the Sentry organization        | GitHub secret; EAS `preview`, `production`; your local env file |
-| `EAS_PROJECT_ID` | EAS project id (`eas init`, §2 step 3) | GitHub secret; EAS environment; `.env`                          |
+| Variable         | What                                   | Lives in                                                                               |
+| ---------------- | -------------------------------------- | -------------------------------------------------------------------------------------- |
+| `SENTRY_ORG`     | slug of the Sentry organization        | GitHub secret; EAS `preview`, `production`; your local env file                        |
+| `EAS_PROJECT_ID` | EAS project id (`eas init`, §2 step 3) | GitHub secret; EAS `development`, `preview`, `production`; your local env file; `.env` |
 
 Load them into the shell before running any command below from your local, git-ignored env
 file (`NAME=value` lines; keep it outside the repository or in a git-ignored path):
@@ -38,12 +38,20 @@ work: the app uses native modules).
 
 1. `npm i -g eas-cli`, `eas login`.
 2. In `apps/mobile`, with `EAS_PROJECT_ID` unset: `eas init` → creates the project, named by the `slug`
-   of `app.config.ts`, and prints `projectId`. The slug of a project never changes: another slug means
-   a new project, with environment variables, a signing key, builds and updates of its own, so steps 3,
-   5 and 6 and the EAS variables of §4 are done again for it.
-3. Put the id into the environment of every build and CI run: `EAS_PROJECT_ID=<id>`
-   (`app.config.ts` reads it; add it to `.env` locally and as an **EAS environment variable**
-   plus a GitHub secret).
+   of `app.config.ts`, and prints `projectId`. It then ends with an error, because it cannot write the id
+   into a config that is code: the project exists all the same, and the id goes only where step 3 says,
+   never into `app.config.ts`. The slug of a project never changes: another slug means a new project, with
+   environment variables, a signing key, builds and updates of its own, so steps 3, 5 and 6 and the EAS
+   variables of §4 are done again for it.
+3. Put the id into the environment of every build and CI run, where `app.config.ts` reads it. First
+   `EAS_PROJECT_ID=<id>` in your local env file ("Identifiers"; load it again) and in `.env`: with the id
+   of another project left there the next `eas` command stops on the slug. Then a GitHub secret, and
+   every EAS environment:
+
+   ```bash
+   eas env:set --name EAS_PROJECT_ID --value "$EAS_PROJECT_ID" --environment development --environment preview --environment production --visibility plaintext --non-interactive
+   ```
+
 4. Create a personal access token at expo.dev → `EXPO_TOKEN` (GitHub secret).
 5. The Android signing key of the dev app, once, before CI builds: in `apps/mobile`,
    `APP_ENV=dev eas credentials --platform android` → profile `preview` → set up a new keystore,
