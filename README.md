@@ -11,7 +11,7 @@ packages/shared/   contract: model, Zod schemas, command vocabulary and appliers
                    catalog, i18n keys (ru/en/pl)
 apps/mobile/       Expo app: expo-router (tabs Today · Program · Library · Progress · Settings),
                    themes Chalk / Clay / Steel / Night via tokens, env via Zod
-docs/              setup.md (the author's manual steps), dependencies.md, acceptance.md, knowledge-map/, ai-native/
+docs/              setup.md (the author's manual steps), dependencies.md, acceptance.md, knowledge-map/
 .claude/rules/     invariants by area; CLAUDE.md — code rules
 .github/           CI on PR, deploy workflows for dev (develop) and prod (main), Dependabot
 ```

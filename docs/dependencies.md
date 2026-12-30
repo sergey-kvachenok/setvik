@@ -105,9 +105,8 @@ SDK of Expo and not by its latest release. What the packages of npm bring for Gr
 | IBM Plex Sans 400–700, IBM Plex Mono 500–700             | `apps/mobile/assets/fonts`                                  | Steel theme text and numbers (passport B)                                                                                                                   | OFL-1.1                                                                      |
 | Golos Text 400–700, Unbounded 500–700                    | `apps/mobile/assets/fonts`                                  | Night theme text and numbers (passport D); Unbounded is also Chalk's titles and numbers (requirements 10)                                                   | OFL-1.1                                                                      |
 
-The per-theme typefaces are what the code ships today; whether themes keep fonts of their own is
-open (requirements 1; `docs/knowledge-map/decisions/platform.md`, "Themes") and decided with the
-look (requirements 10).
+The per-theme typefaces are what the code still ships, although for now the themes differ by palette
+only (`docs/knowledge-map/decisions/platform.md`, "Themes").
 Font files come from the `@expo-google-fonts/*` packages (MIT wrapper, OFL fonts); they are copied
 rather than depended on because those packages ship every weight and some are released rarely.
 
