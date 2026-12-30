@@ -26,7 +26,6 @@ adds its rules here.
   text whether it has an «Отменить» or not (`applyAndSay`, `apps/mobile/src/lib/store/use-gesture.ts`). `toastMessageOf`
   (`apps/mobile/src/lib/store/toast-message.ts`) decides between the two, and that a gesture without an
   «Отменить» has neither.
-- **Voice flag:** `voice.md`.
 - **Cards stay at positions 0..n-1.** A card entering at p moves the cards at or after p down
   by one, a card leaving p moves the cards after it up by one; a reorder names every
   card once. The sets of a card keep their places the same way
@@ -367,5 +366,4 @@ adds its rules here.
 - **Catalog references.** How a card of a workout and a program workout name a catalog exercise:
   `data-model.md`, "A catalog exercise is referred to directly". A command naming an unknown catalog
   entry is refused (`getCatalogEntry`).
-- **«Мои данные» and the account are not commands:** `backup-file.md`, "Restore, add mine, go back,
-  erase"; `account.md`.
+- **«Мои данные» are not commands:** `backup-file.md`, "Restore, add mine, go back, erase".

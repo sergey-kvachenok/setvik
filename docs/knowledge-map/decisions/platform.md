@@ -2,10 +2,11 @@
 
 - **Stack.** React Native + Expo (development build via EAS; Expo Go is not supported because of
   native modules), TypeScript, expo-router, SQLite on the phone; Android first, iOS after the public
-  release (the plan). The server of step 19: `account.md`, "The server".
-- **The dev project of Supabase** (owner, 26 Dec 2026) is never switched off: the server of step 19
-  is built on it. Nothing deploys to it and the app does not contact it. It is empty: no
-  tables, functions or test users.
+  release (the plan). There is no server of ours (requirements 1).
+- **The dev project of Supabase** is left over from the old server: empty, with no tables, functions
+  or test users. Nothing deploys to it and the app does not contact it. The owner kept it on 26 Dec
+  2026 for a later server; since there is none (owner, 30 Dec 2026) nothing needs it, and it is
+  deleted only on the owner's word.
 - **Two environments on one phone.** `APP_ENV` (dev / prod) selects `app.tally.dev` / `app.tally`,
   the name "Tally Dev" / "Tally" and the EAS Update channel, which is named as it is. Keys live in GitHub /
   EAS Secrets.
@@ -52,11 +53,11 @@
   included. It ends rewritable migrations (`local-data.md`, "Migrations") and free changes of the
   file's format (`backup-file.md`). The owner records it here with its date and build (step 17v); an
   agent reads this line before rewriting a migration or the format. Recorded: none (25 Dec 2026).
-- **The pilot** runs from the first install to the public release, without sign-in, server or
-  subscription.
+- **The pilot** runs from the first install to the public release, with everything open and no
+  purchase (requirements 8.2).
   - Putting a release on the owner's phone is an act of its own, with the owner's word. An
-    unfinished step is not released; what is new is tried in "Tally Dev". Steps 19–23 reach the owner
-    as one release, when all are ready.
+    unfinished step is not released; what is new is tried in "Tally Dev". Steps 21 and 22 reach the
+    owner as one release, when both are ready.
   - An update that changes the database first passes on a copy of the previous released version with
     data. After it the old version never returns: a mistake is corrected by a new release. An urgent
     fix starts from the released version.
@@ -66,8 +67,11 @@
   numbers that Google Play will accept later, and is never submitted to a store by itself.
 - **The system's own backup.** What goes into Android's cloud backup and what into a transfer from
   phone to phone is set apart, decided by the owner before step 17 and proven by a real restore.
-  Data set aside for «Вернуть как было» and the snapshots go into neither; of the session:
-  `backup-file.md`, "Security of the file"; of the right to write copies: `account.md`, "Cloud copies".
+  Data set aside for «Вернуть как было» and the snapshots go into neither.
+- **What an installation over the old one does** (step 4 of the earlier plan, 22 Dec 2026, a probe build
+  on the Android 16 emulator). A new build over the old one kept the SQLite rows, the exact-alarm
+  permission and the scheduled alarms. A build signed with another key was refused
+  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), and the old app and its rows were kept.
 - **Native modules and the fingerprint.** Adding or removing a native module changes the
   fingerprint, so the first merge after it needs a new development build
   (`eas build --profile development`) before OTA updates reach phones; when CI makes its own build:
@@ -79,6 +83,9 @@
 - **React Compiler is not enabled:** `app.config.ts` sets no `reactCompiler` (the Babel plugin
   arrives only through `babel-preset-expo`), and enabling it is a build change of its own. Memo,
   stable callbacks and per-id selectors are written by hand and held by render tests.
+- **Sentry and the updates through Expo are for the pilot only** (owner, 30 Dec 2026): both are removed
+  before the public release (step 24). Then the public app uses the network only for the purchase
+  (requirements 1), and Google Play brings the updates and tells of crashes.
 - **Error reporting: Sentry.** `@sentry/react-native` (version bundled by SDK 58) is a native
   module plus the `@sentry/react-native/expo` config plugin: it changes the fingerprint, so a
   new development build (`eas build --profile development`) is needed before it reaches a
