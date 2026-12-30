@@ -29,6 +29,7 @@ export const differencesOf = (row: ProgramDifferences): ProgramDifferences => ({
 });
 
 const EQUIPMENT_FIELDS = [...EXERCISE_PART.Equipment.fields, ...EXERCISE_PART.OwnEquipment.fields];
+const STEP_FIELDS = keysOf(NO_WEIGHT_STEP);
 
 /**
  * The parts that are one difference. A step says nothing in another unit than its own (requirements 2.3), so one of the
@@ -38,7 +39,7 @@ const ownPartsIn = (unit: string): readonly OwnPart<ProgramDifferences>[] => [
   { isOwn: ({ changesEquipment }) => changesEquipment, fields: EQUIPMENT_FIELDS },
   {
     isOwn: ({ weightStepUnit }) => weightStepUnit === unit,
-    fields: keysOf(NO_WEIGHT_STEP),
+    fields: STEP_FIELDS,
   },
 ];
 
@@ -95,8 +96,6 @@ const equipmentDifference = ({
   return isAsIn(library) ? {} : { ...inUse, changesEquipment: true };
 };
 
-const STEP_FIELDS = keysOf(NO_WEIGHT_STEP);
-
 /**
  * The step. The user chose none while the form shows the one that the exercise comes to with the step of the row, in the
  * unit it had. Another one is a difference when it is not the step the exercise has with the `others` alone.
@@ -123,16 +122,11 @@ const stepDifference = (
   return { ...chosen, weightStepUnit: steps.weightUnit };
 };
 
-type OtherField = (typeof EQUIPMENT_FIELDS)[number] | keyof typeof NO_WEIGHT_STEP;
+const IN_PARTS = [...EQUIPMENT_FIELDS, ...STEP_FIELDS, 'changesEquipment'] as const;
 /** A difference that is one field alone. */
-type FieldAlone = Exclude<keyof ProgramDifferences, OtherField | 'changesEquipment'>;
-const IN_PARTS: ReadonlySet<keyof ProgramDifferences> = new Set([
-  ...EQUIPMENT_FIELDS,
-  ...STEP_FIELDS,
-  'changesEquipment',
-] as const);
+type FieldAlone = Exclude<keyof ProgramDifferences, (typeof IN_PARTS)[number]>;
 const FIELDS_ALONE = keysOf(NO_PROGRAM_DIFFERENCES).filter(
-  (field): field is FieldAlone => !IN_PARTS.has(field),
+  (field): field is FieldAlone => !IN_PARTS.some((other) => other === field),
 );
 
 /** Whether both are read as the same numbers; which set was changed by itself is not one of them. */
