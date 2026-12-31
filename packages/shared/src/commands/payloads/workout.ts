@@ -15,8 +15,9 @@ import {
   workoutSchema,
   workoutSetSchema,
 } from '../../model/workout';
-import { hasNoRepeatedSet } from './exercise-form';
+import { formSetsSchema, hasNoRepeatedSet } from './exercise-form';
 import { patchPayload } from './fields';
+import { storedProgramExercisesSchema, WRONG_WORKOUT_MESSAGE } from './program-exercises';
 import { supersetSchema } from './supersets';
 import { isOfSets, storedTimersShape, WRONG_TIMER_MESSAGE } from './timers';
 
@@ -37,13 +38,28 @@ export const resumeWorkoutPayloadSchema = z.strictObject({
 });
 
 /**
+ * What the exercises of the workout would be in its program if they are new there: the id of the row of each, and the
+ * sets of its own (setsOfCardInProgram). Which of them are new only the applier says (lineupOf).
+ */
+const newInProgramSchema = z.array(
+  z.strictObject({
+    cardId: workoutExerciseSchema.shape.id,
+    id: programExerciseSchema.shape.id,
+    sets: formSetsSchema,
+  }),
+);
+export type NewInProgram = z.infer<typeof newInProgramSchema>;
+
+/**
  * FinishWorkout: which one, and the time of the tap. `isLeft`: the answer «Завершить» to the question of a forgotten
- * workout, which says that the user had left; a paused one was left whatever it says (requirements 5.8).
+ * workout, which says that the user had left; a paused one was left whatever it says (requirements 5.8). `lineup`:
+ * «Записать эти изменения в программу», with each exercise that stands in the workout; null: the program stays.
  */
 export const finishWorkoutPayloadSchema = z.strictObject({
   ...whichWorkout,
   finishedAt: workoutSchema.shape.finishedAt.unwrap(),
   isLeft: z.boolean(),
+  lineup: newInProgramSchema.nullable(),
 });
 
 /** CancelWorkout: which one. */
@@ -114,6 +130,24 @@ export const takeWorkoutNumbersPayloadSchema = z.strictObject({
   ...whichCard,
   numbersFrom: workoutExerciseSchema.shape.numbersFrom,
   sets: startSetsSchema,
+});
+
+/** RaiseWorkoutWeights and HideWeightHint, the two answers to the hint of more weight: which card. */
+export const raiseWorkoutWeightsPayloadSchema = z.strictObject(whichCard);
+export const hideWeightHintPayloadSchema = z.strictObject(whichCard);
+
+const setWeightSchema = workoutSetSchema.shape.weight.unwrap();
+
+/** The «Отменить» of the first: which card, and the weight each of its sets had and got, in the unit of the card. */
+export const undoRaiseWorkoutWeightsPayloadSchema = z.strictObject({
+  ...whichCard,
+  sets: z.array(
+    z.strictObject({
+      id: workoutSetSchema.shape.id,
+      had: setWeightSchema,
+      got: setWeightSchema,
+    }),
+  ),
 });
 
 /** ChangeWorkoutWeightStep: which card, and the choice in its unit. */
@@ -201,6 +235,20 @@ const circleBeforeSchema = z
   .nullable();
 export type CircleBefore = z.infer<typeof circleBeforeSchema>;
 
+/** The exercises a workout of a program had before a finish wrote others to it; null: it wrote none. */
+const lineupBeforeSchema = z
+  .strictObject({
+    programWorkoutId: programWorkoutSchema.shape.id,
+    exercises: storedProgramExercisesSchema,
+  })
+  .refine(
+    ({ programWorkoutId, exercises }) =>
+      exercises.every((row) => row.programWorkoutId === programWorkoutId),
+    { error: WRONG_WORKOUT_MESSAGE },
+  )
+  .nullable();
+export type LineupBefore = z.infer<typeof lineupBeforeSchema>;
+
 /**
  * RestoreWorkout: a running workout with its cards, their sets and the timer of one, as they were stored, and what
  * its finish made of the program.
@@ -213,6 +261,7 @@ export const restoreWorkoutPayloadSchema = z
     cards: storedCardsSchema,
     ...storedTimersShape,
     circle: circleBeforeSchema,
+    lineup: lineupBeforeSchema,
   })
   .superRefine(keepsRowRules(WORKOUT_RULES))
   .refine(({ id, cards }) => cards.every(({ workoutId }) => workoutId === id), {

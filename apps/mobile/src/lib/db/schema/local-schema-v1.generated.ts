@@ -264,6 +264,8 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   exercise_slug TEXT CHECK (exercise_slug IS NULL OR (typeof(exercise_slug) = 'text')),
   exercise_id TEXT CHECK (exercise_id IS NULL OR (typeof(exercise_id) = 'text' AND length(CAST(exercise_id AS BLOB)) = length(exercise_id) AND (exercise_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR exercise_id GLOB '00000000-0000-0000-0000-000000000000' OR exercise_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff'))),
   program_exercise_id TEXT CHECK (program_exercise_id IS NULL OR (typeof(program_exercise_id) = 'text' AND length(CAST(program_exercise_id AS BLOB)) = length(program_exercise_id) AND (program_exercise_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR program_exercise_id GLOB '00000000-0000-0000-0000-000000000000' OR program_exercise_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff'))),
+  replaced_program_exercise_id TEXT CHECK (replaced_program_exercise_id IS NULL OR (typeof(replaced_program_exercise_id) = 'text' AND length(CAST(replaced_program_exercise_id AS BLOB)) = length(replaced_program_exercise_id) AND (replaced_program_exercise_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR replaced_program_exercise_id GLOB '00000000-0000-0000-0000-000000000000' OR replaced_program_exercise_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff'))),
+  is_weight_hint_answered INTEGER NOT NULL CHECK (is_weight_hint_answered IN (0, 1)),
   type TEXT NOT NULL CHECK (typeof(type) = 'text' AND type IN ('weight_reps', 'bodyweight', 'time', 'cardio')),
   records_distance INTEGER NOT NULL CHECK (records_distance IN (0, 1)),
   records_time INTEGER NOT NULL CHECK (records_time IN (0, 1)),
@@ -279,6 +281,8 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   CHECK ((exercise_slug IS NOT NULL) + (exercise_id IS NOT NULL) = 1),
   CHECK (NOT (uses_own_weight_step IS 1) OR (own_weight_step IS NOT NULL)),
   CHECK (NOT (is_with_previous IS 1) OR (position IS NOT NULL AND position > 0)),
+  CHECK (NOT (program_exercise_id IS NOT NULL) OR NOT (replaced_program_exercise_id IS NOT NULL)),
+  CHECK (NOT (is_weight_hint_answered IS 1) OR (program_exercise_id IS NOT NULL)),
   FOREIGN KEY (workout_id) REFERENCES workouts (id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,
   FOREIGN KEY (exercise_slug) REFERENCES catalog_exercises (slug) DEFERRABLE INITIALLY DEFERRED,
   FOREIGN KEY (exercise_id) REFERENCES exercises (id) DEFERRABLE INITIALLY DEFERRED

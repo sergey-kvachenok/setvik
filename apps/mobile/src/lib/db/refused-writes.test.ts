@@ -58,6 +58,8 @@ const PLANNED_REST = 'UPDATE workout_exercises SET rest_sec = ?';
 const TAKEN_REST = `${SET} rest_before_sec = ?`;
 const CARD_PLACE = 'UPDATE workout_exercises SET position = ?';
 const OF_PROGRAM = 'UPDATE workout_exercises SET program_exercise_id = ?';
+const CARD = 'UPDATE workout_exercises SET';
+const IN_PLACE_OF = `${CARD} replaced_program_exercise_id = ?`;
 const REST = 'UPDATE user_settings SET default_rest_sec = ?';
 const START = 'UPDATE workouts SET started_at = ?';
 /** The workout there is runs, so an end comes with the state. */
@@ -118,6 +120,9 @@ describe('a value outside its domain is refused', () => {
     ],
     ['no word of the round', `${PROGRAM_WORKOUT} is_done_in_round = ?`, null],
     ['an exercise of the program that is a word', OF_PROGRAM, 'squat'],
+    ['one it stands in place of that is a word', IN_PLACE_OF, 'squat'],
+    ['an answer to the hint of more weight that is none', `${CARD} is_weight_hint_answered = 2`],
+    ['no answer to it', `${CARD} is_weight_hint_answered = NULL`],
     ['no place of an exercise in it', `${PROGRAM_EXERCISE} position = ?`, null],
     [
       'an exercise in it neither with the one before nor not',
@@ -191,6 +196,12 @@ describe('a value outside its domain is refused', () => {
     ],
     ['the workout of a program there is not, with both names', STARTED_FROM, NONE, 'А', 'Б'],
     ['an exercise of a program there is not', OF_PROGRAM, NONE],
+    ['one it stands in place of that there is not', IN_PLACE_OF, NONE],
+    [
+      'an answered hint of more weight on a card of a program',
+      `${OF_PROGRAM}, is_weight_hint_answered = 1`,
+      NONE,
+    ],
     ['a leap day of a workout', DAY, '2028-02-29'],
     ['the first day there is', DAY, '0001-01-01'],
   ])('and taken inside it: %s', (_name, { sql, values }) => {
@@ -217,6 +228,16 @@ describe('columns that contradict each other are refused', () => {
     ['a card of two exercises', "UPDATE workout_exercises SET exercise_slug = 'squat'"],
     ['the first card with the one before it', `${CARD_PLACE}, is_with_previous = 1`, 0],
     ['a card without a place with it', `${CARD_PLACE}, is_with_previous = 1`, null],
+    [
+      'a card that is of a program and stands in place of another there',
+      `${OF_PROGRAM}, replaced_program_exercise_id = ?`,
+      NONE,
+      NEW,
+    ],
+    [
+      'an answered hint of more weight on a card of no program',
+      `${CARD} is_weight_hint_answered = 1`,
+    ],
     ['a card of none', 'UPDATE workout_exercises SET exercise_id = NULL'],
     ['an exercise of a program of two', `${PROGRAM_EXERCISE} exercise_slug = 'squat'`],
     ['an exercise of a program of none', `${PROGRAM_EXERCISE} exercise_id = NULL`],

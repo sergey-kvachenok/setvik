@@ -262,6 +262,10 @@ export const WORKOUT_TEST_ID = {
   Line: 'workout-sets',
   PagesBefore: 'workout-pages-before',
   PagesAfter: 'workout-pages-after',
+  /** The hint of more weight, «Взять 105 кг» and «✕». */
+  WeightHint: 'workout-weight-hint',
+  TakeWeight: 'workout-weight-hint-take',
+  HideWeightHint: 'workout-weight-hint-hide',
   /** «Прошлый раз» over the spread sets. */
   LastTime: 'workout-last-time',
   /** The sets of the open exercise spread out, a row each. */

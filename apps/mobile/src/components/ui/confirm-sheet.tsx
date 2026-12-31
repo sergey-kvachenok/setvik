@@ -8,6 +8,7 @@ import { inactiveLabel } from './inactive-label';
 import { PART_TEST_ID } from './part-test-ids';
 import { PrimaryButton } from './primary-button';
 import { Sheet } from './sheet';
+import { ToggleRow } from './toggle-row';
 import { UiText } from './ui-text';
 
 type Props = {
@@ -26,6 +27,8 @@ type Props = {
     /** Why it cannot run now: it takes no tap, and the reason is under it. */
     readonly reason?: string;
   };
+  /** What may be done besides, under the lines; the user turns it on. */
+  readonly option?: { readonly label: string; readonly isOn: boolean; readonly onTurn: () => void };
   readonly testID: string;
 };
 
@@ -33,7 +36,15 @@ type Props = {
  * What is asked before an action that is big or cannot be put back: the question, what will happen
  * and two buttons.
  */
-export const ConfirmSheet = ({ title, lines, cancelLabel, onCancel, action, testID }: Props) => {
+export const ConfirmSheet = ({
+  title,
+  lines,
+  cancelLabel,
+  onCancel,
+  action,
+  option,
+  testID,
+}: Props) => {
   const { theme } = useTheme();
   const fontScale = Math.max(useWindowDimensions().fontScale, 1);
   const { sheet, outlinedButton } = theme.layout;
@@ -66,6 +77,7 @@ export const ConfirmSheet = ({ title, lines, cancelLabel, onCancel, action, test
           </View>
         ))}
       </View>
+      {option === undefined ? null : <ToggleRow testID={PART_TEST_ID.toggle(testID)} {...option} />}
       <View style={[styles.buttons, { gap: sheet.buttons.gap }]}>
         <View style={place(sheet.buttons.cancel)}>
           <PrimaryButton

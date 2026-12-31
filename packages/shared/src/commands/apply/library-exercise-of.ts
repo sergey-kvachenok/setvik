@@ -1,5 +1,5 @@
 import { catalogFields, exerciseAsEdited } from '../../exercise/catalog-edits';
-import { type Group, isGroupArchived, listOf } from '../../exercise/groups';
+import { type Group, inArchiveOf, isGroupArchived, listOf } from '../../exercise/groups';
 import { FALLBACK_LOCALE, type Locale } from '../../model/constants';
 import type { Exercise, ExerciseFields } from '../../model/exercise';
 import type { ExerciseEdits } from '../../model/exercise-edits';
@@ -107,6 +107,31 @@ export const libraryFieldsOf = (
   return { ok: true, fieldsOf: (one) => fields.get(exerciseKeyOf(one) ?? '') ?? null };
 };
 
+/**
+ * The same, with which of them are outside the archive, themselves and their groups: only those come into a program
+ * (openExerciseOf says it of one).
+ */
+export const openFieldsOf = (
+  model: ReadModel,
+  named: readonly NamedExercise[],
+): Found<{
+  readonly fieldsOf: (named: NamedExercise) => ExerciseFields | null;
+  readonly isOpen: (named: NamedExercise) => boolean;
+}> => {
+  const library = libraryFieldsOf(model, named);
+  if (!library.ok) return library;
+  const groups = knownGroups(model);
+  const archived = new Set(model.rows(TABLE_NAME.ArchivedExercises).map(exerciseKeyOf));
+  const isOpen = (one: NamedExercise): boolean => {
+    const fields = library.fieldsOf(one);
+    return (
+      fields !== null &&
+      inArchiveOf(archived.has(exerciseKeyOf(one)), listOf(groups, fields)) === null
+    );
+  };
+  return { ...library, isOpen };
+};
+
 /** The exercise a command changes or uses; refused when it is in the archive, alone or with its group. */
 const outsideArchive = <T extends KnownExercise>(
   model: ReadModel,
@@ -114,8 +139,10 @@ const outsideArchive = <T extends KnownExercise>(
   found: Found<T>,
 ): Found<T> => {
   if (!found.ok) return found;
-  if (model.getArchivedExercise(key) !== null) return refuse(REFUSAL_REASON.ExerciseArchived);
-  return found.list.isArchived ? refuse(REFUSAL_REASON.GroupArchived) : found;
+  const inArchive = inArchiveOf(model.getArchivedExercise(key) !== null, found.list);
+  if (inArchive === null) return found;
+  const { ExerciseArchived, GroupArchived } = REFUSAL_REASON;
+  return refuse(inArchive.kind === 'alone' ? ExerciseArchived : GroupArchived);
 };
 
 export const openCatalogExerciseOf = (

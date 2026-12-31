@@ -4,6 +4,8 @@ import {
   exerciseAsEdited,
   type Group,
   groupsInOrder,
+  type InArchive,
+  inArchiveOf,
   isLiveGroup,
   listOf,
   type Recording,
@@ -98,23 +100,10 @@ const listGroups = (groups: readonly Group[]): readonly Group[] => [
 export const listGroupIn = (rows: LibraryRows, key: GroupKey): Group | undefined =>
   listGroups(groupsOf(rows)).find((group) => group.key === key);
 
-/** What an exercise is in the archive with: by itself first, or its group; null: it is not there. */
-export type InArchive =
-  { readonly kind: 'alone' } | { readonly kind: 'group'; readonly group: Group };
-
 const archivedAlone = madeOnce(
   (rows: LibraryRows['archivedExercises']): ReadonlySet<string | null> =>
     new Set(Object.values(rows).map(exerciseKeyOf)),
 );
-
-const inArchiveOf = (
-  archivedRows: LibraryRows['archivedExercises'],
-  id: string,
-  list: Group,
-): InArchive | null => {
-  if (archivedAlone(archivedRows).has(id)) return { kind: 'alone' };
-  return list.isArchived ? { kind: 'group', group: list } : null;
-};
 
 type InLocale<T> = (locale: Locale) => T;
 
@@ -217,7 +206,7 @@ const libraries = madeOnce((exercises: readonly LibraryExercise[]) =>
       const shown = exercises.filter((exercise) => {
         const group = listOf(groups, exercise);
         const list = byKey.get(group.key);
-        const inArchive = inArchiveOf(archivedRows, exercise.id, group);
+        const inArchive = inArchiveOf(archivedAlone(archivedRows).has(exercise.id), group);
         (inArchive?.kind === 'alone' ? list?.archived : list?.exercises)?.push(exercise);
         return inArchive === null;
       });
@@ -257,7 +246,9 @@ export const listKeyIn = (catalog: Catalog, rows: LibraryRows, id: string): Grou
 /** What the exercise is in the archive with; null also when there is no such exercise. */
 export const archiveOf = (catalog: Catalog, rows: LibraryRows, id: string): InArchive | null => {
   const list = listNow(catalog, rows, id);
-  return list === undefined ? null : inArchiveOf(rows.archivedExercises, id, list);
+  return list === undefined
+    ? null
+    : inArchiveOf(archivedAlone(rows.archivedExercises).has(id), list);
 };
 
 /** The lists outside the archive: what the tiles and a search are made of. */

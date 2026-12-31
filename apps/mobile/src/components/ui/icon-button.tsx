@@ -4,6 +4,7 @@ import type { Theme } from '@/lib/theme/tokens';
 import { Icon } from './icon';
 import type { IconName } from './icon-shapes';
 import { TapArea } from './tap-area';
+import type { TouchRoom } from './touch-growth';
 
 type Props = {
   readonly icon: IconName;
@@ -11,9 +12,11 @@ type Props = {
   readonly onPress: () => void;
   readonly testID: string;
   readonly size?: keyof Theme['layout']['iconButton'];
-  readonly tone?: 'text' | 'textSecondary';
+  readonly tone?: 'text' | 'textSecondary' | 'onAccentSecondary';
   /** The main action of its place: on a filled circle. */
   readonly isFilled?: boolean;
+  /** Where another control is near (TapArea). */
+  readonly room?: TouchRoom;
 };
 
 /** A round button that is an icon alone; `label` is what TalkBack says. */
@@ -25,6 +28,7 @@ export const IconButton = ({
   size = 'alone',
   tone = 'text',
   isFilled = false,
+  room = {},
 }: Props) => {
   const { theme } = useTheme();
   const side = theme.layout.iconButton[size];
@@ -35,13 +39,17 @@ export const IconButton = ({
       accessibilityLabel={label}
       onPress={onPress}
       drawnHeight={side}
+      room={room}
       style={{
         width: side,
         alignItems: 'center',
         borderRadius: side / 2,
         backgroundColor: isFilled ? c.accent : undefined,
       }}
-      {...(isFilled ? {} : { pressedStyle: { backgroundColor: c.surface } })}
+      // On a ground of its own the pressed look is the common one.
+      {...(isFilled || tone === 'onAccentSecondary'
+        ? {}
+        : { pressedStyle: { backgroundColor: c.surface } })}
     >
       <Icon name={icon} color={isFilled ? c.onAccentIcon : c[tone]} />
     </TapArea>

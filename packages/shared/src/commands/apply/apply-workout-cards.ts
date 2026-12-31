@@ -4,6 +4,7 @@ import {
   type StandingCard,
   type WorkoutExercise,
   type WorkoutSet,
+  programRowIdOf,
 } from '../../model/workout';
 import { hasDoneSet, isDone } from '../../workout/card-sets';
 import { blocksOf } from '../../workout/superset';
@@ -97,8 +98,8 @@ export const applyReplaceWorkoutExercise: Applier<typeof COMMAND_KIND.ReplaceWor
   const found = standingCardOf(model, replacedId);
   if (!found.ok) return found;
   const old = found.card;
-  // Both are of one workout: no two run.
-  const next = newCardOf(model, entering);
+  // Both are of one workout: no two run. The one that comes takes over what the old one stood in place of.
+  const next = newCardOf(model, entering, programRowIdOf(old));
   if (!next.ok) return next;
   const before = blocksOf(next.cards);
   const { isKept, changes, inverse } = leftOf(model, old, supersetIdsOf(before, old.id));

@@ -62,6 +62,11 @@ import { applyResumeWorkout } from './apply-resume-workout';
 import { applyUpdateSettings } from './apply-update-settings';
 import { applyStartProgramWorkout, applyStartWorkout } from './apply-start-workout';
 import {
+  applyHideWeightHint,
+  applyRaiseWorkoutWeights,
+  applyUndoRaiseWorkoutWeights,
+} from './apply-weight-hint';
+import {
   applyAddWorkoutExercise,
   applyChangeWorkoutWeightStep,
   applyTakeWorkoutNumbers,
@@ -115,6 +120,9 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.UndoJoinSuperset]: applyUndoJoinSuperset,
   [COMMAND_KIND.LeaveSuperset]: applyLeaveSuperset,
   [COMMAND_KIND.TakeWorkoutNumbers]: applyTakeWorkoutNumbers,
+  [COMMAND_KIND.RaiseWorkoutWeights]: applyRaiseWorkoutWeights,
+  [COMMAND_KIND.UndoRaiseWorkoutWeights]: applyUndoRaiseWorkoutWeights,
+  [COMMAND_KIND.HideWeightHint]: applyHideWeightHint,
   [COMMAND_KIND.ChangeWorkoutWeightStep]: applyChangeWorkoutWeightStep,
   [COMMAND_KIND.ChangeWorkoutTimerMode]: applyChangeWorkoutTimerMode,
   [COMMAND_KIND.AddWorkoutSet]: applyAddWorkoutSet,

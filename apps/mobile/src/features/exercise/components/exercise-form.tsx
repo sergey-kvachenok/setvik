@@ -1,10 +1,10 @@
+import type { InArchive } from '@setvik/shared/exercise';
 import { MESSAGE_KEY, type MessageRef } from '@setvik/shared/i18n';
 import { APP_ROUTES, EXERCISE_TEST_ID, isBlank, TAB } from '@setvik/shared/model';
 import { router } from 'expo-router';
 import { Keyboard } from 'react-native';
 
 import { Footer, FormScroll, ICON, PrimaryButton, ReadOnly, Screen, UiText } from '@/components/ui';
-import type { InArchive } from '@/features/library';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';

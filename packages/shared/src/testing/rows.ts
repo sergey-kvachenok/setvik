@@ -17,6 +17,7 @@ import type { EndedRest } from '../model/ended-rest';
 import { ONLY_ROW } from '../model/row-fields';
 import {
   NOT_DONE,
+  OF_NO_PROGRAM,
   type Workout,
   WORKOUT_STATE,
   type WorkoutExercise,
@@ -134,7 +135,7 @@ export const makeWorkoutExercise = (overrides: Partial<WorkoutExercise> = {}): W
   isWithPrevious: false,
   exerciseSlug: null,
   exerciseId: TEST_ID.Exercise,
-  programExerciseId: null,
+  ...OF_NO_PROGRAM,
   ...cardSettingsOf(makeExercise(), makeSettings()),
   numbersFrom: null,
   ...overrides,

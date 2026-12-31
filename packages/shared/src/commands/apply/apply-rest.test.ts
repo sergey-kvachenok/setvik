@@ -442,6 +442,7 @@ it('a finished workout has no rest, and the last one is not recorded', () => {
       id: TEST_ID.Workout,
       finishedAt: testIsoAt(30),
       isLeft: false,
+      lineup: null,
     }),
   );
   expect(model.rows(CurrentTimer)).toEqual([]);

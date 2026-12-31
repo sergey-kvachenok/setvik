@@ -37,8 +37,8 @@ export const AnsweredEnd = ({ asked, end }: Props) => {
       onCancel={() => {
         setAsking(false);
       }}
-      onFinish={() => {
-        finish({ isLeft: true });
+      onFinish={(writesLineup) => {
+        finish({ isLeft: true, writesLineup });
       }}
     />
   );

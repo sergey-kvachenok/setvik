@@ -27,6 +27,7 @@ import { LastTime } from './last-time';
 import { OpenCardTitle } from './open-card-title';
 import { OpenPage } from './open-page';
 import { StackedSets } from './stacked-sets';
+import { WeightHint } from './weight-hint';
 
 type Props = {
   /** Its place in the workout, for its testIDs. */
@@ -142,9 +143,12 @@ export const OpenCard = ({
           {page === null && isOpen ? null : <FoldButton testID={rows} onPress={fold} />}
         </>
       ) : (
-        <StackedSets sets={sets} at={at} looks={looks} onSpread={spread} roomUnder={bottom}>
-          {page}
-        </StackedSets>
+        <>
+          <WeightHint card={card} sets={sets} last={last} />
+          <StackedSets sets={sets} at={at} looks={looks} onSpread={spread} roomUnder={bottom}>
+            {page}
+          </StackedSets>
+        </>
       )}
     </View>
   );

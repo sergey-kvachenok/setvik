@@ -285,6 +285,7 @@ describe('an exercise of a superset that goes', () => {
         id: TEST_ID.Workout,
         finishedAt: testIsoAt(60),
         isLeft: false,
+        lineup: null,
       }),
     );
     expect(shapeOf(model)).toBe('ADC');
@@ -296,6 +297,7 @@ describe('an exercise of a superset that goes', () => {
         id: TEST_ID.Workout,
         finishedAt: testIsoAt(60),
         isLeft: false,
+        lineup: null,
       }),
     );
     expect(shapeOf(kept)).toBe('[AC]');

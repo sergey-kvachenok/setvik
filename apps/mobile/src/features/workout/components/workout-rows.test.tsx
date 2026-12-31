@@ -99,6 +99,8 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
     timerMode: 'planned',
     numbersFrom: null,
     programExerciseId: null,
+    replacedProgramExerciseId: null,
+    isWeightHintAnswered: false,
   };
   const set = {
     position: 0,

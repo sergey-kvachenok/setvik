@@ -1,5 +1,6 @@
+import { withoutTail } from '@setvik/shared/exercise';
 import { MESSAGE_KEY, type MessageRef } from '@setvik/shared/i18n';
-import { type Locale, MEASURE_SCALE } from '@setvik/shared/model';
+import type { Locale } from '@setvik/shared/model';
 import type { z } from 'zod';
 
 import type { NumberKind } from './number-kind';
@@ -27,8 +28,7 @@ export const nextNumber = (
   value: number | null,
   direction: StepDirection,
 ): number | null => {
-  // A sum of decimal steps has a binary tail; a stored number has none.
-  const next = Number(((value ?? 0) + direction * step).toFixed(MEASURE_SCALE));
+  const next = withoutTail((value ?? 0) + direction * step);
   if (most !== undefined && next > most) return value;
   return next < least ? (none ?? least) : next;
 };

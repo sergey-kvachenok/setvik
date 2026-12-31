@@ -105,6 +105,16 @@ export const takesExercises = (group: Group): boolean => !group.isArchived;
 export const isGroupArchived = (groups: readonly Group[], fields: GroupFields): boolean =>
   groupOf(groups, fields)?.isArchived ?? false;
 
+/** What an exercise is in the archive with: alone, or with its group. */
+export type InArchive =
+  { readonly kind: 'alone' } | { readonly kind: 'group'; readonly group: Group };
+
+/** The same of one that is listed in `list`; `isAlone`: it has a row of its own there. Null: it is outside the archive. */
+export const inArchiveOf = (isAlone: boolean, list: Group): InArchive | null => {
+  if (isAlone) return { kind: 'alone' };
+  return list.isArchived ? { kind: 'group', group: list } : null;
+};
+
 /**
  * Where an exercise of a list goes when it comes back from the archive by itself: not to a group that is
  * in the archive too (requirements 4.9).

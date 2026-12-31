@@ -1,8 +1,9 @@
+import { stepInUse } from '../../exercise/exercise-settings';
 import { groupOf, listAfterReturn, WITHOUT_GROUP_LIST } from '../../exercise/groups';
 import { groupName } from '../../i18n/group-names';
 import { MESSAGE_KEY } from '../../i18n/keys';
 import { exerciseArchivedMessage } from '../../i18n/program-messages';
-import { removedMessage, supersetMessage } from '../../i18n/workout-messages';
+import { removedMessage, supersetMessage, weightRaisedMessage } from '../../i18n/workout-messages';
 import { FALLBACK_LOCALE, type Locale } from '../../model/constants';
 import { exerciseKeyOf, type NamedExercise } from '../../model/named-exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
@@ -14,6 +15,7 @@ import { knownGroups } from '../apply/known-groups';
 import { knownProgram, knownProgramWorkout } from '../apply/known-programs';
 import { libraryExerciseOf } from '../apply/library-exercise-of';
 import { knownProgramExercise } from '../apply/program-exercises';
+import { changesProgram } from '../apply/program-lineup';
 import type { ReadModel } from '../apply/read-model';
 import { standingBlocks } from '../apply/workout-blocks';
 import type { ImplementedKind } from '../payloads';
@@ -102,7 +104,12 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
     const found = knownProgramWorkout(model, id);
     return found.ok ? say(M.ToastDeleted, { name: found.workout.name }) : found;
   },
-  [K.FinishWorkout]: () => say(M.ToastWorkoutSaved),
+  [K.FinishWorkout]: ({ payload: { id, lineup } }, model) => {
+    const workout = lineup === null ? null : model.getWorkout(id);
+    return workout !== null && changesProgram(model, workout)
+      ? say(M.ToastWorkoutSavedInProgram, { saved: { key: M.ToastWorkoutSaved } })
+      : say(M.ToastWorkoutSaved);
+  },
   [K.CancelWorkout]: () => say(M.ToastWorkoutCancelled),
   [K.RemoveWorkoutExercise]: ({ payload: { id } }, model) => {
     const card = model.getWorkoutExercise(id);
@@ -110,6 +117,14 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
     const found = libraryExerciseOf(model, card, localeOf(model));
     if (!found.ok) return found;
     const message = removedMessage(found.exercise.name, doneCount(model.getWorkoutSets([id])));
+    return { ok: true, message };
+  },
+  [K.RaiseWorkoutWeights]: ({ payload: { id } }, model) => {
+    const card = model.getWorkoutExercise(id);
+    if (card === null) return { ok: false, refusal: REFUSAL_REASON.WorkoutCardNotFound };
+    const found = libraryExerciseOf(model, card, localeOf(model));
+    if (!found.ok) return found;
+    const message = weightRaisedMessage(found.exercise.name, stepInUse(card), card.weightUnit);
     return { ok: true, message };
   },
   [K.JoinSuperset]: ({ payload: { id, withId } }, model) => {

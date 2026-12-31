@@ -198,6 +198,20 @@ describe('the workout of the active program', () => {
     expect(find(WORKOUT_TEST_ID.Start)).not.toBeNull();
   });
 
+  it('offers no other day in a program of one workout, until it has another', () => {
+    run({ kind: COMMAND_KIND.DeleteProgramWorkout, payload: { id: testUuid(421) } });
+    open();
+    run({ kind: COMMAND_KIND.ActivateProgram, payload: { id: FULL_BODY.id } });
+    expect(shown()).toEqual(['Программа «Фулбади» · по плану', 'Фулбади А']);
+    expect(find(day(testUuid(420)))).not.toBeNull();
+    expect(byTestId(Program).textContent).not.toContain('Выберите другой день программы');
+    run({
+      kind: COMMAND_KIND.AddProgramWorkout,
+      payload: { id: testUuid(422), programId: FULL_BODY.id, name: 'Фулбади Б' },
+    });
+    expect(byTestId(Program).textContent).toContain('Выберите другой день программы');
+  });
+
   it('stands in a strip of the round, each of which says in words what its colour does', () => {
     app.seed({
       [TABLE_NAME.ProgramWorkouts]: SPLIT_WORKOUTS.map((row, at) => ({

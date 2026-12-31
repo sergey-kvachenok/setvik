@@ -205,6 +205,7 @@ describe('the exercises of program workouts in the store', () => {
             id: testUuid(n),
             finishedAt: testIsoAt(n + 2),
             isLeft: false,
+            lineup: null,
           });
           return null;
         },
@@ -261,6 +262,73 @@ describe('the statements', () => {
     });
     expect(few).not.toHaveProperty(`insert ${ProgramWorkouts}`);
     expect(few).not.toHaveProperty(`insert ${ProgramExercises}`);
+  });
+});
+
+describe('a finish that writes the exercises to the program', () => {
+  /** Of a workout of `count` exercises, all but the first replaced by another one and in another order. */
+  const statementsOf = (count: number) => {
+    const db = countingDb(openSettingsDb());
+    const app = programApp(3, db);
+    for (let at = 0; at < count; at += 1) app.add(2000 + at, LEGS, SLUGS[0]);
+    const setId = app.start(50_000, LEGS);
+    const sets = (n: number) =>
+      [0, 1].map((at) => ({ id: testUuid(n + at), ...EMPTY_SET_VALUES, reps: 5 }));
+    for (let at = 1; at < count; at += 1) {
+      app.run(COMMAND_KIND.ReplaceWorkoutExercise, {
+        id: testUuid(61_000 + at),
+        replacedId: testUuid(50_001 + at),
+        workoutId: testUuid(50_000),
+        ...app.named(EXERCISES[0]),
+        numbersFrom: null,
+        sets: sets(62_000 + at * 2),
+      });
+    }
+    app.run(COMMAND_KIND.CompleteWorkoutSet, { id: setId, doneAt: testIsoAt(50_001) });
+    const cards = app.store.getState().workoutExerciseIds[testUuid(50_000)] ?? [];
+    app.run(COMMAND_KIND.OrderWorkoutExercises, {
+      workoutId: testUuid(50_000),
+      order: [...cards].reverse(),
+    });
+    const before = app.store.getState();
+    const lineup = cards.map((cardId, at) => ({
+      cardId,
+      id: testUuid(63_000 + at),
+      sets: sets(64_000 + at * 2).map((set) => ({ ...set, isCustomized: false })),
+    }));
+    db.reset();
+    const { inverse } = app.run(COMMAND_KIND.FinishWorkout, {
+      id: testUuid(50_000),
+      finishedAt: testIsoAt(50_002),
+      isLeft: false,
+      lineup,
+    });
+    const finishing = db.byOp();
+    expectProjected(app);
+    expectWhole(app.store.getState());
+    expect(app.idsIn(LEGS)).toEqual([
+      ...lineup
+        .slice(1)
+        .map(({ id }) => id)
+        .reverse(),
+      testUuid(2000),
+    ]);
+    if (inverse === null) throw new Error('no «Отменить»');
+    db.reset();
+    app.run(inverse.kind, inverse.payload);
+    const undoing = db.byOp();
+    expect(app.store.getState()).toEqual(before);
+    expectProjected(app);
+    return { finishing, undoing };
+  };
+
+  it('is of as many statements, however many the exercises, and so is its «Отменить»', () => {
+    const few = statementsOf(3);
+    expect(statementsOf(40)).toEqual(few);
+    expect(few.finishing).toMatchObject({
+      [`insert ${ProgramExercises}`]: 1,
+      [`insert ${ProgramExerciseSets}`]: 1,
+    });
   });
 });
 

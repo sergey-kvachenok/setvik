@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { mount, type Mounted } from '@/testing/render-harness';
@@ -11,7 +11,10 @@ const onCancel = vi.fn();
 const onPress = vi.fn();
 let m: Mounted;
 
-const show = (action: { readonly isWarning?: boolean; readonly reason?: string } = {}) => {
+const show = (
+  action: { readonly isWarning?: boolean; readonly reason?: string } = {},
+  option?: ComponentProps<typeof ConfirmSheet>['option'],
+) => {
   m = mount(
     <ConfirmSheet
       testID="ask"
@@ -23,6 +26,7 @@ const show = (action: { readonly isWarning?: boolean; readonly reason?: string }
       cancelLabel="Отмена"
       onCancel={onCancel}
       action={{ label: 'Удалить', onPress, ...action }}
+      {...(option && { option })}
     />,
   );
 };
@@ -59,6 +63,19 @@ describe('ConfirmSheet', () => {
       document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }));
     });
     expect([onPress.mock.calls.length, onCancel.mock.calls.length]).toEqual([1, 3]);
+  });
+
+  it('has a choice of its action as a switch, which only the tap turns', () => {
+    const onTurn = vi.fn();
+    show({}, { label: 'И записи', isOn: true, onTurn });
+    const toggle = part('ask-toggle');
+    expect([toggle.getAttribute('role'), toggle.getAttribute('aria-checked')]).toEqual([
+      'switch',
+      'true',
+    ]);
+    expect(toggle.getAttribute('aria-label')).toBe('И записи');
+    tap('ask-toggle');
+    expect([onTurn.mock.calls.length, onPress.mock.calls.length]).toEqual([1, 0]);
   });
 
   it('an action that cannot run now takes no tap and has its reason under it', () => {

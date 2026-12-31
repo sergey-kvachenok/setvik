@@ -221,7 +221,7 @@ export const LAYOUT = {
     strokes: { inText: 3, mark: 2.8, inRow: 2.6 },
   },
   /** A round button that is an icon alone, on a screen and inside a field, where it is its whole touch zone. */
-  iconButton: { alone: 44, inField: TOUCH.minDp },
+  iconButton: { alone: 44, inField: TOUCH.minDp, inNote: 34 },
   /** The field a search is typed into; `text` is where the text begins, after the icon. */
   search: {
     room: {
@@ -332,9 +332,22 @@ export const LAYOUT = {
   },
   /** The figure's box at the head of a list, and the number of its rows beside it. */
   listHead: { side: 20, bottom: 12, gap: 14, box: { width: 72, height: 80 } },
-  /** A small filled button in a box that says something. */
-  /** `tall`: the one that is the main action of what is on the screen. */
-  smallAction: { inText: { side: 10, padding: 6 }, tall: { side: 14, padding: 9 } },
+  /**
+   * A small filled button in a box that says something. `tall`: the one that is the main action of what is on the
+   * screen; `beside`: at the end of a note, as high as the «✕» after it (`iconButton.inNote`).
+   */
+  smallAction: {
+    inText: { side: 10, padding: 6 },
+    tall: { side: 14, padding: 9 },
+    beside: { side: 12, padding: 8 },
+  },
+  /** A line that is on or off, with a knob in a bar at its end; `on` is where the knob goes then. */
+  toggle: {
+    minHeight: 52,
+    gap: 12,
+    bar: { width: 52, height: 32 },
+    knob: { side: 23, top: 3, off: 3, on: 22 },
+  },
   /**
    * A bordered button across the screen. `side`: the prototype has none; it keeps the label of a large font off the
    * border, and is no more than leaves a long one with its icon in one line on a phone 360 wide. `reasonGap` is above
@@ -400,6 +413,18 @@ export const LAYOUT = {
       side: 14,
       bottom: 14,
       title: { top: 10, bottom: 4, left: 2, gap: 8, minHeight: 44, dotsTop: 5 },
+    },
+    /** The hint of more weight under the title; with less than `labelLeast` for its words the buttons go under them. */
+    hint: {
+      top: 2,
+      outside: 4,
+      bottom: 10,
+      vertical: 8,
+      right: 4,
+      left: 12,
+      gap: 8,
+      radius: 12,
+      labelLeast: 100,
     },
     /** «Прошлый раз» between the title and the spread sets. */
     lastTime: { side: 2, bottom: 8 },

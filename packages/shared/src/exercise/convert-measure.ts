@@ -30,6 +30,9 @@ const exactOf =
 /** A quotient of two decimals has a binary tail, which would make a whole one less by one. */
 const TAIL_SCALE = 6;
 
+/** What sums and products of decimal steps come to, without the binary tail they get: a stored number has none. */
+export const withoutTail = (value: number): number => Number(value.toFixed(MEASURE_SCALE));
+
 /**
  * A planned number read in another unit: converted and rounded to the nearest multiple of the step
  * that is within the bound, so a number that fits its bound fits here too (requirements 2.3, 3.2
@@ -42,8 +45,7 @@ const converterOf =
     const steps = Math.round(exactOf(size)(value, from, unit) / step);
     const mostSteps = Math.floor(Number((most / step).toFixed(TAIL_SCALE)));
     const within = Math.min(Math.max(steps, -mostSteps), mostSteps);
-    // A product of a decimal step has a binary tail; a stored number has none.
-    return Number((within * step).toFixed(MEASURE_SCALE));
+    return withoutTail(within * step);
   };
 
 export const convertWeight = converterOf(KG_IN);

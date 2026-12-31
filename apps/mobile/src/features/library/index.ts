@@ -18,15 +18,7 @@ export {
 } from './hooks/use-library';
 export { useGroupName } from './hooks/use-group-name';
 export { EXERCISE_TYPES } from './lib/filter';
-export {
-  archiveOf,
-  exerciseIn,
-  groupsOf,
-  type InArchive,
-  type Library,
-  listKeyIn,
-  liveLists,
-} from './lib/library';
+export { archiveOf, exerciseIn, groupsOf, type Library, listKeyIn, liveLists } from './lib/library';
 export { readLibraryExercise } from './lib/read-library-exercise';
 export { type FoundExercise, isSearch, search } from './lib/search';
 export { returnExercise, returnGroup } from './lib/return-commands';

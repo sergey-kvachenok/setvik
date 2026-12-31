@@ -255,7 +255,7 @@ describe('what the phone is told', () => {
       app.dispatch(
         {
           kind: COMMAND_KIND.FinishWorkout,
-          payload: { id: WORKOUT.id, finishedAt: at('19:50:00'), isLeft: false },
+          payload: { id: WORKOUT.id, finishedAt: at('19:50:00'), isLeft: false, lineup: null },
         },
         { undoable: false },
       );

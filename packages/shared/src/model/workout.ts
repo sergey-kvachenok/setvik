@@ -113,6 +113,13 @@ export const workoutExerciseSchema = z.object({
    * program on a workout is none: it stays when that row is gone.
    */
   programExerciseId: uuidSchema.nullable(),
+  /**
+   * The exercise of the program it stands in place of; null: of none. Of one that was replaced again it is the same one,
+   * and the one that was put in by hand passes none on. No reference, as above.
+   */
+  replacedProgramExerciseId: uuidSchema.nullable(),
+  /** The hint of more weight was answered here, by either button, and is not offered again (requirements 5.2). */
+  isWeightHintAnswered: z.boolean(),
   ...cardSettingsShape,
   /**
    * Where its numbers were taken from last, whatever was changed in them since; null: from no time in the history,
@@ -122,7 +129,21 @@ export const workoutExerciseSchema = z.object({
 });
 export type WorkoutExercise = z.infer<typeof workoutExerciseSchema>;
 
+/** What a card says of the program when it has nothing to do with it. */
+export const OF_NO_PROGRAM = {
+  programExerciseId: null,
+  replacedProgramExerciseId: null,
+  isWeightHintAnswered: false,
+} as const satisfies Partial<WorkoutExercise>;
+
 /** A card with a place: the ones the user sees and does. */
+/** The exercise of the program a card is there for: the one it was made of, or came in place of; null: none. */
+export const programRowIdOf = ({
+  programExerciseId,
+  replacedProgramExerciseId,
+}: Pick<WorkoutExercise, 'programExerciseId' | 'replacedProgramExerciseId'>): string | null =>
+  programExerciseId ?? replacedProgramExerciseId;
+
 export type StandingCard = WorkoutExercise & { readonly position: number };
 
 /** Whether the exercise stands in its workout, and was not taken out of it (requirements 5.5). */
@@ -132,6 +153,9 @@ export const WORKOUT_EXERCISE_RULES: readonly RowRule<keyof WorkoutExercise>[] =
   ...NAMED_EXERCISE_RULES,
   OWN_STEP_RULE,
   SUPERSET_MARK_RULE,
+  // One that was made of an exercise of the program stands in place of none, and it alone is offered more weight.
+  { when: 'programExerciseId', field: 'replacedProgramExerciseId', must: 'empty' },
+  { when: 'isWeightHintAnswered', field: 'programExerciseId', must: 'set' },
 ];
 
 /** A set of a card: its numbers, in the units of the card, when it was done and the rest before it. */

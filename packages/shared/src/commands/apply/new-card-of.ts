@@ -6,6 +6,7 @@ import {
   type CardSettings,
   isStanding,
   NOT_DONE,
+  OF_NO_PROGRAM,
   type StandingCard,
   type WorkoutSet,
 } from '../../model/workout';
@@ -75,10 +76,14 @@ type NewCard = {
   readonly at: (position: number) => CardAt;
 };
 
-/** A card that enters the running workout, with what it takes from the library; refused when it may not. */
+/**
+ * A card that enters the running workout, with what it takes from the library; refused when it may not.
+ * `replacedProgramExerciseId`: the exercise of the program it stands in place of; it is of none itself (requirements 3.2).
+ */
 export const newCardOf = (
   model: ReadModel,
   { sets, ...named }: PayloadOf<typeof COMMAND_KIND.AddWorkoutExercise>,
+  replacedProgramExerciseId: string | null = null,
 ): Found<NewCard> => {
   const running = runningWorkoutOf(model, named.workoutId);
   if (!running.ok) return running;
@@ -88,8 +93,7 @@ export const newCardOf = (
   if (defaults === null) return refuse(REFUSAL_REASON.SettingsNotFound);
   const found = openExerciseOf(model, named);
   if (!found.ok) return found;
-  // Of no exercise of the program, also when it comes in place of one (requirements 3.2).
-  const card = { ...named, programExerciseId: null };
+  const card = { ...named, ...OF_NO_PROGRAM, replacedProgramExerciseId };
   const next = newCardRows(card, { exercise: found.exercise, defaults, sets });
   if (!next.ok) return next;
   return {

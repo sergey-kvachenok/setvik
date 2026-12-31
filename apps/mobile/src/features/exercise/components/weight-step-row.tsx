@@ -7,12 +7,11 @@ import {
   type StepsInUnit,
   WEIGHT_STEPS,
 } from '@setvik/shared/exercise';
-import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { MESSAGE_KEY, WEIGHT_UNIT_LABEL, weightMessage } from '@setvik/shared/i18n';
 
 import { ChoiceChips, FoldRow, OwnChip, takeFocusedField } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useLocale, useMessages } from '@/lib/i18n/use-messages';
-import { WEIGHT_UNIT_LABEL } from '@/lib/i18n/unit-labels';
 import { readNumber } from '@/lib/number-entry/number-rules';
 import { showRefused } from '@/lib/store/show-message';
 
@@ -55,10 +54,7 @@ export const WeightStepRow = ({
       testID={testID}
       title={t(MESSAGE_KEY.WeightStep)}
       openTitle={format({ key: MESSAGE_KEY.WeightStepIn, params: { unit } })}
-      value={format({
-        key: MESSAGE_KEY.WeightStepValue,
-        params: { step: write(weightStep), unit },
-      })}
+      value={format(weightMessage(weightStep, weightUnit))}
       isOpen={isOpen}
       onToggle={onToggle}
       isLast={isLast}

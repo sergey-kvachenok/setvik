@@ -61,7 +61,7 @@ it('one taken out keeps its done set and no place until the finish gives it the 
   });
   again.run({
     kind: COMMAND_KIND.FinishWorkout,
-    payload: ({ now }) => ({ id: TEST_ID.Workout, finishedAt: now, isLeft: false }),
+    payload: ({ now }) => ({ id: TEST_ID.Workout, finishedAt: now, isLeft: false, lineup: null }),
   });
   expect(again.restart().rows()).toMatchObject({
     workout_exercises: [

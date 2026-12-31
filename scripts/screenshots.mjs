@@ -1051,6 +1051,26 @@ const {
   Empty: EmptyDay,
 } = PREVIEW_PROGRAM_WORKOUT;
 
+/** «Записать эти изменения в программу». */
+const WRITE_LINEUP = PART_TEST_ID.toggle(WORKOUT_TEST_ID.FinishSheet);
+/** The finish of a workout of the program whose second exercise was replaced. */
+const openLineupSheet = inOrder(
+  tap(StartDay),
+  apart,
+  tap(WORKOUT_TEST_ID.Complete),
+  apart,
+  tap(EXERCISE_LIST_TEST_ID.card(1)),
+  apart,
+  openMenu,
+  apart,
+  tap(Replace),
+  apart,
+  tap(EXERCISE_LIST_TEST_ID.FoldAll),
+  tap(EXERCISE_LIST_TEST_ID.offered(PREVIEW_CATALOG.LongName)),
+  apart,
+  tap(WORKOUT_TEST_ID.Finish),
+);
+
 /** «Сегодня» while nothing runs: the workout of the program, another one, and without a program. */
 const idleStates = [
   {
@@ -1126,6 +1146,79 @@ const idleStates = [
     isNarrowToo: true,
     act: tap(day(FirstDay)),
     shows: [Back, StartDay],
+    hides: [AddExercises],
+  },
+  {
+    // Nothing else to choose in the program: no word of it, and no empty room.
+    state: 'one-workout',
+    programs: PREVIEW_PROGRAMS.OneWorkout,
+    shows: [Last, StartDay],
+    chosen: day(FirstDay),
+    hides: [Back, AddExercises],
+  },
+  {
+    state: 'weight-hint',
+    programs: PREVIEW_PROGRAMS.OneWorkout,
+    isNarrowToo: true,
+    act: tap(StartDay),
+    shows: [WORKOUT_TEST_ID.WeightHint, WORKOUT_TEST_ID.TakeWeight],
+    text: /105/,
+    exists: [WORKOUT_TEST_ID.HideWeightHint],
+    hides: [TOAST_TEST_ID],
+  },
+  {
+    state: 'weight-taken',
+    programs: PREVIEW_PROGRAMS.OneWorkout,
+    act: inOrder(tap(StartDay), apart, tap(WORKOUT_TEST_ID.TakeWeight)),
+    shows: [PART_TEST_ID.action(TOAST_TEST_ID)],
+    hides: [WORKOUT_TEST_ID.WeightHint],
+  },
+  {
+    state: 'finish-sheet-lineup',
+    programs: PREVIEW_PROGRAMS.OneWorkout,
+    isNarrowToo: true,
+    act: openLineupSheet,
+    shows: [WORKOUT_TEST_ID.FinishSheet, WRITE_LINEUP],
+    hides: [TOAST_TEST_ID],
+  },
+  {
+    state: 'finish-sheet-written',
+    programs: PREVIEW_PROGRAMS.OneWorkout,
+    act: inOrder(openLineupSheet, apart, tap(WRITE_LINEUP)),
+    shows: [WORKOUT_TEST_ID.FinishSheet, WRITE_LINEUP],
+    hides: [TOAST_TEST_ID],
+  },
+  {
+    state: 'finished-in-program',
+    programs: PREVIEW_PROGRAMS.OneWorkout,
+    act: inOrder(
+      openLineupSheet,
+      apart,
+      tap(WRITE_LINEUP),
+      apart,
+      tap(PART_TEST_ID.action(WORKOUT_TEST_ID.FinishSheet)),
+    ),
+    shows: [PART_TEST_ID.action(TOAST_TEST_ID)],
+    hides: [WORKOUT_TEST_ID.FinishSheet],
+  },
+  {
+    state: 'longest-names-finish-sheet',
+    programs: PREVIEW_PROGRAMS.LongestNames,
+    isNarrowToo: true,
+    act: inOrder(
+      tap(day(FirstDay)),
+      apart,
+      tap(StartDay),
+      apart,
+      openMenu,
+      apart,
+      tap(Remove),
+      apart,
+      tap(WORKOUT_TEST_ID.Complete),
+      apart,
+      tap(WORKOUT_TEST_ID.Finish),
+    ),
+    shows: [WORKOUT_TEST_ID.FinishSheet, WRITE_LINEUP],
     hides: [AddExercises],
   },
 ];

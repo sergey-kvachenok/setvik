@@ -4,6 +4,7 @@ import type { DispatchInput } from '@/lib/store/dispatch-types';
 import { readAppState } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
 
+import { readNewInProgram } from '../lib/read-lineup';
 import { goToRestored } from './go-to-workout';
 import { forgetWorkoutUi, readWorkoutUi, restoreWorkoutUi } from './workout-ui-store';
 
@@ -27,11 +28,25 @@ export const useWorkoutEnd = (workoutId: string) => {
     };
     if (gesture(input, { onUndone })) forgetWorkoutUi();
   };
-  /** `isLeft`: the user had left it, so it ended before (requirements 5.8). */
-  const finish = ({ isLeft }: { readonly isLeft: boolean }) => {
+  /**
+   * `isLeft`: the user had left it, so it ended before; `writesLineup`: its exercises go to the program too
+   * (requirements 5.8).
+   */
+  const finish = ({
+    isLeft,
+    writesLineup,
+  }: {
+    readonly isLeft: boolean;
+    readonly writesLineup: boolean;
+  }) => {
     end({
       kind: COMMAND_KIND.FinishWorkout,
-      payload: ({ now }) => ({ id: workoutId, finishedAt: now, isLeft }),
+      payload: ({ now, newId }) => ({
+        id: workoutId,
+        finishedAt: now,
+        isLeft,
+        lineup: writesLineup ? readAppState((state) => readNewInProgram(state, newId)) : null,
+      }),
     });
   };
   const cancel = () => {

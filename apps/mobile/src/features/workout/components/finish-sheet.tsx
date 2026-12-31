@@ -5,7 +5,7 @@ import {
   MESSAGE_KEY,
 } from '@setvik/shared/i18n';
 import { WORKOUT_TEST_ID } from '@setvik/shared/model';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 
 import { ConfirmSheet, ICON, OneAtATimeContext, useCloseThen } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
@@ -13,14 +13,15 @@ import { useMessages } from '@/lib/i18n/use-messages';
 import { formatMinutesSeconds } from '@/lib/number-entry/minutes-seconds';
 import { useAppStore } from '@/lib/store/use-app-store';
 
+import { useLineup } from '../hooks/use-lineup';
 import { readWorkoutProgress, selectIsOfProgram } from '../lib/read-workout';
 
 type Props = {
   /** The time a set that still runs is recorded with, in seconds; null: none is. */
   readonly leftSec: number | null;
   readonly onCancel: () => void;
-  /** The sheet is gone by then. */
-  readonly onFinish: () => void;
+  /** The sheet is gone by then. `writesLineup`: «Записать эти изменения в программу». */
+  readonly onFinish: (writesLineup: boolean) => void;
 };
 
 /**
@@ -36,6 +37,9 @@ export const FinishSheet = ({ leftSec, onCancel, onFinish }: Props) => {
   const count = useAppStore((state) => readWorkoutProgress(state).count);
   const isOfProgram = useAppStore(selectIsOfProgram);
   const left = finishLeftMessage({ done, count });
+  const lineup = useLineup();
+  // Off each time the sheet opens.
+  const [isWritten, setWritten] = useState(false);
   return (
     <ConfirmSheet
       testID={WORKOUT_TEST_ID.FinishSheet}
@@ -57,7 +61,17 @@ export const FinishSheet = ({ leftSec, onCancel, onFinish }: Props) => {
             isOfProgram ? MESSAGE_KEY.WorkoutFinishNextTime : MESSAGE_KEY.WorkoutFinishHistory,
           ),
         },
+        ...(lineup === null ? [] : [{ icon: ICON.Lines, text: lineup }]),
       ]}
+      {...(lineup !== null && {
+        option: {
+          label: t(MESSAGE_KEY.WorkoutFinishWriteLineup),
+          isOn: isWritten,
+          onTurn: () => {
+            setWritten((isOn) => !isOn);
+          },
+        },
+      })}
       cancelLabel={t(MESSAGE_KEY.Cancel)}
       onCancel={() => {
         oneAtATime(onCancel);
@@ -65,7 +79,9 @@ export const FinishSheet = ({ leftSec, onCancel, onFinish }: Props) => {
       action={{
         label: t(MESSAGE_KEY.Finish),
         onPress: () => {
-          closeThen(onFinish);
+          closeThen(() => {
+            onFinish(lineup !== null && isWritten);
+          });
         },
       }}
     />

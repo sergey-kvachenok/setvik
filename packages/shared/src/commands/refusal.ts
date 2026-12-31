@@ -46,6 +46,8 @@ export const REFUSAL_REASON = {
   WorkoutSetLocked: 'workout_set_locked',
   /** The set runs: it is stopped before it goes, starts again or gets another planned time. */
   WorkoutSetRuns: 'workout_set_runs',
+  /** More weight was taken on the exercise already, or was not wanted. */
+  WeightHintAnswered: 'weight_hint_answered',
   /** A set with a time is done by its timer, never by «Готово». */
   WorkoutSetTimed: 'workout_set_timed',
   /** The rest the gesture is about does not run any more. */

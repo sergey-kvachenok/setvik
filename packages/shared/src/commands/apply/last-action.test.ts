@@ -60,7 +60,12 @@ const resume = (time: string) =>
   makeCommand(COMMAND_KIND.ResumeWorkout, { id: TEST_ID.Workout, resumedAt: at(time) });
 /** `isLeft`: it is the answer to the question. */
 const finish = (time: string, isLeft = false) =>
-  makeCommand(COMMAND_KIND.FinishWorkout, { id: TEST_ID.Workout, finishedAt: at(time), isLeft });
+  makeCommand(COMMAND_KIND.FinishWorkout, {
+    id: TEST_ID.Workout,
+    finishedAt: at(time),
+    isLeft,
+    lineup: null,
+  });
 const cancel = makeCommand(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout });
 const edit = makeCommand(COMMAND_KIND.EditWorkoutSet, { id: set(1), reps: 9 });
 const addExercise = makeCommand(COMMAND_KIND.AddWorkoutExercise, {

@@ -2,7 +2,7 @@ import { groupName, MESSAGE_KEY } from '@setvik/shared/i18n';
 import { EXERCISE_TEST_ID } from '@setvik/shared/model';
 
 import { ICON, InfoBox } from '@/components/ui';
-import type { InArchive } from '@/features/library';
+import type { InArchive } from '@setvik/shared/exercise';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useTheme } from '@/lib/theme/use-theme';
 

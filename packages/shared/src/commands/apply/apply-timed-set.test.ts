@@ -347,6 +347,7 @@ describe('«Завершить тренировку» while a set runs', () => {
       id: TEST_ID.Workout,
       finishedAt: testIsoAt(at),
       isLeft: false,
+      lineup: null,
     });
   /** The first set was done at 25, and the time of the second begins at 65. */
   const secondRuns = (timerMode: WorkoutExercise['timerMode']) => {
@@ -416,7 +417,7 @@ describe('«Отменить» brings a timer back as if it had never stopped', 
     run(model, end(25));
     run(model, start(SECOND, 60));
     const before = model.domainState();
-    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(at), isLeft: false };
+    const finish = { id: TEST_ID.Workout, finishedAt: testIsoAt(at), isLeft: false, lineup: null };
     const undo = undoOf(run(model, makeCommand(COMMAND_KIND.FinishWorkout, finish)));
     expect(model.getCurrentTimer()).toBeNull();
     run(model, undo);

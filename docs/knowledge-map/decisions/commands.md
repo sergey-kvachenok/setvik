@@ -99,6 +99,14 @@ adds its rules here.
   a new order, or a workout that is added or deleted. The inverse carries the marks and from where to where
   «Следующая» went. It brings back exactly those marks, and «Следующая» unless the user moved it since or its workout is
   gone. A cancel changes nothing, and neither does a finish once the program workout was deleted.
+  With «Записать эти изменения в программу» the same command writes the exercises of the workout to the program
+  (`lineupAfter`, `packages/shared/src/commands/apply/program-lineup.ts`; requirements 3.2 «Состав в программу»; which they
+  are: `data-model.md`, "The exercises of a workout against its program"). It carries an id and sets for each exercise that
+  stands in the workout, and the applier says which of them are new: one with a row in the program keeps it with all that
+  differs there, a new one takes the library's settings and sets, or those of today when nobody gave it any there
+  (`setsOfCardInProgram`, `packages/shared/src/program/planned-sets.ts`; owner, 31 Dec 2026). The inverse carries the
+  exercises, differences and sets of that program workout, and writes exactly those back whatever was edited there since,
+  but for an own exercise that was deleted, and nothing once the program workout is gone. A finish that changed nothing in the program carries none of it back.
   A workout the user had left ends where its time stands, and the set nobody stopped in it is recorded with its
   planned time by those same rows (requirements 5.8). A paused one was left; of one that is only asked about the
   command says so (`isLeft`), since «Завершить» under the exercises ends it now. Cancelled in a pause it comes back
@@ -204,6 +212,12 @@ adds its rules here.
   (`setsTaking`, `packages/shared/src/workout/taken-numbers.ts`). It refuses while the timer of another
   exercise runs and while a set of this one does, as the screen shows it (`useNumbersLock`,
   `apps/mobile/src/features/workout/hooks/use-numbers-lock.ts`). It has no inverse: another choice undoes it.
+- **The hint of more weight is answered by one of two commands** (requirements 5.2). `RaiseWorkoutWeights` names the card
+  only: the step is the card's, and it goes to every set with a weight (`raisedSets`,
+  `packages/shared/src/program/weight-hint.ts`). When one of them would pass the most there is, the hint is not offered and
+  the command is refused; nothing is cut. It waits for the timer of another exercise as `TakeWorkoutNumbers` does. Its
+  inverse carries what each set had and got: a set done, changed or deleted since stays as it is, and the hint is there
+  again. `HideWeightHint` is «✕», without a message or an «Отменить». After either both are refused.
 - **A superset is made by one gesture and taken apart by another** (requirements 5.6). `JoinSuperset` is
   «Суперсет с…» and the drag onto an exercise; which of the two moves is its rule (`joinedBlocks`). Its inverse
   puts back only the exercise that moved, so what was done since stays. An exercise from the library is added

@@ -279,7 +279,12 @@ describe('DeleteExercise of an exercise in the running workout', () => {
       const undo = inverseOf(model.execute(remove));
       const id = TEST_ID.Workout;
       const end = isFinished
-        ? makeCommand(COMMAND_KIND.FinishWorkout, { id, finishedAt: TEST_NOW, isLeft: false })
+        ? makeCommand(COMMAND_KIND.FinishWorkout, {
+            id,
+            finishedAt: TEST_NOW,
+            isLeft: false,
+            lineup: null,
+          })
         : makeCommand(COMMAND_KIND.CancelWorkout, { id });
       expect(model.execute(end).ok).toBe(true);
       const before = model.domainState();

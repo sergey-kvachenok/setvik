@@ -1,4 +1,4 @@
-import { areNewSets, setsOrNew } from '../exercise/exercise-form';
+import { isWithoutSets, setsOrNew } from '../exercise/exercise-form';
 import { type SettingDefaults, resolveSettings, resolveSteps } from '../exercise/exercise-settings';
 import { type Recording, recordingOf, setFieldsOf } from '../exercise/exercise-type';
 import { EMPTY_SET_VALUES } from '../exercise/set-editor';
@@ -74,7 +74,7 @@ export const setsLeftOf = (
  * (requirements 5.5). It is the same in a workout and in a program (requirements 6.2).
  */
 export const takesReplaced = ({ past, library }: Pick<StartSources, 'past' | 'library'>): boolean =>
-  START_FROM.every((from) => past[from] === null) && (library.length === 0 || areNewSets(library));
+  START_FROM.every((from) => past[from] === null) && isWithoutSets(library);
 
 /** What the sets of a card are to hold, in the units it was entered in. */
 type GivenSet = SetValues & { readonly id: string };
