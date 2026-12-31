@@ -15,7 +15,7 @@ export { Switch } from './switch';
 export { TextField } from './text-field';
 export { TitleField } from './title-field';
 export { TapArea } from './tap-area';
-export { touchGrowth } from './touch-growth';
+export { touchGrowth, type TouchRoom } from './touch-growth';
 export { Screen } from './screen';
 export { LeaveScreen } from './leave-screen';
 export { OutlinedButton } from './outlined-button';

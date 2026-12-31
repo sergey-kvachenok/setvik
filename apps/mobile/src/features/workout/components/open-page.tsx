@@ -27,6 +27,7 @@ type Props = {
   readonly sets: readonly WorkoutSet[];
   /** The open one. */
   readonly set: WorkoutSet;
+  /** Of this set, in the kind it is recorded in. */
   readonly looks: readonly SetFieldLook[];
   /** As those of CurrentSet. */
   readonly typing: Typing | null;

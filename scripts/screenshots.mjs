@@ -624,6 +624,8 @@ const ONE_NUMBER = `${WORKOUT_TEST_ID.Set}-reps-field`;
 const [LEFT_FIELD, RIGHT_FIELD] = ['repsLeft', 'repsRight'].map(
   (field) => `${WORKOUT_TEST_ID.Set}-${field}-field`,
 );
+/** The dot of the first set of the open exercise. */
+const FIRST_DOT = PART_TEST_ID.row(WORKOUT_TEST_ID.Dots, 0);
 /** What only an open set of several, the first, a middle or the last, has around it. */
 const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun, TimerMode } = WORKOUT_TEST_ID;
 /** Of a set that is timed. */
@@ -2053,7 +2055,7 @@ const workoutStates = (words) => [
     hides: [MenuLocked, MenuNote],
   },
   {
-    // The weaker side stays, and «Отменить» brings the other back.
+    // The weaker side stays of the sets not done, and «Отменить» brings the other back; the done set keeps both.
     state: 'workout-sides-together',
     workout: PREVIEW_WORKOUT.Sides,
     act: inOrder(openMenu, apart, tap(`${WORKOUT_TEST_ID.Sides}-${SIDES.Together}`)),
@@ -2061,6 +2063,34 @@ const workoutStates = (words) => [
     text: /20×8/,
     exists: [ONE_NUMBER, UNDO],
     hides: [MenuSheet, LEFT_FIELD],
+  },
+  {
+    // A diamond for the done set by the sides, dots for the others; in the closed row under them diamonds alone.
+    state: 'workout-both-kinds',
+    workout: PREVIEW_WORKOUT.BothKinds,
+    shows: [Line, EXERCISE_LIST_TEST_ID.card(1)],
+    exists: [ONE_NUMBER, FIRST_DOT],
+    hides: [Rows, LEFT_FIELD],
+  },
+  {
+    // A tap on its diamond opens the done set, in the two rows it was recorded with.
+    state: 'workout-both-kinds-done',
+    workout: PREVIEW_WORKOUT.BothKinds,
+    act: tap(FIRST_DOT),
+    shows: [Line],
+    exists: [LEFT_FIELD, RIGHT_FIELD],
+    hides: [Rows, ONE_NUMBER],
+  },
+  {
+    // One column «повт», with both numbers of that set in it.
+    state: 'workout-both-kinds-spread',
+    workout: PREVIEW_WORKOUT.BothKinds,
+    act: tap(PART_TEST_ID.toggle(Line)),
+    isNarrowToo: true,
+    shows: [PART_TEST_ID.row(Rows, 0)],
+    text: /5\/5/,
+    exists: [ONE_NUMBER],
+    hides: [Line, LEFT_FIELD],
   },
   {
     // An exercise that was never done, with a note.

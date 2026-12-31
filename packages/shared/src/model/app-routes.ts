@@ -265,6 +265,8 @@ export const WORKOUT_TEST_ID = {
   Locked: 'workout-locked',
   TakeExercise: 'workout-take-exercise',
   ToTimer: 'workout-to-timer',
+  /** The dots of the open exercise, each with the place of its set among all of them. */
+  Dots: 'workout-dots',
   /** The line of all sets under the open one, and the edges of the sets before it and after it. */
   Line: 'workout-sets',
   PagesBefore: 'workout-pages-before',

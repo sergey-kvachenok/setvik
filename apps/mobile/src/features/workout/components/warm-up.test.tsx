@@ -27,7 +27,16 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { Set: SET, Complete, Line, Rows, PagesBefore, PagesAfter, AddWarmUp } = WORKOUT_TEST_ID;
+const {
+  Set: SET,
+  Complete,
+  Line,
+  Rows,
+  PagesBefore,
+  PagesAfter,
+  AddWarmUp,
+  Dots,
+} = WORKOUT_TEST_ID;
 const { card, Menu, within } = EXERCISE_LIST_TEST_ID;
 const LINE = PART_TEST_ID.toggle(Line);
 const ADD = PART_TEST_ID.add(Rows);
@@ -40,7 +49,7 @@ const HUNDRED: readonly SetRow[] = [
 
 let app: AppHarness;
 let m: Mounted;
-const { find, byTestId, tap, typeIn } = gesturesOn(() => document.body);
+const { find, byTestId, labels, tap, typeIn } = gesturesOn(() => document.body);
 const tapSlowly = (id: string) => {
   tap(id);
   act(() => {
@@ -54,8 +63,7 @@ const title = () =>
   /(Подход|Разминка) \d( из \d)?/.exec(byTestId(SET).textContent)?.[0] ?? 'no title';
 const line = () => byTestId(Line).textContent;
 const message = () => find(TOAST_TEST_ID)?.textContent;
-const dots = () =>
-  byTestId(card(0)).querySelector('[aria-label^="сделан"]')?.getAttribute('aria-label');
+const dots = () => labels(`${Dots}-`);
 
 beforeEach(() => {
   vi.useFakeTimers({ now: Date.parse(TEST_NOW) });
@@ -98,14 +106,14 @@ it('in the stack each warm-up is a page and a part of the line, and no dot', () 
   tapSlowly(AddWarmUp);
   expect([title(), line()]).toEqual(['Разминка 1', 'Р 50×10 · Р 75×5 · 100×5']);
   expect(byTestId(PagesAfter).childElementCount).toBe(2);
-  expect(dots()).toBe('сделано 0 из 1 подхода');
+  expect(dots()).toEqual(['Подход 1']);
   tapSlowly(Complete);
   expect([title(), byTestId(PagesBefore).childElementCount]).toEqual(['Разминка 2', 1]);
   expect(labelOf(byTestId(LINE))).toMatch(
     /^Все подходы: Разминка 1, сделана: 50×10; Разминка 2: 75×5; Подход 1: 100×5$/,
   );
   tapSlowly(Complete);
-  expect([title(), dots()]).toEqual(['Подход 1', 'сделано 0 из 1 подхода']);
+  expect([title(), dots()]).toEqual(['Подход 1', ['Подход 1']]);
   // The only working set stays, whatever stands before it.
   expect(find(DELETE)).toBeNull();
 });

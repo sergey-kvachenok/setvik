@@ -61,7 +61,7 @@ const styled = (element: Element, measure: Measure) =>
   parseFloat(getComputedStyle(element)[measure]);
 
 const { card, Menu, SupersetHead } = EXERCISE_LIST_TEST_ID;
-const { Set: SET, Complete, Line, PagesBefore, Rows } = WORKOUT_TEST_ID;
+const { Set: SET, Complete, Line, PagesBefore, Rows, Dots } = WORKOUT_TEST_ID;
 const LINE = PART_TEST_ID.toggle(Line);
 const BEFORE = PART_TEST_ID.toggle(PagesBefore);
 const FOLD = PART_TEST_ID.toggle(Rows);
@@ -78,7 +78,7 @@ const nothing = () => undefined;
 let db: ReturnType<typeof countingDb>;
 let app: AppHarness;
 let m: Mounted;
-const { find, byTestId, tap, tapTwice, typeIn } = gesturesOn(() => m.container);
+const { find, byTestId, labels, tap, tapTwice, typeIn } = gesturesOn(() => m.container);
 const open = () => {
   m = mount(<WorkoutScreen />);
 };
@@ -100,8 +100,7 @@ const tapSlowly = (id: string) => {
 const isSpread = () => find(Rows) !== null;
 /** The open set, by the number it shows. */
 const openSet = () => /Подход (\d+)/.exec(byTestId(SET).textContent)?.[1];
-const dots = () =>
-  byTestId(card(0)).querySelector('[aria-label*="подход"]')?.getAttribute('aria-label');
+const dots = () => labels(`${Dots}-`);
 
 beforeEach(() => {
   stopPhoneTime();
@@ -228,7 +227,7 @@ it('a tap on a set makes it the top page, a done one too', () => {
   expect([isSpread(), openSet()]).toEqual([false, '4']);
 });
 
-it('any set may be done in any order: the dots fill from the left, and «Готово» stacks again', () => {
+it('any set may be done in any order: its dot is the done one, and «Готово» stacks again', () => {
   seedCard(app, 0, SQUAT.slug, EIGHTS);
   open();
   tapSlowly(LINE);
@@ -238,7 +237,7 @@ it('any set may be done in any order: the dots fill from the left, and «Гот�
   expect(app.rows(TABLE_NAME.WorkoutSets).filter(({ doneAt }) => doneAt !== null)).toMatchObject([
     { id: setId(0, 4) },
   ]);
-  expect(dots()).toBe('сделан 1 из 5 подходов');
+  expect(dots()).toEqual(['Подход 1', 'Подход 2', 'Подход 3', 'Подход 4', 'Подход 5, сделан']);
   expect([isSpread(), openSet()]).toEqual([false, '1']);
 });
 
@@ -265,7 +264,7 @@ it('a warm-up is in no count of the card, done or not', () => {
     ],
   });
   open();
-  expect(dots()).toBe('сделан 1 из 5 подходов');
+  expect(dots()).toEqual(['Подход 1, сделан', 'Подход 2', 'Подход 3', 'Подход 4', 'Подход 5']);
 });
 
 it('with every set done the sets are spread, and there is nothing to stack them under', () => {

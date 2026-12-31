@@ -50,9 +50,15 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   (`packages/shared/src/workout/set-kinds.ts`), its words from `setTitleMessage`, `setOfCountMessage` and `setSavedMessage`
   (`packages/shared/src/i18n/workout-messages.ts`). The letter in place of a number is of the language of the app, and
   TalkBack says the word and never the letter. A name of a set that runs is always of a working one: no warm-up has a time.
-- **The sides apart are two fields of the open set, never a screen of their own** (requirements «5.2б»): what a set of the
-  card records names its rows and columns (`setFieldLooks`, `apps/mobile/src/features/exercise/lib/set-fields.ts`), and a
+- **The sides apart are two fields of the open set, never a screen of their own** (requirements «5.2б»): what a set
+  records names its rows and columns (`setFieldLooks`, `apps/mobile/src/features/exercise/lib/set-fields.ts`), and a
   plan has its own list, always with one number (`plannedFieldLooks`, the same file).
+  - **The kind is of each set and not of its card** (`useLooksOf`, `apps/mobile/src/features/workout/hooks/use-looks-of.ts`,
+    which asks `cardOfSet`: `data-model.md`, "A done set keeps the kind it was recorded in"). A done set is opened, checked
+    and saved in the rows it was recorded with, and it is the stored set that says which those are, so a field that is
+    emptied or typed in changes no row.
+  - The spread list has «лев · прав» only when every set of it is by the sides (`columnsOf`, in `set-fields.ts`). Otherwise
+    such a set has both numbers in the one column, «5/5» too, and TalkBack says each side by its name.
   - Every line that writes a set asks one function (`setText`, `apps/mobile/src/features/exercise/lib/set-text.ts`), which
     takes the repetitions as the set itself has them and not as its card has them now. So a past time is written as it was
     done, also after the switch. TalkBack says the two sides by their names in place of the stroke (`useSidesSaid`).
@@ -164,6 +170,12 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   which would hide it. A superset is lifted by the ⠿ of its head and only changes its place.
 - **The dots of an open exercise stand under its name** (requirements 5.2; owner, 27 Dec 2026), as wide as the
   name: with them beside it a name was broken inside a word. A closed exercise has them beside it.
+  - Each is in the place of its set and lime when that one is done; a set by the sides is a diamond (`SetDot`,
+    `apps/mobile/src/features/workout/components/set-dot.tsx`; owner, 31 Dec 2026).
+  - In the open card each is a button with the name of its set (`OpenSetDots`, beside it), and a tap does what one on the
+    row of that set does. In a closed row they are none: the row is one button. The touch zone goes up over the name,
+    which takes no tap, and shares each gap with its neighbour, the dots of the next line, ⠿ and the edges of the stack
+    (`dotRoom`, `apps/mobile/src/features/workout/lib/dot-room.ts`), so it is narrower than the least one.
 - **A message stands above the bar of the rest** (requirements 1; owner, 27 Dec 2026). A screen puts such a bar
   into `ToastFloor` (`apps/mobile/src/components/toast-floor.tsx`), which measures it, and the host of the
   messages asks only how high it is. So a message moves when the bar comes, grows with the font or goes, and a

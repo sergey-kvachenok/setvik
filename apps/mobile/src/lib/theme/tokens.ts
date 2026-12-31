@@ -437,8 +437,19 @@ export const LAYOUT = {
     },
     /** «Прошлый раз» between the title and the spread sets. */
     lastTime: { side: 2, bottom: 8 },
-    /** A dot per set; `maxWidth` is of those beside the name, in a closed exercise. */
-    dots: { size: 9, gap: 3, maxWidth: 80 },
+    /**
+     * A dot per set; `maxWidth` is of those beside the name, in a closed exercise. `diamond`: how much smaller the square
+     * of a set with the sides apart is, so that on its corner it looks as large as a dot. `zone`: how far a finger is
+     * taken around those of the open exercise: up over the name and down to the edges of the stack; before the first one
+     * of a line, where ⠿ takes the other half of the gap, and after the last one.
+     */
+    dots: {
+      size: 9,
+      gap: 5,
+      maxWidth: 80,
+      diamond: 0.86,
+      zone: { top: 29, bottom: 6, first: 4, last: 14 },
+    },
     /**
      * The sets before the open one and after it, as sheets of paper under it: of each `seen` is seen,
      * and it is narrower by `step` a side than the one over it.

@@ -18,6 +18,7 @@ import { readLastTime } from '@/lib/store/history-reader';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { useLooksOf } from '../hooks/use-looks-of';
 import { useOpenPage } from '../hooks/use-open-page';
 import { useStackGestures } from '../hooks/use-stack-gestures';
 import { useTimesInProgram } from '../hooks/use-times-in-program';
@@ -67,8 +68,9 @@ export const OpenCard = ({
   frame,
 }: Props) => {
   const t = useMessages();
-  const { open, superset } = useTheme().theme.layout.workout;
+  const { open, superset, dots } = useTheme().theme.layout.workout;
   const looks = useSetLooks(card, unitsOfCard(card));
+  const looksOf = useLooksOf(card);
   // As the card opens, so that spreading its sets out reads nothing; it is known when the exercise just entered.
   const last = readLastTime(exerciseKeyOf(card) ?? '', card, useTimesInProgram(card));
   const isOpen = member?.isOpen ?? true;
@@ -90,7 +92,7 @@ export const OpenCard = ({
         card={card}
         sets={sets}
         set={set}
-        looks={looks}
+        looks={looksOf(set)}
         typing={typing}
         onTyping={(now) => {
           setTyped(now === null ? null : { ...now, setId: set.id });
@@ -135,15 +137,18 @@ export const OpenCard = ({
             <DragHandle
               testID={EXERCISE_LIST_TEST_ID.handle(place)}
               label={t(MESSAGE_KEY.Drag)}
-              gap={open.title.gap}
+              // The first dot takes the rest of it.
+              gap={open.title.gap - dots.zone.first}
             />
           ) : (
             <LetterBox letter={member.letter} />
           )
         }
         name={name}
+        card={card}
         sets={sets}
         testIdOf={testIdOf}
+        onOpenSet={openAt}
         onMenu={() => {
           onMenu(card.id);
         }}
@@ -154,7 +159,7 @@ export const OpenCard = ({
           <SetList
             testID={rows}
             sets={sets}
-            looks={looks}
+            looksOf={looksOf}
             open={at}
             isDone={isDone}
             placeOf={({ id }) => setPlaceOf(sets, id)}

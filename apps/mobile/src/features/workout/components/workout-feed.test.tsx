@@ -19,8 +19,8 @@ import { seedCard as seedCardIn } from '@/testing/workout-cards';
 import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
 import { WorkoutFeed } from './workout-feed';
 
-// What the look of a workout says of it (requirements 5.2): the dots, the sheets of the stack and the
-// lines between the closed exercises.
+// What the look of a workout says of it (requirements 5.2): the sheets of the stack and the lines between
+// the closed exercises.
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
@@ -60,22 +60,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('the dots count the done sets from the left; the sheets show which sets are done', () => {
+it('the sheets of the stack show which sets are done', () => {
   openCard(seedCard(0, SQUAT.slug, [0, 4]));
   m = mount(<WorkoutFeed workoutId={WORKOUT.id} onAdd={nothing} onMenu={nothing} />);
   const groundsOf = (element: Element | null) =>
     Array.from(element?.children ?? [], (child) => (child as HTMLElement).style.backgroundColor);
-  const dots = groundsOf(byTestId(card(0)).querySelector('[aria-label="сделано 2 из 5 подходов"]'));
-  const [lime] = dots;
-  expect(lime).not.toBe('');
-  expect(dots).toEqual([lime, lime, '', '', '']);
   // The second set is open: the first one is over it, and under it the third, the fourth and the fifth.
-  expect(groundsOf(byTestId(PagesBefore))).toEqual([lime]);
-  expect(groundsOf(byTestId(PagesAfter)).map((ground) => ground === lime)).toEqual([
-    false,
-    false,
-    true,
-  ]);
+  const [lime] = groundsOf(byTestId(PagesBefore));
+  const [third, fourth, fifth] = groundsOf(byTestId(PagesAfter));
+  expect([third === fourth, third === lime, fifth === lime]).toEqual([true, false, true]);
 });
 
 it('a line stands between two closed exercises that are neighbours, and none beside the open one', () => {

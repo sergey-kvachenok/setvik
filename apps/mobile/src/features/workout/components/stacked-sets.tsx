@@ -34,16 +34,17 @@ export const StackedSets = ({ sets, at, looks, onSpread, adding, roomUnder, chil
   const said = useSetsSaid();
   const { layout, touch } = useTheme().theme;
   const { iconButton, dragHandle, setList, workout } = layout;
-  const { pages, line, open } = workout;
+  const { pages, line, open, dots } = workout;
   const all = t(MESSAGE_KEY.SetsAll);
   const { outside, vertical } = setList.open;
   // They come right out of the open set: its margin goes to the far side of them. Each says its place
   // over or under what is beside it, so that the order of its own pages stays inside it.
   const sides = { marginHorizontal: -outside };
   // ⠿ and «⋯» in the title over the edges: drawn, they end at the foot of the title or, in the middle of a
-  // title of more lines, over it; their touch zones go further down, that of the lower one the most.
+  // title of more lines, over it; their touch zones go further down, that of the lower one the most. The dots end
+  // there too, and theirs goes down the furthest.
   const drawn = Math.min(iconButton.alone, dragHandle.height);
-  const titleZone = touchGrowth({ drawn, zone: touch.minDp });
+  const titleZone = Math.max(touchGrowth({ drawn, zone: touch.minDp }).bottom, dots.zone.bottom);
   const seenOf = (count: number): number => Math.min(count, pages.most) * pages.seen;
   return (
     <>
@@ -54,9 +55,9 @@ export const StackedSets = ({ sets, at, looks, onSpread, adding, roomUnder, chil
           accessibilityState={{ expanded: false }}
           onPress={onSpread}
           drawnHeight={seenOf(at)}
-          // Under them the open set begins, over them the touch zones of ⠿ and «⋯» end. That leaves less than
+          // Under them the open set begins, over them those of the title end. That leaves less than
           // the least zone; the line under the open set spreads the sets too.
-          room={{ top: vertical + open.title.bottom - titleZone.bottom, bottom: 0 }}
+          room={{ top: vertical + open.title.bottom - titleZone, bottom: 0 }}
           style={[sides, { marginTop: vertical, marginBottom: -vertical, zIndex: 0 }]}
         >
           <SetPages

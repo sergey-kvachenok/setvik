@@ -1,4 +1,4 @@
-import type { WorkoutSet } from '@setvik/shared/model';
+import type { WorkoutExercise, WorkoutSet } from '@setvik/shared/model';
 import { isCardDone } from '@setvik/shared/workout';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
@@ -10,6 +10,7 @@ import { SetDots } from './set-dots';
 
 type Props = {
   readonly name: string;
+  readonly card: WorkoutExercise;
   readonly sets: readonly WorkoutSet[];
   /** What stands under the name, if anything. */
   readonly children?: ReactNode;
@@ -19,7 +20,7 @@ type Props = {
  * The name of an exercise that is one row, grey once it is finished, and how far it is. The dots go under the
  * name when they leave its longest word too little room, or the font is large.
  */
-export const NameAndDots = ({ name, sets, children }: Props) => {
+export const NameAndDots = ({ name, card, sets, children }: Props) => {
   const { row } = useTheme().theme.layout.workout;
   return (
     <View
@@ -38,7 +39,7 @@ export const NameAndDots = ({ name, sets, children }: Props) => {
         </UiText>
         {children}
       </LabelBox>
-      <SetDots sets={sets} />
+      <SetDots card={card} sets={sets} />
     </View>
   );
 };

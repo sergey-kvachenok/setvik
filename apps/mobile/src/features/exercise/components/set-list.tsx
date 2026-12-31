@@ -7,14 +7,14 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 import { useNameInUnit } from '../hooks/use-name-in-unit';
 import { plannedPlace } from '../lib/planned-place';
-import type { ListedSet, SetFieldLook } from '../lib/set-fields';
+import { columnsOf, haveSides, type ListedSet, type SetFieldLook } from '../lib/set-fields';
 import { SetColumns } from './set-columns';
 import { SetRow } from './set-row';
 
 type Props<S extends ListedSet> = {
   readonly sets: readonly S[];
-  /** The numbers of each set, in the order of the columns. */
-  readonly looks: readonly SetFieldLook[];
+  /** The numbers of a set, in the order of the columns; the same list for every set of its kind. */
+  readonly looksOf: (set: S) => readonly SetFieldLook[];
   /** The index of the open set; none has it when no set is open. */
   readonly open: number;
   readonly isDone?: (set: S) => boolean;
@@ -29,7 +29,7 @@ type Props<S extends ListedSet> = {
 /** The sets of an exercise one under another: the names of the columns, and a row for each but the open one. */
 export const SetList = <S extends ListedSet>({
   sets,
-  looks,
+  looksOf,
   open,
   isDone = () => false,
   placeOf = () => null,
@@ -44,15 +44,17 @@ export const SetList = <S extends ListedSet>({
       {text}
     </UiText>
   );
+  const columns = columnsOf(sets.map(looksOf));
   return (
     <View testID={testID}>
       <SetColumns
         minHeight={setList.headMinHeight}
         first={columnName('#')}
-        cells={looks.map(({ column, unit }) => columnName(nameIn(column, unit)))}
+        cells={columns.map(({ column, unit }) => columnName(nameIn(column, unit)))}
       />
       {sets.map((set, index) => {
         const { isWarmUp, number } = placeOf(set) ?? plannedPlace(index);
+        const looks = looksOf(set);
         return index === open ? (
           // Another set is another gesture: nothing typed or held goes over to it.
           <Fragment key={set.id}>{children}</Fragment>
@@ -65,6 +67,7 @@ export const SetList = <S extends ListedSet>({
             isWarmUp={isWarmUp}
             number={number}
             looks={looks}
+            areSidesJoined={haveSides(looks) && !haveSides(columns)}
             isDone={isDone(set)}
             onOpen={onOpen}
           />

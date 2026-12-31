@@ -39,7 +39,7 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { Set: SET, Complete, Line, Rows, LastTime, Sides, numbers } = WORKOUT_TEST_ID;
+const { Set: SET, Complete, Line, Rows, LastTime, Sides, Dots, numbers } = WORKOUT_TEST_ID;
 const { Menu, MenuSheet } = EXERCISE_LIST_TEST_ID;
 const { WorkoutExercises, WorkoutSets, ExerciseEdits } = TABLE_NAME;
 const LINE = PART_TEST_ID.toggle(Line);
@@ -269,6 +269,114 @@ describe('a set with the sides apart', () => {
     open();
     expect(byTestId(SET).textContent).toMatch(names);
     expect(labelOf(byTestId(LINE))).toContain(`20×${said}`);
+  });
+});
+
+describe('a card with sets of both kinds', () => {
+  const ROW = (index: number) => PART_TEST_ID.row(Rows, index);
+  const DOT = (index: number) => PART_TEST_ID.row(Dots, index);
+
+  it('a done set with the sides apart is opened, corrected and saved by both rows, though the card has one number', () => {
+    seedApart(
+      [
+        [10, 8],
+        [10, 10],
+      ],
+      [0],
+    );
+    open();
+    choose(TOGETHER);
+    // The set to do is open, with its one number.
+    expect([shown(REPS), find(LEFT)]).toEqual(['10', null]);
+    tapSlowly(DOT(0));
+    expect([find(REPS), shown(LEFT), shown(RIGHT)]).toEqual([null, '10', '8']);
+    expect([byTestId(Complete).textContent, isInactive(Complete)]).toEqual(['Сохранить', false]);
+    // Emptied and typed anew it keeps both rows; without a number it is not saved.
+    typeIn(RIGHT, '');
+    expect([shown(LEFT), shown(RIGHT), isInactive(Complete)]).toEqual(['10', '', true]);
+    typeIn(RIGHT, '9');
+    expect([shown(LEFT), isInactive(Complete)]).toEqual(['10', false]);
+    tapSlowly(Complete);
+    expect(message()).toBe('Подход 1 сохранён');
+    expect(reps()).toEqual([
+      [null, 10, 9],
+      [10, null, null],
+    ]);
+  });
+
+  it('a done set with one number keeps its one row, though the card has the sides apart', () => {
+    seedCard(
+      app,
+      0,
+      SQUAT.slug,
+      [
+        [20, 10],
+        [20, 10],
+      ],
+      [0],
+    );
+    open();
+    choose(APART);
+    tapSlowly(DOT(0));
+    expect([shown(REPS), find(LEFT), isInactive(Complete)]).toEqual(['10', null, false]);
+    typeIn(REPS, '');
+    expect([shown(REPS), find(LEFT), isInactive(Complete)]).toEqual(['', null, true]);
+    enter(REPS, '9');
+    expect(reps()).toEqual([
+      [9, null, null],
+      [null, 10, 10],
+    ]);
+  });
+
+  it('is a list with one column «повт», where a set by the sides has both numbers, equal ones too', () => {
+    seedApart(
+      [
+        [5, 5],
+        [6, 4],
+        [5, 5],
+        [5, 5],
+      ],
+      [0, 1],
+    );
+    open();
+    choose(TOGETHER);
+    // A line has one number for equal sides; the list has both.
+    expect(line()).toBe('20×5 · 20×6/4 · 20×5 · 20×5');
+    tapSlowly(LINE);
+    expect(byTestId(Rows).textContent).toMatch(/^#кгповт/);
+    expect([0, 1, 3].map((index) => byTestId(ROW(index)).textContent)).toEqual([
+      '1205/5',
+      '2206/4',
+      '4205',
+    ]);
+    expect([0, 3].map((index) => labelOf(byTestId(ROW(index))))).toEqual([
+      'Подход 1, сделан: Вес, кг 20; Левая 5; Правая 5',
+      'Подход 4: Вес, кг 20; Повторы 5',
+    ]);
+  });
+
+  it('a set to do by the sides stands there too, with the number that is there', () => {
+    seedCard(
+      app,
+      0,
+      SQUAT.slug,
+      [
+        [20, 5],
+        [20, 5],
+        [20, null],
+      ],
+      [0],
+    );
+    open();
+    choose(APART);
+    tapSlowly(LINE);
+    expect(byTestId(Rows).textContent).toMatch(/^#кгповт/);
+    expect([0, 2].map((index) => byTestId(ROW(index)).textContent)).toEqual(['1205', '320—/—']);
+    // Once no set has one number alone, each side has its column.
+    tapSlowly(ROW(0));
+    tapSlowly(PART_TEST_ID.delete(SET));
+    tapSlowly(LINE);
+    expect(byTestId(Rows).textContent).toMatch(/^#кглевправ/);
   });
 });
 

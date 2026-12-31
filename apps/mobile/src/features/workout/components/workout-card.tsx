@@ -45,7 +45,7 @@ export const WorkoutCard = memo(function WorkoutCard({
       <ClosedCard
         place={place}
         name={name}
-        type={card.type}
+        card={card}
         sets={sets}
         isLifted={isLifted}
         timerKey={timerKey}
