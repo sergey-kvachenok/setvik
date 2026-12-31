@@ -69,7 +69,10 @@ export const ProgramCard = ({ program }: { readonly program: Program }) => {
         }))}
       />
       <RoundStrip workouts={workouts} shownId={shown.id} onChoose={choose} />
-      <DayHint planned={next.name} isChosen={isChosen} onBack={back} />
+      {/* With one workout there is no other to choose. */}
+      {workouts.length > 1 ? (
+        <DayHint planned={next.name} isChosen={isChosen} onBack={back} />
+      ) : null}
       <SteadyPlace
         shown={shown.id}
         variants={workouts.map(({ id }) => ({

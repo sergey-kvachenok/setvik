@@ -1,13 +1,8 @@
-import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { DISTANCE_UNIT_LABEL, MESSAGE_KEY, WEIGHT_UNIT_LABEL } from '@setvik/shared/i18n';
 import type { UserSettings } from '@setvik/shared/model';
 
 import { type OpenFold, RowGroup } from '@/components/ui';
-import {
-  DISTANCE_UNIT_LABEL,
-  DISTANCE_UNITS,
-  WEIGHT_UNIT_LABEL,
-  WEIGHT_UNITS,
-} from '@/lib/i18n/unit-labels';
+import { DISTANCE_UNITS, WEIGHT_UNITS } from '@/lib/i18n/units';
 import { useMessages } from '@/lib/i18n/use-messages';
 
 import { type SettingRow, TIMER_SIGNAL_LABEL, TIMER_SIGNALS } from '../constants';

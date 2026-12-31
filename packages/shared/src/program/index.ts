@@ -8,3 +8,5 @@ export * from './program-exercise';
 export * from './differences-left';
 export * from './planned-sets';
 export * from './program-start';
+export * from './lineup';
+export * from './weight-hint';

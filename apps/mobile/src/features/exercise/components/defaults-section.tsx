@@ -6,7 +6,7 @@ import {
   resolveSteps,
   withStepChange,
 } from '@setvik/shared/exercise';
-import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { DISTANCE_UNIT_LABEL, MESSAGE_KEY, WEIGHT_UNIT_LABEL } from '@setvik/shared/i18n';
 import { EXERCISE_TEST_ID } from '@setvik/shared/model';
 import { View } from 'react-native';
 
@@ -14,12 +14,7 @@ import { NumberStepper } from '@/components/number-stepper';
 import { Card, Hint, type OpenFold, Section } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
-import {
-  DISTANCE_UNIT_LABEL,
-  DISTANCE_UNITS,
-  WEIGHT_UNIT_LABEL,
-  WEIGHT_UNITS,
-} from '@/lib/i18n/unit-labels';
+import { DISTANCE_UNITS, WEIGHT_UNITS } from '@/lib/i18n/units';
 import { REST_RULES } from '@/lib/number-entry/rest-rules';
 import { useTheme } from '@/lib/theme/use-theme';
 

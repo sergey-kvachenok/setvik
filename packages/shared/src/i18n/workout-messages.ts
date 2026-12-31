@@ -1,3 +1,4 @@
+import type { WeightUnit } from '../model/constants';
 import {
   MEASURE,
   type MeasureName,
@@ -20,6 +21,7 @@ import {
   WITH_DONE_SETS,
   WORKOUTS,
 } from './plural';
+import { weightMessage } from './unit-names';
 
 /** What a time in the history is called where the numbers may be taken from it. */
 const NUMBERS_FROM_TEXT: Readonly<Record<NumbersFrom, MessageKey>> = {
@@ -91,10 +93,19 @@ export const replacedMessage = (name: string, by: string): MessageRef => ({
   params: { name, by },
 });
 
+/** «Жим ногами + Подъём на носки стоя», the exercises of a superset in their order. */
+export const supersetNames = (names: readonly string[]): string => names.join(' + ');
+
+/** «Приседания со штангой: +2,5 кг», of the sets that got the step. */
+export const weightRaisedMessage = (name: string, step: number, unit: WeightUnit): MessageRef => ({
+  key: MESSAGE_KEY.ToastWeightRaised,
+  params: { name, step: weightMessage(step, unit) },
+});
+
 /** «Суперсет: Жим ногами + Подъём на носки стоя», by the names of its exercises in their order. */
 export const supersetMessage = (names: readonly string[]): MessageRef => ({
   key: MESSAGE_KEY.ToastSuperset,
-  params: { names: names.join(' + ') },
+  params: { names: supersetNames(names) },
 });
 
 /** «3 круга»: how many rounds a superset of a program has. */

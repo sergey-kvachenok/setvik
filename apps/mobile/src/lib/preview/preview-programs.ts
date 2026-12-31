@@ -54,7 +54,7 @@ const IDS_OF_ACTIVE = [First, Next, Third, Empty];
 const IDS_OF_OTHER = [testUuid(0x141), testUuid(0x142)];
 
 type Planned = Pick<ProgramExercise, 'exerciseSlug' | 'exerciseId'> &
-  Partial<Pick<ProgramExercise, 'isWithPrevious' | 'restSec'>> & {
+  Partial<Pick<ProgramExercise, 'isWithPrevious' | 'restSec' | 'weightStep' | 'weightStepUnit'>> & {
     /** Its own there; without them those of the library. */
     readonly sets?: readonly Partial<SetValues>[];
   };
@@ -133,13 +133,77 @@ const EXERCISES_IN_ROUND: typeof EXERCISES = [
 ];
 const DAYS_AGO = 4;
 
+/** The finished workout of «Мой сплит» a while ago: its workout there, and the squats of that. */
+const pastOf = (
+  now: Date,
+  { programWorkoutId, id }: ProgramExercise,
+  programWorkoutName: string | null,
+  sets: readonly Partial<SetValues>[],
+): MemorySeed =>
+  makeHistory([
+    {
+      workout: {
+        localDay: dayBefore(now, DAYS_AGO),
+        programWorkoutId,
+        programWorkoutName,
+        programName: USUAL.active,
+      },
+      cards: [
+        {
+          key: PREVIEW_CATALOG.Squat,
+          settings: { weightUnit: WEIGHT_UNIT.Kg, programExerciseId: id },
+          sets,
+        },
+      ],
+    },
+  ]);
+/** The squats of a workout. */
+const squatsIn = (
+  rows: ReturnType<typeof exerciseRows>,
+  programWorkoutId: string,
+): ProgramExercise => {
+  const row = rows[TABLE_NAME.ProgramExercises].find(
+    (one) =>
+      one.programWorkoutId === programWorkoutId && one.exerciseSlug === PREVIEW_CATALOG.Squat,
+  );
+  if (row === undefined) throw new Error('no squats in the workout');
+  return row;
+};
+
+const FIVES = Array.from({ length: 3 }, () => ({
+  weight: 100,
+  weightUnit: WEIGHT_UNIT.Kg,
+  reps: 5,
+}));
+/** The rows of a program of one workout, whose squats were done as planned the last time. */
+const oneWorkoutSeed = (now: Date): MemorySeed => {
+  const exercises = exerciseRows([
+    [
+      First,
+      [
+        // The example of requirements 5.2: 100 kg, and 105 with its step.
+        {
+          ...catalog(PREVIEW_CATALOG.Squat),
+          sets: FIVES,
+          weightStep: 5,
+          weightStepUnit: WEIGHT_UNIT.Kg,
+        },
+        { ...catalog(PREVIEW_CATALOG.Untouched), sets: FIVES },
+      ],
+    ],
+  ]);
+  const [name = ''] = USUAL.ofActive;
+  return {
+    ...exercises,
+    [TABLE_NAME.ProgramWorkouts]: makeProgramWorkouts(PREVIEW_PROGRAM.Active, [First], [name]),
+    ...pastOf(now, squatsIn(exercises, First), name, FIVES),
+  };
+};
+
 /** The rows of the programs in the middle of a round, with a finished workout of the next one. */
 const inRoundSeed = (now: Date): MemorySeed => {
-  const { active, ofActive } = IN_ROUND;
+  const { ofActive } = IN_ROUND;
   const exercises = exerciseRows(EXERCISES_IN_ROUND);
-  const squat = exercises[TABLE_NAME.ProgramExercises].find(
-    ({ programWorkoutId }) => programWorkoutId === Third,
-  );
   return {
     ...exercises,
     [TABLE_NAME.ProgramWorkouts]: makeProgramWorkouts(
@@ -148,25 +212,9 @@ const inRoundSeed = (now: Date): MemorySeed => {
       ofActive,
       ROUND.next,
     ).map((row, at) => ({ ...row, isDoneInRound: at === ROUND.done })),
-    ...makeHistory([
-      {
-        workout: {
-          localDay: dayBefore(now, DAYS_AGO),
-          programWorkoutId: Third,
-          programWorkoutName: ofActive[ROUND.next] ?? null,
-          programName: active,
-        },
-        cards: [
-          {
-            key: PREVIEW_CATALOG.Squat,
-            settings: { weightUnit: WEIGHT_UNIT.Kg, programExerciseId: squat?.id ?? null },
-            sets: [
-              { weight: 70, reps: 9 },
-              { weight: 72.5, reps: 8 },
-            ],
-          },
-        ],
-      },
+    ...pastOf(now, squatsIn(exercises, Third), ofActive[ROUND.next] ?? null, [
+      { weight: 70, reps: 9 },
+      { weight: 72.5, reps: 8 },
     ]),
   };
 };
@@ -187,5 +235,6 @@ export const previewProgramSeed = (programs: PreviewPrograms, now: Date): Memory
     ],
     ...exerciseRows(isLongest ? LONGEST_EXERCISES : EXERCISES),
     ...(programs === PREVIEW_PROGRAMS.InRound ? inRoundSeed(now) : {}),
+    ...(programs === PREVIEW_PROGRAMS.OneWorkout ? oneWorkoutSeed(now) : {}),
   };
 };

@@ -8,6 +8,7 @@ import {
   switchType,
   switchWeightUnit,
   withToggledCardioField,
+  type InArchive,
 } from '@setvik/shared/exercise';
 import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import {
@@ -19,7 +20,7 @@ import {
 } from '@setvik/shared/model';
 import { useCallback, useRef, useState } from 'react';
 
-import { groupsOf, type InArchive, useGroups } from '@/features/library';
+import { groupsOf, useGroups } from '@/features/library';
 import { newUuid } from '@/lib/store/new-uuid';
 import { showRefused } from '@/lib/store/show-message';
 import { readAppState } from '@/lib/store/use-app-store';

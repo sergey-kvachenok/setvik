@@ -144,13 +144,13 @@ database is opened, checked and migrated: `local-data.md`.
   - **The plan of a set is not stored** (owner, 26 Dec 2026). A finished workout keeps the sets that were
     not done of an exercise that was begun, as rows like the done ones, so «не сделано: 3» is counted from
     them; an exercise without a done set is not kept (requirements 5.5). The hint of requirements 5.2
-    «Подсказка прогрессии» compares the last time with the program.
+    «Подсказка прогрессии» compares the last time with the program as it is now (`offeredWeight`,
+    `packages/shared/src/program/weight-hint.ts`).
   - **A card without a place** is an exercise taken out of the running workout with done sets (requirements 5.5;
     owner, 27 Dec 2026). It is not shown, its turn never comes and nothing changes it, and its done sets count for
     the workout as any others. The empty place says all of it, so there is no column for it; one predicate reads
     it (`isStanding`, `packages/shared/src/model/workout.ts`). The finish gives it a place, so no finished workout
-    has such a card: that is the rule of the finish, as the places are, and not of the tables. That one exercise
-    came in place of another is not stored.
+    has such a card: that is the rule of the finish, as the places are, and not of the tables.
   - **A card says which time in the history its numbers were taken from** (`numbersFrom`; owner, 27 Dec 2026):
     the best, the last, or none. It says where they began and not that they are still those: a number changed
     since leaves it. The menu marks the choice by it (requirements 5.5), and nothing else reads it. None is
@@ -159,9 +159,16 @@ database is opened, checked and migrated: `local-data.md`.
   - **A card names the exercise of the program it was made of** (`programExerciseId`; owner, 31 Dec 2026), the row of
     `program_exercises`, as a workout names its program workout: the id is no reference, so a delete in the program is
     neither refused nor changes the card, and a finished workout keeps it. One that was added by hand, or came in place
-    of another, names none. By it an exercise that stands twice in a program workout has two last times, and a card
+    of another, names none here. By it an exercise that stands twice in a program workout has two last times, and a card
     finds what the program says of it now ("Statistics"; `programRowOf`,
     `packages/shared/src/program/program-start.ts`).
+  - **One that came in place of an exercise of the program names that one** (`replacedProgramExerciseId`; owner, 31 Dec
+    2026), by an id of the same kind. Replaced again, it hands the id on, so A by B by C says that C stands for A. In
+    place of an exercise that was added by hand it is empty, and a card never has both ids: the tables refuse it. The
+    finish reads it ("The exercises of a workout against its program"), and a finished workout keeps it.
+  - **The hint of more weight is answered once** (`isWeightHintAnswered`; requirements 5.2; owner, 31 Dec 2026), by
+    «Взять 105 кг» or by «✕»: that it was cannot be told from the sets, and a killed app must not ask again. Only a card
+    that was made of an exercise of the program has the mark.
   - **A superset is one mark on a card** (requirements 5.6; owner, 27 Dec 2026): that it goes with the exercise
     before it (`isWithPrevious`). Nothing else of a superset is stored: which exercises it has, their letters,
     the rounds left and the turn are counted from the mark, the places and the sets
@@ -171,6 +178,21 @@ database is opened, checked and migrated: `local-data.md`.
     was, and the history reads the exercises one by one, without it.
   - The places of the cards and of the sets are not unique in the tables: they are the commands' rule
     (`commands.md`, "Cards stay at positions 0..n-1").
+- **The exercises of a workout against its program** (requirements 3.2 «Состав в программу», 5.5; owner, 31 Dec 2026) are
+  compared by one function (`lineupOf`, `packages/shared/src/program/lineup.ts`): the line of the finish sheet says its
+  changes and the finish writes its exercises, so neither says or does what the other does not. Nothing of a difference is
+  stored. The program is what it is at that moment, and of the workout every exercise with a place counts, also without a
+  done set.
+  - An exercise that the program has keeps its row there, with all that differs, wherever it came from: first by the row
+    it was made of, then by the one it came in place of when that is the same exercise, then by a row of the same exercise
+    that is left. So taken out and put in again, or replaced and replaced back, it is no change. Only then a row that none
+    keeps is the one an exercise replaced, a new one or one that the program has: «A → B». When that row is kept by another
+    one, a new exercise was added. One that was replaced with a done set stays in the workout beside the one that came, and
+    is not in the program any more.
+  - Supersets are compared by who is in them, one that came standing for the one it replaced, so a replacement alone is no
+    change of a superset, and another order inside one is only another order.
+  - An exercise that went to the archive during the workout does not enter a program (requirements 4.9): the one it
+    replaced stays there, and one that was only added is left out. Neither is said. One that the program has stays.
 - **A program is a row and its workouts are rows** (`programs`, `program_workouts`;
   `packages/shared/src/model/program.ts`; owner, 29 Dec 2026). Each has its name, as the user typed it or as
   the app gave it in the language of that moment, and its place in its list. A deleted program takes its

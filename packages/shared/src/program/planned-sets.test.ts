@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ExerciseSet, SetValues } from '../model/exercise';
-import { makeExercise, makeExerciseSet, testUuid } from '../testing';
+import {
+  makeExercise,
+  makeExerciseSet,
+  makeWorkoutExercise,
+  makeWorkoutSet,
+  TEST_NOW,
+  testUuid,
+} from '../testing';
 import { NO_PAST_TIMES } from '../workout/past-times';
-import { programRounds, programSets, setsOfReplaced } from './planned-sets';
+import { programRounds, programSets, setsOfCardInProgram, setsOfReplaced } from './planned-sets';
 
 const ids = () => {
   let count = 0;
@@ -82,5 +89,44 @@ describe('the sets of an exercise that replaces another', () => {
     expect(taken({ exercise: plank, sets: ofLibrary(makeExerciseSet({ timeSec: 30 })) })).toEqual(
       [],
     );
+  });
+});
+
+describe('the sets of an exercise that comes into a program with the finish of a workout', () => {
+  const card = makeWorkoutExercise({ weightUnit: 'lb' });
+  const today = [
+    makeWorkoutSet({ weight: 135, reps: 8, doneAt: TEST_NOW }),
+    makeWorkoutSet({ position: 1, weight: 145, reps: null }),
+  ];
+  const own = (
+    sets: Parameters<typeof setsOfCardInProgram>[0]['sets'],
+    entering: Partial<Parameters<typeof setsOfCardInProgram>[1]> = {},
+  ) =>
+    setsOfCardInProgram(
+      { card, sets },
+      { exercise: makeExercise(), library: [], ...entering },
+      ids(),
+    ).map(({ id, weight, weightUnit, reps }) => [id, weight, weightUnit, reps]);
+
+  it('are those of today, done and not done, in the units of the workout, when nobody gave it any', () => {
+    const those = [
+      [testUuid(1), 135, 'lb', 8],
+      [testUuid(2), 145, 'lb', null],
+    ];
+    expect(own(today)).toEqual(those);
+    expect(own(today, { library: [makeExerciseSet()] })).toEqual(those);
+  });
+
+  it('are the library’s when it has them, and when today says nothing', () => {
+    expect(own(today, { library: [set(40, 8)] })).toEqual([]);
+    expect(own([makeWorkoutSet()])).toEqual([]);
+    expect(own([makeWorkoutSet(), makeWorkoutSet()])).toHaveLength(2);
+  });
+
+  it('hold only what the exercise records in the library by now', () => {
+    expect(own(today, { exercise: makeExercise({ type: 'time' }) })).toEqual([
+      [testUuid(1), null, null, null],
+      [testUuid(2), null, null, null],
+    ]);
   });
 });

@@ -1,3 +1,4 @@
+import type { Theme } from '@/lib/theme/tokens';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { TapArea } from './tap-area';
@@ -9,8 +10,8 @@ type Props = {
   readonly label: string;
   /** What TalkBack says, when it is more than the label. */
   readonly accessibilityLabel?: string;
-  /** `tall`: not in a text, but the main action of what is on the screen. */
-  readonly look?: 'inText' | 'tall';
+  /** `tall`: not in a text, but the main action of what is on the screen; `beside`: at the end of a note, before its «✕». */
+  readonly look?: keyof Theme['layout']['smallAction'];
   /** As of TapArea: another button is near. */
   readonly room?: TouchRoom | undefined;
   readonly onPress: () => void;

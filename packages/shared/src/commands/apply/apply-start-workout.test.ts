@@ -113,6 +113,7 @@ const finish = makeCommand(COMMAND_KIND.FinishWorkout, {
   id: TEST_ID.Workout,
   finishedAt: testIsoAt(60),
   isLeft: false,
+  lineup: null,
 });
 /** Begun from a workout of a program, with one set done. */
 const doneFrom = (programWorkoutId: string, model = seeded()) => {

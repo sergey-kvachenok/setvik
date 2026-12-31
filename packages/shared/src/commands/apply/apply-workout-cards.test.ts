@@ -181,6 +181,34 @@ describe('the exercise of the program a card was made of', () => {
     expect(ofCard(without, PRESS)).toBe(ROW);
   });
 
+  const standsFor = (model: MemoryModel, id: string) =>
+    model.getWorkoutExercise(id)?.replacedProgramExerciseId;
+  const NEXT = testUuid(211);
+
+  it('is what the one that comes instead stands in place of, also when it is replaced again', () => {
+    for (const press of [PLANNED, DONE]) {
+      const model = ofProgram(true, press);
+      run(model, replace(PRESS));
+      expect([standsFor(model, NEW), ofCard(model, NEW)]).toEqual([ROW, null]);
+      expectUndone(model, replace(NEW, { id: NEXT }));
+      run(model, replace(NEW, { id: NEXT }));
+      expect(standsFor(model, NEXT)).toBe(ROW);
+    }
+    // One that was put in by hand stands in place of none, and so does the one that replaces it.
+    const model = workoutOf(PLANNED);
+    run(model, replace(PRESS));
+    expect(standsFor(model, NEW)).toBeNull();
+  });
+
+  it('keeps its answer to the hint of more weight when it is taken out and comes back', () => {
+    const model = ofProgram(true, PLANNED);
+    run(model, makeCommand(COMMAND_KIND.HideWeightHint, { id: PRESS }));
+    expectUndone(model, remove(PRESS));
+    expectUndone(model, replace(PRESS));
+    run(model, replace(PRESS));
+    expect(model.getWorkoutExercise(NEW)?.isWeightHintAnswered).toBe(false);
+  });
+
   const take = (numbersFrom: 'last' | null, ...weights: readonly number[]) =>
     makeCommand(COMMAND_KIND.TakeWorkoutNumbers, {
       id: PRESS,
@@ -312,6 +340,7 @@ describe('«Убрать из тренировки»', () => {
         id: TEST_ID.Workout,
         finishedAt: testIsoAt(100),
         isLeft: false,
+        lineup: null,
       }),
     );
     expect(over.execute(undo)).toEqual(refused('workout_finished'));

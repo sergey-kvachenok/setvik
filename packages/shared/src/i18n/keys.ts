@@ -88,7 +88,6 @@ export const MESSAGE_KEY = {
   SetTimeColumn: 'set.time.column',
   WeightStep: 'field.weightStep',
   WeightStepIn: 'field.weightStep.in',
-  WeightStepValue: 'field.weightStep.value',
   WeightStepOwn: 'field.weightStep.own',
   WeightStepPlaceholder: 'field.weightStep.placeholder',
   Own: 'value.own',
@@ -226,6 +225,19 @@ export const MESSAGE_KEY = {
   NotDoneMany: 'plural.notDone.many',
   WorkoutFinishHistory: 'workout.finishHistory',
   WorkoutFinishNextTime: 'workout.finishNextTime',
+  // How the exercises of the workout differ from its program (requirements 5.5).
+  WorkoutFinishLineup: 'workout.finish.lineup',
+  WorkoutFinishWriteLineup: 'workout.finish.writeLineup',
+  LineupReplaced: 'lineup.replaced',
+  LineupAdded: 'lineup.added',
+  LineupRemoved: 'lineup.removed',
+  LineupOrder: 'lineup.order',
+  LineupSuperset: 'lineup.superset',
+  LineupNoSuperset: 'lineup.noSuperset',
+  // More weight than the last time (requirements 5.2).
+  WeightHint: 'weightHint.text',
+  WeightHintTake: 'weightHint.take',
+  WeightHintHide: 'weightHint.hide',
   Finish: 'action.finish',
   WorkoutLastTime: 'workout.lastTime',
   // The rest between two sets (requirements 5.3), and what TalkBack says of its time and at its exercise.
@@ -329,6 +341,8 @@ export const MESSAGE_KEY = {
   SettingWeightUnit: 'setting.weightUnit',
   SettingDistanceUnit: 'setting.distanceUnit',
   SettingUnitHint: 'setting.unit.hint',
+  /** A weight with its unit. */
+  WeightIn: 'unit.weight',
   UnitKg: 'unit.kg',
   UnitLb: 'unit.lb',
   UnitKm: 'unit.km',
@@ -446,6 +460,9 @@ export const MESSAGE_KEY = {
   ToastSetTooShort: 'toast.setTooShort',
   ToastStopSetFirst: 'toast.stopSetFirst',
   ToastWorkoutSaved: 'toast.workoutSaved',
+  /** The same, and the program has its exercises now. */
+  ToastWorkoutSavedInProgram: 'toast.workoutSavedInProgram',
+  ToastWeightRaised: 'toast.weightRaised',
   ToastWorkoutCancelled: 'toast.workoutCancelled',
   ToastProgramActive: 'toast.programActive',
   ToastProgramWorkoutNext: 'toast.programWorkoutNext',

@@ -136,7 +136,46 @@ const endRest: Gesture = ({ run }) =>
 const finish: Gesture = ({ run }) =>
   run({
     kind: COMMAND_KIND.FinishWorkout,
-    payload: ({ now }) => ({ id: TEST_ID.Workout, finishedAt: now, isLeft: false }),
+    payload: ({ now }) => ({ id: TEST_ID.Workout, finishedAt: now, isLeft: false, lineup: null }),
+  });
+/** A deadlift comes in place of the own exercise, which had no done set, with one set of 80 × 6; that one is done. */
+const [NEW_CARD, NEW_SET, NEW_ROW] = [testUuid(135), testUuid(145), testUuid(127)];
+const replacePress: Gesture = ({ run }) =>
+  run({
+    kind: COMMAND_KIND.ReplaceWorkoutExercise,
+    payload: {
+      id: NEW_CARD,
+      replacedId: testUuid(131),
+      workoutId: TEST_ID.Workout,
+      exerciseSlug: DEADLIFT.slug,
+      exerciseId: null,
+      numbersFrom: null,
+      sets: [{ id: NEW_SET, ...EMPTY_SET_VALUES, ...weightIn(80, 'kg'), reps: 6 }],
+    },
+  });
+const completeNew: Gesture = ({ run }) =>
+  run({
+    kind: COMMAND_KIND.CompleteWorkoutSet,
+    payload: ({ now }) => ({ id: NEW_SET, doneAt: now }),
+  });
+const hideHint: Gesture = ({ run }) =>
+  run({ kind: COMMAND_KIND.HideWeightHint, payload: { id: testUuid(132) } });
+/** «Завершить» with «Записать эти изменения в программу». */
+const finishInProgram: Gesture = ({ run }) =>
+  run({
+    kind: COMMAND_KIND.FinishWorkout,
+    payload: ({ now }) => ({
+      id: TEST_ID.Workout,
+      finishedAt: now,
+      isLeft: false,
+      lineup: [
+        {
+          cardId: NEW_CARD,
+          id: NEW_ROW,
+          sets: [{ ...newSet(testUuid(128)), ...weightIn(80, 'kg'), reps: 6 }],
+        },
+      ],
+    }),
   });
 /** The own exercise gets another type, name and sets in the library. */
 const saveOtherType: Gesture = ({ run }) =>
@@ -347,6 +386,40 @@ describe('a workout of a program', () => {
       });
       return result;
     });
+  });
+
+  it('that writes its exercises to the program is the same after a kill between any two gestures', () => {
+    let app = startApp();
+    for (const gesture of [...BUILDING, start, replacePress, hideHint, complete(0), endRest]) {
+      gesture(app);
+      app = expectKept(app, {});
+    }
+    app = expectKept(app, {
+      workoutExercises: {
+        [NEW_CARD]: { programExerciseId: null, replacedProgramExerciseId: PRESS },
+        [testUuid(132)]: { programExerciseId: PULL, isWeightHintAnswered: true },
+      },
+    });
+    completeNew(app);
+    expectAsItWas(app, () => finishInProgram(app));
+    finishInProgram(app);
+    app = expectKept(app, {
+      programExerciseIds: { [LEGS]: [SQUATS, NEW_ROW, PULL] },
+      programExercises: {
+        [SQUATS]: { restSec: 60 },
+        [NEW_ROW]: { exerciseSlug: DEADLIFT.slug, restSec: null, isWithPrevious: false },
+      },
+      programWorkouts: { [UPPER]: { isNext: true } },
+    });
+    // The card of the new exercise names no row of the program, and the next time there begins with its numbers.
+    const rowIds = [SQUATS, NEW_ROW, PULL];
+    const last = (rowId: string) =>
+      readPastTimes(DEADLIFT.slug, makeExercise(), {
+        programWorkoutId: LEGS,
+        rowId,
+        rowIds,
+      }).last?.sets.map(({ weight, reps }) => [weight, reps]);
+    expect(last(NEW_ROW)).toEqual([[80, 6]]);
   });
 
   it('is left in the history as it was, with its sets and both names, when its program is deleted', () => {

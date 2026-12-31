@@ -1,6 +1,6 @@
 import { type StartedFrom, STARTED_FROM_NONE } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { type Workout, WORKOUT_STATE } from '../../model/workout';
+import { OF_NO_PROGRAM, type Workout, WORKOUT_STATE } from '../../model/workout';
 import type { PayloadOf } from '../command';
 import { exerciseInProgram } from '../../program/program-exercise';
 import { REFUSAL_REASON } from '../refusal';
@@ -80,6 +80,7 @@ const programCards = (
         workoutId,
         exerciseSlug,
         exerciseId,
+        ...OF_NO_PROGRAM,
         programExerciseId: row.id,
         numbersFrom: card.numbersFrom,
       },

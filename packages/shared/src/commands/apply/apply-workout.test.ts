@@ -110,6 +110,8 @@ describe('AddWorkoutExercise', () => {
         exerciseSlug: null,
         exerciseId: TEST_ID.Exercise,
         programExerciseId: null,
+        replacedProgramExerciseId: null,
+        isWeightHintAnswered: false,
         type: 'weight_reps',
         recordsDistance: false,
         recordsTime: false,

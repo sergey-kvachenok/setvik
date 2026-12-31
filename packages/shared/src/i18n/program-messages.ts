@@ -42,13 +42,16 @@ export const programRowMessage = (workouts: number, isActive: boolean): MessageR
   return isActive ? { key: MESSAGE_KEY.ProgramRowActive, params: { workouts: count } } : count;
 };
 
+/** Things in one line: «Жим ногами · Планка». */
+export const listed = (these: readonly string[]): string => these.join(' · ');
+
 /** What is in a workout: «5 упражнений: Приседания со штангой · Жим ногами · …»; without any, that it is empty. */
 export const programWorkoutMessage = (names: readonly string[]): MessageRef => {
   const count = names.length;
   if (count === 0) return { key: MESSAGE_KEY.ProgramWorkoutEmpty };
   return {
     key: MESSAGE_KEY.ProgramWorkoutExercises,
-    params: { count, exercises: { count, word: EXERCISES }, names: names.join(' · ') },
+    params: { count, exercises: { count, word: EXERCISES }, names: listed(names) },
   };
 };
 

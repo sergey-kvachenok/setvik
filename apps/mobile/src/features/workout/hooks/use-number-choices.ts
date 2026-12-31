@@ -6,14 +6,13 @@ import {
   type SetValues,
   type WorkoutExercise,
 } from '@setvik/shared/model';
-import { programRowOf, setsOfPlan, type SetsOfEach } from '@setvik/shared/program';
+import { setsOfPlan } from '@setvik/shared/program';
 
-import type { AppState } from '@/lib/store/app-state';
 import { readShownTimes } from '@/lib/store/history-reader';
-import { readExercises, readSetsOfEach } from '@/lib/store/program-selectors';
 import { selectRunningWorkout } from '@/lib/store/selectors';
 import { useAppStore, useAppValue } from '@/lib/store/use-app-store';
 
+import { readPlan } from '../lib/read-plan';
 import { useTimesInProgram } from './use-times-in-program';
 
 /** The times that may be chosen, in the order of the sheet. */
@@ -32,13 +31,6 @@ export type NumbersOffer = {
     }
   | { readonly sets: null; readonly missing: MessageKey }
 );
-
-/** What the program says of the exercise of a card now; null: the card is of none that it has. */
-const readPlan = (state: AppState, card: WorkoutExercise): SetsOfEach | null => {
-  const programWorkoutId = selectRunningWorkout(state)?.programWorkoutId ?? '';
-  const row = programRowOf(card, readExercises(state, programWorkoutId));
-  return row === null ? null : readSetsOfEach(state, row.id);
-};
 
 /**
  * What the sets of a card that are not done may take their numbers from, all three in the order of the sheet

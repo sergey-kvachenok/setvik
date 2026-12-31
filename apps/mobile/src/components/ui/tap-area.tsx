@@ -26,7 +26,8 @@ export type TapAreaProps = {
   readonly onTouchCancel?: () => void;
   readonly onLayout?: (event: LayoutChangeEvent) => void;
   /** `header`: a heading that takes a tap too; not called a button then, so its label says what the tap does. */
-  readonly accessibilityRole?: 'button' | 'checkbox' | 'tab' | 'adjustable' | 'menuitem' | 'header';
+  readonly accessibilityRole?:
+    'button' | 'checkbox' | 'switch' | 'tab' | 'adjustable' | 'menuitem' | 'header';
   readonly accessibilityState?: {
     readonly selected?: boolean;
     readonly checked?: boolean;

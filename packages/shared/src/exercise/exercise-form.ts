@@ -45,6 +45,10 @@ export const areWithoutNumbers = (sets: readonly SetValues[]): boolean =>
 export const areNewSets = (sets: readonly SetValues[]): boolean =>
   sets.length === NEW_SETS_COUNT && areWithoutNumbers(sets);
 
+/** Whether nobody gave an exercise sets in the library: it has none there, or those of a new one. */
+export const isWithoutSets = (library: readonly SetValues[]): boolean =>
+  library.length === 0 || areNewSets(library);
+
 /** How an exercise shows its numbers: its units, and the step in use. */
 export type ShownIn = Pick<ResolvedSettings, 'weightUnit' | 'weightStep' | 'distanceUnit'>;
 

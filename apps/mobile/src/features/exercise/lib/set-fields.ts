@@ -9,7 +9,12 @@ import {
   weightBoundsOf,
   weightIn,
 } from '@setvik/shared/exercise';
-import { MESSAGE_KEY, type MessageKey } from '@setvik/shared/i18n';
+import {
+  DISTANCE_UNIT_LABEL,
+  MESSAGE_KEY,
+  type MessageKey,
+  WEIGHT_UNIT_LABEL,
+} from '@setvik/shared/i18n';
 import {
   CARDIO_TIME_STEP_SEC,
   DISTANCE_MAX,
@@ -29,7 +34,6 @@ import {
   type WeightUnit,
 } from '@setvik/shared/model';
 
-import { DISTANCE_UNIT_LABEL, WEIGHT_UNIT_LABEL } from '@/lib/i18n/unit-labels';
 import { NUMBER_KIND } from '@/lib/number-entry/number-kind';
 import type { NumberRules } from '@/lib/number-entry/number-rules';
 

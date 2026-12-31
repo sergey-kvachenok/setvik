@@ -1,5 +1,5 @@
 import { COMMAND_KIND, type ImplementedKind } from '@setvik/shared/commands';
-import { listOf } from '@setvik/shared/exercise';
+import { type InArchive, listOf } from '@setvik/shared/exercise';
 import { MESSAGE_KEY, type MessageRef } from '@setvik/shared/i18n';
 import { APP_ROUTES, isBlank } from '@setvik/shared/model';
 import { router } from 'expo-router';
@@ -9,7 +9,6 @@ import { Keyboard } from 'react-native';
 import { dropFocusedField, takeFocusedField } from '@/components/ui';
 import {
   groupsOf,
-  type InArchive,
   listKeyIn,
   markAgain,
   markExercise,

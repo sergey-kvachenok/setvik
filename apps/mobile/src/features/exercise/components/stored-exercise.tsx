@@ -1,11 +1,11 @@
-import { catalogFields } from '@setvik/shared/exercise';
+import { catalogFields, type InArchive } from '@setvik/shared/exercise';
 import { APP_ROUTES, TAB } from '@setvik/shared/model';
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { ERROR_KIND } from '@/lib/errors/constants';
 import { reportError } from '@/lib/errors/error-sink';
-import { archiveOf, type InArchive, useInArchive } from '@/features/library';
+import { archiveOf, useInArchive } from '@/features/library';
 import type { Catalog } from '@/lib/db/catalog-view';
 import { useRenderProbe } from '@/lib/perf/render-probe';
 import type { AppState } from '@/lib/store/app-state';
