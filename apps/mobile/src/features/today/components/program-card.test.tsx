@@ -1,6 +1,7 @@
 import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
   APP_ROUTES,
+  EXERCISE_LIST_TEST_ID,
   LOCALE,
   type Locale,
   TABLE_NAME,
@@ -26,6 +27,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PART_TEST_ID, TOAST_TEST_ID } from '@/components/ui';
 import { DOUBLE_TAP_MS } from '@/components/ui/use-one-at-a-time';
+import { WorkoutScreen } from '@/features/workout';
 import { countingDb } from '@/lib/db/testing/counting-db';
 import { failingDb } from '@/lib/db/testing/failing-db';
 import { openSettingsDb } from '@/lib/store/testing/harness';
@@ -451,7 +453,18 @@ describe('the numbers of the last time', () => {
     tap(Start);
     expect(begun()).toHaveLength(2);
     // The two exercises and all their sets of every time there was.
-    expect(asked.mock.calls.filter(([sql]) => sql.includes('JOIN'))).toHaveLength(1);
+    const ofProgram = () =>
+      asked.mock.calls.filter(
+        ([sql]) => sql.includes('JOIN') && sql.includes('program_workout_id = '),
+      );
+    expect(ofProgram()).toHaveLength(1);
+    // The screen that opens has them: the workout that began is none of the past.
+    m?.unmount();
+    m = mountWithToasts(<WorkoutScreen />);
+    tapSlowly(PART_TEST_ID.toggle(WORKOUT_TEST_ID.Line));
+    expect(textOf(WORKOUT_TEST_ID.LastTime)).toBe('Прошлый раз, 3 янв: — · — · 110×3');
+    tapSlowly(EXERCISE_LIST_TEST_ID.card(1));
+    expect(ofProgram()).toHaveLength(1);
   });
 
   it('that cannot be read are not named, which is reported once, and nothing begins', () => {

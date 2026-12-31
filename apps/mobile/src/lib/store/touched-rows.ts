@@ -1,5 +1,5 @@
-import { ROW_CHANGE_OP } from '@setvik/shared/commands';
-import { TABLE_NAME, type TableName, type TableOp } from '@setvik/shared/model';
+import { ROW_CHANGE_OP, type RowChange } from '@setvik/shared/commands';
+import { isRunning, TABLE_NAME, type TableName, type TableOp } from '@setvik/shared/model';
 
 // The rows a local apply wrote: what a point update of the store reads back.
 
@@ -29,3 +29,15 @@ export const touchedRowsOf = (
 /** Whether a workout began, ended, came back or went. */
 export const touchesWorkout = (rows: readonly TouchedRow[]): boolean =>
   rows.some(({ table, isUpdated }) => table === TABLE_NAME.Workouts && !isUpdated);
+
+/**
+ * Whether a workout of the history may be another one now, or a new one. One that only comes in and runs changes none of
+ * them: it begins, or a cancelled one is back.
+ */
+export const touchesHistory = (changes: readonly RowChange[]): boolean =>
+  changes.some(
+    (change) =>
+      change.table === TABLE_NAME.Workouts &&
+      change.op !== ROW_CHANGE_OP.Update &&
+      !(change.op === ROW_CHANGE_OP.Insert && isRunning(change.row)),
+  );

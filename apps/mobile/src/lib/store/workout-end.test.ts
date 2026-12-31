@@ -213,6 +213,29 @@ describe('the end of a workout in the store', () => {
     registerHistory(null);
   });
 
+  it('a workout that begins, or comes back from a cancel, leaves what was read; a cancel forgets it', () => {
+    const h = runningApp();
+    writeRowChanges(h.db, historyOf(1));
+    registerHistory(createSqliteReadModel(h.db));
+    const read = () => readPastTimes(SQUAT.slug, makeExercise());
+    const first = read();
+    const { inverse } = h.run(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout });
+    const second = read();
+    expect(second).not.toBe(first);
+    if (inverse === null) throw new Error('no «Отменить»');
+    expect(h.dispatch(inverse, { undoable: false }).ok).toBe(true);
+    expect(read()).toBe(second);
+    h.run(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout });
+    const third = read();
+    h.run(COMMAND_KIND.StartWorkout, {
+      id: testUuid(4000),
+      startedAt: TEST_NOW,
+      localDay: TEST_DAY,
+    });
+    expect(read()).toBe(third);
+    registerHistory(null);
+  });
+
   it('what a gesture read of the history is forgotten when it is rolled back', () => {
     const h = runningApp();
     const model = createSqliteReadModel(h.db);

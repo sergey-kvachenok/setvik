@@ -16,8 +16,8 @@ import { ERROR_KIND } from '../errors/constants';
 
 // What the app asks of the history. The store holds none of it (state-model.md): the answer is read from the
 // database, registered with the dispatcher once the runtime has one. What a workout asks, running or of a program, is
-// kept here until one begins or ends, so an exercise, a workout of a program and the days of a program are each read
-// once.
+// kept here until the history changes, so an exercise, a workout of a program and the days of a program are each read
+// once; a workout that begins changes none of it, and its first screen has what its start has read.
 
 export type HistoryReader = Pick<
   ReadModel,
@@ -40,8 +40,8 @@ const pastOfProgram = new Map<string, readonly PastSet[]>();
 const lastDays = new Map<string, ReadonlyMap<string, string> | null>();
 
 /**
- * Called when a workout begins, ends or comes back, and when rows come from no command: what was read may
- * be old. There is no more of it than exercises entered since.
+ * Called when a workout ends, comes back into the running one or goes (touchesHistory), when a gesture is rolled back, and
+ * when rows come from no command: what was read may be old. There is no more of it than exercises asked of since.
  */
 export const forgetPastTimes = (): void => {
   pastTimes.clear();
