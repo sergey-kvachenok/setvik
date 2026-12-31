@@ -8,7 +8,13 @@ import {
   REFERENCE_PROGRAM,
   type ReferenceExercise,
 } from '@setvik/shared/testing';
-import { mayHold, type PastSet, pastTimesInProgram, pastTimesOf } from '@setvik/shared/workout';
+import {
+  mayHold,
+  type PastSet,
+  pastTimesInProgram,
+  pastTimesOf,
+  strongestDated,
+} from '@setvik/shared/workout';
 import { describe, expect, it } from 'vitest';
 
 import { storeShippedCatalog } from './catalog-store';
@@ -76,6 +82,13 @@ describe.each([
     const { best, last } = pastTimesOf(records, model.getPastSets(key));
     expect([best?.localDay, last?.localDay]).toEqual([answer.best.day, answer.last]);
     expect(strongestOf(records, best?.sets ?? [])).toMatchObject(answer.best.set);
+  });
+
+  it.each(NAMES)('%s has its strongest set over all time, with its day', (name) => {
+    const { key, records } = REFERENCE_EXERCISE[name];
+    const { best } = REFERENCE_ANSWERS[name];
+    const strongest = strongestDated(records, model.getDifferentSets(key, records.type));
+    expect([strongest?.localDay, strongest?.set]).toMatchObject([best.day, best.set]);
   });
 
   it.each(IN_PROGRAM)('$name has them in its workout of the program too', (answer) => {

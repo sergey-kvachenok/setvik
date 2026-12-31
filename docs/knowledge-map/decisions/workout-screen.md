@@ -176,6 +176,14 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
     row of that set does. In a closed row they are none: the row is one button. The touch zone goes up over the name,
     which takes no tap, and shares each gap with its neighbour, the dots of the next line, ⠿ and the edges of the stack
     (`dotRoom`, `apps/mobile/src/features/workout/lib/dot-room.ts`), so it is narrower than the least one.
+- **The foot of the open card is one line: «Расч. максимум» with ⓘ, and the arrow ▾** (requirements 5.2; owner, 31 Dec 2026).
+  The numbers of the other sets are not in it: they are in the list the sets spread to (`StackFoot`, `MaximumLine`,
+  `apps/mobile/src/features/workout/components/`). The edges of the stack and ▾ spread the sets; the rest of the line takes no tap.
+  - The line of the maximum follows the sets by itself, so a stronger set, an edit, a deletion and its «Отменить» draw it at once
+    and not the card. The history is read for it once in a workout, with the other times (`readStrongest`,
+    `apps/mobile/src/lib/store/history-reader.ts`); when it cannot be read, that is reported once and the line is left out, also
+    after a set of today: a maximum «за всё время» of today alone would be wrong.
+  - «Как считается» is told the set, its day and the numbers and reads nothing (`MaximumSheet`), so the statistics show the same sheet.
 - **A message stands above the bar of the rest** (requirements 1; owner, 27 Dec 2026). A screen puts such a bar
   into `ToastFloor` (`apps/mobile/src/components/toast-floor.tsx`), which measures it, and the host of the
   messages asks only how high it is. So a message moves when the bar comes, grows with the font or goes, and a

@@ -461,7 +461,7 @@ describe('the numbers of the last time', () => {
     // The screen that opens has them: the workout that began is none of the past.
     m?.unmount();
     m = mountWithToasts(<WorkoutScreen />);
-    tapSlowly(PART_TEST_ID.toggle(WORKOUT_TEST_ID.Line));
+    tapSlowly(PART_TEST_ID.toggle(WORKOUT_TEST_ID.Foot));
     expect(textOf(WORKOUT_TEST_ID.LastTime)).toBe('Прошлый раз, 3 янв: — · — · 110×3');
     tapSlowly(EXERCISE_LIST_TEST_ID.card(1));
     expect(ofProgram()).toHaveLength(1);

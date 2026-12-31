@@ -86,6 +86,26 @@ it('the past of a workout of a program is found by an index too, and only that',
   expect(indexes(days)).toEqual(['workouts: INDEX workouts_program_workout_id_idx']);
 });
 
+it('the sets the maximum is made of are found by the exercise, each different one once with its last day', () => {
+  const db = openWithHistory();
+  const past = ['2025-06-02', '2025-06-01'].map((localDay) => ({
+    workout: { localDay },
+    cards: [{ key: SQUAT.slug, sets: [{ weight: 110, reps: 5 }] }],
+  }));
+  writeRowChanges(db, seedChanges(makeHistory(past, WORKOUTS)));
+  const [plan] = plansOf(db, (watched) => {
+    const sets = createSqliteReadModel(watched).getDifferentSets(SQUAT.slug, 'weight_reps');
+    expect(sets.map(({ set }) => set.weight).sort()).toEqual([100, 110]);
+    expect(sets.find(({ set }) => set.weight === 110)?.localDay).toBe('2025-06-02');
+  });
+  expect(indexes(plan)).toEqual([
+    'card: INDEX workout_exercises_exercise_slug_idx',
+    'card: INDEX workout_exercises_exercise_id_idx',
+    'workout: INDEX sqlite_autoindex_workouts_1',
+    'set: INDEX workout_sets_workout_exercise_id_idx',
+  ]);
+});
+
 it('every row is found by an index', () => {
   const db = openWithHistory();
   const [workout, cards, sets, own, catalog, ofOwn, ofCatalog] = plansOf(db, (watched) => {

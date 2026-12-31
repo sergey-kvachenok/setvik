@@ -53,7 +53,7 @@ const {
   Rows,
   Begun,
   WeightStep,
-  Line,
+  Foot,
 } = WORKOUT_TEST_ID;
 const LESS = `${SET}-weight-less`;
 const MORE = `${SET}-weight-more`;
@@ -374,7 +374,7 @@ describe('another exercise while a rest runs', () => {
   });
 
   it('spreads its sets out and opens another of them, without «+ Подход»', () => {
-    tapSlowly(PART_TEST_ID.toggle(Line));
+    tapSlowly(PART_TEST_ID.toggle(Foot));
     expect(find(PART_TEST_ID.add(Rows))).toBeNull();
     expect(find(PART_TEST_ID.toggle(Rows))).not.toBeNull();
     tapSlowly(PART_TEST_ID.row(Rows, 2));
@@ -420,7 +420,7 @@ describe('another exercise while a rest runs', () => {
   });
 
   it('opens at the set that was looked at, and at one to do when that one is done', () => {
-    tapSlowly(PART_TEST_ID.toggle(Line));
+    tapSlowly(PART_TEST_ID.toggle(Foot));
     tapSlowly(PART_TEST_ID.row(Rows, 2));
     tapSlowly(TakeExercise);
     expect(byTestId(SET).textContent).toContain('Подход 3');
@@ -437,7 +437,7 @@ describe('another exercise while a rest runs', () => {
     );
     seedRest();
     open();
-    tapSlowly(PART_TEST_ID.toggle(Line));
+    tapSlowly(PART_TEST_ID.toggle(Foot));
     tapSlowly(PART_TEST_ID.row(Rows, 0));
     tapSlowly(TakeExercise);
     expect(byTestId(SET).textContent).toContain('Подход 2');
@@ -498,7 +498,7 @@ it('a deleted set takes its rest along, and «Отменить» brings both bac
   seedRest();
   openCard(squat);
   open();
-  tapSlowly(PART_TEST_ID.toggle(Line));
+  tapSlowly(PART_TEST_ID.toggle(Foot));
   tapSlowly(PART_TEST_ID.row(Rows, 0));
   tap(PART_TEST_ID.delete(SET));
   expect(find(Rest)).toBeNull();

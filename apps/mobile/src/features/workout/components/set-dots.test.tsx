@@ -33,8 +33,8 @@ import { WorkoutScreen } from './workout-screen';
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
 const { card } = EXERCISE_LIST_TEST_ID;
-const { Set: SET, Line, Rows, Dots } = WORKOUT_TEST_ID;
-const LINE = PART_TEST_ID.toggle(Line);
+const { Set: SET, Foot, Rows, Dots } = WORKOUT_TEST_ID;
+const SPREAD = PART_TEST_ID.toggle(Foot);
 const dot = (index: number) => PART_TEST_ID.row(Dots, index);
 const EIGHTS = Array.from({ length: 5 }, () => [80, 8] as const);
 const { WorkoutExercises, WorkoutSets } = TABLE_NAME;
@@ -121,7 +121,7 @@ it('a tap on a dot of the open card opens its set, stacked again; each is named,
   expect(byTestId(card(1)).querySelector('[role="button"]')).toBeNull();
   tapSlowly(dot(2));
   expect(openSet()).toBe('Подход 3');
-  tapSlowly(LINE);
+  tapSlowly(SPREAD);
   expect(find(Rows)).not.toBeNull();
   tapSlowly(dot(0));
   expect([openSet(), find(Rows)]).toEqual(['Подход 1', null]);

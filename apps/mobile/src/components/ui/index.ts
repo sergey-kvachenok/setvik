@@ -35,6 +35,8 @@ export { FittedNumber } from './fitted-number';
 export { FormScroll } from './form-scroll';
 export { InactiveAction } from './inactive-action';
 export { IconButton } from './icon-button';
+export { InfoButton } from './info-button';
+export { unbroken } from './fixed-space';
 export { inactiveLabel } from './inactive-label';
 export { InfoBox } from './info-box';
 export { PillButton } from './pill-button';

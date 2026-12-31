@@ -386,7 +386,14 @@ database is opened, checked and migrated: `local-data.md`.
   strongest, with the repetitions of an equal maximum and the sets with help, only `strongestOf` says
   (`main-measure.ts`), over all the sets it is given: for «Лучший раз» those of the times
   that are compared (`bestAndLastOf`, `past-times.ts`). The database only finds
-  the sets of an exercise (`getPastSets` of the read model): no formula, no type and no order is written in SQL.
+  the sets of an exercise (`getPastSets` of the read model): no formula and no order is written in SQL.
+- **The best over all time is the strongest set with the day it was done last** (requirements 5.2; owner, 31 Dec 2026:
+  of equal sets the latest day, today included): `strongestDated`, `packages/shared/src/workout/strongest-set.ts`. For it the
+  database gives each different set once (`getDifferentSets` of the read model, `DIFFERENT_SET`): the done working ones under the
+  type the card has, with the last day of each, so ten years of an exercise are about a hundred rows. Which of them is the
+  strongest is said by `strongestOf` alone. The sets of the running workout are compared with that one set in memory, of every
+  card of the exercise there, one that was taken out with done sets too: they stay in the history. What a screen shows of an
+  estimated maximum, and the numbers of «Как считается», is `maximumShown` (`main-measure.ts`).
 - **The times of an exercise of a program are those of its program workout** (requirements 3.2 «Прошлый раз», 5.5;
   owner, 31 Dec 2026; `pastTimesInProgram`, the same file, over `getPastSetsOfProgramWorkout`): of the finished
   workouts that were started from it, by its id, the last one in which the exercise was done, also when it was skipped

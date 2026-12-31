@@ -40,7 +40,7 @@ import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
-import { seedCard, seedSuperset, seedTimedCard, setId } from '@/testing/workout-cards';
+import { seedCard, seedSuperset, seedTimedCard, setId, setsStored } from '@/testing/workout-cards';
 import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
@@ -55,7 +55,7 @@ vi.mock('@/lib/errors/error-sink', async (original) => ({
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
 const { Menu, MenuSheet, Remove, card } = EXERCISE_LIST_TEST_ID;
-const { MenuNote, MenuLocked, Line, numbers } = WORKOUT_TEST_ID;
+const { MenuNote, MenuLocked, numbers } = WORKOUT_TEST_ID;
 const LAST = numbers('last');
 const BEST = numbers('best');
 const PLAN = numbers(null);
@@ -388,12 +388,12 @@ describe('the choice of the numbers', () => {
     expect(find(MenuSheet)).toBeNull();
     expect(toast()).toBe('Как в прошлый раз');
     expect(find(UNDO)).toBeNull();
-    expect(byTestId(Line).textContent).toBe('80×8 · 90×5 · 90×4');
+    expect(setsStored(app)).toBe('80×8 · 90×5 · 90×4');
     tapSlowly(Menu);
     expect([LAST, BEST].map(isChosen)).toEqual([true, false]);
     // The best time had two sets: the third one goes.
     tapSlowly(BEST);
-    expect(byTestId(Line).textContent).toBe('80×8 · 100×5');
+    expect(setsStored(app)).toBe('80×8 · 100×5');
   });
 
   it('waits for the timer of another exercise, keeps the mark, and everything else works', () => {
@@ -460,7 +460,7 @@ describe('the choice of the numbers', () => {
     openMenu();
     expect(find(MenuLocked)).toBeNull();
     tapSlowly(LAST);
-    expect(byTestId(Line).textContent).toBe('80×8 · 90×5 · 90×4');
+    expect(setsStored(app)).toBe('80×8 · 90×5 · 90×4');
     expect(app.rows(TABLE_NAME.CurrentTimer)).toHaveLength(1);
   });
 });
@@ -523,7 +523,7 @@ describe('«Убрать из тренировки»', () => {
     undo();
     expect(byTestId(card(0)).textContent).toContain('Присед');
     expect(byTestId(card(0)).contains(find(Menu))).toBe(true);
-    expect(byTestId(Line).textContent).toBe('80×8 · 80×8 · 80×8');
+    expect(setsStored(app)).toBe('80×8 · 80×8 · 80×8');
   });
 
   it('says how many done sets are kept, and the workout is finished and not cancelled', () => {

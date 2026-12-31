@@ -78,7 +78,8 @@ export type DayInProgram = Pick<Workout, 'localDay'> & { readonly programWorkout
 /** Days and instants compare as their texts do. */
 const compare = (a: string, b: string): number => (a === b ? 0 : a < b ? -1 : 1);
 
-const laterDayFirst = (a: Pick<Workout, 'localDay'>, b: Pick<Workout, 'localDay'>): number =>
+/** The order of the days things were done on. */
+export const laterDayFirst = (a: Pick<Workout, 'localDay'>, b: Pick<Workout, 'localDay'>): number =>
   compare(b.localDay, a.localDay);
 
 const laterWorkoutFirst = (a: Card, b: Card): number =>

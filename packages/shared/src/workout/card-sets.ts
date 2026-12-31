@@ -121,7 +121,11 @@ export const editedNumbers = (
   return setFieldsOf(card).some(isLost) ? null : done;
 };
 
-export const isDone = ({ doneAt }: Pick<WorkoutSet, 'doneAt'>): boolean => doneAt !== null;
+/** What a done set has, and no other: the one rule of the code and the queries. */
+export const DONE_SET_HAS = 'doneAt' as const satisfies keyof WorkoutSet;
+
+export const isDone = (set: Pick<WorkoutSet, typeof DONE_SET_HAS>): boolean =>
+  set[DONE_SET_HAS] !== null;
 
 /** How many of the working sets are done. */
 export const doneCount = (sets: readonly Pick<WorkoutSet, 'doneAt' | 'isWarmUp'>[]): number =>

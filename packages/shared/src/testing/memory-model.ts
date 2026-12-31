@@ -10,6 +10,7 @@ import { TABLE_NAME } from '../model/row-change-tables';
 import { CATALOG_TABLE } from '../model/table-shape/catalog-tables';
 import { isFinished, isRunning, type Workout, type WorkoutExercise } from '../model/workout';
 import type { DayInProgram } from '../workout/past-times';
+import { datedDoneSets, type DatedSet } from '../workout/strongest-set';
 import { TEST_NOW } from './clock';
 import { createMemoryStore, type MemorySeed, type MemoryStore } from './memory-store';
 
@@ -100,6 +101,19 @@ export const createMemoryModel = (
     countFinishedWorkouts: (key) =>
       new Set(pastCards(store, isOfKey(key)).map(({ workout }) => workout.id)).size,
     getPastSets: (key) => withSets(store, pastCards(store, isOfKey(key))),
+    getDifferentSets: (key, type) => {
+      const last = new Map<string, DatedSet>();
+      for (const { workout, card } of pastCards(store, isOfKey(key))) {
+        const sets = store
+          .rows(TABLE_NAME.WorkoutSets)
+          .filter(({ workoutExerciseId }) => workoutExerciseId === card.id);
+        for (const one of datedDoneSets(key, { ...card, type }, workout, [{ card, sets }])) {
+          const alike = JSON.stringify(one.set);
+          if ((last.get(alike)?.localDay ?? '') < one.localDay) last.set(alike, one);
+        }
+      }
+      return [...last.values()];
+    },
     getPastSetsOfProgramWorkout: (id) =>
       withSets(
         store,

@@ -52,7 +52,8 @@ paths:
 - **No history queries on the hot path.** The entry of an exercise into a workout reads its last and
   its best time in one statement (a start: of all its exercises together, and the screen that opens reads none of it
   again); every later gesture of the running workout reads no history. After a start of the app the history is read once
-  for each exercise, as its card first opens. What was read is kept by exercise, or by program workout for all the
+  for each exercise, as its card first opens; the strongest set of all time is one more statement then (`readStrongest`).
+  What was read is kept by exercise, or by program workout for all the
   exercises of a start, as are the days of «Сегодня» (`readPastTimes`, `src/lib/store/history-reader.ts`), until the
   history changes: a workout that ended, went, or is back from the history forgets it, and one that only begins, or comes
   back from a cancel, does not, for it changes none that is finished (`touchesHistory`, `touched-rows.ts`). A write that

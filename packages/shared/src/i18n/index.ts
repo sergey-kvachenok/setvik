@@ -3,6 +3,7 @@ export * from './catalog';
 export * from './format';
 export * from './day-messages';
 export * from './library-messages';
+export * from './maximum-messages';
 export * from './workout-messages';
 export * from './program-messages';
 export * from './today-messages';

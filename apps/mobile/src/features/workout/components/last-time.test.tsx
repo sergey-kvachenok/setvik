@@ -51,7 +51,7 @@ vi.mock('@/lib/errors/error-sink', async (original) => ({
 }));
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { LastTime, Line, Rows, Complete } = WORKOUT_TEST_ID;
+const { LastTime, Foot, Rows, Complete } = WORKOUT_TEST_ID;
 const { Exercises, UserSettings, WorkoutExercises, WorkoutSets, Workouts } = TABLE_NAME;
 const OWN = makeExercise({ weightUnit: WEIGHT_UNIT.Kg });
 const SECOND = testUuid(710);
@@ -79,7 +79,7 @@ const show = (screen = <WorkoutScreen />) => {
   m = mountWithToasts(screen);
 };
 const spread = () => {
-  tapSlowly(PART_TEST_ID.toggle(Line));
+  tapSlowly(PART_TEST_ID.toggle(Foot));
 };
 const past = (localDay: string, sets: PastCard['sets'], settings: PastCard['settings'] = {}) => ({
   workout: { localDay },
@@ -245,18 +245,20 @@ describe('the history', () => {
       ],
     });
     asked.length = 0;
+    // Its times and its strongest set: one statement each.
+    const [first, both] = [2, 4];
     const openBoth = () => {
       show();
-      expect(asked).toHaveLength(1);
+      expect(asked).toHaveLength(first);
       gestures();
       expect(line()).toBe('Прошлый раз, 3 янв: 100×5');
-      expect(asked).toHaveLength(1);
+      expect(asked).toHaveLength(first);
       tapSlowly(EXERCISE_LIST_TEST_ID.card(1));
-      expect(asked).toHaveLength(2);
+      expect(asked).toHaveLength(both);
       tapSlowly(EXERCISE_LIST_TEST_ID.card(0));
       tapSlowly(EXERCISE_LIST_TEST_ID.card(1));
       tapSlowly(PART_TEST_ID.more(`${WORKOUT_TEST_ID.Set}-weight`));
-      expect(asked).toHaveLength(2);
+      expect(asked).toHaveLength(both);
     };
     openBoth();
     // The app was killed: nothing of it is left but the database.

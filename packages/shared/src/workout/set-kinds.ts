@@ -5,8 +5,14 @@ import type { WorkoutSet } from '../model/workout';
 
 type OfKind = Pick<WorkoutSet, 'isWarmUp'>;
 
+/** What says that a set is a working one: the one rule of the code and the queries. */
+export const WORKING_SET = { field: 'isWarmUp', is: false } as const satisfies {
+  readonly field: keyof OfKind;
+  readonly is: boolean;
+};
+
 export const workingSetsOf = <S extends OfKind>(sets: readonly S[]): readonly S[] =>
-  sets.filter(({ isWarmUp }) => !isWarmUp);
+  sets.filter((set) => set[WORKING_SET.field] === WORKING_SET.is);
 
 export const warmUpsOf = <S extends OfKind>(sets: readonly S[]): readonly S[] =>
   sets.filter(({ isWarmUp }) => isWarmUp);

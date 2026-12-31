@@ -1,6 +1,7 @@
 import type { ReadModel } from '@setvik/shared/commands';
 import { type Recording, plannedFieldsOf } from '@setvik/shared/exercise';
 import {
+  type DatedSet,
   lastDaysOf,
   NO_PAST_TIMES,
   type PastSet,
@@ -9,6 +10,7 @@ import {
   pastTimesInProgram,
   pastTimesOf,
   type ProgramPlace,
+  strongestDated,
 } from '@setvik/shared/workout';
 
 import { reportUnlessRefused } from '../db/report-unless-refused';
@@ -23,6 +25,7 @@ export type HistoryReader = Pick<
   ReadModel,
   | 'countFinishedWorkouts'
   | 'getPastSets'
+  | 'getDifferentSets'
   | 'getPastSetsOfProgramWorkout'
   | 'getDaysOfProgramWorkouts'
 >;
@@ -36,6 +39,8 @@ let registered: HistoryReader | null = null;
 const pastTimes = new Map<string, PastTimes | null>();
 /** Every set of the past workouts of a workout of a program: one read for all its exercises. */
 const pastOfProgram = new Map<string, readonly PastSet[]>();
+/** The strongest set in the history of each exercise that was asked of, if there is one; null: it could not be read. */
+const strongest = new Map<string, readonly DatedSet[] | null>();
 /** The last days of the workouts of a program; null: they could not be read. */
 const lastDays = new Map<string, ReadonlyMap<string, string> | null>();
 
@@ -46,6 +51,7 @@ const lastDays = new Map<string, ReadonlyMap<string, string> | null>();
 export const forgetPastTimes = (): void => {
   pastTimes.clear();
   pastOfProgram.clear();
+  strongest.clear();
   lastDays.clear();
 };
 
@@ -115,7 +121,9 @@ export const readPastTimes = (
 
 /** An exercise that is only being created was never done: nothing is read for it. */
 export const knowNoPastTimes = (key: string, exercise: Recording): void => {
-  pastTimes.set(slotOf(key, exercise), NO_PAST_TIMES);
+  const slot = slotOf(key, exercise);
+  pastTimes.set(slot, NO_PAST_TIMES);
+  strongest.set(slot, []);
 };
 
 /** What `cache` has in the slot, or what is read into it: a read that failed is told of once, and its answer is null. */
@@ -149,6 +157,16 @@ export const readLastTime = (
   exercise: Recording,
   place?: TimesInProgram,
 ): PastTime | null => readShownTimes(key, exercise, place)?.last ?? null;
+
+/**
+ * The strongest set of the exercise in the history, of any workout, with its day: what the sets of today are compared with. One
+ * statement, once in a workout. Empty: it was never done; null: the history cannot be read, which is reported once.
+ */
+export const readStrongest = (key: string, exercise: Recording): readonly DatedSet[] | null =>
+  shownOnce(strongest, slotOf(key, exercise), () => {
+    const set = strongestDated(exercise, readerNow().getDifferentSets(key, exercise.type));
+    return set === null ? [] : [set];
+  });
 
 /**
  * The day each of these workouts of a program was last done, in one statement; the same answer when they cannot be read,

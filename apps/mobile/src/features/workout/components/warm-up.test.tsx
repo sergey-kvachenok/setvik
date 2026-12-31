@@ -18,9 +18,9 @@ import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
-import { seedCard, seedSuperset, type SetRow } from '@/testing/workout-cards';
+import { seedCard, seedSuperset, type SetRow, setsStored } from '@/testing/workout-cards';
 
-import { forgetWorkoutUi } from '../hooks/workout-ui-store';
+import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
 import { WorkoutScreen } from './workout-screen';
 
 // The warm-up of an exercise on the screen (requirements «5.2а»). What the commands do with it: apply-warm-up.test.ts.
@@ -30,7 +30,7 @@ vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 const {
   Set: SET,
   Complete,
-  Line,
+  Foot,
   Rows,
   PagesBefore,
   PagesAfter,
@@ -38,7 +38,7 @@ const {
   Dots,
 } = WORKOUT_TEST_ID;
 const { card, Menu, within } = EXERCISE_LIST_TEST_ID;
-const LINE = PART_TEST_ID.toggle(Line);
+const SPREAD = PART_TEST_ID.toggle(Foot);
 const ADD = PART_TEST_ID.add(Rows);
 const DELETE = PART_TEST_ID.delete(SET);
 const HUNDRED: readonly SetRow[] = [
@@ -61,7 +61,6 @@ const open = () => {
 };
 const title = () =>
   /(Подход|Разминка) \d( из \d)?/.exec(byTestId(SET).textContent)?.[0] ?? 'no title';
-const line = () => byTestId(Line).textContent;
 const message = () => find(TOAST_TEST_ID)?.textContent;
 const dots = () => labels(`${Dots}-`);
 
@@ -85,7 +84,7 @@ it('«+ Разминка» stands beside «+ Подход» under the spread set
   seedCard(app, 0, SQUAT.slug, HUNDRED);
   open();
   expect(find(AddWarmUp)).toBeNull();
-  tapSlowly(LINE);
+  tapSlowly(SPREAD);
   expect([find(ADD), find(AddWarmUp)]).not.toContain(null);
   tapSlowly(AddWarmUp);
   expect([title(), find(AddWarmUp)]).toEqual(['Разминка 1', null]);
@@ -100,35 +99,48 @@ it('«+ Разминка» stands beside «+ Подход» under the spread set
   expect(labelOf(row(2))).toMatch(/^Подход 1: /);
 });
 
-it('in the stack each warm-up is a page and a part of the line, and no dot', () => {
+it('in the stack each warm-up is a page, and no dot', () => {
   seedCard(app, 0, SQUAT.slug, [[100, 5]]);
   open();
   tapSlowly(AddWarmUp);
-  expect([title(), line()]).toEqual(['Разминка 1', 'Р 50×10 · Р 75×5 · 100×5']);
+  expect([title(), setsStored(app)]).toEqual(['Разминка 1', '50×10 · 75×5 · 100×5']);
   expect(byTestId(PagesAfter).childElementCount).toBe(2);
   expect(dots()).toEqual(['Подход 1']);
   tapSlowly(Complete);
   expect([title(), byTestId(PagesBefore).childElementCount]).toEqual(['Разминка 2', 1]);
-  expect(labelOf(byTestId(LINE))).toMatch(
-    /^Все подходы: Разминка 1, сделана: 50×10; Разминка 2: 75×5; Подход 1: 100×5$/,
-  );
   tapSlowly(Complete);
   expect([title(), dots()]).toEqual(['Подход 1', ['Подход 1']]);
   // The only working set stays, whatever stands before it.
   expect(find(DELETE)).toBeNull();
 });
 
+it('beside the open exercise of a superset it stands in the line of the sets with its mark', () => {
+  const squat = seedCard(app, 0, SQUAT.slug, [[100, 5]]);
+  open();
+  tapSlowly(AddWarmUp);
+  tapSlowly(Complete);
+  m.unmount();
+  const deadlift = seedCard(app, 1, DEADLIFT.slug, [[100, 5]]);
+  seedSuperset(app, [squat, deadlift]);
+  openCard(deadlift);
+  open();
+  expect(byTestId(card(0)).textContent).toContain('Р 50×10 · Р 75×5 · 100×5');
+  expect(labelOf(byTestId(card(0)))).toMatch(
+    /Все подходы: Разминка 1, сделана: 50×10; Разминка 2: 75×5; Подход 1: 100×5$/,
+  );
+});
+
 it('a warm-up that is done is corrected as a set, and named as what it is', () => {
   seedCard(app, 0, SQUAT.slug, HUNDRED);
   open();
-  tapSlowly(LINE);
+  tapSlowly(SPREAD);
   tapSlowly(AddWarmUp);
   tapSlowly(Complete);
-  tapSlowly(LINE);
+  tapSlowly(SPREAD);
   tapSlowly(PART_TEST_ID.row(Rows, 0));
   tapSlowly(Complete);
   expect(message()).toBe('Разминка 1 сохранена');
-  tapSlowly(LINE);
+  tapSlowly(SPREAD);
   tapSlowly(PART_TEST_ID.row(Rows, 3));
   expect(title()).toBe('Подход 2');
 });
@@ -138,7 +150,7 @@ it('both warm-ups are deleted, and the button is there again', () => {
   open();
   tapSlowly(AddWarmUp);
   tapSlowly(DELETE);
-  expect([title(), line()]).toEqual(['Разминка 1', 'Р 75×5 · 100×5']);
+  expect([title(), setsStored(app)]).toEqual(['Разминка 1', '75×5 · 100×5']);
   tapSlowly(DELETE);
   expect([title(), find(AddWarmUp) === null, find(DELETE)]).toEqual(['Подход 1', false, null]);
 });
@@ -164,7 +176,7 @@ it('without a weight, or with one too small, the button is inactive and says why
   typeIn(`${SET}-weight-field`, '100');
   expect(state()).toEqual([false, 'Добавить разминку']);
   tapSlowly(AddWarmUp);
-  expect(line()).toBe('Р 50×10 · Р 75×5 · 100×—');
+  expect(setsStored(app)).toBe('50×10 · 75×5 · 100×—');
 });
 
 it('in a superset it counts its own, and its rest has the name of its exercise', () => {
@@ -173,7 +185,7 @@ it('in a superset it counts its own, and its rest has the name of its exercise',
   seedCard(app, 2, SQUAT.slug, HUNDRED);
   seedSuperset(app, [squat, deadlift]);
   open();
-  tapSlowly(LINE);
+  tapSlowly(SPREAD);
   // Both have the button while the sets of both are spread.
   tapSlowly(card(1));
   expect(find(within(1, AddWarmUp))).not.toBeNull();

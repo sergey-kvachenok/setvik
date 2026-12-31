@@ -1,13 +1,14 @@
-import { DISTANCE_UNIT, WEIGHT_UNIT } from '../model/constants';
+import { DISTANCE_UNIT, WEIGHT_UNIT, type WeightUnit } from '../model/constants';
 import type { GivenValues } from '../model/exercise';
 import {
   EXERCISE_TYPE,
   type ExerciseType,
+  MAXIMUM_PRECISION,
   MEASURE,
   MEASURE_SCALE,
   type MeasureName,
 } from '../model/exercise-constants';
-import { exactDistance, exactWeight } from './convert-measure';
+import { exactDistance, exactWeight, shownWeight, toNearestStep } from './convert-measure';
 import { type PlannedField, plannedFieldsOf, type Recording } from './exercise-type';
 import { countedReps } from './sides';
 
@@ -16,31 +17,76 @@ import { countedReps } from './sides';
 
 // The formula of Brzycki (1993, https://doi.org/10.1080/07303084.1993.10606684): weight × 36 / (37 − repetitions).
 const BRZYCKI_SCALE = 36;
-/** One more than the scale: one repetition is the weight itself. */
-const BRZYCKI_REPS = BRZYCKI_SCALE + 1;
-/** A longer set counts as one of so many repetitions: the estimate is not exact beyond them. */
-const MOST_REPS_ESTIMATED = 10;
+/** Its numbers, for the one place that calculates by it and for the texts that explain it. */
+export const MAXIMUM_FORMULA = {
+  scale: BRZYCKI_SCALE,
+  /** One more than the scale: one repetition is the weight itself. */
+  reps: BRZYCKI_SCALE + 1,
+  /** A longer set counts as one of so many repetitions: the estimate is not exact beyond them. */
+  mostReps: 10,
+} as const;
 
 /** A stored weight is a whole number of such parts of its unit. */
 const WEIGHT_PARTS = 10 ** MEASURE_SCALE;
 
 type Measured = GivenValues;
 
+/** What the estimated maximum is made of; null: the set has not both numbers. */
+const liftOf = (set: Measured) => {
+  const { weight, weightUnit } = set;
+  const counted = countedReps(set);
+  if (weight === null || weightUnit === null || counted === null) return null;
+  return { weight, weightUnit, counted, reps: Math.min(counted, MAXIMUM_FORMULA.mostReps) };
+};
+
 /**
- * The estimated maximum in kilograms. One division of whole numbers: equal ones are equal numbers, whatever decimals the
+ * The estimated maximum in `unit`. One division of whole numbers: equal ones are equal numbers, whatever decimals the
  * weights have, and that of one repetition is the weight itself.
  */
-const oneRepMax = (set: Measured): number | null => {
-  const { weight, weightUnit } = set;
-  const reps = countedReps(set);
-  return weight === null || weightUnit === null || reps === null
-    ? null
-    : exactWeight(
-        (Math.round(weight * WEIGHT_PARTS) * BRZYCKI_SCALE) /
-          (WEIGHT_PARTS * (BRZYCKI_REPS - Math.min(reps, MOST_REPS_ESTIMATED))),
-        weightUnit,
-        WEIGHT_UNIT.Kg,
-      );
+const oneRepMax = (
+  { weight, weightUnit, reps }: NonNullable<ReturnType<typeof liftOf>>,
+  unit: WeightUnit,
+): number =>
+  exactWeight(
+    (Math.round(weight * WEIGHT_PARTS) * MAXIMUM_FORMULA.scale) /
+      (WEIGHT_PARTS * (MAXIMUM_FORMULA.reps - reps)),
+    weightUnit,
+    unit,
+  );
+
+const oneRepMaxInKg = (set: Measured): number | null => {
+  const lift = liftOf(set);
+  return lift && oneRepMax(lift, WEIGHT_UNIT.Kg);
+};
+
+/** Numbers that are nearer to each other are one: the difference is of their binary form. */
+const BINARY_TAIL = 1e-6;
+
+/** An estimated maximum as a screen shows it, with the numbers it was calculated from (requirements 3.2, 7.3). */
+export type MaximumShown = {
+  readonly maximum: number;
+  /** The number it stands for is another one. */
+  readonly isRounded: boolean;
+  readonly weight: number;
+  /** With how many repetitions the set counts, and whether it had more. */
+  readonly reps: number;
+  readonly isCut: boolean;
+};
+
+/** The estimated maximum of a set in `unit`; only what is ready is rounded. Null: the set has none. */
+export const maximumShown = (set: Measured, unit: WeightUnit): MaximumShown | null => {
+  const lift = liftOf(set);
+  if (lift === null) return null;
+  const { weight, weightUnit, counted, reps } = lift;
+  const exact = oneRepMax(lift, unit);
+  const maximum = toNearestStep(exact, MAXIMUM_PRECISION);
+  return {
+    maximum,
+    isRounded: Math.abs(exact - maximum) > BINARY_TAIL,
+    weight: shownWeight(weight, weightUnit, unit),
+    reps,
+    isCut: counted > reps,
+  };
 };
 
 const kilometres = ({ distance, distanceUnit }: Measured): number | null =>
@@ -62,7 +108,7 @@ type Measure = {
 };
 
 const MEASURES: Readonly<Record<MeasureName, Measure>> = {
-  [MEASURE.EstimatedMaximum]: { needs: ['weight', 'reps'], of: oneRepMax, thenBy: countedReps },
+  [MEASURE.EstimatedMaximum]: { needs: ['weight', 'reps'], of: oneRepMaxInKg, thenBy: countedReps },
   [MEASURE.SetReps]: { needs: ['reps'], of: countedReps, countsAlone: isHelped },
   [MEASURE.LongestSet]: { needs: ['timeSec'], of: ({ timeSec }) => timeSec },
   [MEASURE.Distance]: { needs: ['distance'], of: kilometres },
@@ -77,6 +123,10 @@ const MAIN_MEASURE: Readonly<Record<ExerciseType, MeasureName>> = {
 
 /** Which measure is the main one of a type; its name in words: bestTimeMessage. */
 export const mainMeasureNameOf = (type: ExerciseType): MeasureName => MAIN_MEASURE[type];
+
+/** Whether the exercise is measured by it: then it stands on its card too (requirements 5.2). */
+export const hasMaximum = ({ type }: Pick<Recording, 'type'>): boolean =>
+  mainMeasureNameOf(type) === MEASURE.EstimatedMaximum;
 
 /**
  * How strong a set is by the main measure of the exercise, exact and in one unit for every set, so any two

@@ -12,6 +12,10 @@ type Reps = Pick<GivenValues, 'reps' | keyof SideReps>;
 export const countedReps = ({ reps, repsLeft = null, repsRight = null }: Reps): number | null =>
   reps ?? (repsLeft === null || repsRight === null ? null : Math.min(repsLeft, repsRight));
 
+/** Whether the two sides did not do the same: then the weaker one counts. */
+export const areSidesUneven = ({ repsLeft = null, repsRight = null }: Partial<SideReps>): boolean =>
+  repsLeft !== repsRight;
+
 /** The set as a plan or a comparison takes it: with the one number it counts with. */
 export const withCountedReps = <S extends Reps>(set: S): S & SideReps => ({
   ...set,

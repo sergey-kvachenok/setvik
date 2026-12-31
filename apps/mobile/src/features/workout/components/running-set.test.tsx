@@ -61,7 +61,7 @@ const {
   RestTime,
   Locked,
   ToTimer,
-  Line,
+  Foot,
   Rows,
   Finish,
   FinishSheet,
@@ -476,7 +476,7 @@ describe('what is only looked at while a set runs', () => {
     seedPlank();
     seedRun();
     open();
-    tapSlowly(PART_TEST_ID.toggle(Line));
+    tapSlowly(PART_TEST_ID.toggle(Foot));
     tapSlowly(PART_TEST_ID.row(Rows, 2));
     expect(byTestId(Locked).textContent).toBe(
       'Идёт подход 1. Чтобы делать другой, остановите его.К подходу',
@@ -485,7 +485,7 @@ describe('what is only looked at while a set runs', () => {
       expect(find(gone)).toBeNull();
     tapSlowly(ToTimer);
     expect(shown()[0]).toBe('Подход 1 из 3');
-    expect(find(PART_TEST_ID.toggle(Line))).not.toBeNull();
+    expect(find(PART_TEST_ID.toggle(Foot))).not.toBeNull();
   });
 });
 
