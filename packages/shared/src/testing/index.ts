@@ -5,6 +5,7 @@ export * from './last-action';
 export * from './rows';
 export * from './program-rows';
 export * from './history';
+export * from './long-history';
 export * from './orders';
 export * from './commands';
 export * from './superset-shape';
