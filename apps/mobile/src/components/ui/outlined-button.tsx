@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { Icon } from './icon';
-import type { IconName } from './icon-shapes';
+import { foldIconOf, type IconName } from './icon-shapes';
 import { TapArea } from './tap-area';
 import { UiText } from './ui-text';
 
@@ -14,6 +14,8 @@ type Props = {
   readonly icon?: IconName;
   /** `warning`: what it does takes something away. */
   readonly tone?: 'text' | 'warning';
+  /** Whether what it unfolds under it is open: an arrow says it at the end. Left out: it unfolds nothing. */
+  readonly isOpen?: boolean;
   /** Without it the button is inactive. */
   readonly onPress?: () => void;
   readonly testID: string;
@@ -25,6 +27,7 @@ export const OutlinedButton = ({
   accessibilityLabel = label,
   icon,
   tone = 'text',
+  isOpen,
   onPress,
   testID,
 }: Props) => {
@@ -37,6 +40,7 @@ export const OutlinedButton = ({
       accessibilityLabel={accessibilityLabel}
       {...(onPress === undefined ? {} : { onPress })}
       disabled={isInactive}
+      {...(isOpen === undefined ? {} : { accessibilityState: { expanded: isOpen } })}
       pressedStyle={{ backgroundColor: theme.colors.surface }}
       style={{
         flexDirection: 'row',
@@ -64,6 +68,11 @@ export const OutlinedButton = ({
       >
         {label}
       </UiText>
+      {isOpen === undefined ? null : (
+        <View style={{ flexShrink: 0 }}>
+          <Icon name={foldIconOf(isOpen)} color={theme.colors[tone]} />
+        </View>
+      )}
     </TapArea>
   );
 };

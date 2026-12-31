@@ -3,7 +3,14 @@ import { MESSAGE_KEY, type MessageRef } from '@setvik/shared/i18n';
 import { EXERCISE_LIST_TEST_ID } from '@setvik/shared/model';
 import { useCallback, useMemo, useState } from 'react';
 
-import { ICON, LinkButton, ListSheet, SearchField, UiText, useCloseThen } from '@/components/ui';
+import {
+  foldIconOf,
+  LinkButton,
+  ListSheet,
+  SearchField,
+  UiText,
+  useCloseThen,
+} from '@/components/ui';
 import {
   CreateNamed,
   EmptyList,
@@ -131,7 +138,7 @@ const Offered = ({
             <LinkButton
               testID={EXERCISE_LIST_TEST_ID.FoldAll}
               label={t(folds.isAllOpen ? MESSAGE_KEY.FoldAll : MESSAGE_KEY.UnfoldAll)}
-              icon={folds.isAllOpen ? ICON.Fold : ICON.Unfold}
+              icon={foldIconOf(folds.isAllOpen)}
               onPress={folds.toggleAll}
             />
           )}

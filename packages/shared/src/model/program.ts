@@ -33,14 +33,31 @@ const nameAndPlaceShape = {
   position: placeSchemaOf(WRONG_PROGRAM_MESSAGE.Place),
 };
 
+/**
+ * What a program is, one of three at a time (requirements 6.1). While there is a program exactly one is active, and an
+ * archived one is kept whole and only hidden.
+ */
+export const PROGRAM_STATUS = { Active: 'active', Idle: 'idle', Archived: 'archived' } as const;
+export type ProgramStatus = (typeof PROGRAM_STATUS)[keyof typeof PROGRAM_STATUS];
+
 /** A program: its name is as the user typed it, or as the app gave it in the language of that moment. */
 export const programSchema = z.object({
   id: uuidSchema,
   ...nameAndPlaceShape,
-  /** «Сегодня» offers its next workout. While there is a program, exactly one is active. */
-  isActive: z.boolean(),
+  status: z.enum(PROGRAM_STATUS),
 });
 export type Program = z.infer<typeof programSchema>;
+
+/** What says that a program is the active one, whose next workout «Сегодня» offers: the one rule of the code and the index. */
+export const ACTIVE_PROGRAM = {
+  field: 'status',
+  is: PROGRAM_STATUS.Active,
+} as const satisfies { readonly field: keyof Program; readonly is: ProgramStatus };
+
+export const isActiveProgram = (program: Program): boolean =>
+  program[ACTIVE_PROGRAM.field] === ACTIVE_PROGRAM.is;
+export const isArchivedProgram = ({ status }: Program): boolean =>
+  status === PROGRAM_STATUS.Archived;
 
 /** A workout of a program; its place is in the circle of that program. */
 export const programWorkoutSchema = z.object({

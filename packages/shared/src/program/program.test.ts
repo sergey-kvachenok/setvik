@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { PROGRAM_STATUS } from '../model/program';
 import { makeProgram, makeProgramWorkout, TEST_ID, testUuid } from '../testing';
 import { newNumberedName } from './new-name';
 import {
@@ -12,8 +13,18 @@ import {
 import { programsWith } from './programs-with';
 
 const ACTIVE = makeProgram();
-const SECOND = makeProgram({ id: testUuid(100), name: 'Фулбади', position: 1, isActive: false });
-const THIRD = makeProgram({ id: testUuid(101), name: 'Дома', position: 2, isActive: false });
+const SECOND = makeProgram({
+  id: testUuid(100),
+  name: 'Фулбади',
+  position: 1,
+  status: PROGRAM_STATUS.Idle,
+});
+const THIRD = makeProgram({
+  id: testUuid(101),
+  name: 'Дома',
+  position: 2,
+  status: PROGRAM_STATUS.Idle,
+});
 
 describe('the active program', () => {
   it('is the one that says so, and there is none without programs', () => {

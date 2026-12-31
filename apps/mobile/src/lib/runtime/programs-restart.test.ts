@@ -1,5 +1,5 @@
 import { COMMAND_KIND } from '@setvik/shared/commands';
-import { TABLE_NAME } from '@setvik/shared/model';
+import { TABLE_NAME, PROGRAM_STATUS } from '@setvik/shared/model';
 import {
   draggedBefore,
   makeProgram,
@@ -28,6 +28,10 @@ const activate = ({ run }: StartedApp, id: string) =>
   run({ kind: COMMAND_KIND.ActivateProgram, payload: { id } });
 const remove = ({ run }: StartedApp, id: string) =>
   run({ kind: COMMAND_KIND.DeleteProgram, payload: { id } });
+const archive = ({ run }: StartedApp, id: string) =>
+  run({ kind: COMMAND_KIND.ArchiveProgram, payload: { id } });
+const bringBack = ({ run }: StartedApp, id: string) =>
+  run({ kind: COMMAND_KIND.UnarchiveProgram, payload: { id, activeId: null } });
 const add = ({ run }: StartedApp, id: string, name: string) =>
   run({ kind: COMMAND_KIND.AddProgramWorkout, payload: { id, programId: SPLIT, name } });
 
@@ -52,7 +56,12 @@ describe('the programs', () => {
     expectKept(arranged(), {
       programs: {
         [SPLIT]: makeProgram(),
-        [FULL]: makeProgram({ id: FULL, name: 'Фулбади', position: 1, isActive: false }),
+        [FULL]: makeProgram({
+          id: FULL,
+          name: 'Фулбади',
+          position: 1,
+          status: PROGRAM_STATUS.Idle,
+        }),
       },
       programWorkouts: {
         [UPPER]: workout(UPPER, 'Тренировка 2', 0, false),
@@ -64,13 +73,40 @@ describe('the programs', () => {
     });
   });
 
+  it('that went to the archive are there after a restart, and come back whole', () => {
+    const app = arranged();
+    const before = app.rows();
+    archive(app, SPLIT);
+    const inArchive = [
+      makeProgram({ status: PROGRAM_STATUS.Archived }),
+      makeProgram({ id: FULL, name: 'Фулбади', position: 1 }),
+    ];
+    const restarted = app.restart();
+    const after = restarted.rows();
+    expect(after[TABLE_NAME.Programs]).toEqual(expect.arrayContaining(inArchive));
+    expect({ ...after, [TABLE_NAME.Programs]: before[TABLE_NAME.Programs] }).toEqual(before);
+    bringBack(restarted, SPLIT);
+    activate(restarted, SPLIT);
+    expect(restarted.rows()[TABLE_NAME.Programs]).toEqual(
+      expect.arrayContaining([...before[TABLE_NAME.Programs]]),
+    );
+  });
+
   it.each<[string, (app: StartedApp) => ReturnType<StartedApp['run']>]>([
     ['another one made active', (app) => activate(app, FULL)],
     ['a delete of the active one', (app) => remove(app, SPLIT)],
     ['a delete of the other one', (app) => remove(app, FULL)],
+    ['the archiving of the active one', (app) => archive(app, SPLIT)],
+    ['the archiving of the other one', (app) => archive(app, FULL)],
   ])('are as they were after «Отменить» of %s', (_name, act) => {
     const app = arranged();
     expectUndone(app, () => act(app));
+  });
+
+  it('and after «Отменить» of a return from the archive', () => {
+    const app = arranged();
+    archive(app, SPLIT);
+    expectUndone(app, () => bringBack(app, SPLIT));
   });
 
   it.each([
@@ -92,8 +128,8 @@ describe('the programs', () => {
     const programs = (from: StartedApp) => from.rows()[TABLE_NAME.Programs];
     const expected = [
       makeProgram(),
-      makeProgram({ id: FULL, name: 'Фулбади', position: 1, isActive: false }),
-      makeProgram({ id: LATER, name: 'Программа 2', position: 2, isActive: false }),
+      makeProgram({ id: FULL, name: 'Фулбади', position: 1, status: PROGRAM_STATUS.Idle }),
+      makeProgram({ id: LATER, name: 'Программа 2', position: 2, status: PROGRAM_STATUS.Idle }),
     ];
     expect(programs(app)).toHaveLength(expected.length);
     expect(programs(app)).toEqual(expect.arrayContaining(expected));

@@ -4,6 +4,7 @@ import {
   TABLE_NAME,
   TODAY_TEST_ID,
   WORKOUT_TEST_ID,
+  PROGRAM_STATUS,
 } from '@setvik/shared/model';
 import { makeProgram, makeProgramWorkout, makeSettings } from '@setvik/shared/testing';
 import { router } from 'expo-router';
@@ -80,7 +81,7 @@ describe('«С чего начнём?»', () => {
   it('a ready program is taken once for two fast taps and is the workout of today; «Отменить»', () => {
     tapSlowly(ChooseReady);
     tapTwice(ready('full-body-3x5'));
-    expect(app.rows(TABLE_NAME.Programs)).toMatchObject([{ isActive: true }]);
+    expect(app.rows(TABLE_NAME.Programs)).toMatchObject([{ status: PROGRAM_STATUS.Active }]);
     expect([find(Ready), find(First)]).toEqual([null, null]);
     expect(find(Program)).not.toBeNull();
     tap(PART_TEST_ID.action(TOAST_TEST_ID));

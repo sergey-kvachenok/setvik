@@ -116,6 +116,7 @@ export type PreviewWorkout = (typeof PREVIEW_WORKOUT)[keyof typeof PREVIEW_WORKO
  * archive and one with a time; in the second: two that stand alone; in the others: nothing. In the middle of its round
  * the active one has seven: the first is done, the second passed over, and the third, which was done before, is next.
  * Alone in its program, the first workout has two exercises, and the last time all sets of one were done as planned.
+ * Two more programs are in the archive, and with the longest names one.
  */
 export const PREVIEW_PROGRAMS = {
   None: 'none',
@@ -123,13 +124,15 @@ export const PREVIEW_PROGRAMS = {
   LongestNames: 'longest-names',
   InRound: 'in-round',
   OneWorkout: 'one-workout',
+  Archived: 'archived',
 } as const;
 export type PreviewPrograms = (typeof PREVIEW_PROGRAMS)[keyof typeof PREVIEW_PROGRAMS];
 
-/** The two programs, and the first workouts of the active one. */
+/** The two programs, the first one of the archive, and the first workouts of the active one. */
 export const PREVIEW_PROGRAM = {
   Active: '00000000-0000-4000-8000-000000000121',
   Other: '00000000-0000-4000-8000-000000000122',
+  Archived: '00000000-0000-4000-8000-000000000123',
 } as const;
 export const PREVIEW_PROGRAM_WORKOUT = {
   First: '00000000-0000-4000-8000-000000000131',

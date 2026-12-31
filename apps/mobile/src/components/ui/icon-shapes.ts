@@ -38,6 +38,9 @@ export const ICON = {
 } as const;
 export type IconName = (typeof ICON)[keyof typeof ICON];
 
+/** The arrow at the end of what opens and folds again. */
+export const foldIconOf = (isOpen: boolean): IconName => (isOpen ? ICON.Fold : ICON.Unfold);
+
 type Place = { readonly x: number; readonly y: number };
 
 type IconShape = {

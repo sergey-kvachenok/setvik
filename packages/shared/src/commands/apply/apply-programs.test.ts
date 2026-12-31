@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { formatMessage } from '../../i18n/format';
-import { PROGRAM_NAME_MAX_LENGTH } from '../../model/program';
+import { PROGRAM_NAME_MAX_LENGTH, PROGRAM_STATUS } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import {
   createMemoryModel,
@@ -34,8 +34,8 @@ const refusal = (reason: string) => ({ ok: false, refusal: reason });
 const SEED: MemorySeed = {
   [Programs]: [
     makeProgram(),
-    makeProgram({ id: FULL, name: 'Фулбади', position: 1, isActive: false }),
-    makeProgram({ id: HOME, name: 'Дома', position: 2, isActive: false }),
+    makeProgram({ id: FULL, name: 'Фулбади', position: 1, status: PROGRAM_STATUS.Idle }),
+    makeProgram({ id: HOME, name: 'Дома', position: 2, status: PROGRAM_STATUS.Idle }),
   ],
   [ProgramWorkouts]: [
     makeProgramWorkout({ isNext: false }),
@@ -59,7 +59,8 @@ const remove = (id: string) => makeCommand(COMMAND_KIND.DeleteProgram, { id });
 /** The programs in their order, with their places; the active one is marked. */
 const listed = (model: MemoryModel) =>
   programsInOrder(model).map(
-    ({ name, position, isActive }) => `${String(position)} ${name}${isActive ? ' *' : ''}`,
+    ({ name, position, status }) =>
+      `${String(position)} ${name}${status === PROGRAM_STATUS.Active ? ' *' : ''}`,
   );
 
 describe('CreateProgram', () => {

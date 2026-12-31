@@ -176,7 +176,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(CAST(id AS BLOB)) = length(id) AND (id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR id GLOB '00000000-0000-0000-0000-000000000000' OR id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
   name TEXT NOT NULL CHECK (typeof(name) = 'text' AND instr(name, char(0)) = 0 AND trim(name, char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)) <> '' AND length(name) <= 40),
   position INTEGER NOT NULL CHECK (typeof(position) = 'integer' AND position BETWEEN -2147483648 AND 2147483647 AND position BETWEEN 0 AND 2147483647),
-  is_active INTEGER NOT NULL CHECK (is_active IN (0, 1))
+  status TEXT NOT NULL CHECK (typeof(status) = 'text' AND status IN ('active', 'idle', 'archived'))
 );`,
   `CREATE TABLE IF NOT EXISTS program_workouts (
   id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(CAST(id AS BLOB)) = length(id) AND (id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR id GLOB '00000000-0000-0000-0000-000000000000' OR id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff')),
@@ -333,7 +333,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   `CREATE UNIQUE INDEX IF NOT EXISTS exercise_edits_exercise_slug_key ON exercise_edits (exercise_slug);`,
   `CREATE UNIQUE INDEX IF NOT EXISTS archived_exercises_exercise_slug_key ON archived_exercises (exercise_slug);`,
   `CREATE UNIQUE INDEX IF NOT EXISTS archived_exercises_exercise_id_key ON archived_exercises (exercise_id);`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS programs_active_idx ON programs ((1)) WHERE is_active = 1;`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS programs_active_idx ON programs ((1)) WHERE status = 'active';`,
   `CREATE UNIQUE INDEX IF NOT EXISTS program_workouts_next_idx ON program_workouts (program_id) WHERE is_next = 1;`,
   `CREATE INDEX IF NOT EXISTS program_workouts_program_id_idx ON program_workouts (program_id);`,
   `CREATE INDEX IF NOT EXISTS program_exercises_program_workout_id_idx ON program_exercises (program_workout_id);`,

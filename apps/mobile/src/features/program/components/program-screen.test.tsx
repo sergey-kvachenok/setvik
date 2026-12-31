@@ -1,4 +1,10 @@
-import { PROGRAM_TEST_ID, TAB, TABLE_NAME, tabScreenTestId } from '@setvik/shared/model';
+import {
+  PROGRAM_TEST_ID,
+  TAB,
+  TABLE_NAME,
+  tabScreenTestId,
+  PROGRAM_STATUS,
+} from '@setvik/shared/model';
 import { makeSettings, testUuid } from '@setvik/shared/testing';
 import { act, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -52,7 +58,7 @@ const programs = () =>
   app
     .rows(TABLE_NAME.Programs)
     .toSorted((a, b) => a.position - b.position)
-    .map(({ name, isActive }) => (isActive ? `${name} *` : name));
+    .map(({ name, status }) => (status === PROGRAM_STATUS.Active ? `${name} *` : name));
 /** Every row of both tables, whichever was written first. */
 const stored = () =>
   [...app.rows(TABLE_NAME.Programs), ...app.rows(TABLE_NAME.ProgramWorkouts)].toSorted((a, b) =>

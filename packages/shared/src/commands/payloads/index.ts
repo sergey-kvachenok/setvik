@@ -39,11 +39,13 @@ import {
 } from './program-workouts';
 import {
   activateProgramPayloadSchema,
+  archiveProgramPayloadSchema,
   createProgramPayloadSchema,
   deleteProgramPayloadSchema,
   renameProgramPayloadSchema,
   restoreProgramPayloadSchema,
   takeReadyProgramPayloadSchema,
+  unarchiveProgramPayloadSchema,
   undoTakeReadyProgramPayloadSchema,
 } from './programs';
 import {
@@ -152,6 +154,8 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.UndoTakeReadyProgram]: undoTakeReadyProgramPayloadSchema,
   [COMMAND_KIND.RenameProgram]: renameProgramPayloadSchema,
   [COMMAND_KIND.ActivateProgram]: activateProgramPayloadSchema,
+  [COMMAND_KIND.ArchiveProgram]: archiveProgramPayloadSchema,
+  [COMMAND_KIND.UnarchiveProgram]: unarchiveProgramPayloadSchema,
   [COMMAND_KIND.DeleteProgram]: deleteProgramPayloadSchema,
   [COMMAND_KIND.RestoreProgram]: restoreProgramPayloadSchema,
   [COMMAND_KIND.AddProgramWorkout]: addProgramWorkoutPayloadSchema,

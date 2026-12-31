@@ -23,10 +23,9 @@ type ContentProps = {
   readonly isMuted: boolean;
   /** What its tap does, at the end of the row; null: nothing says it. */
   readonly end: IconName | null;
-  readonly endTone: 'text' | 'textSecondary';
 };
 
-const Content = ({ sign, title, note, isLast, tone, isMuted, end, endTone }: ContentProps) => {
+const Content = ({ sign, title, note, isLast, tone, isMuted, end }: ContentProps) => {
   const { theme } = useTheme();
   const { listRow, hairline } = theme.layout;
   const c = theme.colors;
@@ -53,16 +52,14 @@ const Content = ({ sign, title, note, isLast, tone, isMuted, end, endTone }: Con
           </UiText>
         ))}
       </View>
-      {end === null ? null : <Icon name={end} color={c[endTone]} size="end" />}
+      {end === null ? null : <Icon name={end} color={c.textSecondary} size="end" />}
     </View>
   );
 };
 
-type Props = Omit<ContentProps, 'tone' | 'end' | 'endTone' | 'isMuted'> & {
-  /** What a tap does; the arrow of a row that opens what it names. Null: nothing says it. */
-  readonly end?: IconName | null;
-  /** `text`: it says something of what the row names. */
-  readonly endTone?: 'text' | 'textSecondary';
+type Props = Omit<ContentProps, 'tone' | 'end' | 'isMuted'> & {
+  /** What a tap does; the arrow of a row that opens what it names. */
+  readonly end?: IconName;
   readonly isMuted?: boolean;
   /** The action at the end of the row, in the place of its arrow. */
   readonly aside?: ReactElement | undefined;
@@ -87,7 +84,6 @@ export const ListRow = ({
   isMuted = false,
   aside,
   end = ICON.Forward,
-  endTone = 'textSecondary',
   ...rest
 }: Props) => {
   const { theme } = useTheme();
@@ -97,7 +93,6 @@ export const ListRow = ({
   const content = {
     ...rest,
     isMuted,
-    endTone,
     isLast: isLast || isBeside,
     end: onPress !== undefined && !isBeside ? end : null,
   };
@@ -111,23 +106,17 @@ export const ListRow = ({
       )}
     </>
   );
-  if (onPress === undefined)
-    return (
-      <View testID={testID} accessible accessibilityLabel={accessibilityLabel}>
+  const said = { testID, accessibilityLabel, style: isBeside ? styles.opener : undefined };
+  const opener =
+    onPress === undefined ? (
+      <View accessible {...said}>
         {row}
       </View>
+    ) : (
+      <TapArea {...said} onPress={onPress} pressedStyle={{ backgroundColor: theme.colors.surface }}>
+        {row}
+      </TapArea>
     );
-  const opener = (
-    <TapArea
-      testID={testID}
-      accessibilityLabel={accessibilityLabel}
-      onPress={onPress}
-      pressedStyle={{ backgroundColor: theme.colors.surface }}
-      style={isBeside ? styles.opener : undefined}
-    >
-      {row}
-    </TapArea>
-  );
   if (!isBeside) return opener;
   return (
     <View

@@ -66,7 +66,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   `apps/mobile/src/features/workout/hooks/use-card-gesture.ts`), though the turn goes to another one: only
   «Готово» and the user open another.
 - **An «Отменить» takes the number that is being typed first**, as every control does, since it may take
-  its page away (`apps/mobile/src/components/toast-host.tsx`). A refused text returns to the number before
+  its page away (`apps/mobile/src/components/shown-toast.tsx`). A refused text returns to the number before
   it and its reason is shown; the «Отменить» is done all the same.
 - **The running time is counted, never stored.** It is the phone's clock minus the start of the
   workout and minus its pauses (`data-model.md`, "Entities"). One hook moves it and the rest (`useNow`,
@@ -167,7 +167,9 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
 - **A message stands above the bar of the rest** (requirements 1; owner, 27 Dec 2026). A screen puts such a bar
   into `ToastFloor` (`apps/mobile/src/components/toast-floor.tsx`), which measures it, and the host of the
   messages asks only how high it is. So a message moves when the bar comes, grows with the font or goes, and a
-  screen that covers the workout has it in the usual place.
+  screen that covers the workout has it in the usual place. A sheet is a window over the screens, so one that stays
+  open after a gesture draws the message itself (`SheetToast`, `apps/mobile/src/components/sheet-toast.tsx`); every
+  other sheet closes first.
 - **A timer that comes to 0 during a drag is recorded as always.** The drag goes on, unless it is of the very
   exercise that closes or opens then: its ⠿ is another one from then on, and the drag ends with the order as it
   was.

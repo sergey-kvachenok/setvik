@@ -1,5 +1,6 @@
 import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { TAB, tabScreenTestId } from '@setvik/shared/model';
+import { useCallback } from 'react';
 
 import {
   FormScroll,
@@ -32,8 +33,8 @@ export const ProgramScreen = ({ newId }: Props) => {
   const t = useMessages();
   const { content } = useTheme().theme.layout;
   const shown = useShownProgram(newId ?? null);
-  const { program, sheet, open, openSheet, closeSheet } = shown;
-  const { create } = useProgramGestures();
+  const { program, sheet, open, openSheet, closeSheet, forget } = shown;
+  const { create, archive, bringBack } = useProgramGestures();
   // A second fast tap would make another program, or fall on what came under the finger.
   const oneAtATime = useOneAtATime();
   const show = (...asked: Parameters<typeof openSheet>) => {
@@ -44,6 +45,22 @@ export const ProgramScreen = ({ newId }: Props) => {
   const showReady = () => {
     oneAtATime(shown.openReady);
   };
+  const openMenuOf = useCallback(
+    (id: string) => {
+      oneAtATime(() => {
+        open(id);
+        openSheet('menu', id);
+      });
+    },
+    [oneAtATime, open, openSheet],
+  );
+  const returnOne = useCallback(
+    (id: string) => {
+      forget(id);
+      bringBack(id);
+    },
+    [forget, bringBack],
+  );
   const createOne = () => {
     const id = create();
     if (id === null) return;
@@ -95,7 +112,14 @@ export const ProgramScreen = ({ newId }: Props) => {
         </FormScroll>
       </Screen>
       {sheet?.kind === 'list' ? (
-        <ProgramList onClose={closeSheet} onOpen={open} onCreate={createOne} onReady={showReady} />
+        <ProgramList
+          onClose={closeSheet}
+          onOpen={open}
+          onMenu={openMenuOf}
+          onReturn={returnOne}
+          onCreate={createOne}
+          onReady={showReady}
+        />
       ) : null}
       {sheet?.kind === 'ready' ? (
         <ReadyPrograms onClose={closeSheet} onTaken={shown.openActive} />
@@ -108,6 +132,9 @@ export const ProgramScreen = ({ newId }: Props) => {
             shown.rename(sheet.program.id);
           }}
           onCreate={createOne}
+          onArchive={() => {
+            archive(sheet.program.id);
+          }}
           onDelete={() => {
             show('delete', sheet.program.id);
           }}

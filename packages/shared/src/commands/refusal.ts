@@ -64,7 +64,10 @@ export const REFUSAL_REASON = {
   ProgramExists: 'program_exists',
   /** The program to make active is active already. */
   ProgramActive: 'program_active',
-  /** The only program is not deleted. */
+  /** The program is in the archive: it is brought back before anything else is done with it. */
+  ProgramArchived: 'program_archived',
+  ProgramNotArchived: 'program_not_archived',
+  /** The only program outside the archive is neither deleted nor put there. */
   ProgramOnly: 'program_only',
   ProgramWorkoutNotFound: 'program_workout_not_found',
   ProgramWorkoutExists: 'program_workout_exists',

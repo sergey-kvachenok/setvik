@@ -2,11 +2,12 @@ import { stepInUse } from '../../exercise/exercise-settings';
 import { groupOf, listAfterReturn, WITHOUT_GROUP_LIST } from '../../exercise/groups';
 import { groupName } from '../../i18n/group-names';
 import { MESSAGE_KEY } from '../../i18n/keys';
-import { exerciseArchivedMessage } from '../../i18n/program-messages';
+import { exerciseArchivedMessage, programArchivedMessage } from '../../i18n/program-messages';
 import { removedMessage, supersetMessage, weightRaisedMessage } from '../../i18n/workout-messages';
 import { FALLBACK_LOCALE, type Locale } from '../../model/constants';
 import { exerciseKeyOf, type NamedExercise } from '../../model/named-exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
+import { activeOnceGone } from '../../program/programs';
 import { type ProgramWith, programsWith } from '../../program/programs-with';
 import { doneCount, hasDoneSet } from '../../workout/card-sets';
 import { warmUpsOf } from '../../workout/set-kinds';
@@ -88,12 +89,24 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
     if (!found.ok) return found;
     const list = listAfterReturn(found.list);
     const group = list === WITHOUT_GROUP_LIST ? { key: M.GroupNotChosen } : groupName(list);
-    return say(M.ToastExerciseReturned, { name: found.exercise.name, group });
+    const returned = { key: M.ToastReturned, params: { name: found.exercise.name } };
+    return say(M.ToastExerciseReturned, { returned, group });
   },
   [K.TakeReadyProgram]: ({ payload: { name } }) => say(M.ToastProgramTaken, { name }),
   [K.ActivateProgram]: ({ payload: { id } }, model) => {
     const found = knownProgram(model, id);
     return found.ok ? say(M.ToastProgramActive, { name: found.program.name }) : found;
+  },
+  [K.ArchiveProgram]: ({ payload: { id } }, model) => {
+    const found = knownProgram(model, id);
+    if (!found.ok) return found;
+    const { program, programs } = found;
+    const next = activeOnceGone(programs, program)?.inItsPlace ?? null;
+    return { ok: true, message: programArchivedMessage(program.name, next?.name ?? null) };
+  },
+  [K.UnarchiveProgram]: ({ payload: { id } }, model) => {
+    const found = knownProgram(model, id);
+    return found.ok ? say(M.ToastReturned, { name: found.program.name }) : found;
   },
   [K.DeleteProgram]: ({ payload: { id } }, model) => {
     const found = knownProgram(model, id);

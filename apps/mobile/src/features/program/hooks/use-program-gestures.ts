@@ -11,7 +11,7 @@ import { newUuid } from '@/lib/store/new-uuid';
 import { readAppState } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
 
-import { readPrograms, selectWorkoutIds } from '../lib/read-programs';
+import { readAllPrograms, selectWorkoutIds } from '../lib/read-programs';
 
 /** An empty name is not stored: the one before stays. */
 const isNameKept = (name: string, stored: { readonly name: string } | undefined): boolean =>
@@ -26,7 +26,8 @@ export const useProgramGestures = () => {
   /** One more program with an empty workout, active at once; its id, or null when it could not be stored. */
   const create = (): string | null => {
     const id = newUuid();
-    const names = readAppState(readPrograms).map(({ name }) => name);
+    // One of the archive has its name too: it may come back.
+    const names = readAppState(readAllPrograms).map(({ name }) => name);
     const name = newNumberedName(names, (number) => format(programNumberMessage(number)));
     const workout = { id: newUuid(), name: newWorkoutName([]) };
     const input = { kind: COMMAND_KIND.CreateProgram, payload: { id, name, workout } };
@@ -59,6 +60,14 @@ export const useProgramGestures = () => {
   };
   const activate = (id: string): boolean =>
     gesture({ kind: COMMAND_KIND.ActivateProgram, payload: { id } });
+  const archive = (id: string): boolean =>
+    gesture({ kind: COMMAND_KIND.ArchiveProgram, payload: { id } });
+  /** Out of the archive; the active one stays. */
+  const bringBack = useCallback(
+    (id: string): boolean =>
+      gesture({ kind: COMMAND_KIND.UnarchiveProgram, payload: { id, activeId: null } }),
+    [gesture],
+  );
   const remove = (id: string): boolean =>
     gesture({ kind: COMMAND_KIND.DeleteProgram, payload: { id } });
   /** One more empty workout, the last of the circle; its id, or null when it could not be stored. */
@@ -87,6 +96,8 @@ export const useProgramGestures = () => {
     take,
     rename,
     activate,
+    archive,
+    bringBack,
     remove,
     addWorkout,
     renameWorkout,

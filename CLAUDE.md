@@ -110,6 +110,10 @@ The user profile is one person with one phone (requirements 1).
   section 5, «Известные ограничения», not code; a rare case with severe harm can still need
   protection. Before adding a mechanism for a rare scenario, reproduce or measure it on a device
   when practical.
+- **Choose by the product, not by the effort.** Between solutions, recommend the one that is best for
+  the user and the model, as if all cost the same work. The amount of edits is stated as a cost and is
+  never the reason. Name every real option, the one with more work too; when the cheaper one is
+  recommended, say what the product loses by it.
 - Proceed with reversible, in-scope implementation choices. Ask the author first before changing
   acceptance, architecture, an approved exception or the migration / file / release contract, and
   before a new mechanism for a rare case (a migration, a field of the file, a decision rule). Report

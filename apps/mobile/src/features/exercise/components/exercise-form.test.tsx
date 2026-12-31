@@ -1771,7 +1771,7 @@ describe('an exercise of the catalog', () => {
       expect(edits()).toEqual(before);
       expect(h.applied()).toBe(1);
       expect(router.dismissTo).toHaveBeenCalledExactlyOnceWith('/(tabs)/library/glutes');
-      expect(toast()).toBe('toast.exerciseArchived Присед в Смите');
+      expect(toast()).toBe('toast.archived Присед в Смите');
       expect(rowIn('glutes', 'squat')).toBeNull();
       undo();
       expect(archived()).toEqual([]);
@@ -1802,7 +1802,7 @@ describe('an exercise of the catalog', () => {
         expect(ownArchived()).toEqual([ROW.id]);
         expect(stored()).toEqual(before);
         expect(router.dismissTo).toHaveBeenCalledExactlyOnceWith('/(tabs)/library/lats');
-        expect(toast()).toBe('toast.exerciseArchived Тяга в Смите');
+        expect(toast()).toBe('toast.archived Тяга в Смите');
         expect(rowIn('lats', ROW.id)).toBeNull();
         // It stays in the workout that runs and in the one that is over.
         expect(h.rows(TABLE_NAME.WorkoutExercises)).toHaveLength(2);
@@ -1908,7 +1908,7 @@ describe('an exercise of the catalog', () => {
       openCatalog('squat');
       tap(Archive);
       expect(edits()).toEqual({ rows: [], sets: [] });
-      expect(toast()).toBe('toast.exerciseArchived Присед');
+      expect(toast()).toBe('toast.archived Присед');
       m.unmount();
       m = mount(<StoredExercise id="squat" />);
       expect(find(EXERCISE_TEST_ID.Archived)).not.toBeNull();

@@ -6,7 +6,7 @@ import { exerciseInProgram } from '../../program/program-exercise';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
 import type { Applier, Found } from './apply-result';
-import { knownProgram, knownProgramWorkout } from './known-programs';
+import { openProgramWorkout } from './known-programs';
 import { libraryFieldsOf } from './library-exercise-of';
 import { newCardRows } from './new-card-of';
 import { partialOrder } from './partial-order';
@@ -106,15 +106,13 @@ export const applyStartProgramWorkout: Applier<typeof COMMAND_KIND.StartProgramW
   model,
   { payload },
 ) => {
-  const found = knownProgramWorkout(model, payload.programWorkoutId);
+  const found = openProgramWorkout(model, payload.programWorkoutId);
   if (!found.ok) return found;
-  const { workout } = found;
-  const of = knownProgram(model, workout.programId);
-  if (!of.ok) return of;
+  const { workout, program } = found;
   const begun = begunWorkout(model, payload, {
     programWorkoutId: workout.id,
     programWorkoutName: workout.name,
-    programName: of.program.name,
+    programName: program.name,
   });
   if (!begun.ok) return begun;
   const cards = programCards(model, payload);

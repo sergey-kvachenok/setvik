@@ -8,7 +8,11 @@ import { type PlannedSet, plannedSetOf } from '../../model/exercise';
 import { NO_CATALOG_EDITS } from '../../model/exercise-edits';
 import { groupFieldsOf } from '../../model/group';
 import { namedExerciseOf } from '../../model/named-exercise';
-import { NO_PROGRAM_DIFFERENCES, type ProgramDifferences } from '../../model/program';
+import {
+  NO_PROGRAM_DIFFERENCES,
+  type ProgramDifferences,
+  PROGRAM_STATUS,
+} from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { differencesOf, type OwnInProgram } from '../../program/program-exercise';
 import {
@@ -52,7 +56,7 @@ const inPrograms = (
   [TABLE_NAME.UserSettings]: [makeSettings()],
   [TABLE_NAME.Programs]: [
     makeProgram(),
-    makeProgram({ id: testUuid(100), position: 1, isActive: false }),
+    makeProgram({ id: testUuid(100), position: 1, status: PROGRAM_STATUS.Idle }),
   ],
   [TABLE_NAME.ProgramWorkouts]: [
     makeProgramWorkout(),

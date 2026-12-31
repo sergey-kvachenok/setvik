@@ -17,6 +17,8 @@ import { readSetsOfEach } from '@/lib/store/program-selectors';
 import { selectIsRead, selectSettings } from '@/lib/store/selectors';
 import { readAppState, useAppStore } from '@/lib/store/use-app-store';
 
+import { selectOpenExercise } from '../lib/read-program-workout';
+
 type OpenedProps = {
   readonly row: ProgramExercise;
   readonly library: ExerciseFields;
@@ -56,13 +58,13 @@ const Gone = ({ programWorkoutId }: GoneProps) => {
 
 /**
  * The form of an exercise as a workout of a program has it (requirements 6.3), one of the archive like any other, as
- * it was when the form was opened. It leaves once the exercise is not in the program any more, by an «Отменить» of
- * what put it there. One of a save or a reset in the library, which changes what the form begins with, opens it again.
+ * it was when the form was opened. It leaves once the exercise is not in the program any more, or that is in the archive,
+ * by an «Отменить» of what put it there or brought the program back. One of a save or a reset in the library, which changes what the form begins with, opens it again.
  */
 export const ExerciseInProgram = ({ id }: { readonly id: string }) => {
   useRenderProbe('ExerciseInProgram');
   const isRead = useAppStore(selectIsRead);
-  const row = useAppStore(({ programExercises }) => programExercises[id]);
+  const row = useAppStore((state) => selectOpenExercise(state, id));
   const [programWorkoutId] = useState(row?.programWorkoutId ?? null);
   const key = row === undefined ? '' : (exerciseKeyOf(row) ?? '');
   const library = useExerciseFields(key);

@@ -1,11 +1,29 @@
-import type { ProgramExercise } from '@setvik/shared/model';
+import type { ProgramExercise, ProgramWorkout } from '@setvik/shared/model';
 import { programRounds } from '@setvik/shared/program';
 import { type Block, blocksOf, partnersOf, supersetWith } from '@setvik/shared/workout';
 
 import type { AppState } from '@/lib/store/app-state';
 import { readExercises, readSetsOfEach } from '@/lib/store/program-selectors';
 
+import { selectOpenProgram } from './read-programs';
+
 // What the screen of a program workout reads of the store (requirements 6.2). The lists are new each time.
+
+/** A workout of a program that may be opened (`selectOpenProgram`). */
+export const selectOpenWorkout = (state: AppState, id: string): ProgramWorkout | undefined => {
+  const workout = state.programWorkouts[id];
+  return workout === undefined || selectOpenProgram(state, workout.programId) === undefined
+    ? undefined
+    : workout;
+};
+
+/** An exercise of such a workout. */
+export const selectOpenExercise = (state: AppState, id: string): ProgramExercise | undefined => {
+  const row = state.programExercises[id];
+  return row === undefined || selectOpenWorkout(state, row.programWorkoutId) === undefined
+    ? undefined
+    : row;
+};
 
 export const readExerciseBlocks = (
   state: AppState,

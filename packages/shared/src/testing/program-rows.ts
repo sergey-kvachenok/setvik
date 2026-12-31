@@ -1,6 +1,7 @@
 import { EMPTY_SET_VALUES } from '../exercise/set-editor';
 import {
   NO_PROGRAM_DIFFERENCES,
+  PROGRAM_STATUS,
   type Program,
   type ProgramExercise,
   type ProgramExerciseSet,
@@ -15,7 +16,7 @@ export const makeProgram = (overrides: Partial<Program> = {}): Program => ({
   id: TEST_ID.Program,
   name: 'Мой сплит',
   position: 0,
-  isActive: true,
+  status: PROGRAM_STATUS.Active,
   ...overrides,
 });
 

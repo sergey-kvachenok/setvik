@@ -44,10 +44,12 @@ import {
 import { applySaveProgramExercise } from './apply-program-differences';
 import {
   applyActivateProgram,
+  applyArchiveProgram,
   applyCreateProgram,
   applyDeleteProgram,
   applyRenameProgram,
   applyRestoreProgram,
+  applyUnarchiveProgram,
 } from './apply-programs';
 import { applyTakeReadyProgram, applyUndoTakeReadyProgram } from './apply-ready-program';
 import type { Applier } from './apply-result';
@@ -147,6 +149,8 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.UndoTakeReadyProgram]: applyUndoTakeReadyProgram,
   [COMMAND_KIND.RenameProgram]: applyRenameProgram,
   [COMMAND_KIND.ActivateProgram]: applyActivateProgram,
+  [COMMAND_KIND.ArchiveProgram]: applyArchiveProgram,
+  [COMMAND_KIND.UnarchiveProgram]: applyUnarchiveProgram,
   [COMMAND_KIND.DeleteProgram]: applyDeleteProgram,
   [COMMAND_KIND.RestoreProgram]: applyRestoreProgram,
   [COMMAND_KIND.AddProgramWorkout]: applyAddProgramWorkout,
