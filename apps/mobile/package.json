@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
-    "@sentry/react-native": "~8.28.1",
+    "@sentry/react-native": "~8.41.0",
     "@setvik/shared": "workspace:*",
     "expo": "58.1.3",
     "expo-constants": "~58.0.16",
