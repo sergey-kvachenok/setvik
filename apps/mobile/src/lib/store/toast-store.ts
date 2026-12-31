@@ -36,16 +36,19 @@ type ToastState = {
   readonly top: number | null;
   /** How high the bar is that stands at the bottom of the screen in front; null: none but the tab bar. */
   readonly floor: number | null;
+  /** A sheet that stays open shows it in its own window, which stands over that of the screens. */
+  readonly isInSheet: boolean;
 };
 export type ToastStore = StoreApi<ToastState>;
 
 export const createToastStore = (): ToastStore =>
-  createStore<ToastState>()(() => ({ current: null, top: null, floor: null }));
+  createStore<ToastState>()(() => ({ current: null, top: null, floor: null, isInSheet: false }));
 
 export const toastStore: ToastStore = createToastStore();
 
 export const selectToast = (state: ToastState): ToastRequest | null => state.current;
 export const selectToastTop = (state: ToastState): number | null => state.top;
+export const selectIsToastInSheet = (state: ToastState): boolean => state.isInSheet;
 export const selectToastFloor = (state: ToastState): number | null => state.floor;
 
 export type UndoableToast = Extract<ToastRequest, { kind: typeof TOAST_KIND.Undo }>;
@@ -91,6 +94,11 @@ export const placeToast = (store: ToastStore, top: number): void => {
 /** A bar came to the bottom of the screen in front, changed its height, or went. */
 export const setToastFloor = (store: ToastStore, floor: number | null): void => {
   store.setState({ floor });
+};
+
+/** A sheet with a place for toasts opened, or is gone. */
+export const setToastInSheet = (store: ToastStore, isInSheet: boolean): void => {
+  store.setState({ isInSheet });
 };
 
 /** Dismisses this toast; a newer one stays. */

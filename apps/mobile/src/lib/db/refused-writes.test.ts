@@ -123,7 +123,8 @@ describe('a value outside its domain is refused', () => {
     ['a name of its workout of 41 characters', `${PROGRAM_WORKOUT} name = ?`, 'а'.repeat(41)],
     ['no place of a program', `${PROGRAM} position = ?`, null],
     ['a place of its workout before the first', `${PROGRAM_WORKOUT} position = ?`, -1],
-    ['a program neither active nor not', `${PROGRAM} is_active = 2`],
+    ['a program that is nothing a program may be', `${PROGRAM} status = ?`, 'finished'],
+    ['no word of what a program is', `${PROGRAM} status = ?`, null],
     ['a workout of it neither next nor not', `${PROGRAM_WORKOUT} is_next = ?`, null],
     [
       'a workout of it neither done in the round nor not',
@@ -444,7 +445,7 @@ describe('a second one of what there is one of is refused', () => {
       again('workouts', 'state, started_at, local_day, paused_sec, last_action_at'),
       NEW,
     ],
-    ['active program', again('programs', 'name, position, is_active'), NEW],
+    ['active program', again('programs', 'name, position, status'), NEW],
     [
       'next workout of a program',
       again('program_workouts', 'program_id, name, position, is_next, is_done_in_round'),
@@ -509,9 +510,11 @@ describe('a second one of what there is one of is refused', () => {
     },
   );
 
-  it('but another program is there beside the active one, with a next workout of its own and others', () => {
+  it('but other programs are there beside the active one, with a next workout of their own and others', () => {
     const db = phone();
-    db.run("INSERT INTO programs (id, name, position, is_active) VALUES (?, 'x', 1, 0)", [NEW]);
+    const program = "INSERT INTO programs (id, name, position, status) VALUES (?, 'x', 1, ?)";
+    db.run(program, [NEW, 'idle']);
+    for (const n of [910, 911]) db.run(program, [testUuid(n), 'archived']);
     const insert =
       'INSERT INTO program_workouts (id, program_id, name, position, is_next, is_done_in_round) VALUES (?, ?, ?, ?, ?, 0)';
     db.run(insert, [testUuid(900), NEW, 'x', 0, 1]);

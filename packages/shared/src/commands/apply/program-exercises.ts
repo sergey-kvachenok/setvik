@@ -16,6 +16,7 @@ import {
   withCardsBack,
   withoutCards,
 } from './block-changes';
+import { openProgramWorkout } from './known-programs';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
@@ -40,6 +41,17 @@ export const knownProgramExercise = (
     : { ok: true, row, blocks: programBlocks(model, row.programWorkoutId) };
 };
 
+/** The same, of a program outside the archive (openProgram). */
+export const openProgramExercise = (
+  model: ReadModel,
+  id: string,
+): ReturnType<typeof knownProgramExercise> => {
+  const found = knownProgramExercise(model, id);
+  if (!found.ok) return found;
+  const workout = openProgramWorkout(model, found.row.programWorkoutId);
+  return workout.ok ? found : workout;
+};
+
 /** The same exercise as it is stored, with the sets of its own. */
 export const storedProgramExercise = (
   model: ReadModel,
@@ -48,7 +60,7 @@ export const storedProgramExercise = (
   readonly exercise: StoredProgramExercise;
   readonly blocks: Blocks<ProgramExercise>;
 }> => {
-  const found = knownProgramExercise(model, id);
+  const found = openProgramExercise(model, id);
   if (!found.ok) return found;
   const [exercise] = storedInPrograms(model, [found.row]);
   return exercise === undefined

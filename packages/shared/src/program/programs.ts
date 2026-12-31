@@ -1,23 +1,46 @@
-import type { Program, ProgramWorkout } from '../model/program';
+import {
+  isActiveProgram,
+  isArchivedProgram,
+  type Program,
+  type ProgramWorkout,
+} from '../model/program';
 
 // The list of the programs, and the circle of the workouts of each: the rules that the commands and the screen ask alike (requirements 6.1).
 
 /** The program «Сегодня» offers a workout of; null: there is none. */
 export const activeProgramOf = (programs: readonly Program[]): Program | null =>
-  programs.find(({ isActive }) => isActive) ?? null;
+  programs.find(isActiveProgram) ?? null;
+
+/** The programs that the user sees and chooses from (requirements 6.1), as they stand in `programs`. */
+export const programsOutsideArchive = (programs: readonly Program[]): readonly Program[] =>
+  programs.filter((program) => !isArchivedProgram(program));
 
 /**
- * The program that is active once the one of `id` is gone, of `programs` in their order: when it was the active one, the
- * one of `beforeId`, which was active before it, or else the first of the others. Null: it is the only program.
+ * The program that is active once the one of `id` is gone or in the archive, of `programs` in their order: when it was the
+ * active one, the one of `beforeId`, which was active before it, or else the first of the others. One of the archive never
+ * is. Null: there is no other outside it.
  */
 export const activeWithout = (
   programs: readonly Program[],
   id: string,
   beforeId: string | null = null,
 ): Program | null => {
-  const others = programs.filter((program) => program.id !== id);
+  const others = programsOutsideArchive(programs).filter((program) => program.id !== id);
   const before = others.find((program) => program.id === beforeId);
   return activeProgramOf(others) ?? before ?? others[0] ?? null;
+};
+
+/**
+ * What `program` leaves when it goes from the list, to the archive or for good: the one that is `active` then, and the one
+ * that takes its place as the active one, null when it was not active and the active one stays. Null: it is the only one
+ * outside the archive, and does not go.
+ */
+export const activeOnceGone = (
+  programs: readonly Program[],
+  program: Program,
+): { readonly active: Program; readonly inItsPlace: Program | null } | null => {
+  const active = activeWithout(programs, program.id);
+  return active === null ? null : { active, inItsPlace: isActiveProgram(program) ? active : null };
 };
 
 /** «Следующая» of a program, of its workouts; null: they are of none. */

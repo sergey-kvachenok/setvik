@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { useOnOtherTab } from '@/lib/navigation/use-on-other-tab';
 import { useAppStore } from '@/lib/store/use-app-store';
 
-import { selectActiveProgram } from '../lib/read-programs';
+import { selectActiveProgram, selectOpenProgram } from '../lib/read-programs';
 
 /** The sheets that are of a program. */
 type SheetKind = 'menu' | 'list' | 'delete';
@@ -23,6 +23,8 @@ type ShownProgram = {
   readonly open: (id: string) => void;
   /** Shows the active one again. */
   readonly openActive: () => void;
+  /** The program comes back from the archive by a choice of the user, who sees it in the list: the tab stays on what it shows. */
+  readonly forget: (id: string) => void;
   readonly rename: (id: string) => void;
   readonly endRenaming: () => void;
   readonly openSheet: (kind: SheetKind, programId: string) => void;
@@ -31,8 +33,8 @@ type ShownProgram = {
 };
 
 /**
- * Which program the tab shows, and what is open over it. An opened one stays opened when it is made active and
- * when it is deleted, so «Отменить» brings back what was seen; another tab returns the screen to the active one
+ * Which program the tab shows, and what is open over it. An opened one stays opened when it is made active, when it goes
+ * to the archive and when it is deleted, so «Отменить» brings back what was seen; another tab returns the screen to the active one
  * (requirements 6.1) and closes the sheet, which was about the one before. A workout opened from it does not.
  * `newId`: the program another tab added and opened this one with; it is shown once, its name to type.
  * That it is gone says nothing: the way back from a workout drops the parameter of the route.
@@ -51,7 +53,8 @@ export const useShownProgram = (newId: string | null): ShownProgram => {
   }
   const program = useAppStore(
     (state) =>
-      (openedId === null ? undefined : state.programs[openedId]) ?? selectActiveProgram(state),
+      (openedId === null ? undefined : selectOpenProgram(state, openedId)) ??
+      selectActiveProgram(state),
   );
   const about = useAppStore(({ programs }) =>
     over === null || over.kind === 'ready' ? undefined : programs[over.programId],
@@ -67,6 +70,9 @@ export const useShownProgram = (newId: string | null): ShownProgram => {
   }, []);
   const openActive = useCallback(() => {
     open(null);
+  }, []);
+  const forget = useCallback((id: string) => {
+    open((opened) => (opened === id ? null : opened));
   }, []);
   const closeSheet = useCallback(() => {
     setOver(null);
@@ -90,6 +96,7 @@ export const useShownProgram = (newId: string | null): ShownProgram => {
     sheet: over?.kind === 'ready' ? over : ofProgram,
     open,
     openActive,
+    forget,
     rename,
     endRenaming,
     openSheet,

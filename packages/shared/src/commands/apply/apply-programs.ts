@@ -1,10 +1,17 @@
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { activeProgramOf, activeWithout } from '../../program/programs';
+import { isActiveProgram, isArchivedProgram } from '../../model/program';
+import { activeOnceGone, activeProgramOf, activeWithout } from '../../program/programs';
 import { restoreProgramPayloadOf } from '../payloads/programs';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
-import { knownProgram, programsInOrder, programsListed } from './known-programs';
+import {
+  archivedIdsOf,
+  knownProgram,
+  openProgram,
+  programsInOrder,
+  programsListed,
+} from './known-programs';
 import { placeOfReturn, withRowsBack } from './place-changes';
 import { programAdded, programRemoved } from './program-changes';
 import { programExercisesBack } from './program-exercises';
@@ -26,7 +33,7 @@ export const applyCreateProgram: Applier<typeof COMMAND_KIND.CreateProgram> = (m
 /** «Переименовать». The requirements give it no «Отменить», so it has no inverse. */
 export const applyRenameProgram: Applier<typeof COMMAND_KIND.RenameProgram> = (model, command) => {
   const { id, name } = command.payload;
-  const found = knownProgram(model, id);
+  const found = openProgram(model, id);
   if (!found.ok) return found;
   return applied([upsertRow(TABLE_NAME.Programs, { ...found.program, name })]);
 };
@@ -37,7 +44,7 @@ export const applyActivateProgram: Applier<typeof COMMAND_KIND.ActivateProgram> 
   command,
 ) => {
   const { id } = command.payload;
-  const found = knownProgram(model, id);
+  const found = openProgram(model, id);
   if (!found.ok) return found;
   const active = activeProgramOf(found.programs);
   if (active === null || active.id === id) return refuse(REFUSAL_REASON.ProgramActive);
@@ -47,10 +54,51 @@ export const applyActivateProgram: Applier<typeof COMMAND_KIND.ActivateProgram> 
   });
 };
 
-/** «Удалить программу»: with its workouts and their exercises. The only one stays, so that one is always active. */
+/**
+ * «Программу в архив»: its row alone, and that of the first of the others, which becomes active when it was. The only one
+ * outside the archive stays, so that one is always active.
+ */
+export const applyArchiveProgram: Applier<typeof COMMAND_KIND.ArchiveProgram> = (
+  model,
+  command,
+) => {
+  const { id } = command.payload;
+  const found = openProgram(model, id);
+  if (!found.ok) return found;
+  const { program, programs } = found;
+  const left = activeOnceGone(programs, program);
+  if (left === null) return refuse(REFUSAL_REASON.ProgramOnly);
+  return applied(programsListed(programs, left.active.id, [...archivedIdsOf(programs), id]), {
+    kind: COMMAND_KIND.UnarchiveProgram,
+    payload: { id, activeId: left.inItsPlace?.id ?? null },
+  });
+};
+
+/**
+ * «Вернуть», at the place it has among all: the active one stays. As the «Отменить» of the archiving it makes the program
+ * active again if it was, unless another one was made active since: that choice is the later one.
+ */
+export const applyUnarchiveProgram: Applier<typeof COMMAND_KIND.UnarchiveProgram> = (
+  model,
+  { payload: { id, activeId } },
+) => {
+  const found = knownProgram(model, id);
+  if (!found.ok) return found;
+  const { program, programs } = found;
+  if (!isArchivedProgram(program)) return refuse(REFUSAL_REASON.ProgramNotArchived);
+  const now = activeProgramOf(programs)?.id ?? null;
+  const next = activeId !== null && now === activeId ? id : now;
+  const archivedIds = archivedIdsOf(programs).filter((one) => one !== id);
+  return applied(programsListed(programs, next, archivedIds), {
+    kind: COMMAND_KIND.ArchiveProgram,
+    payload: { id },
+  });
+};
+
+/** «Удалить программу»: with its workouts and their exercises. The only one outside the archive stays. */
 export const applyDeleteProgram: Applier<typeof COMMAND_KIND.DeleteProgram> = (model, command) => {
   const { id } = command.payload;
-  const found = knownProgram(model, id);
+  const found = openProgram(model, id);
   if (!found.ok) return found;
   const active = activeWithout(found.programs, id);
   if (active === null) return refuse(REFUSAL_REASON.ProgramOnly);
@@ -73,7 +121,7 @@ export const applyRestoreProgram: Applier<typeof COMMAND_KIND.RestoreProgram> = 
   const programs = programsInOrder(model);
   const program = { ...stored, position: placeOfReturn(stored, programs) };
   if (programs.some(({ id }) => id === program.id)) return refuse(REFUSAL_REASON.ProgramExists);
-  const active = program.isActive ? program : activeProgramOf(programs);
+  const active = isActiveProgram(program) ? program : activeProgramOf(programs);
   return applied([
     ...programsListed(withRowsBack(programs, [program]), active?.id ?? null),
     insertRow(TABLE_NAME.Programs, program),

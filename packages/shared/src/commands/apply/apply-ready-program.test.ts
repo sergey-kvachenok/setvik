@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { PROGRAM_STATUS } from '../../model/program';
 import { formatMessage } from '../../i18n/format';
 import type { Locale } from '../../model/constants';
 import { type ReadyProgram, readyProgramsSchema } from '../../model/ready-program';
@@ -62,7 +63,7 @@ const READY: ReadyProgram = (() => {
 
 const withSplit: MemorySeed = {
   [Programs]: [
-    makeProgram({ isActive: false }),
+    makeProgram({ status: PROGRAM_STATUS.Idle }),
     makeProgram({ id: testUuid(100), name: 'Дома', position: 1 }),
   ],
   [ProgramWorkouts]: [
@@ -90,7 +91,8 @@ const TAKEN = testUuid(200);
 const modelOf = (seed: MemorySeed = {}) => createMemoryModel(seed, CATALOG);
 const listed = (model: MemoryModel) =>
   programsInOrder(model).map(
-    ({ name, position, isActive }) => `${String(position)} ${name}${isActive ? ' *' : ''}`,
+    ({ name, position, status }) =>
+      `${String(position)} ${name}${status === PROGRAM_STATUS.Active ? ' *' : ''}`,
   );
 /** The exercises of the taken program in their order, each with its sets as «reps/seconds». */
 const planned = (model: MemoryModel) =>

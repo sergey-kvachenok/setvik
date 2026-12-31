@@ -290,8 +290,8 @@ adds its rules here.
   not, as the save itself would be: nothing is put into such a group. A first edit of a catalog exercise leaves no row when it is undone. The programs get back what they lost
   as after a reset ("A change of the library writes to the programs what they lose by it", below).
 - **The archive is no edit.** `ArchiveExercise` and its inverse `UnarchiveExercise`, of an exercise of
-  the catalog and of an own one, write and delete one row of their own (`data-model.md`, "The archive is
-  rows of its own"), never the exercise or its edits, and no save, reset or «Отменить» of a reset writes
+  the catalog and of an own one, write and delete one row of their own (`data-model.md`, "The archive of
+  exercises is rows of its own"), never the exercise or its edits, and no save, reset or «Отменить» of a reset writes
   that row. An exercise in the archive is neither saved, reset nor deleted, nor does it enter a workout:
   the applier refuses (`openExerciseOf`, `packages/shared/src/commands/apply/library-exercise-of.ts`).
   One that stands in the running workout stays there. The «Отменить» of a reset made before the exercise
@@ -311,10 +311,12 @@ adds its rules here.
 - **One program is active and each has a next workout** (requirements 6.1; owner, 29 Dec 2026; the marks:
   `data-model.md`, "A program is a row and its workouts are rows"). While there is a program one is active, and
   the commands keep it so: `CreateProgram` writes the program with its first workout, which is its next one, and
-  makes it active; `ActivateProgram` moves the mark; `DeleteProgram` of the active one gives it to the first of
-  the others (`activeWithout`, `packages/shared/src/program/programs.ts`, which the sheet asks too) and refuses the only
-  program, whose menu has no such entry. The programs, and the workouts of each, stand at places 0..n-1. The
-  row that loses a mark is written before the one that gets it (`programsListed`), or the table refuses.
+  makes it active; `ActivateProgram` moves the mark; `DeleteProgram` and `ArchiveProgram` of the active one give it
+  to the first of the others outside the archive (`activeWithout`, `packages/shared/src/program/programs.ts`, which the
+  sheet and the message ask too) and refuse the only program outside the archive, whose menu has neither entry. The
+  programs, and the workouts of each, stand at places 0..n-1. The row that loses a mark is written before the one that
+  gets it (`programsListed`), or the table refuses. A new order or another active program leaves every program of the
+  archive in it.
   `RestoreProgram` brings back the rows of a deleted program: its place (the last one when the list is
   shorter by then), its workouts, the next one, and the active mark if it had it. `CreateProgram`, `RenameProgram`, `AddProgramWorkout`, `RenameProgramWorkout` and
   `OrderProgramWorkouts` have no inverse: the requirements give them no «Отменить».
@@ -323,6 +325,18 @@ adds its rules here.
     behind it in the circle is next, after the last the first (`workoutAfter`, beside `activeWithout`).
     `RestoreProgramWorkout` brings back the rows and the place, limited the same way (`placeOfReturn`), and the mark too, unless another workout was made next
     since the delete: the later choice stays.
+- **The archive of a program writes the programs alone** (requirements 6.1; owner, 31 Dec 2026). `ArchiveProgram` and
+  `UnarchiveProgram` are the «Отменить» of each other and touch no workout, exercise or history. One that comes back is not
+  active; the «Отменить» of the archiving of the active one makes it active again, unless the user made another one
+  active since: the later choice stays.
+  - **The user does not change a program in the archive**: it is not started, renamed, made active, archived or deleted, nor
+    are its workouts and exercises written. The appliers find what they change by one lookup, which refuses
+    (`openProgram`, `packages/shared/src/commands/apply/known-programs.ts`), as `openExerciseOf` does.
+  - Not refused, as in "The archive is no edit": the finish of a workout that was started from it, which moves its round
+    and writes its exercises when the user asks for that; the «Отменить» of this and of what was done before the program
+    went there; and what a change or a delete of an exercise of the library writes to every program.
+  - The messages that name the programs of an exercise, of its archiving and of its delete, name those of the archive
+    too, since the delete takes it out of them.
 - **A ready program is taken by one command** (`TakeReadyProgram`; requirements 6.5): the program is the last and the active
   one, its first workout next, its exercises with their sets as their own. The gesture chooses what comes along
   (`takenProgramOf`, `packages/shared/src/program/ready-program.ts`), the names in the language of the moment included,
@@ -330,7 +344,7 @@ adds its rules here.
   of its sets comes what its type of now records, and when no number is left they are the library's (`setsLeft`, which
   `differencesLeft` asks too). Its inverse, `UndoTakeReadyProgram`, takes the program with all that it has by then, the only one
   included, which `DeleteProgram` refuses, and makes the one that was active so again; a program made active since
-  stays so (`activeWithout`). It has no inverse of its own.
+  stays so (`activeWithout`). It refuses when only programs of the archive would be left. It has no inverse of its own.
 - **An exercise of a program is written by its own commands** (requirements 6.2; owner, 29 Dec 2026).
   `AddProgramExercise`, `RemoveProgramExercise`, `ReplaceProgramExercise`, `OrderProgramExercises`,
   `JoinProgramSuperset` and `LeaveProgramSuperset` are saved at once, touch no workout and are refused by no timer.
@@ -369,7 +383,8 @@ adds its rules here.
   running workout is written by none of them, nor by their inverses: a card keeps the settings it entered with (requirements 3.2).
 - **A new thing in a numbered list is named by one function** (`newNumberedName`,
   `packages/shared/src/program/new-name.ts`): «Программа 3», «Тренировка 5». The number is the next one by the
-  count, and a name that is taken is passed over (requirements 6.1). The name is stored as it was given: the
+  count, and a name that is taken is passed over (requirements 6.1). The programs of the archive count too, so one
+  that comes back meets no second program of its name. The name is stored as it was given: the
   language of the app does not translate it later.
 - **A new order is one command per completed drag.** `OrderGroups` names every group outside the
   archive once, in the new order, and brings the ids for the places that have no row yet;

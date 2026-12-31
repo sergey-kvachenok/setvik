@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Icon, ICON } from '@/components/ui';
+import { foldIconOf, Icon } from '@/components/ui';
 import { useTheme } from '@/lib/theme/use-theme';
 
 type Props = { readonly isOpen: boolean; readonly tone: 'text' | 'textSecondary' };
@@ -20,7 +20,7 @@ export const FoldArrow = ({ isOpen, tone }: Props) => {
         backgroundColor: theme.colors.surfaceRaised,
       }}
     >
-      <Icon name={isOpen ? ICON.Fold : ICON.Unfold} color={theme.colors[tone]} size="chip" />
+      <Icon name={foldIconOf(isOpen)} color={theme.colors[tone]} size="chip" />
     </View>
   );
 };

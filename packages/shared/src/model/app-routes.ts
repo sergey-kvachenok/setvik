@@ -322,14 +322,20 @@ export const PROGRAM_TEST_ID = {
   Menu: 'program-menu',
   Rename: 'program-menu-rename',
   New: 'program-menu-new',
+  Archive: 'program-menu-archive',
   Delete: 'program-menu-delete',
   DeleteSheet: 'program-delete-sheet',
-  /** «Мои программы», a program in it, and «+ Новая программа». */
+  /** «Мои программы», a program in it, its «⋯», and «+ Новая программа». */
   List: 'programs-sheet',
   program: (id: string): string => `programs-row-${id}`,
+  programMenu: (id: string): string => `programs-menu-${id}`,
   ListNew: 'programs-new',
   /** «Готовые программы»: its button there, the sheet, a chip of its levels and a program in it. */
   ListReady: 'programs-ready',
+  /** «Архив · 2» there, a program in it, and its «Вернуть». */
+  ListArchive: 'programs-archive',
+  archived: (id: string): string => `programs-archived-${id}`,
+  returnProgram: (id: string): string => `programs-return-${id}`,
   Ready: 'ready-programs-sheet',
   ReadyLevel: 'ready-programs-level',
   ready: (slug: string): string => `ready-programs-row-${slug}`,

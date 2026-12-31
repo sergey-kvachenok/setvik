@@ -4,7 +4,7 @@ import { newSet } from '../../exercise/set-editor';
 import { formatMessage } from '../../i18n/format';
 import type { PlannedSet } from '../../model/exercise';
 import { NO_GROUP } from '../../model/group';
-import { NO_PROGRAM_DIFFERENCES } from '../../model/program';
+import { NO_PROGRAM_DIFFERENCES, PROGRAM_STATUS } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import {
   createMemoryModel,
@@ -72,7 +72,7 @@ const programsOf = (shapes: Shapes, more: Parameters<typeof createMemoryModel>[0
       ),
       [TABLE_NAME.Programs]: [
         makeProgram(),
-        makeProgram({ id: OTHER_PROGRAM, position: 1, isActive: false }),
+        makeProgram({ id: OTHER_PROGRAM, position: 1, status: PROGRAM_STATUS.Idle }),
       ],
       [TABLE_NAME.ProgramWorkouts]: [
         makeProgramWorkout(),

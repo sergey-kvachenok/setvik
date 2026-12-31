@@ -20,7 +20,7 @@ import { selectIsRead } from '@/lib/store/selectors';
 import { readAppState, useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { readJoinable } from '../lib/read-program-workout';
+import { readJoinable, selectOpenWorkout } from '../lib/read-program-workout';
 import { selectWorkoutIds } from '../lib/read-programs';
 import { AddProgramExercise } from './add-program-exercise';
 import { ProgramExerciseMenu } from './program-exercise-menu';
@@ -136,11 +136,14 @@ type Props = {
   readonly isNew: boolean;
 };
 
-/** A workout of a program (requirements 6.2), over «Программа»; back there once it is deleted, or was never there. */
+/**
+ * A workout of a program (requirements 6.2), over «Программа»; back there once it is deleted, its program is in the
+ * archive, or it was never there.
+ */
 export const ProgramWorkoutScreen = ({ id, isNew }: Props) => {
   const goBack = useBackTo(PROGRAM);
   const isRead = useAppStore(selectIsRead);
-  const workout = useAppStore(({ programWorkouts }) => programWorkouts[id]);
+  const workout = useAppStore((state) => selectOpenWorkout(state, id));
   if (workout === undefined) return isRead ? <LeaveScreen onLeave={goBack} /> : null;
   return <OpenedWorkout workout={workout} isNew={isNew} onBack={goBack} />;
 };

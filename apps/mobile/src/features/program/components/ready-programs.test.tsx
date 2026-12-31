@@ -1,4 +1,4 @@
-import { PROGRAM_LEVEL, PROGRAM_TEST_ID, TABLE_NAME } from '@setvik/shared/model';
+import { PROGRAM_LEVEL, PROGRAM_TEST_ID, TABLE_NAME, PROGRAM_STATUS } from '@setvik/shared/model';
 import { makeSettings } from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -51,7 +51,7 @@ const programs = () =>
   app
     .rows(TABLE_NAME.Programs)
     .toSorted((a, b) => a.position - b.position)
-    .map(({ name, isActive }) => (isActive ? `${name} *` : name));
+    .map(({ name, status }) => (status === PROGRAM_STATUS.Active ? `${name} *` : name));
 const start = (withPrograms: boolean) => {
   if (withPrograms) seedPrograms(app);
   else app.seed({ [TABLE_NAME.UserSettings]: [makeSettings()] });

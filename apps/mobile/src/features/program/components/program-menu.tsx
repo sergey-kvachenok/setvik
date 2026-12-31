@@ -7,6 +7,8 @@ import { useMessages } from '@/lib/i18n/use-messages';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { selectProgramCount } from '../lib/read-programs';
+
 type Props = {
   /** Of the program it was opened for. */
   readonly name: string;
@@ -14,16 +16,20 @@ type Props = {
   /** The sheet is gone by then, as for `onCreate`. */
   readonly onRename: () => void;
   readonly onCreate: () => void;
+  readonly onArchive: () => void;
   /** Puts another sheet in the place of this one. */
   readonly onDelete: () => void;
 };
 
-/** «⋯» of the tab «Программа» (requirements 6.1); the only program is not deleted, so there is no line of it. */
-export const ProgramMenu = ({ name, onClose, onRename, onCreate, onDelete }: Props) => {
+/**
+ * «⋯» of the tab «Программа» and of a row of «Мои программы» (requirements 6.1). The only program outside the archive is
+ * neither archived nor deleted, so there is no line of either.
+ */
+export const ProgramMenu = ({ name, onClose, onRename, onCreate, onArchive, onDelete }: Props) => {
   const t = useMessages();
   const closeThen = useCloseThen(onClose);
   const { menu } = useTheme().theme.layout.program;
-  const isOnly = useAppStore(({ programs }) => Object.keys(programs).length === 1);
+  const isOnly = useAppStore(selectProgramCount) === 1;
   return (
     <Sheet testID={PROGRAM_TEST_ID.Menu} closeLabel={t(MESSAGE_KEY.Close)} onClose={onClose}>
       <UiText size="sheetTitle" weight="heading" heading>
@@ -47,13 +53,23 @@ export const ProgramMenu = ({ name, onClose, onRename, onCreate, onDelete }: Pro
           }}
         />
         {isOnly ? null : (
-          <OutlinedButton
-            testID={PROGRAM_TEST_ID.Delete}
-            label={t(MESSAGE_KEY.ProgramDelete)}
-            icon={ICON.Trash}
-            tone="warning"
-            onPress={onDelete}
-          />
+          <>
+            <OutlinedButton
+              testID={PROGRAM_TEST_ID.Archive}
+              label={t(MESSAGE_KEY.ProgramArchive)}
+              icon={ICON.Box}
+              onPress={() => {
+                closeThen(onArchive);
+              }}
+            />
+            <OutlinedButton
+              testID={PROGRAM_TEST_ID.Delete}
+              label={t(MESSAGE_KEY.ProgramDelete)}
+              icon={ICON.Trash}
+              tone="warning"
+              onPress={onDelete}
+            />
+          </>
         )}
       </View>
     </Sheet>

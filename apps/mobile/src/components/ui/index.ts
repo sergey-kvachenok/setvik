@@ -25,7 +25,7 @@ export { typeStyle } from './type-style';
 export { UiText } from './ui-text';
 export { Icon } from './icon';
 export { IconLine } from './icon-line';
-export { ICON, type IconName } from './icon-shapes';
+export { foldIconOf, ICON, type IconName } from './icon-shapes';
 export { TabButton } from './tab-button';
 export { ChoiceChips, type Choice } from './choice-chips';
 export { Hint } from './hint';

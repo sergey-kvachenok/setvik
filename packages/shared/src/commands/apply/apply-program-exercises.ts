@@ -5,12 +5,13 @@ import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { rowsInBlocks, supersetIdsOf, withCardBack, withoutCards } from './block-changes';
 import { isForm } from './is-form';
-import { knownProgramWorkout } from './known-programs';
+import { knownProgramWorkout, openProgramWorkout } from './known-programs';
 import { libraryExerciseOf, openExerciseOf } from './library-exercise-of';
 import { rowsJoined, rowsLeft, rowsOrdered, rowsUnjoined } from './list-gestures';
 import { placeAtEnd } from './place-changes';
 import {
   knownProgramExercise,
+  openProgramExercise,
   programBlocks,
   programExercisesDeleted,
   programExercisesInserted,
@@ -31,7 +32,7 @@ export const applyAddProgramExercise: Applier<typeof COMMAND_KIND.AddProgramExer
   model,
   { payload },
 ) => {
-  const workout = knownProgramWorkout(model, payload.programWorkoutId);
+  const workout = openProgramWorkout(model, payload.programWorkoutId);
   if (!workout.ok) return workout;
   if (model.rows(TABLE_NAME.ProgramExercises, [payload.id]).length > 0) {
     return refuse(REFUSAL_REASON.ProgramExerciseExists);
@@ -139,7 +140,7 @@ export const applyOrderProgramExercises: Applier<typeof COMMAND_KIND.OrderProgra
   model,
   { payload: { programWorkoutId, order } },
 ) => {
-  const workout = knownProgramWorkout(model, programWorkoutId);
+  const workout = openProgramWorkout(model, programWorkoutId);
   if (!workout.ok) return workout;
   const rows = model.getProgramExercises([programWorkoutId]);
   const ordered = rowsOrdered(rows, order, REFUSAL_REASON.ProgramExerciseNotFound);
@@ -151,7 +152,7 @@ export const applyJoinProgramSuperset: Applier<typeof COMMAND_KIND.JoinProgramSu
   model,
   { payload: { id, withId } },
 ) => {
-  const found = knownProgramExercise(model, id);
+  const found = openProgramExercise(model, id);
   if (!found.ok) return found;
   if (!found.blocks.flat().some((row) => row.id === withId)) {
     return refuse(REFUSAL_REASON.ProgramExerciseNotFound);
@@ -181,7 +182,7 @@ export const applyLeaveProgramSuperset: Applier<typeof COMMAND_KIND.LeaveProgram
   model,
   { payload },
 ) => {
-  const found = knownProgramExercise(model, payload.id);
+  const found = openProgramExercise(model, payload.id);
   if (!found.ok) return found;
   const left = rowsLeft(found.blocks, found.row);
   return left.ok ? applied(programExercisesWritten(left.moved)) : left;

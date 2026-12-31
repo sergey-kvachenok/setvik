@@ -4,7 +4,12 @@ import { nextWorkoutOf, workoutAfter } from '../../program/programs';
 import { restoreProgramWorkoutPayloadOf } from '../payloads/program-workouts';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
-import { knownProgram, knownProgramWorkout, programWorkoutsListed } from './known-programs';
+import {
+  knownProgram,
+  openProgram,
+  openProgramWorkout,
+  programWorkoutsListed,
+} from './known-programs';
 import { partialOrder } from './partial-order';
 import { movedToPlace, placeAtEnd, placeOfReturn, withRowsBack } from './place-changes';
 import {
@@ -22,7 +27,7 @@ export const applyAddProgramWorkout: Applier<typeof COMMAND_KIND.AddProgramWorko
   command,
 ) => {
   const { id, programId } = command.payload;
-  const found = knownProgram(model, programId);
+  const found = openProgram(model, programId);
   if (!found.ok) return found;
   if (model.rows(TABLE_NAME.ProgramWorkouts, [id]).length > 0) {
     return refuse(REFUSAL_REASON.ProgramWorkoutExists);
@@ -47,7 +52,7 @@ export const applyOrderProgramWorkouts: Applier<typeof COMMAND_KIND.OrderProgram
   command,
 ) => {
   const { programId, order } = command.payload;
-  const found = knownProgram(model, programId);
+  const found = openProgram(model, programId);
   if (!found.ok) return found;
   const workouts = model.getProgramWorkouts(programId);
   const ordered = order.flatMap((id) => workouts.find((row) => row.id === id) ?? []);
@@ -63,7 +68,7 @@ export const applyRenameProgramWorkout: Applier<typeof COMMAND_KIND.RenameProgra
   model,
   { payload: { id, name } },
 ) => {
-  const found = knownProgramWorkout(model, id);
+  const found = openProgramWorkout(model, id);
   return found.ok
     ? applied([upsertRow(TABLE_NAME.ProgramWorkouts, { ...found.workout, name })])
     : found;
@@ -74,7 +79,7 @@ export const applyMakeProgramWorkoutNext: Applier<typeof COMMAND_KIND.MakeProgra
   model,
   { payload: { id } },
 ) => {
-  const found = knownProgramWorkout(model, id);
+  const found = openProgramWorkout(model, id);
   if (!found.ok) return found;
   const next = nextWorkoutOf(found.workouts);
   if (next === null || next.id === id) return refuse(REFUSAL_REASON.ProgramWorkoutNext);
@@ -92,7 +97,7 @@ export const applyDeleteProgramWorkout: Applier<typeof COMMAND_KIND.DeleteProgra
   model,
   { payload: { id } },
 ) => {
-  const found = knownProgramWorkout(model, id);
+  const found = openProgramWorkout(model, id);
   if (!found.ok) return found;
   const { workout, workouts } = found;
   if (workouts.length === 1) return refuse(REFUSAL_REASON.ProgramWorkoutOnly);

@@ -72,7 +72,7 @@ export type GroupPlace = z.infer<typeof groupPlaceSchema>;
 
 /**
  * A group in the archive: it is there while its row is. The row says nothing of the exercises of the
- * group, and they say nothing of it (decisions/data-model.md, "The archive is rows of its own").
+ * group, and they say nothing of it (decisions/data-model.md, "The archive of exercises is rows of its own").
  */
 export const archivedGroupSchema = z.object(groupRowShape);
 export type ArchivedGroup = z.infer<typeof archivedGroupSchema>;

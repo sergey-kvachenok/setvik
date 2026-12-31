@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { Icon } from './icon';
-import { ICON, type IconName } from './icon-shapes';
+import { foldIconOf, type IconName } from './icon-shapes';
 import { SignBox } from './sign-box';
 import { TapArea } from './tap-area';
 import { UiText } from './ui-text';
@@ -54,7 +54,7 @@ export const ListFold = ({
       <UiText size="caption" weight="heading" tone="textSecondary">
         {String(count)}
       </UiText>
-      <Icon name={isOpen ? ICON.Fold : ICON.Unfold} color={theme.colors.textSecondary} size="end" />
+      <Icon name={foldIconOf(isOpen)} color={theme.colors.textSecondary} size="end" />
     </TapArea>
   );
 };

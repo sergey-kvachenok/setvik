@@ -59,6 +59,8 @@ export const COMMAND_KIND = {
   UndoTakeReadyProgram: 'UndoTakeReadyProgram',
   RenameProgram: 'RenameProgram',
   ActivateProgram: 'ActivateProgram',
+  ArchiveProgram: 'ArchiveProgram',
+  UnarchiveProgram: 'UnarchiveProgram',
   DeleteProgram: 'DeleteProgram',
   RestoreProgram: 'RestoreProgram',
   AddProgramWorkout: 'AddProgramWorkout',

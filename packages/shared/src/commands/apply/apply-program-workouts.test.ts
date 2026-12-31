@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { PROGRAM_STATUS } from '../../model/program';
 import { formatMessage } from '../../i18n/format';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import {
@@ -29,7 +30,7 @@ const refusal = (reason: string) => ({ ok: false, refusal: reason });
 const SEED: MemorySeed = {
   [TABLE_NAME.Programs]: [
     makeProgram(),
-    makeProgram({ id: OTHER.program, position: 1, isActive: false }),
+    makeProgram({ id: OTHER.program, position: 1, status: PROGRAM_STATUS.Idle }),
   ],
   [TABLE_NAME.ProgramWorkouts]: [
     makeProgramWorkout({ isNext: false }),

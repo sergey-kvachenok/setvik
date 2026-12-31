@@ -44,6 +44,18 @@ const whichProgram = programSchema.pick({ id: true }).shape;
 /** ActivateProgram: which program. */
 export const activateProgramPayloadSchema = z.strictObject(whichProgram);
 
+/** ArchiveProgram: which program. */
+export const archiveProgramPayloadSchema = z.strictObject(whichProgram);
+
+/**
+ * UnarchiveProgram: which program, and for the «Отменить» of its archiving which one became active in its place; null: none
+ * did, or the user brings it back from the archive.
+ */
+export const unarchiveProgramPayloadSchema = z.strictObject({
+  ...whichProgram,
+  activeId: programSchema.shape.id.nullable(),
+});
+
 /** DeleteProgram: which program. */
 export const deleteProgramPayloadSchema = z.strictObject(whichProgram);
 

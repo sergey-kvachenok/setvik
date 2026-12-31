@@ -212,6 +212,13 @@ describe('the workout of the active program', () => {
     expect(byTestId(Program).textContent).toContain('Выберите другой день программы');
   });
 
+  it('is of the program that became active once the active one went to the archive', () => {
+    open();
+    run({ kind: COMMAND_KIND.ArchiveProgram, payload: { id: SPLIT.id } });
+    expect(shown()).toEqual(['Программа «Фулбади» · по плану', 'Фулбади А']);
+    expect(textOf(Program)).not.toContain('Мой сплит');
+  });
+
   it('stands in a strip of the round, each of which says in words what its colour does', () => {
     app.seed({
       [TABLE_NAME.ProgramWorkouts]: SPLIT_WORKOUTS.map((row, at) => ({

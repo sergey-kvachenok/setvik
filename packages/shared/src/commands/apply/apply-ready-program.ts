@@ -66,7 +66,8 @@ export const applyTakeReadyProgram: Applier<typeof COMMAND_KIND.TakeReadyProgram
 
 /**
  * The «Отменить» of that: the program goes with all that it has by then, the only one too, and the one that was active
- * is so again, unless another one was made active since.
+ * is so again, unless another one was made active since. Refused when all that would be left is in the archive: none
+ * would be active.
  */
 export const applyUndoTakeReadyProgram: Applier<typeof COMMAND_KIND.UndoTakeReadyProgram> = (
   model,
@@ -74,6 +75,8 @@ export const applyUndoTakeReadyProgram: Applier<typeof COMMAND_KIND.UndoTakeRead
 ) => {
   const found = knownProgram(model, id);
   if (!found.ok) return found;
-  const active = activeWithout(found.programs, id, activeId);
-  return applied(programRemoved(model, found.programs, id, active?.id ?? null).changes);
+  const { programs } = found;
+  const active = activeWithout(programs, id, activeId);
+  if (active === null && programs.length > 1) return refuse(REFUSAL_REASON.ProgramOnly);
+  return applied(programRemoved(model, programs, id, active?.id ?? null).changes);
 };

@@ -118,12 +118,20 @@ export const leavesProgramsMessage = (programs: readonly ProgramWith[]): Message
   };
 };
 
+/** What is said of an archived program, with the one that became active in its place; null: it was not the active one. */
+export const programArchivedMessage = (name: string, active: string | null): MessageRef => {
+  const archived = { key: MESSAGE_KEY.ToastArchived, params: { name } };
+  return active === null
+    ? archived
+    : { key: MESSAGE_KEY.ToastProgramArchived, params: { archived, program: active } };
+};
+
 /** What is said of an archived exercise, with the programs it stays in; in no program, no word of them. */
 export const exerciseArchivedMessage = (
   name: string,
   programs: readonly ProgramWith[],
 ): MessageRef => {
-  const archived = { key: MESSAGE_KEY.ToastExerciseArchived, params: { name } };
+  const archived = { key: MESSAGE_KEY.ToastArchived, params: { name } };
   if (programs.length === 0) return archived;
   const named = programs.map((one) => ({
     key: MESSAGE_KEY.ProgramQuoted,

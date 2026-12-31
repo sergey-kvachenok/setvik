@@ -1,5 +1,5 @@
 import { COMMAND_KIND } from '@setvik/shared/commands';
-import { TABLE_NAME } from '@setvik/shared/model';
+import { PROGRAM_STATUS, TABLE_NAME } from '@setvik/shared/model';
 import { draggedBefore, seededPick, testUuid } from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
@@ -33,7 +33,9 @@ const expectWhole = ({ programs, programWorkouts, programWorkoutIds }: AppState)
   const all = Object.values(programs);
   const placesOf = (rows: readonly { readonly position: number }[]) =>
     rows.map(({ position }) => position).sort((a, b) => a - b);
-  expect(all.filter(({ isActive }) => isActive)).toHaveLength(all.length === 0 ? 0 : 1);
+  expect(all.filter(({ status }) => status === PROGRAM_STATUS.Active)).toHaveLength(
+    all.length === 0 ? 0 : 1,
+  );
   expect(placesOf(all)).toEqual(all.map((_, place) => place));
   for (const { id } of all) {
     const workouts = (programWorkoutIds[id] ?? []).flatMap((one) => programWorkouts[one] ?? []);
@@ -55,10 +57,14 @@ describe('the programs in the store', () => {
         const { programs, programWorkoutIds } = h.store.getState();
         const ids = Object.keys(programs);
         const id = ids[pick(Math.max(ids.length, 1))];
-        const gesture = pick(6);
+        const isArchived = id !== undefined && programs[id]?.status === PROGRAM_STATUS.Archived;
+        const visible = Object.values(programs).filter(
+          ({ status }) => status !== PROGRAM_STATUS.Archived,
+        ).length;
+        const gesture = pick(8);
         if (id === undefined || (gesture === 0 && ids.length < 5)) {
           makeProgramIn(h, 2000 + step * 20, 1 + pick(4));
-        } else if (gesture === 1 && ids.length > 1) {
+        } else if (gesture === 1 && !isArchived && visible > 1) {
           const before = h.store.getState();
           const { inverse } = applied(
             h.dispatch({ kind: COMMAND_KIND.DeleteProgram, payload: { id } }),
@@ -70,8 +76,29 @@ describe('the programs in the store', () => {
             applied(h.dispatch(inverse, { undoable: false }));
             expect(h.store.getState()).toEqual(before);
           }
-        } else if (gesture === 2 && programs[id]?.isActive === false) {
+        } else if (gesture === 2 && programs[id]?.status === PROGRAM_STATUS.Idle) {
           applied(h.dispatch({ kind: COMMAND_KIND.ActivateProgram, payload: { id } }));
+        } else if (gesture >= 6) {
+          if (isArchived || visible > 1) {
+            const before = h.store.getState();
+            const { inverse } = applied(
+              h.dispatch(
+                isArchived
+                  ? { kind: COMMAND_KIND.UnarchiveProgram, payload: { id, activeId: null } }
+                  : { kind: COMMAND_KIND.ArchiveProgram, payload: { id } },
+              ),
+            );
+            expectProjected(h);
+            expectWhole(h.store.getState());
+            if (pick(2) === 0 && inverse !== null) {
+              applied(h.dispatch(inverse, { undoable: false }));
+              expect(h.store.getState()).toEqual(before);
+            }
+          }
+        } else if (isArchived) {
+          // It is only brought back.
+          const payload = { id, name: 'Имя' };
+          expect(h.dispatch({ kind: COMMAND_KIND.RenameProgram, payload }).ok).toBe(false);
         } else if (gesture === 3) {
           const payload = { id: testUuid(9000 + step), programId: id, name: 'Тренировка' };
           applied(h.dispatch({ kind: COMMAND_KIND.AddProgramWorkout, payload }));

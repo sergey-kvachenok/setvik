@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import { GROUP_FIELDS } from '../group';
 import { NAMED_EXERCISE_FIELDS } from '../named-exercise';
+import { ACTIVE_PROGRAM } from '../program';
 import { RUNNING } from '../workout';
 import { CATALOG_TABLE, type CatalogTableName } from './catalog-tables';
 import type { ROW_SCHEMAS } from './row-schemas';
@@ -127,7 +128,7 @@ export const TABLE_FACTS = {
   programs: {
     key: 'id',
     ops: [Insert, Upsert, Delete],
-    oneWhile: { index: 'programs_active_idx', field: 'isActive', is: true },
+    oneWhile: { index: 'programs_active_idx', ...ACTIVE_PROGRAM },
   },
   program_workouts: {
     key: 'id',

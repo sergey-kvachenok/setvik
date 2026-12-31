@@ -5,6 +5,7 @@ import {
   TABLE_NAME,
   EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
+  PROGRAM_STATUS,
 } from '@setvik/shared/model';
 import {
   besideLastAction,
@@ -101,7 +102,7 @@ describe('«Завершить тренировку»', () => {
     app.seed({
       [TABLE_NAME.Programs]: [
         makeProgram(),
-        makeProgram({ id: testUuid(400), position: 1, isActive: false }),
+        makeProgram({ id: testUuid(400), position: 1, status: PROGRAM_STATUS.Idle }),
       ],
       [TABLE_NAME.ProgramWorkouts]: [makeProgramWorkout()],
       [Workouts]: [

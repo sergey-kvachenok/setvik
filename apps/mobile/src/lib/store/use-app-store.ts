@@ -7,6 +7,7 @@ import type { AppState } from './app-state';
 import { appStore } from './app-store';
 import { shownCatalogStore } from './shown-catalog-store';
 import {
+  selectIsToastInSheet,
   selectToast,
   selectToastFloor,
   selectToastTop,
@@ -52,6 +53,9 @@ export const useToastTop = (): number | null => useStore(toastStore, selectToast
 
 /** How high the bar is that a toast stands above; null: it stands above the tab bar. */
 export const useToastFloor = (): number | null => useStore(toastStore, selectToastFloor);
+
+/** Whether an open sheet shows the toast in its own window. */
+export const useIsToastInSheet = (): boolean => useStore(toastStore, selectIsToastInSheet);
 
 /** Something of the exercise catalog, by a selector as `useAppStore` takes; the catalog is null until it is read. */
 export const useShownCatalog = <T>(selector: (catalog: Catalog | null) => T): T =>

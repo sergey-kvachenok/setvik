@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { EMPTY_SET_VALUES } from '../../exercise/set-editor';
 import { formatMessage } from '../../i18n/format';
 import { exerciseKeyOf, namedExerciseOf } from '../../model/named-exercise';
+import { PROGRAM_STATUS } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import {
   createMemoryModel,
@@ -217,6 +218,20 @@ describe('the finish that writes the exercises to the program', () => {
     run(model, makeCommand(COMMAND_KIND.RemoveProgramExercise, { id: newRow(0) }));
     undone(model, undo);
     expect(programOf(model)).toEqual(was);
+  });
+
+  it('writes them to a program that went to the archive since, and is undone there', () => {
+    const model = running(CHANGED, {
+      [TABLE_NAME.Programs]: [
+        makeProgram({ status: PROGRAM_STATUS.Archived }),
+        makeProgram({ id: testUuid(100), position: 1 }),
+      ],
+    });
+    const before = model.domainState();
+    const undo = run(model, finish(givenOf(CHANGED)));
+    expect(rowsOf(model).map(([, id]) => id)).toEqual([newRow(0), SQUATS]);
+    undone(model, undo);
+    expect(model.domainState()).toEqual(before);
   });
 
   it('is undone without an own exercise that was deleted since: the others close up', () => {

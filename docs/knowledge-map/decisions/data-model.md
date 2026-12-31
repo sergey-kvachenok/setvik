@@ -217,7 +217,13 @@ database is opened, checked and migrated: `local-data.md`.
   `packages/shared/src/model/program.ts`; owner, 29 Dec 2026). Each has its name, as the user typed it or as
   the app gave it in the language of that moment, and its place in its list. A deleted program takes its
   workouts with it (requirements 6.1), and a deleted workout its exercises.
-  - **Which is active and which is next are marks** on the rows themselves (`isActive`, `isNext`), never a
+  - **What a program is now is one column, `status`** (`PROGRAM_STATUS`; owner, 31 Dec 2026): active, idle or in the
+    archive. The three exclude each other, so a program that is active and in the archive cannot be written. Nothing
+    else is stored for the archive (requirements 6.1): the program is kept whole, no time of it is shown, and its
+    `position` stays its place among all programs, those of the archive included, so it comes back at its earlier place.
+    A future order of the programs that are shown keeps the turns of the archived ones. Which are outside the
+    archive says one function (`programsOutsideArchive`, `packages/shared/src/program/programs.ts`).
+  - **Which is active and which is next are marks** on the rows themselves (`status`, `isNext`), never a
     column of a parent that names its child: two tables that name each other would need an order of writes and
     of deletes. The tables refuse a second active program and a second next workout of one program
     (`oneWhile` in `TABLE_FACTS`). That there is one whenever there is a program is the commands' rule
@@ -306,7 +312,7 @@ database is opened, checked and migrated: `local-data.md`.
   settings the catalog says nothing of need no flag. A name the user gave is one text for every
   language; one they did not is the catalog's in the language of the app. So a change of the catalog
   reaches everything the user did not edit.
-- **The archive is rows of its own** (owner, 23 Dec 2026; requirements 4.9): `archived_exercises`
+- **The archive of exercises is rows of its own** (owner, 23 Dec 2026; requirements 4.9): `archived_exercises`
   (`packages/shared/src/model/archived-exercise.ts`) has a row for each exercise that is in the archive,
   of the catalog or an own one, and to bring one back deletes its row. The row names the exercise as a
   card does (`packages/shared/src/model/named-exercise.ts`). It is not a column of `exercise_edits`: their
@@ -350,7 +356,9 @@ database is opened, checked and migrated: `local-data.md`.
   part of another one goes with it (a set with its exercise or its card, a card with its workout),
   and the command still names every one of them (`commands.md`, "Apply seam").
 - **Archive, not delete,** for catalog exercises, own exercises with workouts and groups
-  (requirements 4.7, 4.9; how it is stored: "The archive is rows of its own"). Catalog rows are retired, never deleted.
+  (requirements 4.7, 4.9; how it is stored: "The archive of exercises is rows of its own"). Catalog rows are retired,
+  never deleted. A program has both (requirements 6.1; its archive: "A program is a row and its workouts are rows"), and
+  is not deleted from the archive.
 - **Everything else is deleted for real**: an own exercise without workouts, a program, a
   program workout, a workout, a set, a body-weight entry (requirements 4.7, 6.1, 6.2, 7.1; which
   of them have an "Undo" or a sheet: requirements 1 and those sections). Where an "Undo"

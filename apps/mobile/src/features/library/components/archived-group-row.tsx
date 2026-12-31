@@ -4,6 +4,7 @@ import { APP_ROUTES, LIBRARY_TEST_ID } from '@setvik/shared/model';
 import { router } from 'expo-router';
 import { memo, useCallback } from 'react';
 
+import { ReturnButton } from '@/components/return-button';
 import { ListRow } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useRenderProbe } from '@/lib/perf/render-probe';
@@ -12,7 +13,6 @@ import { useGroupGestures } from '../hooks/use-group-gestures';
 import { useGroupName } from '../hooks/use-group-name';
 import { isSameGroup } from '../lib/same-group';
 import { GroupPicture } from './group-picture';
-import { ReturnButton } from './return-button';
 
 type Props = {
   readonly group: Group;

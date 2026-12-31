@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { Icon } from './icon';
-import { ICON } from './icon-shapes';
+import { foldIconOf } from './icon-shapes';
 import { LabelRow } from './label-row';
 import { PART_TEST_ID } from './part-test-ids';
 import { TapArea } from './tap-area';
@@ -64,7 +64,7 @@ export const FoldRow = ({
           <UiText weight="semiBold" style={{ flexShrink: 1 }}>
             {openTitle}
           </UiText>
-          <Icon name={ICON.Fold} color={c.textSecondary} size="value" />
+          <Icon name={foldIconOf(true)} color={c.textSecondary} size="value" />
         </TapArea>
         {children}
         {hint === undefined ? null : (
@@ -96,7 +96,7 @@ export const FoldRow = ({
         <UiText size="caption" weight="bold">
           {value}
         </UiText>
-        <Icon name={ICON.Unfold} color={c.textSecondary} size="value" />
+        <Icon name={foldIconOf(false)} color={c.textSecondary} size="value" />
       </TapArea>
     </LabelRow>
   );

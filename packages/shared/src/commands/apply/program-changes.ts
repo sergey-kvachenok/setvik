@@ -1,4 +1,4 @@
-import type { Program, ProgramWorkout } from '../../model/program';
+import { type Program, PROGRAM_STATUS, type ProgramWorkout } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import type { StoredProgramExercise } from '../payloads/program-exercises';
 import { REFUSAL_REASON } from '../refusal';
@@ -24,7 +24,8 @@ export const programAdded = (
   workouts: readonly Named[],
 ): Found<{ readonly changes: readonly RowChange[] }> => {
   if (programs.some((row) => row.id === id)) return refuse(REFUSAL_REASON.ProgramExists);
-  const program = { id, name, position: placeAtEnd(programs), isActive: true };
+  const position = placeAtEnd(programs);
+  const program = { id, name, position, status: PROGRAM_STATUS.Active };
   const changes = [
     ...programsListed(programs, id),
     insertRow(TABLE_NAME.Programs, program),

@@ -659,6 +659,10 @@ const allReady = {
 };
 const openReady = inOrder(openPrograms, apart, tap(PROGRAM_TEST_ID.ListReady));
 
+const archivedProgram = PROGRAM_TEST_ID.archived(PREVIEW_PROGRAM.Archived);
+const returnProgram = PROGRAM_TEST_ID.returnProgram(PREVIEW_PROGRAM.Archived);
+const openProgramArchive = inOrder(openPrograms, apart, tap(PROGRAM_TEST_ID.ListArchive));
+
 /** The tab «Программа» in each of its states; `programs` are those the preview opens with. */
 const programStates = [
   {
@@ -704,16 +708,21 @@ const programStates = [
   {
     state: 'menu',
     act: openProgramMenu,
-    shows: [PROGRAM_TEST_ID.Rename, PROGRAM_TEST_ID.New, PROGRAM_TEST_ID.Delete],
+    shows: [
+      PROGRAM_TEST_ID.Rename,
+      PROGRAM_TEST_ID.New,
+      PROGRAM_TEST_ID.Archive,
+      PROGRAM_TEST_ID.Delete,
+    ],
     hides: [PROGRAM_TEST_ID.List],
   },
   {
-    // The only program is not deleted.
+    // The only program is neither archived nor deleted.
     state: 'menu-only',
     programs: PREVIEW_PROGRAMS.None,
     act: inOrder(tap(CreateFirst), apart, openProgramMenu),
     shows: [PROGRAM_TEST_ID.Rename, PROGRAM_TEST_ID.New],
-    hides: [PROGRAM_TEST_ID.Delete, NameField],
+    hides: [PROGRAM_TEST_ID.Archive, PROGRAM_TEST_ID.Delete, NameField],
   },
   {
     state: 'list',
@@ -724,8 +733,60 @@ const programStates = [
       PROGRAM_TEST_ID.ListNew,
       PROGRAM_TEST_ID.ListReady,
     ],
-    hides: [PROGRAM_TEST_ID.Menu],
+    // Nothing is in the archive.
+    hides: [PROGRAM_TEST_ID.Menu, PROGRAM_TEST_ID.ListArchive],
   },
+  {
+    // The one of the row, which is not active, under its menu.
+    state: 'list-row-menu',
+    act: inOrder(openPrograms, apart, tap(PROGRAM_TEST_ID.programMenu(PREVIEW_PROGRAM.Other))),
+    shows: [PROGRAM_TEST_ID.Menu, PROGRAM_TEST_ID.Archive, Inactive],
+    hides: [PROGRAM_TEST_ID.List],
+  },
+  {
+    state: 'archived',
+    act: inOrder(openProgramMenu, apart, tap(PROGRAM_TEST_ID.Archive)),
+    shows: [ProgramName, PART_TEST_ID.action(TOAST_TEST_ID)],
+    hides: [programWorkout(First), Inactive, PROGRAM_TEST_ID.Menu],
+  },
+  ...[
+    {
+      state: 'list-archive',
+      act: openPrograms,
+      shows: [PROGRAM_TEST_ID.ListArchive],
+      text: /2/,
+      hides: [archivedProgram, TOAST_TEST_ID],
+    },
+    {
+      state: 'list-archive-open',
+      act: openProgramArchive,
+      shows: [archivedProgram, returnProgram],
+      hides: [TOAST_TEST_ID],
+    },
+    {
+      // The sheet stays, and the message stands over it.
+      state: 'list-returned',
+      act: inOrder(openProgramArchive, apart, tap(returnProgram)),
+      shows: [
+        PROGRAM_TEST_ID.program(PREVIEW_PROGRAM.Archived),
+        PART_TEST_ID.action(TOAST_TEST_ID),
+      ],
+      hides: [archivedProgram],
+    },
+    {
+      // «Отменить» there takes the tap.
+      state: 'list-return-undone',
+      act: inOrder(
+        openProgramArchive,
+        apart,
+        tap(returnProgram),
+        apart,
+        tap(PART_TEST_ID.action(TOAST_TEST_ID)),
+      ),
+      shows: [archivedProgram, returnProgram],
+      hides: [PROGRAM_TEST_ID.program(PREVIEW_PROGRAM.Archived), TOAST_TEST_ID],
+    },
+  ].map((state) => ({ ...state, programs: PREVIEW_PROGRAMS.Archived, isNarrowToo: true })),
   { state: 'ready', isNarrowToo: true, act: openReady, ...allReady },
   {
     state: 'ready-level',
@@ -807,6 +868,17 @@ const programStates = [
     { state: 'longest-names', shows: [ProgramName, programWorkout(Next)] },
     { state: 'longest-names-inactive', act: openOther, shows: [Inactive, MakeActive] },
     { state: 'longest-names-list', act: openPrograms, shows: [PROGRAM_TEST_ID.List] },
+    {
+      state: 'longest-names-list-archive',
+      act: openProgramArchive,
+      shows: [archivedProgram, returnProgram],
+      scrollTo: returnProgram,
+    },
+    {
+      state: 'longest-names-archived',
+      act: inOrder(openProgramMenu, apart, tap(PROGRAM_TEST_ID.Archive)),
+      shows: [TOAST_TEST_ID, PART_TEST_ID.action(TOAST_TEST_ID)],
+    },
     {
       state: 'longest-names-rename',
       act: inOrder(openProgramMenu, apart, tap(PROGRAM_TEST_ID.Rename)),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { PROGRAM_STATUS, type ProgramStatus } from '../../model/program';
 import { EMPTY_SET_VALUES, weightIn } from '../../exercise/set-editor';
 import { namedExerciseOf } from '../../model/named-exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
@@ -52,7 +53,7 @@ const SEED: MemorySeed = {
   [TABLE_NAME.ExerciseEdits]: [makeExerciseEdits({ restSec: 150 })],
   [TABLE_NAME.Programs]: [
     makeProgram(),
-    makeProgram({ id: FULL, name: 'Фулбади', position: 1, isActive: false }),
+    makeProgram({ id: FULL, name: 'Фулбади', position: 1, status: PROGRAM_STATUS.Idle }),
   ],
   [TABLE_NAME.ProgramWorkouts]: [
     makeProgramWorkout(),
@@ -358,13 +359,17 @@ describe('the round of a program', () => {
       .map((row) => `${row.name}${row.isDoneInRound ? '✓' : ''}${row.isNext ? '>' : ''}`)
       .join(' ');
   /** A workout that was started from the one of `name` runs, with a set done; the round is as `round` says. */
-  const running = (round: string, name: string, isActive = true) =>
+  const running = (round: string, name: string, status: ProgramStatus = PROGRAM_STATUS.Active) =>
     createMemoryModel({
       [TABLE_NAME.UserSettings]: [makeSettings()],
       [TABLE_NAME.Exercises]: [makeExercise()],
       [TABLE_NAME.Programs]: [
-        makeProgram({ isActive }),
-        makeProgram({ id: FULL, position: 1, isActive: !isActive }),
+        makeProgram({ status }),
+        makeProgram({
+          id: FULL,
+          position: 1,
+          status: status === PROGRAM_STATUS.Active ? PROGRAM_STATUS.Idle : PROGRAM_STATUS.Active,
+        }),
       ],
       [TABLE_NAME.ProgramWorkouts]: [
         ...round.split(' ').map((one, position) =>
@@ -399,8 +404,9 @@ describe('the round of a program', () => {
     ['one that was done in it already', 'А✓ Б✓ В> Г', 'А', 'А✓ Б✓> В Г'],
     ['the only one', 'А>', 'А', 'А>'],
   ])('has %s done by its finish; «Отменить» brings it back', (_name, before, done, after) => {
-    for (const isActive of [true, false]) {
-      const model = running(before, done, isActive);
+    // One of the archive goes on too (requirements 6.1).
+    for (const status of Object.values(PROGRAM_STATUS)) {
+      const model = running(before, done, status);
       const rows = model.domainState();
       const undo = run(model, finish);
       expect(roundOf(model)).toBe(after);

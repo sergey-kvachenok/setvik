@@ -3,6 +3,7 @@ import {
   type SetValues,
   TABLE_NAME,
   WEIGHT_UNIT,
+  PROGRAM_STATUS,
 } from '@setvik/shared/model';
 import {
   makeHistory,
@@ -219,19 +220,51 @@ const inRoundSeed = (now: Date): MemorySeed => {
   };
 };
 
+/** Programs of the archive by their names, each after those that are not and with as many workouts as USUAL.ofActive. */
+const archiveSeed = (names: readonly string[]) => {
+  const programs = names.map((name, at) =>
+    makeProgram({
+      id: at === 0 ? PREVIEW_PROGRAM.Archived : testUuid(0x400 + at),
+      name,
+      position: 2 + at,
+      status: PROGRAM_STATUS.Archived,
+    }),
+  );
+  const workouts = programs.flatMap(({ id }, at) =>
+    makeProgramWorkouts(
+      id,
+      USUAL.ofActive.map((_, place) => testUuid(0x410 + at * 16 + place)),
+      USUAL.ofActive,
+    ),
+  );
+  return { programs, workouts };
+};
+const archivedNames = (programs: PreviewPrograms): readonly string[] => {
+  if (programs === PREVIEW_PROGRAMS.Archived) return ['Дома', 'Перед отпуском'];
+  return programs === PREVIEW_PROGRAMS.LongestNames ? [WORDS] : [];
+};
+
 /** The rows of the programs a preview opens with. */
 export const previewProgramSeed = (programs: PreviewPrograms, now: Date): MemorySeed => {
   if (programs === PREVIEW_PROGRAMS.None) return {};
   const isLongest = programs === PREVIEW_PROGRAMS.LongestNames;
   const { active, other, ofActive, ofOther } = isLongest ? LONGEST : USUAL;
+  const archive = archiveSeed(archivedNames(programs));
   return {
     [TABLE_NAME.Programs]: [
       makeProgram({ id: PREVIEW_PROGRAM.Active, name: active }),
-      makeProgram({ id: PREVIEW_PROGRAM.Other, name: other, position: 1, isActive: false }),
+      makeProgram({
+        id: PREVIEW_PROGRAM.Other,
+        name: other,
+        position: 1,
+        status: PROGRAM_STATUS.Idle,
+      }),
+      ...archive.programs,
     ],
     [TABLE_NAME.ProgramWorkouts]: [
       ...makeProgramWorkouts(PREVIEW_PROGRAM.Active, IDS_OF_ACTIVE, ofActive, 1),
       ...makeProgramWorkouts(PREVIEW_PROGRAM.Other, IDS_OF_OTHER, ofOther),
+      ...archive.workouts,
     ],
     ...exerciseRows(isLongest ? LONGEST_EXERCISES : EXERCISES),
     ...(programs === PREVIEW_PROGRAMS.InRound ? inRoundSeed(now) : {}),
