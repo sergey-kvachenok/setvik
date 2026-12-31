@@ -323,6 +323,14 @@ adds its rules here.
     behind it in the circle is next, after the last the first (`workoutAfter`, beside `activeWithout`).
     `RestoreProgramWorkout` brings back the rows and the place, limited the same way (`placeOfReturn`), and the mark too, unless another workout was made next
     since the delete: the later choice stays.
+- **A ready program is taken by one command** (`TakeReadyProgram`; requirements 6.5): the program is the last and the active
+  one, its first workout next, its exercises with their sets as their own. The gesture chooses what comes along
+  (`takenProgramOf`, `packages/shared/src/program/ready-program.ts`), the names in the language of the moment included,
+  and the command carries it, so nothing stored points at the source. An exercise comes from the archive too and stays there;
+  of its sets comes what its type of now records, and when no number is left they are the library's (`setsLeft`, which
+  `differencesLeft` asks too). Its inverse, `UndoTakeReadyProgram`, takes the program with all that it has by then, the only one
+  included, which `DeleteProgram` refuses, and makes the one that was active so again; a program made active since
+  stays so (`activeWithout`). It has no inverse of its own.
 - **An exercise of a program is written by its own commands** (requirements 6.2; owner, 29 Dec 2026).
   `AddProgramExercise`, `RemoveProgramExercise`, `ReplaceProgramExercise`, `OrderProgramExercises`,
   `JoinProgramSuperset` and `LeaveProgramSuperset` are saved at once, touch no workout and are refused by no timer.

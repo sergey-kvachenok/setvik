@@ -19,6 +19,7 @@ import { useAppStore } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { FirstStart } from './first-start';
 import { ProgramCard } from './program-card';
 
 type Props = {
@@ -28,8 +29,8 @@ type Props = {
 };
 
 /**
- * «Сегодня» (requirements 5.1): the running workout, which may be paused; without one the workout of the active program,
- * and a way to begin an empty one.
+ * «Сегодня» (requirements 5.1): the running workout, which may be paused; without one the workout of the active program
+ * and a way to begin an empty one, or, while there is no program, how to begin.
  */
 export const TodayScreen = ({ asked, end }: Props) => {
   const t = useMessages();
@@ -47,6 +48,9 @@ export const TodayScreen = ({ asked, end }: Props) => {
     });
     if (isStarted) goToWorkout();
   };
+  const startOnce = () => {
+    oneAtATime(start);
+  };
   return (
     <Screen testID={tabScreenTestId(TAB.Today)} title={t(TAB_TITLE[TAB.Today])}>
       <OneAtATimeContext value={oneAtATime}>
@@ -55,18 +59,20 @@ export const TodayScreen = ({ asked, end }: Props) => {
             style={{ gap: today.gap, paddingTop: content.top, paddingHorizontal: content.side }}
           >
             {workout === null ? (
-              <>
-                {/* Of one program: what is chosen in it goes when another one is active. */}
-                {program === null ? null : <ProgramCard key={program.id} program={program} />}
-                <OutlinedButton
-                  testID={WORKOUT_TEST_ID.Start}
-                  icon={ICON.Plus}
-                  label={t(MESSAGE_KEY.WorkoutEmpty)}
-                  onPress={() => {
-                    oneAtATime(start);
-                  }}
-                />
-              </>
+              program === null ? (
+                <FirstStart onStart={startOnce} />
+              ) : (
+                <>
+                  {/* Of one program: what is chosen in it goes when another one is active. */}
+                  <ProgramCard key={program.id} program={program} />
+                  <OutlinedButton
+                    testID={WORKOUT_TEST_ID.Start}
+                    icon={ICON.Plus}
+                    label={t(MESSAGE_KEY.WorkoutEmpty)}
+                    onPress={startOnce}
+                  />
+                </>
+              )
             ) : pausedSince !== null ? (
               <PausedCard workout={workout} since={pausedSince} />
             ) : (

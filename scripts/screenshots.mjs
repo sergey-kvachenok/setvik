@@ -50,6 +50,8 @@ import {
 } from '../packages/shared/src/model/exercise-constants.ts';
 // eslint-disable-next-line no-restricted-imports -- see above
 import { LOCALE, LOCALES, THEME_MODE, THEME_NAME } from '../packages/shared/src/model/constants.ts';
+// eslint-disable-next-line no-restricted-imports -- see above
+import { ALL_LEVELS, PROGRAM_LEVEL } from '../packages/shared/src/model/program-level.ts';
 import { RUNTIME_FAILED_TEST_ID } from '../apps/mobile/src/components/failure-test-ids.ts';
 import { DATABASE_REFUSAL } from '../apps/mobile/src/lib/db/database-refused.ts';
 import { PART_TEST_ID, TOAST_TEST_ID } from '../apps/mobile/src/components/ui/part-test-ids.ts';
@@ -61,6 +63,7 @@ import {
   PREVIEW_PROGRAM,
   PREVIEW_PROGRAM_WORKOUT,
   PREVIEW_PROGRAMS,
+  PREVIEW_READY_PROGRAM,
   PREVIEW_QUERY,
   PREVIEW_WORKOUT,
   previewSearch,
@@ -645,6 +648,17 @@ const openPrograms = tap(ProgramName);
 const openOther = inOrder(openPrograms, apart, tap(PROGRAM_TEST_ID.program(PREVIEW_PROGRAM.Other)));
 const askToDelete = inOrder(openProgramMenu, apart, tap(PROGRAM_TEST_ID.Delete));
 
+const { ChooseReady, CreateFirst } = PROGRAM_TEST_ID;
+const readyLevel = (level) => `${PROGRAM_TEST_ID.ReadyLevel}-${level}`;
+/** «Готовые программы» as it opens: all of them, whichever way led to it. */
+const allReady = {
+  shows: [PROGRAM_TEST_ID.ready(PREVIEW_READY_PROGRAM.Beginner)],
+  exists: [PROGRAM_TEST_ID.ready(PREVIEW_READY_PROGRAM.Other)],
+  chosen: readyLevel(ALL_LEVELS),
+  hides: [PROGRAM_TEST_ID.List, TOAST_TEST_ID],
+};
+const openReady = inOrder(openPrograms, apart, tap(PROGRAM_TEST_ID.ListReady));
+
 /** The tab «Программа» in each of its states; `programs` are those the preview opens with. */
 const programStates = [
   {
@@ -657,14 +671,32 @@ const programStates = [
   {
     state: 'none',
     programs: PREVIEW_PROGRAMS.None,
-    shows: [PROGRAM_TEST_ID.None, PROGRAM_TEST_ID.CreateFirst],
+    shows: [PROGRAM_TEST_ID.None, ChooseReady, CreateFirst],
     hides: [PROGRAM_MENU, ProgramName],
+  },
+  {
+    state: 'none-ready',
+    programs: PREVIEW_PROGRAMS.None,
+    act: tap(ChooseReady),
+    ...allReady,
+  },
+  {
+    // The program that was taken is shown, active, with an «Отменить».
+    state: 'none-taken',
+    programs: PREVIEW_PROGRAMS.None,
+    act: inOrder(
+      tap(ChooseReady),
+      apart,
+      tap(PROGRAM_TEST_ID.ready(PREVIEW_READY_PROGRAM.Beginner)),
+    ),
+    shows: [ProgramName, PROGRAM_TEST_ID.Circle, PART_TEST_ID.action(TOAST_TEST_ID)],
+    hides: [PROGRAM_TEST_ID.Ready, PROGRAM_TEST_ID.None, Inactive],
   },
   {
     // The first one is made, active, with its name in a field and one workout.
     state: 'first-made',
     programs: PREVIEW_PROGRAMS.None,
-    act: tap(PROGRAM_TEST_ID.CreateFirst),
+    act: tap(CreateFirst),
     shows: [PROGRAM_TEST_ID.Circle],
     exists: [NameField, PROGRAM_TEST_ID.AddWorkout],
     hides: [PROGRAM_TEST_ID.None, Inactive, TOAST_TEST_ID],
@@ -679,7 +711,7 @@ const programStates = [
     // The only program is not deleted.
     state: 'menu-only',
     programs: PREVIEW_PROGRAMS.None,
-    act: inOrder(tap(PROGRAM_TEST_ID.CreateFirst), apart, openProgramMenu),
+    act: inOrder(tap(CreateFirst), apart, openProgramMenu),
     shows: [PROGRAM_TEST_ID.Rename, PROGRAM_TEST_ID.New],
     hides: [PROGRAM_TEST_ID.Delete, NameField],
   },
@@ -690,8 +722,17 @@ const programStates = [
       PROGRAM_TEST_ID.program(PREVIEW_PROGRAM.Active),
       PROGRAM_TEST_ID.program(PREVIEW_PROGRAM.Other),
       PROGRAM_TEST_ID.ListNew,
+      PROGRAM_TEST_ID.ListReady,
     ],
     hides: [PROGRAM_TEST_ID.Menu],
+  },
+  { state: 'ready', isNarrowToo: true, act: openReady, ...allReady },
+  {
+    state: 'ready-level',
+    act: inOrder(openReady, apart, tap(readyLevel(PROGRAM_LEVEL.Intermediate))),
+    shows: [PROGRAM_TEST_ID.ready(PREVIEW_READY_PROGRAM.Other)],
+    chosen: readyLevel(PROGRAM_LEVEL.Intermediate),
+    hides: [PROGRAM_TEST_ID.ready(PREVIEW_READY_PROGRAM.Beginner)],
   },
   {
     state: 'inactive',
@@ -1057,6 +1098,7 @@ const programWorkoutStates = [
 /** «Сегодня» while no workout runs. */
 const {
   Program: OfProgram,
+  First: FirstStart,
   Label,
   Name,
   Back,
@@ -1104,8 +1146,45 @@ const idleStates = [
   {
     state: 'none',
     programs: PREVIEW_PROGRAMS.None,
-    shows: [WORKOUT_TEST_ID.Start],
+    isNarrowToo: true,
+    shows: [FirstStart, ChooseReady, CreateFirst, WORKOUT_TEST_ID.Start],
     hides: [OfProgram, WORKOUT_TEST_ID.Running],
+  },
+  {
+    state: 'none-ready',
+    programs: PREVIEW_PROGRAMS.None,
+    act: tap(ChooseReady),
+    ...allReady,
+  },
+  {
+    // The program that was taken has its first workout here, without a weight.
+    state: 'none-taken',
+    programs: PREVIEW_PROGRAMS.None,
+    act: inOrder(
+      tap(ChooseReady),
+      apart,
+      tap(PROGRAM_TEST_ID.ready(PREVIEW_READY_PROGRAM.Beginner)),
+    ),
+    shows: [Label, Name, StartDay, PART_TEST_ID.action(TOAST_TEST_ID)],
+    hides: [FirstStart, PROGRAM_TEST_ID.Ready],
+  },
+  {
+    // One of the user's own is made, and its tab, which was open before, opens with its name in a field.
+    state: 'none-created',
+    programs: PREVIEW_PROGRAMS.None,
+    act: inOrder(
+      tap(tabTestId(TAB.Program)),
+      apart,
+      tap(tabTestId(TAB.Today)),
+      apart,
+      async (page) => {
+        // The tab «Программа» has a button of this testID too, out of sight.
+        await page.locator(`${byTestId(FirstStart)} ${byTestId(CreateFirst)}`).click();
+      },
+    ),
+    shows: [PROGRAM_TEST_ID.Circle],
+    exists: [NameField, PROGRAM_TEST_ID.AddWorkout],
+    hides: [PROGRAM_TEST_ID.None, TOAST_TEST_ID],
   },
   {
     state: 'chosen',

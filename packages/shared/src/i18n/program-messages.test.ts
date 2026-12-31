@@ -12,6 +12,7 @@ import {
   programRowMessage,
   programWorkoutMessage,
   programWorkoutNumberMessage,
+  timesAWeekMessage,
 } from './program-messages';
 
 describe('the messages of the programs', () => {
@@ -48,6 +49,18 @@ describe('the messages of the programs', () => {
     ['pl', 5, '5 treningów programu zostanie usuniętych'],
   ] as const)('%s: what a delete takes with it, %i', (locale, workouts, said) => {
     expect(formatMessage(locale, programDeleteMessage(workouts))).toBe(said);
+  });
+
+  it.each([
+    ['ru', 3, 3, '3 раза в неделю'],
+    ['ru', 2, 3, '2–3 раза в неделю'],
+    ['ru', 3, 6, '3–6 раз в неделю'],
+    ['ru', 5, 5, '5 раз в неделю'],
+    ['ru', 1, 1, '1 раз в неделю'],
+    ['en', 2, 3, '2–3 times a week'],
+    ['pl', 5, 5, '5 razy w tygodniu'],
+  ] as const)('%s: a program for %i to %i times a week', (locale, min, max, said) => {
+    expect(formatMessage(locale, timesAWeekMessage({ min, max }))).toBe(said);
   });
 
   it('a new program and a new workout are named in the language of the app', () => {

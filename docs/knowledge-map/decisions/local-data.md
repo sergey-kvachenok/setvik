@@ -96,8 +96,9 @@ knows that the database is whole and not newer than the app it writes nothing to
 ## The catalog
 
 - **The catalog ships inside the app** and changes only with it (requirements 2.3), from the shared
-  package (`packages/shared/src/catalog/`). The ready programs ship the same way (step 11) and are updated with the app
-  (proposed). So the first launch needs no network.
+  package (`packages/shared/src/catalog/`). The ready programs ship the same way (`ready-programs.json`
+  there) and are updated with the app (requirements 6.5): the phone stores nothing of them but the programs the user
+  took, which a later version of the file never touches. So the first launch needs no network.
 - **The catalog on the phone.** A start stores the shipped catalog when it is newer than the stored
   one (`storeShippedCatalog`, `apps/mobile/src/lib/db/catalog-store.ts`), retired exercises included
   (`data-model.md`, "The catalog's source owns retirement"); otherwise it only reads the stored

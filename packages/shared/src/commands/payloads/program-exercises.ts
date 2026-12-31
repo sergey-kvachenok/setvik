@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { exerciseEditsSchema } from '../../model/exercise-edits';
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from '../../model/named-exercise';
 import {
   PROGRAM_DIFFERENCES_RULES,
@@ -15,6 +16,13 @@ import { joinPayloadOf, undoJoinPayloadOf } from './supersets';
 
 const exerciseId = programExerciseSchema.shape.id;
 const whichExercise = { id: exerciseId };
+
+/** An exercise of a ready program that is taken: the id of its row, its slug and its sets there. */
+export const takenExerciseSchema = z.strictObject({
+  ...whichExercise,
+  ...exerciseEditsSchema.pick({ exerciseSlug: true }).shape,
+  sets: formSetsSchema,
+});
 
 /** AddProgramExercise: the id of the new row, the workout of a program and the exercise. */
 export const addProgramExercisePayloadSchema = z

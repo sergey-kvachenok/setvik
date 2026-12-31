@@ -7,6 +7,7 @@
   "exports": {
     "./model": "./src/model/index.ts",
     "./catalog.json": "./src/catalog/catalog.json",
+    "./ready-programs.json": "./src/catalog/ready-programs.json",
     "./exercise": "./src/exercise/index.ts",
     "./workout": "./src/workout/index.ts",
     "./program": "./src/program/index.ts",

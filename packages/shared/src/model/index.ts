@@ -18,6 +18,8 @@ export * from './workout';
 export * from './current-timer';
 export * from './ended-rest';
 export * from './catalog-seed';
+export * from './program-level';
+export * from './ready-program';
 export * from './catalog-rows';
 export * from './row-change-tables';
 export * from './table-shape';

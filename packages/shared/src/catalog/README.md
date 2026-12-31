@@ -1,4 +1,4 @@
-# The exercise catalog
+# The exercise catalog and the ready programs
 
 `catalog.json` is the human-edited source of the exercise catalog. What an entry may hold is
 `catalogSeedSchema` (`../model/catalog-seed.ts`); `catalog.test.ts` checks the file against it and
@@ -13,3 +13,8 @@ catalog entry keeps its type and its cardio fields". To edit it:
 - **`pnpm catalog:check`** compares the source with the one on `develop` and says what is refused and
   what to do. CI runs it on every pull request. Run by hand on a branch behind `develop`, it also names
   what the branch does not have yet: merge `develop` first.
+
+`ready-programs.json` is the human-edited source of the ready programs (requirements 6.5), in the order they are
+shown in. What one may hold is `readyProgramsSchema` (`../model/ready-program.ts`); `ready-programs.test.ts` holds it
+to the exercises of `catalog.json`. A phone stores nothing of it but the copies the user takes, so it has no version and
+a change needs no other step.

@@ -50,6 +50,12 @@ export const PREVIEW_CATALOG = {
   TimedCardio: 'running',
 } as const;
 
+/** The ready programs the previews take: one of the first level, and one of another. */
+export const PREVIEW_READY_PROGRAM = {
+  Beginner: 'full-body-3x5',
+  Other: 'upper-lower',
+} as const;
+
 /** What the user of a preview calls the own exercise of a group, the renamed one of the catalog, those of the longest names, and the own groups. */
 export const PREVIEW_NAME = {
   InGroup: 'Тяга в Смите к поясу',

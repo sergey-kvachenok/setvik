@@ -90,6 +90,7 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
     const group = list === WITHOUT_GROUP_LIST ? { key: M.GroupNotChosen } : groupName(list);
     return say(M.ToastExerciseReturned, { name: found.exercise.name, group });
   },
+  [K.TakeReadyProgram]: ({ payload: { name } }) => say(M.ToastProgramTaken, { name }),
   [K.ActivateProgram]: ({ payload: { id } }, model) => {
     const found = knownProgram(model, id);
     return found.ok ? say(M.ToastProgramActive, { name: found.program.name }) : found;

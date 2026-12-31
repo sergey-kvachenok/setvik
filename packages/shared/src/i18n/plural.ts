@@ -30,6 +30,13 @@ export const PROGRAMS: CountedWord = {
   many: MESSAGE_KEY.ProgramsMany,
 };
 
+/** «1 раз», «3 раза», «6 раз». */
+export const TIMES: CountedWord = {
+  one: MESSAGE_KEY.TimesOne,
+  few: MESSAGE_KEY.TimesFew,
+  many: MESSAGE_KEY.TimesMany,
+};
+
 /** What workouts do when their program is deleted: «1 тренировка удалится», «3 тренировки удалятся». */
 export const WILL_BE_DELETED: CountedWord = {
   one: MESSAGE_KEY.WillBeDeletedOne,

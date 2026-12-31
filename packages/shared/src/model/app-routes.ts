@@ -64,6 +64,8 @@ const queryOf = (params: Readonly<Record<string, string | null | undefined>>): s
 
 /** The parameter of a workout of a program that was just added. */
 export const IS_NEW = 'isNew';
+/** The parameter of the tab «Программа»: the id of a program another tab just added, whose name is to be typed. */
+export const NEW_PROGRAM = 'newProgram';
 
 const tabPath = (tab: Tab): string => `/(tabs)/${tab}`;
 
@@ -77,6 +79,8 @@ export const APP_ROUTES = {
     `${tabPath(TAB.Today)}${queryOf(answer)}`,
   /** A list of the library: a group of either kind, cardio, or the exercises without a group. */
   libraryGroup: (group: GroupKey): string => `${tabPath(TAB.Library)}/${group}`,
+  /** The tab «Программа» with a program that was just added, its name to type. */
+  newProgram: (id: string): string => `${tabPath(TAB.Program)}${queryOf({ [NEW_PROGRAM]: id })}`,
   /** A workout of a program, in its tab; a new one opens with its name to type. */
   programWorkout: (id: string, { isNew = false }: { readonly isNew?: boolean } = {}): string =>
     `${tabPath(TAB.Program)}/${id}${queryOf({ [IS_NEW]: isNew ? IS_NEW : null })}`,
@@ -284,6 +288,8 @@ export const WORKOUT_TEST_ID = {
 
 /** The testIDs of the workout of the active program on «Сегодня» (the screenshot script taps and reads them). */
 export const TODAY_TEST_ID = {
+  /** «С чего начнём?», while there is no program. */
+  First: 'today-first',
   Program: 'today-program',
   /** Whose workout it is and whether it is the planned one, and its name; what is shown of them is read by these. */
   Label: 'today-label',
@@ -322,8 +328,14 @@ export const PROGRAM_TEST_ID = {
   List: 'programs-sheet',
   program: (id: string): string => `programs-row-${id}`,
   ListNew: 'programs-new',
-  /** «Программы пока нет», and its button. */
+  /** «Готовые программы»: its button there, the sheet, a chip of its levels and a program in it. */
+  ListReady: 'programs-ready',
+  Ready: 'ready-programs-sheet',
+  ReadyLevel: 'ready-programs-level',
+  ready: (slug: string): string => `ready-programs-row-${slug}`,
+  /** «Программы пока нет», and the two ways to one there and on «Сегодня». */
   None: 'programs-none',
+  ChooseReady: 'programs-choose-ready',
   CreateFirst: 'programs-create-first',
   /** One workout: its name in the heading and the field that takes its place, «⋯», and «Начать эту тренировку». */
   WorkoutScreen: 'screen-program-workout',

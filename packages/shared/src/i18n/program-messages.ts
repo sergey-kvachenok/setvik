@@ -1,7 +1,9 @@
+import { PROGRAM_LEVEL, type ProgramLevel } from '../model/program-level';
+import type { ReadyProgram } from '../model/ready-program';
 import type { ProgramWith } from '../program/programs-with';
 import type { MessageRef } from './format';
-import { MESSAGE_KEY } from './keys';
-import { EXERCISES, PROGRAMS, SETS, WILL_BE_DELETED, WORKOUTS } from './plural';
+import { MESSAGE_KEY, type MessageKey } from './keys';
+import { EXERCISES, PROGRAMS, SETS, TIMES, WILL_BE_DELETED, WORKOUTS } from './plural';
 
 // What the tab «Программа» says of the programs (requirements 6.1), and the library of those with an exercise (4.7).
 
@@ -44,6 +46,23 @@ export const programRowMessage = (workouts: number, isActive: boolean): MessageR
 
 /** Things in one line: «Жим ногами · Планка». */
 export const listed = (these: readonly string[]): string => these.join(' · ');
+
+const LEVEL_NAME: Readonly<Record<ProgramLevel, MessageKey>> = {
+  [PROGRAM_LEVEL.Beginner]: MESSAGE_KEY.LevelBeginner,
+  [PROGRAM_LEVEL.Intermediate]: MESSAGE_KEY.LevelIntermediate,
+  [PROGRAM_LEVEL.Advanced]: MESSAGE_KEY.LevelAdvanced,
+};
+/** For whom a ready program is: «Новичок». */
+export const levelMessage = (level: ProgramLevel): MessageRef => ({ key: LEVEL_NAME[level] });
+
+/** How often a ready program is meant to be done: «3 раза в неделю», «2–3 раза в неделю». */
+export const timesAWeekMessage = ({ min, max }: ReadyProgram['timesAWeek']): MessageRef => ({
+  key: MESSAGE_KEY.TimesAWeek,
+  params: {
+    range: min === max ? max : `${String(min)}–${String(max)}`,
+    times: { count: max, word: TIMES },
+  },
+});
 
 /** What is in a workout: «5 упражнений: Приседания со штангой · Жим ногами · …»; without any, that it is empty. */
 export const programWorkoutMessage = (names: readonly string[]): MessageRef => {
