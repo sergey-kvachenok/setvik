@@ -2,10 +2,10 @@ import { APP_ROUTES } from '@setvik/shared/model';
 import { router } from 'expo-router';
 
 import { AddExerciseSheet, type EntryPlace } from '@/features/exercise-list';
+import { selectExerciseKey } from '@/lib/store/program-selectors';
 import { useAppStore } from '@/lib/store/use-app-store';
 
 import { useEnterProgram } from '../hooks/use-enter-program';
-import { selectExerciseKey } from '../lib/read-program-workout';
 
 type Props = {
   readonly programWorkoutId: string;

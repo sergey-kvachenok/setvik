@@ -20,6 +20,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 import { useOpenPage } from '../hooks/use-open-page';
 import { useStackGestures } from '../hooks/use-stack-gestures';
+import { useTimesInProgram } from '../hooks/use-times-in-program';
 import { selectIsLocked } from '../lib/read-workout';
 import { FoldButton } from './fold-button';
 import { LastTime } from './last-time';
@@ -66,7 +67,7 @@ export const OpenCard = ({
   const { open, superset } = useTheme().theme.layout.workout;
   const looks = useSetLooks(card, unitsOfCard(card));
   // As the card opens, so that spreading its sets out reads nothing; it is known when the exercise just entered.
-  const last = readLastTime(exerciseKeyOf(card) ?? '', card);
+  const last = readLastTime(exerciseKeyOf(card) ?? '', card, useTimesInProgram(card));
   const isOpen = member?.isOpen ?? true;
   const { setId, isSpread } = useOpenPage(card.workoutId, card.id);
   const { spread, fold, openAt, add } = useStackGestures(card);

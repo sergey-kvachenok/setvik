@@ -10,7 +10,7 @@ import { ACTIVITY, activityOf, recordedIfLeft, whatRunsOf } from '../../workout/
 import { hasDoneSet, isDone, withChangedSets } from '../../workout/card-sets';
 import { endedByTimer } from '../../workout/timed-set';
 import type { Command } from '../command';
-import type { MovedNext, StoredCard } from '../payloads/workout';
+import type { CircleBefore, StoredCard } from '../payloads/workout';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import { type Applier, APPLY_PROBLEM } from './apply-result';
@@ -42,7 +42,7 @@ const restoreOf = (
   model: ReadModel,
   workout: RunningWorkout,
   cards: readonly StoredCard[],
-  movedNext: MovedNext = null,
+  circle: CircleBefore = null,
 ): Command => ({
   kind: COMMAND_KIND.RestoreWorkout,
   payload: {
@@ -54,7 +54,7 @@ const restoreOf = (
       model,
       cards.flatMap(({ sets }) => sets),
     ),
-    movedNext,
+    circle,
   },
 });
 
@@ -123,7 +123,7 @@ export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (m
     ...circle.changes,
   ];
   const { cards } = wholeWorkout(model, id);
-  const result = applied(all, restoreOf(model, workout, cards, circle.movedNext));
+  const result = applied(all, restoreOf(model, workout, cards, circle.before));
   return isKnown ? result : { ...result, problem: APPLY_PROBLEM.EndBeforeStart };
 };
 
@@ -152,7 +152,7 @@ export const applyRestoreWorkout: Applier<typeof COMMAND_KIND.RestoreWorkout> = 
   command,
   at,
 ) => {
-  const { cards, timer, endedRest, movedNext, ...workout } = command.payload;
+  const { cards, timer, endedRest, circle, ...workout } = command.payload;
   const finished = model.getWorkout(workout.id);
   if (finished !== null && isRunning(finished)) return refuse(REFUSAL_REASON.WorkoutExists);
   if (model.getRunningWorkout() !== null) return refuse(REFUSAL_REASON.ActiveWorkoutExists);
@@ -178,6 +178,6 @@ export const applyRestoreWorkout: Applier<typeof COMMAND_KIND.RestoreWorkout> = 
       { timer, endedRest },
       cards.flatMap(({ sets }) => sets),
     ),
-    ...circleBefore(model, movedNext),
+    ...circleBefore(model, circle),
   ]);
 };

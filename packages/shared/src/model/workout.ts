@@ -108,8 +108,16 @@ export const workoutExerciseSchema = z.object({
   position: placeSchemaOf(WRONG_CARD_PLACE_MESSAGE).nullable(),
   ...supersetMarkShape,
   ...namedExerciseShape,
+  /**
+   * The exercise of the program it was made of at the start; null: of none. No reference, as the workout of the
+   * program on a workout is none: it stays when that row is gone.
+   */
+  programExerciseId: uuidSchema.nullable(),
   ...cardSettingsShape,
-  /** Where its numbers were taken from last, whatever was changed in them since; null: from no such time. */
+  /**
+   * Where its numbers were taken from last, whatever was changed in them since; null: from no time in the history,
+   * so of an exercise of the program from the program (programRowOf).
+   */
   numbersFrom: z.enum(NUMBERS_FROM).nullable(),
 });
 export type WorkoutExercise = z.infer<typeof workoutExerciseSchema>;

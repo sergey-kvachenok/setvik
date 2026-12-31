@@ -1,6 +1,6 @@
 # Knowledge Map — index of decisions
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 Index of the decision files in `docs/knowledge-map/decisions/`: topic, link and search terms
 only. How to use and keep it: CLAUDE.md, "Docs and the knowledge map".
@@ -10,9 +10,9 @@ only. How to use and keep it: CLAUDE.md, "Docs and the knowledge map".
 | Topic             | Decision                                                                | Search terms                                                                                                                                                                                             |
 | ----------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Commands          | [commands.md](docs/knowledge-map/decisions/commands.md)                 | command, kind, payload, inverse, undo, applier, describe, card position, restore, replace, storable text, exercise form, take from the library, reset edits, set editor, circle, begin from a program    |
-| Data model        | [data-model.md](docs/knowledge-map/decisions/data-model.md)             | schema, table shape, check, reference, catalog, retirement, released catalog, overlay, group, archive, unit, workout, day, draft, program, difference, rest, body weight, delete, statistics             |
+| Data model        | [data-model.md](docs/knowledge-map/decisions/data-model.md)             | schema, table shape, check, reference, catalog, retirement, released catalog, overlay, group, archive, unit, workout, day, draft, program, round, difference, rest, body weight, delete, statistics      |
 | Data on the phone | [local-data.md](docs/knowledge-map/decisions/local-data.md)             | SQLite, what the phone keeps, constraint, migration, snapshot, newer database, damaged database, shipped catalog, first settings, system writer, error, offline                                          |
 | Deliberate twins  | [deliberate-twins.md](docs/knowledge-map/decisions/deliberate-twins.md) | twin, mirror, duplicate, exception, removal, parity, corpus, owner                                                                                                                                       |
 | File and restore  | [backup-file.md](docs/knowledge-map/decisions/backup-file.md)           | file, format, save, restore, add mine, go back, erase, set aside, security, harmful file, limits, backup, copy, trial, purchase                                                                          |
 | Platform          | [platform.md](docs/knowledge-map/decisions/platform.md)                 | Expo, EAS, Supabase, fingerprint, OTA, environment, branches, first install, pilot, purchase, release, Android backup, deploy, pnpm, TypeScript, theme, font, icon, native module, Sentry, preview, drag |
-| Workout           | [workout-screen.md](docs/knowledge-map/decisions/workout-screen.md)     | workout, open set, running time, start values, best time, last time, exercise menu, timer, rest, timed set, signal, notification, lock screen, Live Activity, forgotten, stepper, order, drag, supersets |
+| Workout           | [workout-screen.md](docs/knowledge-map/decisions/workout-screen.md)     | today, open set, running time, start values, best time, last time, exercise menu, timer, rest, timed set, signal, notification, lock screen, Live Activity, forgotten, stepper, order, drag, supersets   |

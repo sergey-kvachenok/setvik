@@ -52,8 +52,9 @@ paths:
 - **No history queries on the hot path.** The entry of an exercise into a workout reads its last and
   its best time in one statement (a start: of all its exercises together); every later gesture of
   the running workout reads no history. After a start of the app the history is read once for each
-  exercise, as its card first opens. What was read is kept per workout and exercise
-  (`readPastTimes`, `src/lib/store/history-reader.ts`) and read again when a history row changes: a
+  exercise, as its card first opens. What was read is kept per workout and exercise,
+  or per program workout for all the exercises of a start, as are the days of «Сегодня»
+  (`readPastTimes`, `src/lib/store/history-reader.ts`), and read again when a history row changes: a
   workout that began, ended, came back or went and a write that comes from no command forget it
   (`store-writes.ts`), so does a gesture that rolls back (`gesture.ts`), and so must a command that edits a finished workout (step 12). The last action
   that a gesture writes into the running workout forgets nothing. An exercise that is only being created is not asked about. Caches

@@ -8,7 +8,8 @@ import type { CatalogSeed } from '../model/catalog-seed';
 import { exerciseKeyOf } from '../model/named-exercise';
 import { TABLE_NAME } from '../model/row-change-tables';
 import { CATALOG_TABLE } from '../model/table-shape/catalog-tables';
-import { isFinished, isRunning } from '../model/workout';
+import { isFinished, isRunning, type Workout, type WorkoutExercise } from '../model/workout';
+import type { DayInProgram } from '../workout/past-times';
 import { TEST_NOW } from './clock';
 import { createMemoryStore, type MemorySeed, type MemoryStore } from './memory-store';
 
@@ -21,13 +22,29 @@ export type MemoryModel = ReadModel &
     execute(command: Command, at?: string): ApplyResult;
   };
 
-/** The cards of an exercise in the workouts that are over. */
-const pastCards = (store: MemoryStore, key: string) =>
+type Past = { readonly workout: Workout; readonly card: WorkoutExercise };
+
+/** The cards in the workouts that are over which `isMeant` names. */
+const pastCards = (store: MemoryStore, isMeant: (past: Past) => boolean): readonly Past[] =>
   store.rows(TABLE_NAME.WorkoutExercises).flatMap((card) => {
     const workout = store.one(TABLE_NAME.Workouts, card.workoutId);
-    const isPast = workout !== null && isFinished(workout) && exerciseKeyOf(card) === key;
-    return isPast ? [{ workout, card }] : [];
+    const past = workout !== null && isFinished(workout) ? { workout, card } : null;
+    return past !== null && isMeant(past) ? [past] : [];
   });
+
+const isOfKey =
+  (key: string) =>
+  ({ card }: Past): boolean =>
+    exerciseKeyOf(card) === key;
+
+/** Their sets, each with its card and its workout. */
+const withSets = (store: MemoryStore, past: readonly Past[]) =>
+  past.flatMap(({ workout, card }) =>
+    store
+      .rows(TABLE_NAME.WorkoutSets)
+      .filter((set) => set.workoutExerciseId === card.id)
+      .map((set) => ({ workout, card, set })),
+  );
 
 export const createMemoryModel = (
   seed: MemorySeed = {},
@@ -81,14 +98,23 @@ export const createMemoryModel = (
     getWorkout: (id) => store.one(TABLE_NAME.Workouts, id),
     getRunningWorkout: () => store.rows(TABLE_NAME.Workouts).find(isRunning) ?? null,
     countFinishedWorkouts: (key) =>
-      new Set(pastCards(store, key).map(({ workout }) => workout.id)).size,
-    getPastSets: (key) =>
-      pastCards(store, key).flatMap(({ workout, card }) =>
-        store
-          .rows(TABLE_NAME.WorkoutSets)
-          .filter((set) => set.workoutExerciseId === card.id)
-          .map((set) => ({ workout, card, set })),
+      new Set(pastCards(store, isOfKey(key)).map(({ workout }) => workout.id)).size,
+    getPastSets: (key) => withSets(store, pastCards(store, isOfKey(key))),
+    getPastSetsOfProgramWorkout: (id) =>
+      withSets(
+        store,
+        pastCards(store, ({ workout }) => workout.programWorkoutId === id),
       ),
+    getDaysOfProgramWorkouts: (ids) => {
+      const days = new Map<string, DayInProgram>();
+      for (const { programWorkoutId, localDay } of store
+        .rows(TABLE_NAME.Workouts)
+        .filter(isFinished)) {
+        if (programWorkoutId === null || !ids.includes(programWorkoutId)) continue;
+        days.set(`${programWorkoutId} ${localDay}`, { programWorkoutId, localDay });
+      }
+      return [...days.values()];
+    },
     getWorkoutExercise: (id) => store.one(TABLE_NAME.WorkoutExercises, id),
     getWorkoutExercises: (workoutId) =>
       store

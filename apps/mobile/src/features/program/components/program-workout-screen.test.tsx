@@ -11,6 +11,7 @@ import {
   makeCatalog,
   makeExercise,
   makeExerciseSet,
+  makeHistory,
   makeProgramExercise,
   makeProgramExerciseSet,
   makeWorkout,
@@ -502,6 +503,44 @@ describe('«Начать эту тренировку»', () => {
     expect(router.push).toHaveBeenCalledExactlyOnceWith(APP_ROUTES.workout());
     // It is not there while a workout runs.
     expect(find(Start)).toBeNull();
+  });
+
+  it('begins with the numbers of the last time it was done, at their places among those of the program', () => {
+    app.seed(
+      makeHistory([
+        {
+          workout: {
+            programWorkoutId: LEGS_A,
+            programWorkoutName: 'Ноги А',
+            programName: SPLIT.name,
+          },
+          cards: [
+            {
+              key: PRESS.id,
+              isOwn: true,
+              settings: { programExerciseId: PRESS_ROW },
+              sets: [null, { weight: 110, reps: 3 }],
+            },
+          ],
+        },
+      ]),
+    );
+    open();
+    tap(Start);
+    const running = app.rows(TABLE_NAME.Workouts).find(({ state }) => state === 'running');
+    const press = app
+      .rows(TABLE_NAME.WorkoutExercises)
+      .find((card) => card.workoutId === running?.id && card.exerciseId === PRESS.id);
+    expect(press).toMatchObject({ numbersFrom: 'last', programExerciseId: PRESS_ROW });
+    const sets = app
+      .rows(TABLE_NAME.WorkoutSets)
+      .filter(({ workoutExerciseId }) => workoutExerciseId === press?.id)
+      .toSorted((a, b) => a.position - b.position);
+    expect(sets.map(({ weight, reps }) => [weight, reps])).toEqual([
+      [100, 5],
+      [110, 3],
+      [90, 5],
+    ]);
   });
 
   it('begins an exercise from the archive too', () => {

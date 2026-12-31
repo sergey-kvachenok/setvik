@@ -11,7 +11,7 @@ import type { CatalogEntry } from '../../model/table-shape/catalog-tables';
 import type { ROW_SCHEMAS } from '../../model/table-shape/row-schemas';
 import type { UserSettings } from '../../model/user';
 import type { RunningWorkout, Workout, WorkoutExercise, WorkoutSet } from '../../model/workout';
-import type { PastSet } from '../../workout/past-times';
+import type { DayInProgram, PastSet } from '../../workout/past-times';
 
 /**
  * The synchronous lookups a pure applier needs. The phone implements it over SQLite, tests
@@ -48,6 +48,16 @@ export type ReadModel = {
   countFinishedWorkouts(key: string): number;
   /** Every set the exercise of a key has in the history, in no order: what pastTimesOf is made of. */
   getPastSets(key: string): readonly PastSet[];
+  /**
+   * Every set of the workouts of the history that were started from this one of a program, in no order: what
+   * pastTimesInProgram is made of.
+   */
+  getPastSetsOfProgramWorkout(programWorkoutId: string): readonly PastSet[];
+  /**
+   * The days of the workouts of the history that were started from these of a program, those of each once and in no
+   * order: what lastDaysOf is made of.
+   */
+  getDaysOfProgramWorkouts(programWorkoutIds: readonly string[]): readonly DayInProgram[];
   /** The card of an exercise in a workout. */
   getWorkoutExercise(id: string): WorkoutExercise | null;
   /** The cards of a workout, in their order (inPlaceOrder). */

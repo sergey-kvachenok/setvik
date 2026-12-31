@@ -15,7 +15,13 @@ import {
   testUuid,
 } from '../testing';
 import { startSets } from './entry';
-import { type PastTime, pastTimesOf, setsInPlaces } from './past-times';
+import {
+  lastDaysOf,
+  type PastTime,
+  pastTimesInProgram,
+  pastTimesOf,
+  setsInPlaces,
+} from './past-times';
 
 // «Прошлый раз» and «Лучший раз» of requirements 3.2, over the rows of a history.
 
@@ -53,6 +59,21 @@ const said = (past: PastTime | null) =>
       ({ weight, distance, reps }) => `${String(weight ?? distance)}×${String(reps)}`,
     ),
   ];
+
+it('the last day of each workout of a program is the latest one, however they are listed', () => {
+  const [A, B] = [testUuid(701), testUuid(702)];
+  const days = [
+    { programWorkoutId: A, localDay: '2025-12-31' },
+    { programWorkoutId: B, localDay: '2026-01-09' },
+    { programWorkoutId: A, localDay: '2026-01-10' },
+    { programWorkoutId: A, localDay: '2026-01-02' },
+  ];
+  const last = new Map([
+    [A, '2026-01-10'],
+    [B, '2026-01-09'],
+  ]);
+  expect([lastDaysOf(days), lastDaysOf([...days].reverse())]).toEqual([last, last]);
+});
 
 describe('the best time', () => {
   it('has the strongest set by the estimated maximum, whatever is done after it', () => {
@@ -154,6 +175,91 @@ it('a time under another type is neither, and no time at all gives none', () => 
   ]);
   expect(timesOf(BENCH, other)).toEqual({ best: null, last: null });
   expect(timesOf(BENCH)).toEqual({ best: null, last: null });
+});
+
+describe('the times of an exercise of a program', () => {
+  const [LEGS, UPPER] = [testUuid(700), testUuid(701)];
+  const [ROW, TWIN, GONE] = [testUuid(710), testUuid(711), testUuid(712)];
+  type Card = readonly [rowId: string | null, sets: Sets, key?: string, more?: object];
+  /** A workout on a day, started from the one of `from`, with its cards. */
+  const day = (localDay: string, from: string | null, ...cards: readonly Card[]) => ({
+    workout: {
+      localDay,
+      programWorkoutId: from,
+      programWorkoutName: from && 'Ноги А',
+      programName: from && 'Мой сплит',
+    },
+    cards: cards.map(([programExerciseId, sets, key = KEY, more = {}]) => ({
+      key,
+      sets,
+      settings: { ...BENCH, programExerciseId, ...more },
+    })),
+  });
+  type Day = ReturnType<typeof day>;
+  const timesIn = (from: string, rowId: string, ...past: readonly Day[]) => {
+    const { best, last } = pastTimesInProgram(
+      KEY,
+      BENCH,
+      { rowId, rowIds: [ROW, TWIN] },
+      createMemoryModel(makeHistory(past)).getPastSetsOfProgramWorkout(from),
+    );
+    return [said(last), said(best)];
+  };
+
+  it('are only those of this workout of the program, by its id', () => {
+    const past = [
+      day('2026-12-01', LEGS, [ROW, kg([100, 5])]),
+      day('2026-12-02', UPPER, [testUuid(720), kg([60, 12])]),
+      day('2026-12-03', null, [null, kg([140, 1])]),
+      day('2026-12-04', LEGS, [ROW, kg([90, 5])]),
+    ];
+    expect(timesIn(LEGS, ROW, ...past)).toEqual([
+      ['2026-12-04', '90×5'],
+      ['2026-12-01', '100×5'],
+    ]);
+    expect(timesIn(UPPER, testUuid(720), ...past)[0]).toEqual(['2026-12-02', '60×12']);
+  });
+
+  it('go back past a workout where the exercise was left out, or no set of it was done', () => {
+    const past = [
+      day('2026-12-01', LEGS, [ROW, kg([100, 5])]),
+      day('2026-12-04', LEGS, [testUuid(730), kg([20, 5]), 'other']),
+      day('2026-12-08', LEGS, [ROW, [{ weight: 120, reps: 5, doneAt: null }]]),
+    ];
+    expect(timesIn(LEGS, ROW, ...past)[0]).toEqual(['2026-12-01', '100×5']);
+  });
+
+  it('of one that stands there twice are each its own', () => {
+    const twice = day('2026-12-01', LEGS, [ROW, kg([100, 5])], [TWIN, kg([60, 12])]);
+    expect(timesIn(LEGS, ROW, twice)).toEqual([
+      ['2026-12-01', '100×5'],
+      ['2026-12-01', '100×5'],
+    ]);
+    expect(timesIn(LEGS, TWIN, twice)[0]).toEqual(['2026-12-01', '60×12']);
+    // Only the first was done: that is no time of the second.
+    const first = day('2026-12-03', LEGS, [ROW, kg([102.5, 5])]);
+    expect(timesIn(LEGS, TWIN, twice, first)[0]).toEqual(['2026-12-01', '60×12']);
+  });
+
+  it('are of the card made of its row, before one put in by hand, whichever stands first', () => {
+    const both = day('2026-12-01', LEGS, [null, kg([140, 1])], [ROW, kg([100, 5])]);
+    expect(timesIn(LEGS, ROW, both)).toEqual([
+      ['2026-12-01', '100×5'],
+      ['2026-12-01', '100×5'],
+    ]);
+  });
+
+  it('are of the first of the others when its row was made anew, or it was put in by hand', () => {
+    const anew = day('2026-12-01', LEGS, [GONE, kg([80, 5])], [null, kg([70, 5])]);
+    expect(timesIn(LEGS, ROW, anew)[0]).toEqual(['2026-12-01', '80×5']);
+  });
+
+  it('are none under another type', () => {
+    const body = day('2026-12-04', LEGS, [ROW, kg([20, 8]), KEY, { type: 'bodyweight' }]);
+    expect(timesIn(LEGS, ROW, body)).toEqual([null, null]);
+    const before = day('2026-12-01', LEGS, [ROW, kg([100, 5])]);
+    expect(timesIn(LEGS, ROW, before, body)[0]).toEqual(['2026-12-01', '100×5']);
+  });
 });
 
 describe('what a card starts with', () => {

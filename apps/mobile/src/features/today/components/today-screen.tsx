@@ -4,17 +4,22 @@ import { TAB, tabScreenTestId, WORKOUT_TEST_ID } from '@setvik/shared/model';
 import { ScrollView, View } from 'react-native';
 
 import { ICON, OneAtATimeContext, OutlinedButton, Screen, useOneAtATime } from '@/components/ui';
+import { selectActiveProgram } from '@/features/program';
+import {
+  AnsweredEnd,
+  goToWorkout,
+  PausedCard,
+  RunningCard,
+  usePausedSince,
+  useRunningWorkout,
+} from '@/features/workout';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { TAB_TITLE } from '@/lib/navigation/tab-titles';
+import { useAppStore } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { goToWorkout } from '../hooks/go-to-workout';
-import { usePausedSince } from '../hooks/use-paused-since';
-import { useRunningWorkout } from '../hooks/use-running-workout';
-import { AnsweredEnd } from './answered-end';
-import { PausedCard } from './paused-card';
-import { RunningCard } from './running-card';
+import { ProgramCard } from './program-card';
 
 type Props = {
   /** What the notification asked about, and the end it offered, when that opened the screen (requirements 5.8). */
@@ -22,12 +27,16 @@ type Props = {
   readonly end?: string | undefined;
 };
 
-/** «Сегодня» without a program (requirements 5.1): the running workout, which may be paused, or a way to begin an empty one. */
+/**
+ * «Сегодня» (requirements 5.1): the running workout, which may be paused; without one the workout of the active program,
+ * and a way to begin an empty one.
+ */
 export const TodayScreen = ({ asked, end }: Props) => {
   const t = useMessages();
   const { content, today } = useTheme().theme.layout;
   const workout = useRunningWorkout();
   const pausedSince = usePausedSince();
+  const program = useAppStore(selectActiveProgram);
   const gesture = useGesture();
   // A second fast tap would begin another workout, or open the same screen twice.
   const oneAtATime = useOneAtATime();
@@ -46,14 +55,18 @@ export const TodayScreen = ({ asked, end }: Props) => {
             style={{ gap: today.gap, paddingTop: content.top, paddingHorizontal: content.side }}
           >
             {workout === null ? (
-              <OutlinedButton
-                testID={WORKOUT_TEST_ID.Start}
-                icon={ICON.Plus}
-                label={t(MESSAGE_KEY.WorkoutEmpty)}
-                onPress={() => {
-                  oneAtATime(start);
-                }}
-              />
+              <>
+                {/* Of one program: what is chosen in it goes when another one is active. */}
+                {program === null ? null : <ProgramCard key={program.id} program={program} />}
+                <OutlinedButton
+                  testID={WORKOUT_TEST_ID.Start}
+                  icon={ICON.Plus}
+                  label={t(MESSAGE_KEY.WorkoutEmpty)}
+                  onPress={() => {
+                    oneAtATime(start);
+                  }}
+                />
+              </>
             ) : pausedSince !== null ? (
               <PausedCard workout={workout} since={pausedSince} />
             ) : (

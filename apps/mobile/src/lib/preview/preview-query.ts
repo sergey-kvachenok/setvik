@@ -101,12 +101,14 @@ export type PreviewWorkout = (typeof PREVIEW_WORKOUT)[keyof typeof PREVIEW_WORKO
  * The programs of a preview: none; an active one of four workouts, of which the second is the next, and another
  * of two; the same two of the longest names there may be, of words and of one word. In the first workout: an exercise
  * with sets that are the same, a superset of two, the second of which has a rest and sets of its own there, one of the
- * archive and one with a time; in the second: two that stand alone; in the others: nothing.
+ * archive and one with a time; in the second: two that stand alone; in the others: nothing. In the middle of its round
+ * the active one has seven: the first is done, the second passed over, and the third, which was done before, is next.
  */
 export const PREVIEW_PROGRAMS = {
   None: 'none',
   Several: 'several',
   LongestNames: 'longest-names',
+  InRound: 'in-round',
 } as const;
 export type PreviewPrograms = (typeof PREVIEW_PROGRAMS)[keyof typeof PREVIEW_PROGRAMS];
 

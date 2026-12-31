@@ -1,3 +1,4 @@
+import { isSame, keysOf } from '../../exercise/exercise-parts';
 import { inPlaceOrder } from '../../exercise/place-order';
 import type { Program, ProgramWorkout } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
@@ -31,17 +32,21 @@ type Listed<M extends string> = { readonly id: string; readonly position: number
 >;
 
 /**
- * The rows to write so that `rows` stand in this order and the one of `markedId` alone has the mark. The one that
- * loses it goes first: the table never holds two.
+ * The rows to write so that `rows` stand in this order, the one of `markedId` alone has the mark, and each has what
+ * `changedOf` gives it. The one that loses the mark goes first: the table never holds two.
  */
 const listedWithMark = <M extends string, T extends Listed<M>>(
   rows: readonly T[],
   mark: M,
   markedId: string | null,
+  changedOf: (row: T) => Partial<T> = () => ({}),
 ): readonly T[] =>
   rows
-    .map((row, position) => ({ row, next: { ...row, position, [mark]: row.id === markedId } }))
-    .filter(({ row, next }) => row.position !== next.position || row[mark] !== next[mark])
+    .map((row, position) => ({
+      row,
+      next: { ...row, ...changedOf(row), position, [mark]: row.id === markedId },
+    }))
+    .filter(({ row, next }) => !isSame<T>(row, next, keysOf(row)))
     .sort((a, b) => Number(a.next[mark]) - Number(b.next[mark]))
     .map(({ next }) => next);
 
@@ -52,14 +57,18 @@ export const programsListed = (
 ): readonly RowChange[] =>
   listedWithMark(programs, 'isActive', activeId).map((row) => upsertRow(TABLE_NAME.Programs, row));
 
-/** The workouts of a program in this order, the one of `nextId` «Следующая». */
+/**
+ * The workouts of a program in this order, the one of `nextId` «Следующая». `doneIds`: the ones that are done in the
+ * round, and no other is; without it each stays as it is.
+ */
 export const programWorkoutsListed = (
   workouts: readonly ProgramWorkout[],
   nextId: string | null,
+  doneIds?: readonly string[],
 ): readonly RowChange[] =>
-  listedWithMark(workouts, 'isNext', nextId).map((row) =>
-    upsertRow(TABLE_NAME.ProgramWorkouts, row),
-  );
+  listedWithMark(workouts, 'isNext', nextId, ({ id, isDoneInRound }) => ({
+    isDoneInRound: doneIds?.includes(id) ?? isDoneInRound,
+  })).map((row) => upsertRow(TABLE_NAME.ProgramWorkouts, row));
 
 /** The workout of a program a command names, among all of that program. */
 export const knownProgramWorkout = (

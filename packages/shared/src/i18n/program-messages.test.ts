@@ -4,6 +4,7 @@ import { formatMessage } from './format';
 import {
   exerciseArchivedMessage,
   leavesProgramsMessage,
+  plannedSetsMessage,
   programCircleMessage,
   programDeleteMessage,
   programNumberMessage,
@@ -14,6 +15,11 @@ import {
 } from './program-messages';
 
 describe('the messages of the programs', () => {
+  it('the sets alone are said in short', () => {
+    expect(formatMessage('ru', plannedSetsMessage(['100×5', '100×5']))).toBe('2 × 100×5');
+    expect(formatMessage('pl', plannedSetsMessage(['1', '2']))).toBe('2 serie');
+  });
+
   it.each([
     ['ru', 4, 0, '4 тренировки по кругу'],
     ['ru', 4, 1, '4 тренировки по кругу · ещё 1 программа'],

@@ -6,37 +6,33 @@ import {
   numbersOfDayMessage,
 } from '@setvik/shared/i18n';
 import {
-  exerciseKeyOf,
-  NUMBERS_FROM,
   type NumbersFrom,
+  type SetValues,
   WORKOUT_TEST_ID,
   type WorkoutExercise,
 } from '@setvik/shared/model';
-import { type PastTime, readInCard, unitsOfCard } from '@setvik/shared/workout';
+import { readInCard, unitsOfCard } from '@setvik/shared/workout';
 import { View } from 'react-native';
 
 import { ChoiceRow, SectionTitle, UiText } from '@/components/ui';
 import { useSetLooks, setsText } from '@/features/exercise';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useLocale, useMessages } from '@/lib/i18n/use-messages';
-import { readShownTimes } from '@/lib/store/history-reader';
 import { selectRunningWorkout } from '@/lib/store/selectors';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { useNumberChoices } from '../hooks/use-number-choices';
 import { useNumbersLock } from '../hooks/use-numbers-lock';
-
-/** The times that may be chosen, in the order of the sheet. */
-const OFFERED: readonly NumbersFrom[] = [NUMBERS_FROM.Last, NUMBERS_FROM.Best];
 
 type Props = {
   readonly card: WorkoutExercise;
-  readonly onTake: (from: NumbersFrom, time: PastTime) => void;
+  readonly onTake: (from: NumbersFrom | null, sets: readonly SetValues[]) => void;
 };
 
 /**
- * «Невыполненные подходы» (requirements 3.2, 5.5): which time in the history the sets that are not done take
- * their numbers from. Each says the sets it gives, in the units of the card; the chosen one is marked, also
+ * «Невыполненные подходы» (requirements 3.2, 5.5): which time in the history, or the program, the sets that are not
+ * done take their numbers from. Each says the sets it gives, in the units of the card; the chosen one is marked, also
  * while the choice waits for a timer.
  */
 export const NumberChoice = ({ card, onTake }: Props) => {
@@ -47,35 +43,34 @@ export const NumberChoice = ({ card, onTake }: Props) => {
   const looks = useSetLooks(card, unitsOfCard(card));
   const today = useAppStore((state) => selectRunningWorkout(state)?.localDay);
   const lock = useNumbersLock(card.id);
-  // The card has asked the same before, so the sheet reads no history.
-  const times = readShownTimes(exerciseKeyOf(card) ?? '', card);
+  const choices = useNumberChoices(card);
   if (today === undefined) return null;
   const lockReason = lock === null ? null : format(lock);
-  const missing = t(
-    times === null ? MESSAGE_KEY.ErrorSomethingWrong : MESSAGE_KEY.ExerciseHistoryNone,
-  );
   return (
     <View style={{ marginTop: numbers.top }}>
       <SectionTitle>{t(MESSAGE_KEY.WorkoutNumbers)}</SectionTitle>
       <View style={{ marginTop: numbers.titleBottom, gap: numbers.gap }}>
-        {OFFERED.map((from) => {
-          const time = times?.[from] ?? null;
+        {choices.map((choice) => {
+          const { from, isChosen, sets } = choice;
+          const day = choice.sets === null ? null : choice.day;
           return (
             <ChoiceRow
               key={from}
               testID={WORKOUT_TEST_ID.numbers(from)}
               name={format(
-                time === null
+                from === null || day === null
                   ? numbersFromMessage(from)
-                  : numbersOfDayMessage(from, time.localDay, today),
+                  : numbersOfDayMessage(from, day, today),
               )}
               detail={
-                time === null ? missing : setsText(looks, readInCard(card, time.sets), locale)
+                choice.sets === null
+                  ? t(choice.missing)
+                  : setsText(looks, readInCard(card, choice.sets), locale)
               }
-              isChosen={card.numbersFrom === from}
-              inactive={time === null || lockReason !== null ? { reason: lockReason } : undefined}
+              isChosen={isChosen}
+              inactive={sets === null || lockReason !== null ? { reason: lockReason } : undefined}
               onPress={() => {
-                if (time !== null) onTake(from, time);
+                if (sets !== null) onTake(from, sets);
               }}
             />
           );

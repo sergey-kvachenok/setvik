@@ -22,6 +22,8 @@ const CACHED = [
   'getRunningWorkout',
   'countFinishedWorkouts',
   'getPastSets',
+  'getPastSetsOfProgramWorkout',
+  'getDaysOfProgramWorkouts',
   'getWorkoutExercise',
   'getWorkoutExercises',
   'getCurrentTimer',

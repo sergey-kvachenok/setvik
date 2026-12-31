@@ -11,6 +11,7 @@ import {
   makeEndedRest,
   makeExercise,
   makeFinishedWorkout,
+  makeProgramExercise,
   makeSettings,
   makeWorkout,
   makeWorkoutExercise,
@@ -145,6 +146,73 @@ const expectUndone = (model: MemoryModel, command: Command) => {
   expect(undoResult?.ok).toBe(true);
   expect(after).toEqual(before);
 };
+
+describe('the exercise of the program a card was made of', () => {
+  const ROW = testUuid(600);
+  /** The workout, begun from a program that still has the exercise, or has it no more. */
+  const ofProgram = (hasRow: boolean, ...press: readonly (string | null)[]) => {
+    const seeded = workoutOf(...press);
+    const card = seeded.getWorkoutExercise(PRESS)!;
+    const row = makeProgramExercise({ id: ROW, exerciseId: own(0) });
+    seeded.commit([
+      {
+        table: WorkoutExercises,
+        op: 'upsert',
+        id: PRESS,
+        row: { ...card, numbersFrom: 'last', programExerciseId: ROW },
+      },
+      ...(hasRow
+        ? [{ table: TABLE_NAME.ProgramExercises, op: 'insert' as const, id: ROW, row }]
+        : []),
+    ]);
+    return seeded;
+  };
+  const ofCard = (model: MemoryModel, id: string) =>
+    model.getWorkoutExercise(id)?.programExerciseId;
+
+  it('stays with a card that was taken out, and is of none for the one that comes instead', () => {
+    const model = ofProgram(true, DONE, PLANNED);
+    expectUndone(model, remove(PRESS));
+    expectUndone(model, replace(PRESS));
+    run(model, replace(PRESS));
+    expect([ofCard(model, PRESS), ofCard(model, NEW)]).toEqual([ROW, null]);
+    const without = ofProgram(true, PLANNED);
+    run(without, undoOf(run(without, remove(PRESS))));
+    expect(ofCard(without, PRESS)).toBe(ROW);
+  });
+
+  const take = (numbersFrom: 'last' | null, ...weights: readonly number[]) =>
+    makeCommand(COMMAND_KIND.TakeWorkoutNumbers, {
+      id: PRESS,
+      numbersFrom,
+      sets: weights.map((weight, at) => ({
+        ...EMPTY_SET_VALUES,
+        id: testUuid(620 + at),
+        weight,
+        weightUnit: 'kg' as const,
+        reps: 6,
+      })),
+    });
+
+  it('«Как в программе» writes that the numbers are of no time, and leaves the done sets', () => {
+    const model = ofProgram(true, DONE, PLANNED, PLANNED);
+    run(model, take(null, 50, 55));
+    expect(model.getWorkoutExercise(PRESS)).toMatchObject({
+      numbersFrom: null,
+      programExerciseId: ROW,
+    });
+    expect(setsOf(model, PRESS)).toEqual(['0 ✓ 100×5', '1 55×6']);
+  });
+
+  it('«Как в программе» is refused without it, and changes nothing', () => {
+    for (const model of [workoutOf(PLANNED), ofProgram(false, PLANNED)]) {
+      const before = model.domainState();
+      expect(model.execute(take(null, 50))).toEqual(refused('program_exercise_not_found'));
+      expect(model.domainState()).toEqual(before);
+      expect(model.execute(take('last', 50)).ok).toBe(true);
+    }
+  });
+});
 
 describe('«Убрать из тренировки»', () => {
   it('takes an exercise without a done set away with its sets', () => {

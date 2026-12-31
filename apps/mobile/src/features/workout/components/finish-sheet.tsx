@@ -13,7 +13,7 @@ import { useMessages } from '@/lib/i18n/use-messages';
 import { formatMinutesSeconds } from '@/lib/number-entry/minutes-seconds';
 import { useAppStore } from '@/lib/store/use-app-store';
 
-import { readWorkoutProgress } from '../lib/read-workout';
+import { readWorkoutProgress, selectIsOfProgram } from '../lib/read-workout';
 
 type Props = {
   /** The time a set that still runs is recorded with, in seconds; null: none is. */
@@ -34,6 +34,7 @@ export const FinishSheet = ({ leftSec, onCancel, onFinish }: Props) => {
   const closeThen = useCloseThen(onCancel);
   const done = useAppStore((state) => readWorkoutProgress(state).done) + (leftSec === null ? 0 : 1);
   const count = useAppStore((state) => readWorkoutProgress(state).count);
+  const isOfProgram = useAppStore(selectIsOfProgram);
   const left = finishLeftMessage({ done, count });
   return (
     <ConfirmSheet
@@ -50,7 +51,12 @@ export const FinishSheet = ({ leftSec, onCancel, onFinish }: Props) => {
                 text: format(finishRunningMessage(formatMinutesSeconds(leftSec))),
               },
             ]),
-        { icon: ICON.History, text: t(MESSAGE_KEY.WorkoutFinishHistory) },
+        {
+          icon: ICON.History,
+          text: t(
+            isOfProgram ? MESSAGE_KEY.WorkoutFinishNextTime : MESSAGE_KEY.WorkoutFinishHistory,
+          ),
+        },
       ]}
       cancelLabel={t(MESSAGE_KEY.Cancel)}
       onCancel={() => {

@@ -1808,6 +1808,8 @@ describe('an exercise of the catalog', () => {
             throw new Error('disk');
           },
           getPastSets: () => [],
+          getPastSetsOfProgramWorkout: () => [],
+          getDaysOfProgramWorkouts: () => [],
         });
         openOwn(ROW, makeExerciseSet());
         expect([find(Delete), find(Archive) === null]).toEqual([null, false]);

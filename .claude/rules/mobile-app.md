@@ -22,7 +22,8 @@ paths:
   screen is checked in every theme and mode (`pnpm screenshots`).
 - `components/ui/` has zero domain vocabulary: no imports from `@setvik/shared`, no feature
   imports. Touch zones and actions are at least `TOUCH` (tokens; only a chip, the title of an
-  open row and the edges of the stack of sets, whose tap the line of sets under them takes too,
+  open row, a segment of the strip of the round on «Сегодня» in its width, seven of which stand on a
+  phone 360 wide, and the edges of the stack of sets, whose tap the line of sets under them takes too,
   are smaller, where the prototype's gap leaves no room: zones of neighbours never
   overlap), text contrast at least `MIN_TEXT_CONTRAST` (only two may be below it: the label of
   an inactive action, whose reason under it, if it has one, meets it, and an option that was not
@@ -47,7 +48,8 @@ paths:
   calls `getLocales`, only the shared formatters create `Intl` objects. One exception: the reader of
   the time zone (`systemZone`, `src/lib/runtime/system-clock.ts`) makes one per call, since a kept one
   goes stale; so it is asked only where the day is a fact, or a time of day is shown (`useWallTime`)
-  or told ahead (`timeOfDay`), never by every gesture.
+  or told ahead (`timeOfDay`), or the day a screen shows is read (`useToday`: on mount, on return and by a tap that
+  depends on the day, never by a render), never by every gesture.
 - **Ticking things** (clock, stopwatch) are their own small components: a tick re-renders only
   them.
 - **The workout screen gets** a render-count test (`src/testing/render-harness.tsx`,

@@ -12,12 +12,12 @@ import {
   UiText,
 } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
+import { selectExerciseIds } from '@/lib/store/program-selectors';
 import { selectRunningWorkout } from '@/lib/store/selectors';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useStartWorkout } from '../hooks/use-start-workout';
-import { selectExerciseIds } from '../lib/read-program-workout';
 
 /**
  * «Начать эту тренировку», whichever one is next (requirements 6.2). It is not there while a workout runs, and says what

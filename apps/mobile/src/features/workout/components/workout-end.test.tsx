@@ -10,10 +10,13 @@ import {
   besideLastAction,
   DEADLIFT,
   makeCatalog,
+  makeProgram,
+  makeProgramWorkout,
   makeSettings,
   makeWorkout,
   SQUAT,
   TEST_DAY,
+  TEST_ID,
   TEST_NOW,
   testUuid,
 } from '@setvik/shared/testing';
@@ -91,6 +94,34 @@ describe('«Завершить тренировку»', () => {
     tap(Complete);
     expect(labelOf(byTestId(Finish))).toBe('Завершить тренировку');
     expect(find(Cancel)).toBeNull();
+  });
+
+  it('of a program says that its numbers are those of the next time, unless the program is gone', () => {
+    const NEXT_TIME = 'Сделанные значения станут стартовыми в следующий раз';
+    app.seed({
+      [TABLE_NAME.Programs]: [
+        makeProgram(),
+        makeProgram({ id: testUuid(400), position: 1, isActive: false }),
+      ],
+      [TABLE_NAME.ProgramWorkouts]: [makeProgramWorkout()],
+      [Workouts]: [
+        makeWorkout({
+          programWorkoutId: TEST_ID.ProgramWorkout,
+          programWorkoutName: 'Ноги А',
+          programName: 'Мой сплит',
+        }),
+      ],
+    });
+    seedCard(app, 0, SQUAT.slug, [EIGHT], [0]);
+    open();
+    tap(Finish);
+    expect(byTestId(FinishSheet).textContent).toContain(NEXT_TIME);
+    expect(byTestId(FinishSheet).textContent).not.toContain('уйдёт в историю');
+    act(() => {
+      app.dispatch({ kind: COMMAND_KIND.DeleteProgram, payload: { id: TEST_ID.Program } });
+    });
+    expect(byTestId(FinishSheet).textContent).not.toContain(NEXT_TIME);
+    expect(byTestId(FinishSheet).textContent).toContain('уйдёт в историю');
   });
 
   it.each([

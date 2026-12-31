@@ -20,3 +20,6 @@ permissions:
 # react-native-svg loads css-select only in its react-native-svg/css entry, which nothing here imports.
 overrides:
   'react-native-svg>css-select': '-'
+  # @sentry/react-native loads only @sentry/bundler-plugins/babel-plugin; glob belongs to the core of the plugins (the
+  # upload paths of webpack, rollup, vite and esbuild), which nothing here loads.
+  '@sentry/bundler-plugins>glob': '-'

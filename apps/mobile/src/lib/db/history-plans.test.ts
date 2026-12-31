@@ -8,6 +8,7 @@ import {
   makeWorkoutSet,
   SQUAT,
   TEST_ID,
+  testUuid,
 } from '@setvik/shared/testing';
 import { expect, it } from 'vitest';
 
@@ -52,6 +53,39 @@ const BY_EXERCISE = [
   'SEARCH workout_exercises USING INDEX workout_exercises_exercise_id_idx (exercise_id=?)',
 ];
 
+/** Which index finds the rows of each table that is read. */
+const indexes = (plan: readonly string[] | undefined) =>
+  found(plan)?.map((step) => step.replace(/^SEARCH (\w+) .*(INDEX \w+).*$/, '$1: $2'));
+
+it('the past of a workout of a program is found by an index too, and only that', () => {
+  const db = openWithHistory();
+  const [A, B] = [testUuid(900), testUuid(901)];
+  const from = (programWorkoutId: string) => ({
+    programWorkoutId,
+    programWorkoutName: 'Ноги А',
+    programName: 'Мой сплит',
+  });
+  const past = [A, B, A].map((id) => ({
+    workout: from(id),
+    cards: [{ key: SQUAT.slug, sets: [{ weight: 100, reps: 5 }] }],
+  }));
+  writeRowChanges(db, seedChanges(makeHistory(past, WORKOUTS)));
+  const [sets, days] = plansOf(db, (watched) => {
+    const model = createSqliteReadModel(watched);
+    expect(model.getPastSetsOfProgramWorkout(A)).toHaveLength(2);
+    const ids = model
+      .getDaysOfProgramWorkouts([A, B, testUuid(902)])
+      .map(({ programWorkoutId }) => programWorkoutId);
+    expect(new Set(ids)).toEqual(new Set([A, B]));
+  });
+  expect(indexes(sets)).toEqual([
+    'workout: INDEX workouts_program_workout_id_idx',
+    'card: INDEX workout_exercises_workout_id_idx',
+    'set: INDEX workout_sets_workout_exercise_id_idx',
+  ]);
+  expect(indexes(days)).toEqual(['workouts: INDEX workouts_program_workout_id_idx']);
+});
+
 it('every row is found by an index', () => {
   const db = openWithHistory();
   const [workout, cards, sets, own, catalog, ofOwn, ofCatalog] = plansOf(db, (watched) => {
@@ -77,9 +111,7 @@ it('every row is found by an index', () => {
   ]);
   expect(catalog).toEqual(own);
   // The entry of an exercise: its cards, then the workout and the sets of each.
-  expect(
-    found(ofOwn)?.map((step) => step.replace(/^SEARCH (\w+) .*(INDEX \w+).*$/, '$1: $2')),
-  ).toEqual([
+  expect(indexes(ofOwn)).toEqual([
     'card: INDEX workout_exercises_exercise_slug_idx',
     'card: INDEX workout_exercises_exercise_id_idx',
     'workout: INDEX sqlite_autoindex_workouts_1',

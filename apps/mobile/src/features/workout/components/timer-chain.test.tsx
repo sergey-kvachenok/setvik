@@ -48,7 +48,6 @@ const sink = vi.hoisted(() => ({ reportError: vi.fn() }));
 vi.mock('@/lib/timer-signal/timer-signal-module', () => ({ timerSignal: phone }));
 vi.mock('@/lib/errors/error-sink', () => sink);
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
-vi.mock('expo-linking', () => ({ createURL: (path: string) => path }));
 vi.mock('expo-router', async () => {
   const { useFocusEffect } = await import('@/testing/screen-focus');
   return { useFocusEffect, router: { dismissTo: screens.dismissTo }, Redirect: () => null };

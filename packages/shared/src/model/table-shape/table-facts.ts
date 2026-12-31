@@ -162,6 +162,7 @@ export const TABLE_FACTS = {
     key: 'id',
     ops: [Insert, Upsert, Update, Delete],
     oneWhile: { index: 'workouts_active_idx', ...RUNNING },
+    foundBy: ['programWorkoutId'],
   },
   workout_exercises: {
     key: 'id',

@@ -14,7 +14,7 @@ import {
   type RunningWorkout,
   type TableName,
 } from '@setvik/shared/model';
-import { PAST_SET, type PastSet } from '@setvik/shared/workout';
+import { type DayInProgram, PAST_SET, type PastSet } from '@setvik/shared/workout';
 import { z } from 'zod';
 
 import { readCatalogEntries } from './catalog-store';
@@ -64,7 +64,11 @@ const { programWorkoutId: PROGRAM_WORKOUT_ID } = columnNamesOf(ROW_SCHEMAS.progr
 const { programExerciseId: PROGRAM_EXERCISE_ID } = columnNamesOf(ROW_SCHEMAS.program_exercise_sets);
 const { workoutId: WORKOUT_ID } = columnNamesOf(ROW_SCHEMAS.workout_exercises);
 const { workoutExerciseId: WORKOUT_EXERCISE_ID } = columnNamesOf(ROW_SCHEMAS.workout_sets);
-const { [RUNNING.field]: STATE } = columnNamesOf(ROW_SCHEMAS.workouts);
+const {
+  [RUNNING.field]: STATE,
+  programWorkoutId: STARTED_FROM,
+  localDay: LOCAL_DAY,
+} = columnNamesOf(ROW_SCHEMAS.workouts);
 const WHERE_RUNNING = whereSql({ column: STATE, is: RUNNING.is });
 const { exerciseSlug: EXERCISE_SLUG } = columnNamesOf(z.object(catalogExerciseRowShape));
 
@@ -140,10 +144,12 @@ const pastSetOf = (row: SqlRow): PastSet =>
     ]),
   ) as unknown as PastSet;
 
-/** Finds the cards of the exercise, then the workout and the sets of each: no other row of the history is read. */
-const pastSets = (db: LocalDb, key: string): readonly PastSet[] => {
+/** The sets of the finished workouts `where` names; no other row of the history is read. */
+const pastSetsWhere = (
+  db: LocalDb,
+  { where, values }: ReturnType<typeof whereOneHolds>,
+): readonly PastSet[] => {
   const { workout, card, set } = PAST_SET;
-  const { where, values } = whereOneHolds(NAMED_EXERCISE_COLUMNS, key);
   return db
     .all(
       `SELECT ${PAST_COLUMNS} FROM ${card.table} AS "card"
@@ -154,6 +160,21 @@ const pastSets = (db: LocalDb, key: string): readonly PastSet[] => {
     )
     .map(pastSetOf);
 };
+
+/** The days of the finished workouts that were started from these; which is the last is said by lastDaysOf. */
+const daysInProgram = (
+  db: LocalDb,
+  programWorkoutIds: readonly string[],
+): readonly DayInProgram[] =>
+  chunked(programWorkoutIds)
+    .flatMap((piece) =>
+      db.all(
+        `SELECT DISTINCT ${STARTED_FROM} AS id, ${LOCAL_DAY} AS day FROM ${TABLE_NAME.Workouts}
+          WHERE ${STARTED_FROM} IN (${sqlList(piece)}) AND ${STATE} = ?`,
+        [...piece, FINISHED.is],
+      ),
+    )
+    .map(({ id, day }) => ({ programWorkoutId: String(id), localDay: String(day) }));
 
 export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
   getSettings: () => oneOf(db, TABLE_NAME.UserSettings, ONLY_ROW.Phone),
@@ -176,7 +197,11 @@ export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
   getWorkout: (id) => oneOf(db, TABLE_NAME.Workouts, id),
   getRunningWorkout: () => runningWorkout(db),
   countFinishedWorkouts: (key) => countFinishedWorkouts(db, key),
-  getPastSets: (key) => pastSets(db, key),
+  // The cards of the exercise are found first, then the workout and the sets of each.
+  getPastSets: (key) => pastSetsWhere(db, whereOneHolds(NAMED_EXERCISE_COLUMNS, key)),
+  // The workouts first, then the cards of each and their sets.
+  getPastSetsOfProgramWorkout: (id) => pastSetsWhere(db, whereOneHolds([STARTED_FROM], id)),
+  getDaysOfProgramWorkouts: (ids) => daysInProgram(db, ids),
   getWorkoutExercise: (id) => oneOf(db, TABLE_NAME.WorkoutExercises, id),
   getWorkoutExercises: (workoutId) =>
     placedOf(db, TABLE_NAME.WorkoutExercises, WORKOUT_ID, workoutId),

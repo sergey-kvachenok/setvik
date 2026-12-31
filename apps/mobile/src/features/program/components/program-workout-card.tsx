@@ -8,10 +8,10 @@ import { useExerciseNames } from '@/features/exercise-list';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useRenderProbe } from '@/lib/perf/render-probe';
+import { readExercises } from '@/lib/store/program-selectors';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { readExercises } from '../lib/read-program-workout';
 import { NextBadge } from './next-badge';
 
 type Props = {

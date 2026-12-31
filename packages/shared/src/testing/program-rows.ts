@@ -26,6 +26,7 @@ export const makeProgramWorkout = (overrides: Partial<ProgramWorkout> = {}): Pro
   name: 'Ноги А',
   position: 0,
   isNext: true,
+  isDoneInRound: false,
   ...overrides,
 });
 

@@ -4,10 +4,11 @@ import { router } from 'expo-router';
 
 import { ExerciseMenuSheet, useExerciseName } from '@/features/exercise-list';
 import { useMessages } from '@/lib/i18n/use-messages';
+import { selectExerciseKey } from '@/lib/store/program-selectors';
 import { useAppStore } from '@/lib/store/use-app-store';
 
 import { useExerciseGestures } from '../hooks/use-exercise-gestures';
-import { readSupersetOf, selectExerciseKey } from '../lib/read-program-workout';
+import { readSupersetOf } from '../lib/read-program-workout';
 
 type Props = {
   readonly programWorkoutId: string;

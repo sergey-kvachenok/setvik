@@ -51,6 +51,39 @@ const add = (id = NEW, programId: string = TEST_ID.Program) =>
 const order = (ids: readonly string[], programId: string = TEST_ID.Program) =>
   makeCommand(COMMAND_KIND.OrderProgramWorkouts, { programId, order: [...ids] });
 
+it('what was done in the round stays with its workout, whatever is made of the program', () => {
+  const rows = SEED[TABLE_NAME.ProgramWorkouts]!.map((row) => ({
+    ...row,
+    isDoneInRound: row.id === LEGS || row.id === OTHER.workout,
+  }));
+  const done = (model: Model) =>
+    model
+      .rows(TABLE_NAME.ProgramWorkouts)
+      .flatMap(({ id, isDoneInRound }) => (isDoneInRound ? [id] : []));
+  const commands: readonly Command[] = [
+    add(),
+    order([LEGS_B, UPPER, LEGS]),
+    makeCommand(COMMAND_KIND.MakeProgramWorkoutNext, { id: LEGS }),
+    makeCommand(COMMAND_KIND.RenameProgramWorkout, { id: LEGS, name: 'Ноги' }),
+    makeCommand(COMMAND_KIND.DeleteProgramWorkout, { id: UPPER }),
+  ];
+  for (const command of commands) {
+    const model = createMemoryModel({ ...SEED, [TABLE_NAME.ProgramWorkouts]: rows });
+    expect(model.execute(command).ok).toBe(true);
+    expect(done(model)).toEqual([LEGS, OTHER.workout]);
+  }
+  // A delete takes it along, and «Отменить» brings it back.
+  for (const command of [
+    makeCommand(COMMAND_KIND.DeleteProgramWorkout, { id: LEGS }),
+    makeCommand(COMMAND_KIND.DeleteProgram, { id: TEST_ID.Program }),
+  ]) {
+    const model = createMemoryModel({ ...SEED, [TABLE_NAME.ProgramWorkouts]: rows });
+    const { before, undoResult, after } = roundTrip(model, command);
+    expect(undoResult?.ok).toBe(true);
+    expect(after).toEqual(before);
+  }
+});
+
 describe('AddProgramWorkout', () => {
   it('stands after the others and leaves the next one', () => {
     const model = seeded();

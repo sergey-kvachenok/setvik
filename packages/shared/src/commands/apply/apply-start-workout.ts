@@ -75,7 +75,14 @@ const programCards = (
     const fields = library.fieldsOf(row);
     if (card === undefined || fields === null) return refuse(REFUSAL_REASON.ExerciseNotFound);
     const next = newCardRows(
-      { id: card.id, workoutId, exerciseSlug, exerciseId, numbersFrom: null },
+      {
+        id: card.id,
+        workoutId,
+        exerciseSlug,
+        exerciseId,
+        programExerciseId: row.id,
+        numbersFrom: card.numbersFrom,
+      },
       { exercise: exerciseInProgram(fields, row, defaults), defaults, sets: card.sets },
     );
     if (!next.ok) return next;
@@ -86,7 +93,7 @@ const programCards = (
 
 /**
  * «Начать эту тренировку»: the exercises of a workout of a program with its order and supersets, in as many
- * statements whatever their number. It keeps what it was started from, and nothing of the program follows it
+ * statements whatever their number. It keeps what it was started from, each card too, and nothing of the program follows it
  * afterwards. It destroys nothing, so it has no inverse.
  */
 export const applyStartProgramWorkout: Applier<typeof COMMAND_KIND.StartProgramWorkout> = (

@@ -1,6 +1,6 @@
 import { namedExerciseOf } from '../model/named-exercise';
 import { TABLE_NAME } from '../model/row-change-tables';
-import type { CardSettings, Workout, WorkoutSet } from '../model/workout';
+import type { Workout, WorkoutExercise, WorkoutSet } from '../model/workout';
 import { TEST_NOW } from './clock';
 import { testUuid } from './ids';
 import type { MemorySeed } from './memory-store';
@@ -12,7 +12,7 @@ export type PastCard = {
   readonly key: string;
   readonly isOwn?: boolean;
   /** What of its card is not as makeWorkoutExercise has it. */
-  readonly settings?: Partial<CardSettings>;
+  readonly settings?: Partial<WorkoutExercise>;
   /** Its sets by their places, each done when nothing else is said; null: a place without a set. */
   readonly sets: readonly (Partial<WorkoutSet> | null)[];
 };

@@ -1,20 +1,43 @@
 import type { ReadModel } from '@setvik/shared/commands';
 import { type Recording, setFieldsOf } from '@setvik/shared/exercise';
-import { NO_PAST_TIMES, type PastTime, type PastTimes, pastTimesOf } from '@setvik/shared/workout';
+import {
+  lastDaysOf,
+  NO_PAST_TIMES,
+  type PastSet,
+  type PastTime,
+  type PastTimes,
+  pastTimesInProgram,
+  pastTimesOf,
+  type ProgramPlace,
+} from '@setvik/shared/workout';
 
 import { reportUnlessRefused } from '../db/report-unless-refused';
 import { ERROR_KIND } from '../errors/constants';
 
 // What the app asks of the history. The store holds none of it (state-model.md): the answer is read from the
 // database, registered with the dispatcher once the runtime has one. What a workout asks, running or of a program, is
-// kept here until one begins or ends, so an exercise is read once.
+// kept here until one begins or ends, so an exercise, a workout of a program and the days of a program are each read
+// once.
 
-export type HistoryReader = Pick<ReadModel, 'countFinishedWorkouts' | 'getPastSets'>;
+export type HistoryReader = Pick<
+  ReadModel,
+  | 'countFinishedWorkouts'
+  | 'getPastSets'
+  | 'getPastSetsOfProgramWorkout'
+  | 'getDaysOfProgramWorkouts'
+>;
+
+/** An exercise of a workout of a program, whose times are those of that workout (requirements 3.2). */
+export type TimesInProgram = ProgramPlace & { readonly programWorkoutId: string };
 
 let registered: HistoryReader | null = null;
 
 /** The best and the last time of each exercise that was asked of; null: it could not be read. */
 const pastTimes = new Map<string, PastTimes | null>();
+/** Every set of the past workouts of a workout of a program: one read for all its exercises. */
+const pastOfProgram = new Map<string, readonly PastSet[]>();
+/** The last days of the workouts of a program; null: they could not be read. */
+const lastDays = new Map<string, ReadonlyMap<string, string> | null>();
 
 /**
  * Called when a workout begins, ends or comes back, and when rows come from no command: what was read may
@@ -22,6 +45,8 @@ const pastTimes = new Map<string, PastTimes | null>();
  */
 export const forgetPastTimes = (): void => {
   pastTimes.clear();
+  pastOfProgram.clear();
+  lastDays.clear();
 };
 
 export const registerHistory = (reader: HistoryReader | null): void => {
@@ -51,20 +76,39 @@ export const readWorkoutCount = (key: string): number | null => {
   }
 };
 
-/** Which times count depends on what the exercise records, so another type is another answer. */
-const slotOf = (key: string, exercise: Recording): string =>
-  [key, exercise.type, ...setFieldsOf(exercise)].join(' ');
+/**
+ * Which times count depends on what the exercise records, so another type is another answer; so is a workout of a
+ * program against any workout, and each place there.
+ */
+const slotOf = (key: string, exercise: Recording, place?: TimesInProgram): string =>
+  JSON.stringify([key, exercise.type, setFieldsOf(exercise), place]);
+
+const readOfProgram = (programWorkoutId: string): readonly PastSet[] => {
+  const known = pastOfProgram.get(programWorkoutId);
+  if (known !== undefined) return known;
+  const rows = readerNow().getPastSetsOfProgramWorkout(programWorkoutId);
+  pastOfProgram.set(programWorkoutId, rows);
+  return rows;
+};
 
 /**
  * The best and the last time of an exercise under what it records now, both in one statement and once in a
- * workout. It throws when the history cannot be read: nothing is written then, rather than a card that
- * starts from other numbers and does not say so.
+ * workout: of any workout, or of the workout of a program that `place` is in, one statement for all the exercises
+ * there. It throws when the history cannot be read: nothing is written then, rather than a card that starts from other
+ * numbers and does not say so.
  */
-export const readPastTimes = (key: string, exercise: Recording): PastTimes => {
-  const slot = slotOf(key, exercise);
+export const readPastTimes = (
+  key: string,
+  exercise: Recording,
+  place?: TimesInProgram,
+): PastTimes => {
+  const slot = slotOf(key, exercise, place);
   const known = pastTimes.get(slot);
   if (known !== undefined && known !== null) return known;
-  const times = pastTimesOf(exercise, readerNow().getPastSets(key));
+  const times =
+    place === undefined
+      ? pastTimesOf(exercise, readerNow().getPastSets(key))
+      : pastTimesInProgram(key, exercise, place, readOfProgram(place.programWorkoutId));
   pastTimes.set(slot, times);
   return times;
 };
@@ -74,21 +118,45 @@ export const knowNoPastTimes = (key: string, exercise: Recording): void => {
   pastTimes.set(slotOf(key, exercise), NO_PAST_TIMES);
 };
 
-/**
- * The same times, for a card that shows them: read when the exercise entered, and again only after a start of
- * the app. When they cannot be read, that is reported once and the answer is null.
- */
-export const readShownTimes = (key: string, exercise: Recording): PastTimes | null => {
-  const slot = slotOf(key, exercise);
-  if (pastTimes.get(slot) === null) return null;
+/** What `cache` has in the slot, or what is read into it: a read that failed is told of once, and its answer is null. */
+const shownOnce = <T>(cache: Map<string, T | null>, slot: string, read: () => T): T | null => {
+  const known = cache.get(slot);
+  if (known !== undefined) return known;
   try {
-    return readPastTimes(key, exercise);
+    const value = read();
+    cache.set(slot, value);
+    return value;
   } catch (error) {
-    pastTimes.set(slot, null);
+    cache.set(slot, null);
     return told(error);
   }
 };
 
+/**
+ * The same times, for a card that shows them: read when the exercise entered, and again only after a start of
+ * the app. When they cannot be read, that is reported once and the answer is null.
+ */
+export const readShownTimes = (
+  key: string,
+  exercise: Recording,
+  place?: TimesInProgram,
+): PastTimes | null =>
+  shownOnce(pastTimes, slotOf(key, exercise, place), () => readPastTimes(key, exercise, place));
+
 /** The last of them; null also when they cannot be read. */
-export const readLastTime = (key: string, exercise: Recording): PastTime | null =>
-  readShownTimes(key, exercise)?.last ?? null;
+export const readLastTime = (
+  key: string,
+  exercise: Recording,
+  place?: TimesInProgram,
+): PastTime | null => readShownTimes(key, exercise, place)?.last ?? null;
+
+/**
+ * The day each of these workouts of a program was last done, in one statement; the same answer when they cannot be read,
+ * so a screen that shows a day leaves it out.
+ */
+export const readLastDays = (
+  programWorkoutIds: readonly string[],
+): ReadonlyMap<string, string> | null =>
+  shownOnce(lastDays, programWorkoutIds.join(' '), () =>
+    lastDaysOf(readerNow().getDaysOfProgramWorkouts(programWorkoutIds)),
+  );

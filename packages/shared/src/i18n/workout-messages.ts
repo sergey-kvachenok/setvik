@@ -141,9 +141,9 @@ export const lastTimeMessage = (localDay: string, today: string, sets: string): 
   params: { day: dayMessage(localDay, today), sets },
 });
 
-/** «Как в прошлый раз». */
-export const numbersFromMessage = (from: NumbersFrom): MessageRef => ({
-  key: NUMBERS_FROM_TEXT[from],
+/** «Как в прошлый раз»; null: of no time in the history, «Как в программе». */
+export const numbersFromMessage = (from: NumbersFrom | null): MessageRef => ({
+  key: from === null ? MESSAGE_KEY.WorkoutNumbersProgram : NUMBERS_FROM_TEXT[from],
 });
 
 /** «Как в прошлый раз, 1 дек», the day as of `today`. */
