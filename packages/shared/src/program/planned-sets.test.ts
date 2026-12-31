@@ -117,6 +117,16 @@ describe('the sets of an exercise that comes into a program with the finish of a
     expect(own(today, { library: [makeExerciseSet()] })).toEqual(those);
   });
 
+  it('have the repetitions of the weaker side, and none while a side is empty', () => {
+    const apart = (repsLeft: number, repsRight: number | null) =>
+      makeWorkoutSet({ weight: 20, repsLeft, repsRight });
+    expect(own([apart(10, 8), apart(10, 10), apart(10, null)])).toEqual([
+      [testUuid(1), 20, 'lb', 8],
+      [testUuid(2), 20, 'lb', 10],
+      [testUuid(3), 20, 'lb', null],
+    ]);
+  });
+
   it('are the library’s when it has them, and when today says nothing', () => {
     expect(own(today, { library: [set(40, 8)] })).toEqual([]);
     expect(own([makeWorkoutSet()])).toEqual([]);

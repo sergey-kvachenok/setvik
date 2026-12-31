@@ -2,7 +2,7 @@ import { EMPTY_EXERCISE_SETTINGS, type PlannedSet, type SetValues } from '../mod
 import type { ExerciseType } from '../model/exercise-constants';
 import { NO_GROUP } from '../model/group';
 import { EXERCISE_PART, type ExercisePart, type PartFields, picked } from './exercise-parts';
-import { mayRecord, type Recording, type SetField, setFieldsOf } from './exercise-type';
+import { mayPlan, type PlannedField, plannedFieldsOf, type Recording } from './exercise-type';
 import { distanceIn, weightIn } from './set-editor';
 
 // A saved exercise holds only what its type and its chosen fields record (requirements 2.1, 2.3). The
@@ -30,10 +30,10 @@ export const foreignFields = (exercise: Fields): readonly (keyof Fields)[] =>
 /** The sets with only the numbers that are to stay. */
 const setsWithOnly = <S extends SetValues>(
   sets: readonly S[],
-  stays: (set: S, field: SetField) => boolean,
+  stays: (set: S, field: PlannedField) => boolean,
 ): readonly S[] =>
   sets.map((set) => {
-    const left = (field: SetField) => (stays(set, field) ? set[field] : null);
+    const left = (field: PlannedField) => (stays(set, field) ? set[field] : null);
     return {
       ...set,
       ...weightIn(left('weight'), set.weightUnit),
@@ -47,11 +47,11 @@ const setsWithOnly = <S extends SetValues>(
 export const allowedSets = <S extends SetValues>(
   exercise: Recording,
   sets: readonly S[],
-): readonly S[] => setsWithOnly(sets, (set, field) => mayRecord(exercise, set, field));
+): readonly S[] => setsWithOnly(sets, (set, field) => mayPlan(exercise, set, field));
 
 /** Whether every number of a field the exercise records is within its bounds; other fields do not count. */
 export const isWithinBounds = (exercise: Recording, set: SetValues): boolean =>
-  setFieldsOf(exercise).every((field) => mayRecord(exercise, set, field));
+  plannedFieldsOf(exercise).every((field) => mayPlan(exercise, set, field));
 
 /**
  * The sets with only the fields the exercise records. A number of such a field stays whatever it
@@ -61,7 +61,7 @@ export const recordedSets = <S extends SetValues>(
   exercise: Recording,
   sets: readonly S[],
 ): readonly S[] => {
-  const fields = setFieldsOf(exercise);
+  const fields = plannedFieldsOf(exercise);
   return setsWithOnly(sets, (_set, field) => fields.includes(field));
 };
 

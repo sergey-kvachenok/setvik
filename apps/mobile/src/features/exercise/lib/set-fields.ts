@@ -2,6 +2,9 @@ import {
   distanceIn,
   isCardio,
   isWeightAdded,
+  type CardRecording,
+  type PlannedField,
+  plannedFieldsOf,
   type Recording,
   type SetField,
   setFieldsOf,
@@ -20,13 +23,14 @@ import {
   DISTANCE_MAX,
   DISTANCE_STEP,
   exerciseSettingsShape,
+  type GivenValues,
   REPS_MAX,
   REPS_MIN,
   REPS_STEP,
   SET_TIME_MAX_SEC,
   SET_TIME_MIN_SEC,
   SET_TIME_STEP_SEC,
-  type SetNumbers,
+  type SideReps,
   type SetValues,
   setValuesShape,
   WEIGHT_STEP_MAX,
@@ -39,8 +43,11 @@ import type { NumberRules } from '@/lib/number-entry/number-rules';
 
 // How the numbers of a planned set and an own weight step are shown and entered (requirements 4.6).
 
-/** A set of a list, planned or of a workout. */
-export type ListedSet = SetNumbers & { readonly id: string };
+/** The numbers of a set, planned or of a workout: only the second may have the sides apart. */
+export type ShownNumbers = Pick<GivenValues, SetField>;
+
+/** A set of a list. */
+export type ListedSet = ShownNumbers & { readonly id: string };
 
 export type SetFieldLook = {
   readonly field: SetField;
@@ -50,6 +57,11 @@ export type SetFieldLook = {
   /** The name of its unit; null: it has none. */
   readonly unit: MessageKey | null;
   readonly rules: NumberRules;
+};
+
+/** Of a set of a plan. */
+export type PlannedFieldLook = SetFieldLook & {
+  readonly field: PlannedField;
   /** The fields of a set that has `value` here. */
   readonly valuesOf: (value: number | null) => Partial<SetValues>;
 };
@@ -57,7 +69,7 @@ export type SetFieldLook = {
 const weightLook = (
   exercise: Recording,
   { weightUnit: unit, weightStep: step }: ShownIn,
-): SetFieldLook => {
+): PlannedFieldLook => {
   const isAdded = isWeightAdded(exercise);
   return {
     field: 'weight',
@@ -74,7 +86,7 @@ const weightLook = (
   };
 };
 
-const distanceLook = ({ distanceUnit: unit }: ShownIn): SetFieldLook => ({
+const distanceLook = ({ distanceUnit: unit }: ShownIn): PlannedFieldLook => ({
   field: 'distance',
   label: MESSAGE_KEY.SetDistance,
   column: MESSAGE_KEY.SetUnitColumn,
@@ -89,7 +101,7 @@ const distanceLook = ({ distanceUnit: unit }: ShownIn): SetFieldLook => ({
   valuesOf: (distance) => distanceIn(distance, unit),
 });
 
-const REPS_LOOK: SetFieldLook = {
+const REPS_LOOK: PlannedFieldLook = {
   field: 'reps',
   label: MESSAGE_KEY.SetReps,
   column: MESSAGE_KEY.SetRepsColumn,
@@ -104,7 +116,25 @@ const REPS_LOOK: SetFieldLook = {
   valuesOf: (reps) => ({ reps }),
 };
 
-const timeLook = (exercise: Recording): SetFieldLook => ({
+/** «Левая» and «Правая» in place of «Повторы» (requirements «5.2б»). */
+const SIDE_LOOKS: Readonly<Record<keyof SideReps, SetFieldLook>> = {
+  repsLeft: {
+    field: 'repsLeft',
+    label: MESSAGE_KEY.SetRepsLeft,
+    column: MESSAGE_KEY.SetRepsLeftColumn,
+    unit: REPS_LOOK.unit,
+    rules: REPS_LOOK.rules,
+  },
+  repsRight: {
+    field: 'repsRight',
+    label: MESSAGE_KEY.SetRepsRight,
+    column: MESSAGE_KEY.SetRepsRightColumn,
+    unit: REPS_LOOK.unit,
+    rules: REPS_LOOK.rules,
+  },
+};
+
+const timeLook = (exercise: Recording): PlannedFieldLook => ({
   field: 'timeSec',
   label: MESSAGE_KEY.SetTime,
   column: MESSAGE_KEY.SetTimeColumn,
@@ -119,15 +149,29 @@ const timeLook = (exercise: Recording): SetFieldLook => ({
   valuesOf: (timeSec) => ({ timeSec }),
 });
 
-/** The numbers of a set of the exercise, in the order of its columns. */
-export const setFieldLooks = (exercise: Recording, units: ShownIn): readonly SetFieldLook[] => {
-  const looks: Readonly<Record<SetField, SetFieldLook>> = {
-    weight: weightLook(exercise, units),
-    distance: distanceLook(units),
-    reps: REPS_LOOK,
-    timeSec: timeLook(exercise),
-  };
-  return setFieldsOf(exercise).map((field) => looks[field]);
+const looksOf = (
+  exercise: Recording,
+  units: ShownIn,
+): Readonly<Record<PlannedField, PlannedFieldLook>> => ({
+  weight: weightLook(exercise, units),
+  distance: distanceLook(units),
+  reps: REPS_LOOK,
+  timeSec: timeLook(exercise),
+});
+
+/** The numbers of a planned set of the exercise, in the order of its columns. */
+export const plannedFieldLooks = (
+  exercise: Recording,
+  units: ShownIn,
+): readonly PlannedFieldLook[] => {
+  const looks = looksOf(exercise, units);
+  return plannedFieldsOf(exercise).map((field) => looks[field]);
+};
+
+/** The numbers of a set of the card, in the order of its columns. */
+export const setFieldLooks = (card: CardRecording, units: ShownIn): readonly SetFieldLook[] => {
+  const looks = { ...looksOf(card, units), ...SIDE_LOOKS };
+  return setFieldsOf(card).map((field) => looks[field]);
 };
 
 /** An own weight step in `unit`, which is only typed. */

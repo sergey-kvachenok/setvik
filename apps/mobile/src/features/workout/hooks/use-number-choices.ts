@@ -1,9 +1,9 @@
 import { MESSAGE_KEY, type MessageKey } from '@setvik/shared/i18n';
 import {
   exerciseKeyOf,
+  type GivenValues,
   NUMBERS_FROM,
   type NumbersFrom,
-  type SetValues,
   type WorkoutExercise,
 } from '@setvik/shared/model';
 import { setsOfPlan } from '@setvik/shared/program';
@@ -25,7 +25,7 @@ export type NumbersOffer = {
   readonly isChosen: boolean;
 } & (
   | {
-      readonly sets: readonly SetValues[];
+      readonly sets: readonly GivenValues[];
       /** The day of the time; null: they are the program's. */
       readonly day: string | null;
     }

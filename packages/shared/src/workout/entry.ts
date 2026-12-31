@@ -1,8 +1,14 @@
 import { isWithoutSets, setsOrNew } from '../exercise/exercise-form';
 import { type SettingDefaults, resolveSettings, resolveSteps } from '../exercise/exercise-settings';
-import { type Recording, recordingOf, setFieldsOf } from '../exercise/exercise-type';
+import { type Recording, plannedFieldsOf, recordingOf } from '../exercise/exercise-type';
 import { EMPTY_SET_VALUES } from '../exercise/set-editor';
-import { type ExerciseSettings, type SetValues, setValuesSchema } from '../model/exercise';
+import { withCountedReps } from '../exercise/sides';
+import {
+  type ExerciseSettings,
+  type GivenValues,
+  givenValuesSchema,
+  type SetValues,
+} from '../model/exercise';
 import { NUMBERS_FROM, type NumbersFrom } from '../model/exercise-constants';
 import type { NamedExercise } from '../model/named-exercise';
 import { type CardSettings, type WorkoutSet } from '../model/workout';
@@ -23,13 +29,14 @@ export const cardSettingsOf = (
   exercise: ExerciseSettings & Recording,
   defaults: SettingDefaults,
 ): CardSettings => {
-  const { distanceUnit, restSec, timerMode } = resolveSettings(exercise, defaults);
+  const { distanceUnit, restSec, timerMode, sides } = resolveSettings(exercise, defaults);
   return {
     ...recordingOf(exercise),
     ...resolveSteps(exercise, defaults),
     distanceUnit,
     restSec,
     timerMode,
+    sides,
   };
 };
 
@@ -55,18 +62,20 @@ export const setsForAnother = <S extends Pick<SetValues, 'reps'>>(
   sets: readonly S[],
   exercise: Recording,
 ): readonly (S & SetValues)[] => {
-  const hasReps = [replaced, exercise].every((one) => setFieldsOf(one).includes('reps'));
+  const hasReps = [replaced, exercise].every((one) => plannedFieldsOf(one).includes('reps'));
   return sets.map((set) => ({ ...set, ...EMPTY_SET_VALUES, reps: hasReps ? set.reps : null }));
 };
 
-/** The working sets of a card that are not done. */
+/** The working sets of a card that are not done, as a plan has them. */
 export const setsLeftOf = (
   replaced: { readonly card: Recording; readonly sets: readonly WorkoutSet[] },
   exercise: Recording,
 ): readonly SetValues[] =>
   setsForAnother(
     replaced.card,
-    workingSetsOf(replaced.sets).filter((set) => !isDone(set)),
+    workingSetsOf(replaced.sets)
+      .filter((set) => !isDone(set))
+      .map(withCountedReps),
     exercise,
   );
 
@@ -78,7 +87,7 @@ export const takesReplaced = ({ past, library }: Pick<StartSources, 'past' | 'li
   START_FROM.every((from) => past[from] === null) && isWithoutSets(library);
 
 /** What the sets of a card are to hold, in the units it was entered in. */
-type GivenSet = SetValues & { readonly id: string };
+type GivenSet = GivenValues & { readonly id: string };
 
 export type Start = {
   readonly numbersFrom: NumbersFrom | null;
@@ -88,8 +97,8 @@ export type Start = {
 };
 
 /** Each of the numbers for a set of its own. */
-export const givenSets = (numbers: readonly SetValues[], newId: () => string): GivenSet[] =>
-  numbers.map((values) => ({ id: newId(), ...setValuesSchema.parse(values) }));
+export const givenSets = (numbers: readonly GivenValues[], newId: () => string): GivenSet[] =>
+  numbers.map((values) => ({ id: newId(), ...givenValuesSchema.parse(values) }));
 
 /**
  * The sets a new card starts with, and where they are from (requirements 3.2 «Без программы»): the done ones

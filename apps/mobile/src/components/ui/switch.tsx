@@ -17,6 +17,8 @@ type Props<T extends string> = {
   readonly selected: T;
   readonly onChoose: (value: T) => void;
   readonly size?: 'usual' | 'small';
+  /** Across its container, the choices from its start; without it only as wide as they are. */
+  readonly isWide?: boolean;
   /** Where another control is near (TapArea). */
   readonly room?: TouchRoom;
   readonly testID: string;
@@ -29,6 +31,7 @@ export const Switch = <T extends string>({
   selected,
   onChoose,
   size = 'usual',
+  isWide = false,
   room = {},
   testID,
 }: Props<T>) => {
@@ -45,7 +48,11 @@ export const Switch = <T extends string>({
       style={{
         flexDirection: 'row',
         // With a large system font its long names stand under each other.
-        ...(size === 'small' && { flexWrap: 'wrap', justifyContent: 'center', maxWidth: '100%' }),
+        ...(size === 'small' && {
+          flexWrap: 'wrap',
+          justifyContent: isWide ? 'flex-start' : 'center',
+          maxWidth: '100%',
+        }),
         padding: bar.padding,
         borderWidth: border,
         borderColor: c.text,

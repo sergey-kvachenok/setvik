@@ -14,6 +14,7 @@ import {
   SET_TIME_MAX_SEC,
   SET_TIME_MIN_SEC,
   SET_TIMER_MODE,
+  SIDES,
   MEASURE_SCALE,
   WEIGHT_STEP_MIN,
 } from './exercise-constants';
@@ -91,6 +92,8 @@ export const exerciseSettingsShape = {
   /** What a cardio exercise records; none of them: nothing of its own. */
   ...cardioFlagsShape,
   ...trainingSettingsShape,
+  /** Of its sets in a workout; a program has nothing of its own here. Empty: nothing is chosen. */
+  sides: z.enum(SIDES).nullable(),
   note: filledTextSchema(
     { maxLength: EXERCISE_NOTE_MAX_LENGTH },
     WRONG_VALUE_MESSAGE.Note,
@@ -146,10 +149,27 @@ export const NO_TRAINING_SETTINGS: TrainingSettings = {
 export const EMPTY_EXERCISE_SETTINGS: ExerciseSettings = {
   ...cardioFlagsOf([]),
   ...NO_TRAINING_SETTINGS,
+  sides: null,
   note: null,
 };
 
-/** The numbers of a set, planned or done, whatever says the units of them. */
+const repsSchema = wholeBetweenSchema(
+  { min: REPS_MIN, max: REPS_MAX },
+  WRONG_VALUE_MESSAGE.Reps,
+).nullable();
+
+/** The repetitions of a set of a workout with the sides apart. */
+export const sideRepsShape = { repsLeft: repsSchema, repsRight: repsSchema };
+export type SideReps = z.infer<z.ZodObject<typeof sideRepsShape>>;
+/** What stands in place of the repetitions while the sides are apart, the left first (requirements «5.2б»). */
+export const SIDE_FIELDS = ['repsLeft', 'repsRight'] as const satisfies readonly (keyof SideReps)[];
+
+/** A set has one number for both sides, or those of the sides, never both kinds. */
+export const SIDE_REPS_RULES: readonly RowRule<'reps' | keyof SideReps>[] = SIDE_FIELDS.map(
+  (field) => ({ when: 'reps', field, must: 'empty' }),
+);
+
+/** The numbers of a set of a workout; its card says the units of them. */
 export const setNumbersShape = {
   /** The weight, or the added weight of a bodyweight set, which may be below 0. */
   weight: decimalBetweenSchema(
@@ -164,7 +184,9 @@ export const setNumbersShape = {
     { min: 0, max: mostInAnyUnit(DISTANCE_MAX), scale: MEASURE_SCALE },
     WRONG_VALUE_MESSAGE.Distance,
   ).nullable(),
-  reps: wholeBetweenSchema({ min: REPS_MIN, max: REPS_MAX }, WRONG_VALUE_MESSAGE.Reps).nullable(),
+  /** For both sides. */
+  reps: repsSchema,
+  ...sideRepsShape,
   timeSec: wholeBetweenSchema(
     { min: SET_TIME_MIN_SEC, max: SET_TIME_MAX_SEC },
     WRONG_VALUE_MESSAGE.Time,
@@ -181,9 +203,17 @@ export const setValuesShape = {
   reps: setNumbersShape.reps,
   timeSec: setNumbersShape.timeSec,
 };
-/** Of a row that has them, the numbers with their units. */
-export const setValuesSchema = z.object(setValuesShape);
-export type SetValues = z.infer<typeof setValuesSchema>;
+export type SetValues = z.infer<z.ZodObject<typeof setValuesShape>>;
+
+/** The numbers of a plan, or those of a set of a workout with their units: only the second may have the sides apart. */
+export const givenValuesShape = {
+  ...setValuesShape,
+  repsLeft: z.exactOptional(sideRepsShape.repsLeft),
+  repsRight: z.exactOptional(sideRepsShape.repsRight),
+};
+/** Of a row that has them, these only. */
+export const givenValuesSchema = z.object(givenValuesShape);
+export type GivenValues = z.infer<typeof givenValuesSchema>;
 
 /** A planned set as the set editor holds it: a change of an earlier set passes by a customized one. */
 export const plannedSetShape = {

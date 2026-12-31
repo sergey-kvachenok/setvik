@@ -26,7 +26,7 @@ export const EQUIPMENT_LABEL: Readonly<Record<Equipment, MessageKey>> = {
 };
 
 /** The folded rows of the form; one is open at a time. */
-export type FormRow = 'weightStep' | 'equipment';
+export type FormRow = 'weightStep' | 'sides' | 'equipment';
 
 /** The example of «Таймер подхода»: the time of a set without one, and how long after 0 it is stopped. */
 export const TIMER_EXAMPLE = { plannedSec: 120, overSec: 36 } as const;

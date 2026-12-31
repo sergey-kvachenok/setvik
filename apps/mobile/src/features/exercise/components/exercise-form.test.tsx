@@ -122,7 +122,8 @@ const toast = () => {
   return typeof first === 'string' ? `${key} ${first}` : key;
 };
 
-const { Sets, Rest, WeightStep, Equipment, Name, Note, Save, Units, Fields } = EXERCISE_TEST_ID;
+const { Sets, Rest, WeightStep, Sides, Equipment, Name, Note, Save, Units, Fields } =
+  EXERCISE_TEST_ID;
 const OPEN = PART_TEST_ID.open(Sets);
 const ADD = PART_TEST_ID.add(Sets);
 const WEIGHT = `${OPEN}-weight-field`;
@@ -132,6 +133,7 @@ const DISTANCE = `${OPEN}-distance-field`;
 const REST = `${Rest}-field`;
 const STEP_FOLD = PART_TEST_ID.toggle(WeightStep);
 const EQUIPMENT_FOLD = PART_TEST_ID.toggle(Equipment);
+const SIDES_FOLD = PART_TEST_ID.toggle(Sides);
 const shown = (id: string) => (byTestId(id) as HTMLInputElement).value;
 /** Each set of the list as it is read: the open one from its fields. */
 const list = () =>
@@ -367,6 +369,7 @@ describe('a new exercise', () => {
         distanceUnit: null,
         timerMode: null,
         restSec: 150,
+        sides: null,
         note: 'Скамья на 3',
       },
     ]);
@@ -1013,6 +1016,46 @@ describe('the folded choices', () => {
     tap(STEP_FOLD);
     tap(`${WeightStep}-0.5`);
     expect(text(WeightStep)).toBe('Шаг веса0,5 кг');
+  });
+
+  it('the sides are «вместе» until the user says «Отдельно», and leave the sets of the form alone', () => {
+    openNew();
+    enter(Name, 'Тяга гантели');
+    enter(REPS, '10');
+    expect(text(Sides)).toBe('Сторонывместе');
+    tap(SIDES_FOLD);
+    expect(text(Sides)).toContain(
+      'Отдельно — в тренировке у подхода свои повторы для левой и правой',
+    );
+    expect(isChosen(`${Sides}-together`)).toBe(true);
+    // One row is open at a time.
+    tap(EQUIPMENT_FOLD);
+    expect(find(`${Sides}-apart`)).toBeNull();
+    tap(SIDES_FOLD);
+    tap(`${Sides}-apart`);
+    expect([text(Sides), find(`${Sides}-apart`)]).toEqual(['Стороныотдельно', null]);
+    expect(list()).toEqual(['— 10']);
+    tap(Save);
+    expect(stored().exercises).toMatchObject([{ sides: 'apart' }]);
+    expect(stored().sets).toMatchObject([{ reps: 10 }]);
+  });
+
+  it('the sides said to be together again are stored as nothing chosen', () => {
+    openOwn(makeExercise({ sides: 'apart' }), makeExerciseSet());
+    expect(text(Sides)).toBe('Стороныотдельно');
+    tap(SIDES_FOLD);
+    tap(`${Sides}-together`);
+    tap(Save);
+    expect(stored().exercises).toMatchObject([{ sides: null }]);
+  });
+
+  it('only an exercise of weight and repetitions or of the body’s own weight has the sides', () => {
+    openNew();
+    const offered = (['weight_reps', 'bodyweight', 'time', 'cardio'] as const).map((type) => {
+      chooseType(type);
+      return find(Sides) !== null;
+    });
+    expect(offered).toEqual([true, true, false, false]);
   });
 
   it('the equipment decides the step until one is chosen, and a new one decides it again', () => {

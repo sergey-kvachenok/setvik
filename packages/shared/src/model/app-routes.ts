@@ -161,6 +161,7 @@ export const EXERCISE_TEST_ID = {
   Sets: 'exercise-sets',
   Rest: 'exercise-rest',
   WeightStep: 'exercise-weight-step',
+  Sides: 'exercise-sides',
   Equipment: 'exercise-equipment',
   Note: 'exercise-note',
   Save: 'exercise-save',
@@ -241,6 +242,8 @@ export const WORKOUT_TEST_ID = {
   WeightStep: 'workout-weight-step',
   /** «По таймеру | До остановки» of a set with a time. */
   TimerMode: 'workout-timer-mode',
+  /** «Вместе | Отдельно» in «⋯». */
+  Sides: 'workout-sides',
   /** Its «Старт» and «Стоп», and the time that runs. */
   StartTimer: 'workout-timer-start',
   StopTimer: 'workout-timer-stop',

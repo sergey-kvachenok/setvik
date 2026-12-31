@@ -12,7 +12,7 @@ import {
   openedAsEdited,
   resetEdits,
 } from './catalog-edits';
-import { withStepChange, withTimerMode } from './exercise-settings';
+import { chosenSides, sidesOf, withStepChange, withTimerMode } from './exercise-settings';
 import { chosenStep } from './step-change';
 import { switchType } from './exercise-form';
 import { recordedForm } from './recorded-form';
@@ -123,6 +123,24 @@ describe('an edit of a catalog exercise', () => {
     expect(timer).toEqual(edited({ timerMode: 'until_stopped' }));
     const back = editsOf(JUMP_ROPE, (form) => withTimerMode(form, 'planned', DEFAULTS), timer);
     expect(back).toEqual(NO_CATALOG_EDITS);
+  });
+
+  it('of the sides is «Отдельно» alone: «Вместе» is what the catalog says, and is no edit', () => {
+    const apart = editsOf(DEADLIFT, setting({ sides: 'apart' }));
+    expect(apart).toEqual(edited({ sides: 'apart' }));
+    expect(seen(DEADLIFT, apart).sides).toBe('apart');
+    expect(editsOf(DEADLIFT, setting({ sides: 'together' }), apart)).toEqual(NO_CATALOG_EDITS);
+    // An exercise with a time has no sides.
+    const asTime = editsOf(DEADLIFT, (form) => switchType(form, 'time', false), apart);
+    expect(asTime.sides).toBeNull();
+  });
+
+  it('of the sides wins over a base that says another, «Вместе» too', () => {
+    const base = { ...catalogFields(DEADLIFT, 'ru'), sides: 'apart' } as const;
+    expect(sidesOf(exerciseAsEdited(base, undefined))).toBe('apart');
+    expect(sidesOf(exerciseAsEdited(base, edited({ sides: 'together' })))).toBe('together');
+    expect(chosenSides(base, 'together')).toBe('together');
+    expect(chosenSides(base, 'apart')).toBeNull();
   });
 
   it('of the sets is all of them, once they are not one empty set', () => {

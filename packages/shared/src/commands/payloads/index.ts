@@ -67,6 +67,7 @@ import {
   addWarmUpPayloadSchema,
   addWorkoutSetPayloadSchema,
   cancelWorkoutPayloadSchema,
+  changeWorkoutSidesPayloadSchema,
   changeWorkoutWeightStepPayloadSchema,
   completeWorkoutSetPayloadSchema,
   deleteWorkoutSetPayloadSchema,
@@ -84,6 +85,7 @@ import {
   startProgramWorkoutPayloadSchema,
   startWorkoutPayloadSchema,
   takeWorkoutNumbersPayloadSchema,
+  undoChangeWorkoutSidesPayloadSchema,
   undoRaiseWorkoutWeightsPayloadSchema,
 } from './workout';
 
@@ -129,6 +131,8 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.HideWeightHint]: hideWeightHintPayloadSchema,
   [COMMAND_KIND.ChangeWorkoutWeightStep]: changeWorkoutWeightStepPayloadSchema,
   [COMMAND_KIND.ChangeWorkoutTimerMode]: changeWorkoutTimerModePayloadSchema,
+  [COMMAND_KIND.ChangeWorkoutSides]: changeWorkoutSidesPayloadSchema,
+  [COMMAND_KIND.UndoChangeWorkoutSides]: undoChangeWorkoutSidesPayloadSchema,
   [COMMAND_KIND.AddWorkoutSet]: addWorkoutSetPayloadSchema,
   [COMMAND_KIND.AddWarmUp]: addWarmUpPayloadSchema,
   [COMMAND_KIND.EditWorkoutSet]: editWorkoutSetPayloadSchema,

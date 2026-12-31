@@ -2,8 +2,15 @@ import { z } from 'zod';
 
 import { cardioFlagsShape } from './cardio-fields';
 import { DISTANCE_UNIT, WEIGHT_UNIT } from './constants';
-import { OWN_STEP_RULE, setNumbersShape, setPlaceSchema, weightStepSchema } from './exercise';
-import { EXERCISE_TYPE, NUMBERS_FROM, SET_TIMER_MODE } from './exercise-constants';
+import {
+  OWN_STEP_RULE,
+  setNumbersShape,
+  setPlaceSchema,
+  SIDE_FIELDS,
+  SIDE_REPS_RULES,
+  weightStepSchema,
+} from './exercise';
+import { EXERCISE_TYPE, NUMBERS_FROM, SET_TIMER_MODE, SIDES } from './exercise-constants';
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from './named-exercise';
 import { STARTED_FROM_RULES, startedFromShape } from './program';
 import {
@@ -95,6 +102,8 @@ const cardSettingsShape = {
   restSec: restSecondsSchema,
   /** What the timer of a set does at the end of the planned time; the switch of the card changes it. */
   timerMode: z.enum(SET_TIMER_MODE),
+  /** Which numbers of repetitions its sets have; the switch of the card changes it, and the library with it. */
+  sides: z.enum(SIDES),
 };
 export type CardSettings = z.infer<z.ZodObject<typeof cardSettingsShape>>;
 
@@ -179,10 +188,13 @@ export const workoutSetSchema = z.object({
 });
 export type WorkoutSet = z.infer<typeof workoutSetSchema>;
 
-/** A rest is recorded with the set that was done after it. */
+/** A rest is recorded with the set that was done after it. Which kind of repetitions a set has is said by its card. */
 export const WORKOUT_SET_RULES: readonly RowRule<keyof WorkoutSet>[] = [
   { when: 'restBeforeSec', field: 'doneAt', must: 'set' },
   { when: 'isRestApproximate', field: 'restBeforeSec', must: 'set' },
+  ...SIDE_REPS_RULES,
+  // A done set counts with both of its sides; before «Готово» one alone may be entered.
+  { when: 'doneAt', allOrNone: SIDE_FIELDS },
 ];
 
 /** What a set holds of the rest before it when none is recorded. */

@@ -50,6 +50,14 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   (`packages/shared/src/workout/set-kinds.ts`), its words from `setTitleMessage`, `setOfCountMessage` and `setSavedMessage`
   (`packages/shared/src/i18n/workout-messages.ts`). The letter in place of a number is of the language of the app, and
   TalkBack says the word and never the letter. A name of a set that runs is always of a working one: no warm-up has a time.
+- **The sides apart are two fields of the open set, never a screen of their own** (requirements «5.2б»): what a set of the
+  card records names its rows and columns (`setFieldLooks`, `apps/mobile/src/features/exercise/lib/set-fields.ts`), and a
+  plan has its own list, always with one number (`plannedFieldLooks`, the same file).
+  - Every line that writes a set asks one function (`setText`, `apps/mobile/src/features/exercise/lib/set-text.ts`), which
+    takes the repetitions as the set itself has them and not as its card has them now. So a past time is written as it was
+    done, also after the switch. TalkBack says the two sides by their names in place of the stroke (`useSidesSaid`).
+  - «Стороны» in «⋯» waits for no timer. «Отдельно» loses nothing, so its message has no «Отменить»; a tap on the one that is
+    chosen already only closes the sheet.
 - **A set that is deleted leaves its place to the next one,** and the last one to the one before it, done
   or not (`placeAfterRemoved`, `packages/shared/src/exercise/set-editor.ts`, for the form of an exercise
   too). When it was the last one to do, the exercise is done and shown spread, as after «Готово». Its

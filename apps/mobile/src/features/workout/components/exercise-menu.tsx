@@ -1,3 +1,4 @@
+import { hasSides } from '@setvik/shared/exercise';
 import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { isStanding, WORKOUT_TEST_ID, type WorkoutExercise } from '@setvik/shared/model';
 import { View } from 'react-native';
@@ -12,6 +13,7 @@ import { useCard, useCardName, useCardNote } from '../hooks/use-card';
 import { useMenuGestures } from '../hooks/use-menu-gestures';
 import { readSuperset } from '../lib/read-workout';
 import { NumberChoice } from './number-choice';
+import { SidesChoice } from './sides-choice';
 
 type Props = {
   readonly cardId: string;
@@ -32,7 +34,7 @@ const Menu = ({
   const { menu } = useTheme().theme.layout.workout;
   const name = useCardName(card.id);
   const note = useCardNote(card.id);
-  const { take, editInLibrary, leave, remove } = useMenuGestures(card, onClose);
+  const { take, chooseSides, editInLibrary, leave, remove } = useMenuGestures(card, onClose);
   const isInSuperset = useAppStore((state) => readSuperset(state, card.id).length > 0);
   return (
     <ExerciseMenuSheet
@@ -56,6 +58,7 @@ const Menu = ({
         </View>
       )}
       <NumberChoice card={card} onTake={take} />
+      {hasSides(card) ? <SidesChoice selected={card.sides} onChoose={chooseSides} /> : null}
     </ExerciseMenuSheet>
   );
 };

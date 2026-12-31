@@ -1,5 +1,6 @@
 import { withoutTail } from '../exercise/convert-measure';
 import { stepInUse } from '../exercise/exercise-settings';
+import { countedReps } from '../exercise/sides';
 import { EXERCISE_TYPE } from '../model/exercise-constants';
 import type { WorkoutExercise, WorkoutSet } from '../model/workout';
 import { hasDoneWorkingSet, isDone, mayHold } from '../workout/card-sets';
@@ -39,9 +40,10 @@ export const mayBeRaised = (card: WorkoutExercise): boolean =>
 /** Whether every set the program has now was done the last time, at its place, with its repetitions or more. */
 const wasDoneInFull = (plan: SetsOfEach, last: PastTime): boolean => {
   const done = setsInPlaces(last.sets);
-  return programSets(plan, () => '').every(
-    ({ reps }, at) => reps !== null && (done[at]?.reps ?? 0) >= reps,
-  );
+  return programSets(plan, () => '').every(({ reps }, at) => {
+    const set = done[at] ?? null;
+    return reps !== null && set !== null && (countedReps(set) ?? 0) >= reps;
+  });
 };
 
 /**

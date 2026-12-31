@@ -97,6 +97,7 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
     usesOwnWeightStep: false,
     restSec: 90,
     timerMode: 'planned',
+    sides: 'together',
     numbersFrom: null,
     programExerciseId: null,
     replacedProgramExerciseId: null,
@@ -107,6 +108,8 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
     position: 0,
     timeSec: null,
     distance: null,
+    repsLeft: null,
+    repsRight: null,
     restBeforeSec: null,
     isRestApproximate: false,
   };

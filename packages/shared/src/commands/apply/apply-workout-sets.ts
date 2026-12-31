@@ -1,5 +1,6 @@
 import { hasRoomForSet, setToRepeat } from '../../exercise/set-editor';
 import { hasTime } from '../../exercise/exercise-type';
+import { inSidesOf } from '../../exercise/sides';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { NOT_DONE, type WorkoutExercise, type WorkoutSet } from '../../model/workout';
 import {
@@ -184,9 +185,11 @@ export const applyRestoreWorkoutSet: Applier<typeof COMMAND_KIND.RestoreWorkoutS
   model,
   command,
 ) => {
-  const { timer, endedRest, ...set } = command.payload;
-  const found = setsToJoin(model, set);
+  const { timer, endedRest, ...stored } = command.payload;
+  const found = setsToJoin(model, stored);
   if (!found.ok) return found;
+  // The sides of the exercise may have been switched since.
+  const set = inSidesOf(found.card, stored);
   const isToDo = !isDone(set);
   if (set.isWarmUp && isToDo && isWarmUpOver(found.sets)) return applied([]);
   const { left, gone } =

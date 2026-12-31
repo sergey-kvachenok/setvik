@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { mayRecord, SET_FIELDS, setFieldsOf } from '../../exercise/exercise-type';
+import { mayPlan, PLANNED_FIELDS, plannedFieldsOf } from '../../exercise/exercise-type';
 import { foreignFields } from '../../exercise/recorded-form';
 import { isOfferedStep, isOwnStepWithin } from '../../exercise/weight-step';
 import {
@@ -55,7 +55,7 @@ const keepsType: Refine = (form, context) => {
     context.addIssue({ code: 'custom', path: [field], message });
   };
   for (const field of foreignFields(form)) issue(field, WRONG_FORM_MESSAGE.ValueOfType);
-  if (setFieldsOf(form).length === 0) issue('type', WRONG_FORM_MESSAGE.NothingRecorded);
+  if (plannedFieldsOf(form).length === 0) issue('type', WRONG_FORM_MESSAGE.NothingRecorded);
 };
 
 /** The chosen step is one of the offered ones, the own one within its bound. */
@@ -81,8 +81,8 @@ const keepsSets: Refine = ({ sets, ...exercise }, context) => {
     const issue = (field: string, message: string): void => {
       context.addIssue({ code: 'custom', path: ['sets', at, field], message });
     };
-    for (const field of SET_FIELDS) {
-      if (!mayRecord(exercise, set, field)) issue(field, WRONG_FORM_MESSAGE.ValueOfType);
+    for (const field of PLANNED_FIELDS) {
+      if (!mayPlan(exercise, set, field)) issue(field, WRONG_FORM_MESSAGE.ValueOfType);
     }
   }
 };

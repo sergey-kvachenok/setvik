@@ -97,7 +97,8 @@ describe('the exercise to be reminded of', () => {
 
 describe('the sets of a card', () => {
   const card = makeWorkoutExercise({ weightUnit: 'lb' });
-  const numbers = { weight: 0, distance: null, reps: 5, timeSec: null };
+  const sides = { repsLeft: null, repsRight: null };
+  const numbers = { weight: 0, distance: null, reps: 5, ...sides, timeSec: null };
 
   it('can be done with every number the exercise records, a 0 too', () => {
     expect(canBeDone(card, numbers)).toBe(true);
@@ -113,13 +114,9 @@ describe('the sets of a card', () => {
 
   it('done by the timer without a distance keep it empty until it is entered, and then for good', () => {
     const run = { ...card, type: 'cardio', recordsDistance: true, recordsTime: true } as const;
-    const ended = { weight: null, distance: null, reps: null, timeSec: 600, doneAt: D };
-    expect(editedNumbers(run, ended, { timeSec: 540 })).toEqual({
-      weight: null,
-      distance: null,
-      reps: null,
-      timeSec: 540,
-    });
+    const none = { weight: null, distance: null, reps: null, ...sides };
+    const ended = { ...none, timeSec: 600, doneAt: D };
+    expect(editedNumbers(run, ended, { timeSec: 540 })).toEqual({ ...none, timeSec: 540 });
     expect(editedNumbers(run, ended, { timeSec: null })).toBeNull();
     expect(editedNumbers(run, ended, { distance: 2 })).toMatchObject({ distance: 2, timeSec: 600 });
     expect(editedNumbers(run, { ...ended, distance: 2 }, { distance: null })).toBeNull();
@@ -134,6 +131,7 @@ describe('the sets of a card', () => {
       distance: null,
       distanceUnit: null,
       reps: 5,
+      ...sides,
       timeSec: null,
     });
   });
@@ -196,6 +194,10 @@ describe('what a card starts with', () => {
       [null, 5],
       [null, 5],
     ]);
+    // With the sides apart, the weaker one is what is taken.
+    const apart = makeWorkoutSet({ weight: 20, repsLeft: 10, repsRight: 8 });
+    const card = makeWorkoutExercise({ sides: 'apart' });
+    expect(said(start(setsLeftOf({ card, sets: [apart] }, squat)))).toEqual([[null, 8]]);
     // One empty set is what a new own exercise has: nobody gave it any.
     expect(said(start(left, [newSet(testUuid(70))]))).toHaveLength(5);
     const own = [{ ...newSet(testUuid(70)), reps: 12 }];

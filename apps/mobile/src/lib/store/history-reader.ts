@@ -1,5 +1,5 @@
 import type { ReadModel } from '@setvik/shared/commands';
-import { type Recording, setFieldsOf } from '@setvik/shared/exercise';
+import { type Recording, plannedFieldsOf } from '@setvik/shared/exercise';
 import {
   lastDaysOf,
   NO_PAST_TIMES,
@@ -81,7 +81,7 @@ export const readWorkoutCount = (key: string): number | null => {
  * program against any workout, and each place there.
  */
 const slotOf = (key: string, exercise: Recording, place?: TimesInProgram): string =>
-  JSON.stringify([key, exercise.type, setFieldsOf(exercise), place]);
+  JSON.stringify([key, exercise.type, plannedFieldsOf(exercise), place]);
 
 const readOfProgram = (programWorkoutId: string): readonly PastSet[] => {
   const known = pastOfProgram.get(programWorkoutId);

@@ -45,7 +45,7 @@ export const SetRow = memo(function SetRow({
   const { setList, hairline } = theme.layout;
   const c = theme.colors;
   const values = looks.map(({ field, label, unit, rules }) => {
-    const value = set[field];
+    const value = set[field] ?? null;
     return {
       name: nameIn(label, unit),
       text: value === null ? null : rules.kind.format(locale, value),

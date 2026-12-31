@@ -1,6 +1,12 @@
 import type { DistanceUnit, WeightUnit } from '../model/constants';
 import type { ExerciseSettings } from '../model/exercise';
-import { type Equipment, SET_TIMER_MODE, type SetTimerMode } from '../model/exercise-constants';
+import {
+  type Equipment,
+  SET_TIMER_MODE,
+  type SetTimerMode,
+  SIDES,
+  type Sides,
+} from '../model/exercise-constants';
 import type { UserSettings } from '../model/user';
 import type { StepChange } from './step-change';
 import { defaultWeightStep } from './weight-step';
@@ -13,6 +19,20 @@ export type SettingDefaults = Pick<UserSettings, 'weightUnit' | 'distanceUnit' |
 
 /** What a set timer does while the user chose nothing (requirements 2.3 «Таймер подхода»). */
 export const DEFAULT_SET_TIMER_MODE = SET_TIMER_MODE.Planned;
+
+/** The sides of the sets while nobody says anything of them (requirements 2.3 «Стороны»). */
+const DEFAULT_SIDES = SIDES.Together;
+
+type SidesSetting = Pick<ExerciseSettings, 'sides'>;
+
+export const sidesOf = ({ sides }: SidesSetting): Sides => sides ?? DEFAULT_SIDES;
+
+/**
+ * What is stored of `sides` over what the exercise says without the user (`base`; null: nothing, as of an own one):
+ * null when it comes to the same, so one choice is never stored in two ways.
+ */
+export const chosenSides = (base: SidesSetting | null, sides: Sides): Sides | null =>
+  sides === (base === null ? DEFAULT_SIDES : sidesOf(base)) ? null : sides;
 
 /** The steps of an exercise in its unit. */
 type Steps = {
@@ -39,6 +59,7 @@ export type ResolvedSettings = {
   readonly distanceUnit: DistanceUnit;
   readonly restSec: number;
   readonly timerMode: SetTimerMode;
+  readonly sides: Sides;
 };
 
 /** No step is chosen and none is offered: what a change of the unit leaves. */
@@ -82,6 +103,7 @@ export const resolveSettings = (
     distanceUnit: settings.distanceUnit ?? defaults.distanceUnit,
     restSec: settings.restSec ?? defaults.defaultRestSec,
     timerMode: settings.timerMode ?? DEFAULT_SET_TIMER_MODE,
+    sides: sidesOf(settings),
   };
 };
 

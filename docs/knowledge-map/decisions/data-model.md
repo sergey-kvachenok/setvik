@@ -132,7 +132,7 @@ database is opened, checked and migrated: `local-data.md`.
     the workout is its title. One that was started without a program has none, and the screen says «Тренировка».
   - A card names its exercise (above; the same one may stand in a workout twice) and keeps what the
     exercise was when it entered: its type, what cardio records, the units, the steps of a weight, and
-    what the timer of a set does. All
+    what the timer of a set does, and whether the sides are apart. All
     of it is resolved then (`cardSettingsOf`, `packages/shared/src/workout/entry.ts`), so none of it
     follows a later change of the library or of the app's settings. The name and the note are not kept
     on a card: they are the library's (requirements 5.5).
@@ -145,6 +145,17 @@ database is opened, checked and migrated: `local-data.md`.
     it has the numbers, the «Готово», the rest and the timer of any other. That it stands on a card of «Вес × повторы»
     alone, and never to be done beside a working set that is done, is the commands' rule (`commands.md`, "A warm-up is
     put in by one command"), as the places are, and not of the tables. The program and the library have none.
+  - **A set has one number of repetitions, or one for each side** (`reps`, or `repsLeft` and `repsRight`; requirements
+    «5.2б»; owner, 31 Dec 2026), and the table refuses both kinds in one row (`SIDE_REPS_RULES`,
+    `packages/shared/src/model/exercise.ts`) and a done set with one side alone (`WORKOUT_SET_RULES`,
+    `packages/shared/src/model/workout.ts`); before «Готово» one alone is there while the user enters them. Equal sides
+    are two equal numbers. Which kind the sets of a card have is the card's mark (`sides`), never empty, and that they
+    agree with it is the commands' rule. The program and the library plan one number.
+  - **With how many repetitions a set counts is one function** (`countedReps`, `packages/shared/src/exercise/sides.ts`):
+    the weaker side, and none while a side is empty. It is stored nowhere, and the measure, the hint and what comes to a
+    plan ask it. Numbers of any time or plan come to a card through `inSidesOf` (the same file), so no history is
+    rewritten. The number that «Вместе» leaves of a set not done with one side entered is another question
+    (`repsTogether`, the same file): the number that is there.
   - **The place of a set is counted within its kind**, so each kind begins at 0. The order of a card is its warm-ups and
     then its working sets, and one function says it for the database and the commands (`inPlaceOrder`,
     `packages/shared/src/exercise/place-order.ts`). So a warm-up that comes or goes moves no working set, and the third
@@ -278,7 +289,9 @@ database is opened, checked and migrated: `local-data.md`.
   setting follows what applies without it, resolved in one place
   (`packages/shared/src/exercise/exercise-settings.ts`): the units and the rest follow the app's
   settings, the weight step the equipment, and the set timer runs as planned. A rest of 0 is a
-  value. The chosen and the own weight step carry the unit they are in and say nothing in the other
+  value. The sides (`sides`) are together until the user says another: null is that nothing was chosen, a choice
+  wins over what applies without it, and a choice equal to that is stored as null (`chosenSides`, the same file).
+  So the catalog may say it later, and the edits need no flag for it. The chosen and the own weight step carry the unit they are in and say nothing in the other
   one, so an exercise that follows the app's unit never reads a step of kilograms as pounds. The own
   step and the own equipment stay on the row while another one is chosen; a flag says which is used.
   A set keeps the unit of its weight and of its distance, and whether the user changed it by itself

@@ -9,11 +9,13 @@ import { UiText } from './ui-text';
 type Props = {
   readonly icon: IconName;
   readonly children: string;
+  /** What TalkBack reads in its place. */
+  readonly said?: string | undefined;
   readonly testID?: string | undefined;
 };
 
 /** A small remark after its icon. */
-export const IconLine = ({ icon, children, testID }: Props) => {
+export const IconLine = ({ icon, children, said, testID }: Props) => {
   const { theme } = useTheme();
   return (
     <View
@@ -24,7 +26,7 @@ export const IconLine = ({ icon, children, testID }: Props) => {
       <View>
         <Icon name={icon} color={theme.colors.textSecondary} size="line" />
       </View>
-      <UiText size="caption" tone="textSecondary" style={{ flexShrink: 1 }}>
+      <UiText size="caption" tone="textSecondary" said={said} style={{ flexShrink: 1 }}>
         {children}
       </UiText>
     </View>

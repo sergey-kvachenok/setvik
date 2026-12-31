@@ -1,3 +1,4 @@
+import { inSidesOf } from '../../exercise/sides';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import {
   isStanding,
@@ -154,9 +155,15 @@ const backAsStored = (model: ReadModel, { sets, ...card }: StoredCard): Back => 
   const back = { ...kept, position: card.position, isWithPrevious: card.isWithPrevious };
   const now = model.getWorkoutSets([card.id]);
   const isThere = ({ id }: { readonly id: string }) => now.some((set) => set.id === id);
+  // The sides of what was kept may have been switched since.
   const missing = kindByKind(
     sets.filter((set) => !isDone(set) || isThere(set)),
-    (ofKind) => ofKind.map((set, position) => ({ ...set, position, workoutExerciseId: card.id })),
+    (ofKind) =>
+      ofKind.map((set, position) => ({
+        ...inSidesOf(kept, set),
+        position,
+        workoutExerciseId: card.id,
+      })),
   ).filter((set) => !isThere(set));
   return {
     card: back,

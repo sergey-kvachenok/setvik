@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { PART_TEST_ID, takeFocusedField, useIsReadOnly } from '@/components/ui';
 import { useSetTitle } from '../hooks/use-set-title';
 import { plannedPlace } from '../lib/planned-place';
-import type { SetFieldLook } from '../lib/set-fields';
+import type { PlannedFieldLook } from '../lib/set-fields';
 import { AddSetButton } from './add-set-button';
 import { OpenSet } from './open-set';
 import { SetList } from './set-list';
@@ -14,7 +14,7 @@ import { SetList } from './set-list';
 type Props = {
   readonly sets: readonly PlannedSet[];
   /** The numbers of each set, in the order of the columns. */
-  readonly looks: readonly SetFieldLook[];
+  readonly looks: readonly PlannedFieldLook[];
   /** The index of the open set. */
   readonly open: number;
   readonly onOpen: (index: number) => void;

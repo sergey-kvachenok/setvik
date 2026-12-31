@@ -1,5 +1,5 @@
 import { areWithoutNumbers } from '../exercise/exercise-form';
-import { hasEquipment, setFieldsOf } from '../exercise/exercise-type';
+import { hasEquipment, plannedFieldsOf } from '../exercise/exercise-type';
 import { absentFrom, recordedSets } from '../exercise/recorded-form';
 import type { ExerciseFields, SetValues } from '../model/exercise';
 import { NO_PROGRAM_DIFFERENCES, type ProgramDifferences } from '../model/program';
@@ -28,7 +28,7 @@ export const differencesLeft = <S extends SetValues>(
   if (before.type !== after.type) {
     return { ...own, ...absentDifferences(after), sets: [] };
   }
-  const isLess = setFieldsOf(before).some((field) => !setFieldsOf(after).includes(field));
+  const isLess = plannedFieldsOf(before).some((field) => !plannedFieldsOf(after).includes(field));
   if (!isLess) return { ...own, sets };
   const left = recordedSets(after, sets);
   return { ...own, sets: areWithoutNumbers(left) ? [] : left };

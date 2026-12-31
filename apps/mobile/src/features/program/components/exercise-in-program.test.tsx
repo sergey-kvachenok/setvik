@@ -61,8 +61,20 @@ vi.mock('expo-router', async () => {
   return { useFocusEffect, router };
 });
 
-const { Screen, Name, Sets, Rest, WeightStep, Equipment, Note, Units, Fields, Save, TakeLibrary } =
-  EXERCISE_TEST_ID;
+const {
+  Screen,
+  Name,
+  Sets,
+  Rest,
+  WeightStep,
+  Sides,
+  Equipment,
+  Note,
+  Units,
+  Fields,
+  Save,
+  TakeLibrary,
+} = EXERCISE_TEST_ID;
 const OPEN = PART_TEST_ID.open(Sets);
 const [WEIGHT, REPS, REST] = [`${OPEN}-weight-field`, `${OPEN}-reps-field`, `${Rest}-field`];
 const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
@@ -168,7 +180,17 @@ describe('what it shows', () => {
       expect(find(PART_TEST_ID.toggle(id))).not.toBeNull();
     }
     const { type, group, Reset, Archive, Delete, History } = EXERCISE_TEST_ID;
-    const absent = [Note, Reset, Archive, Delete, History, TakeLibrary, type('time'), Fields];
+    const absent = [
+      Sides,
+      Note,
+      Reset,
+      Archive,
+      Delete,
+      History,
+      TakeLibrary,
+      type('time'),
+      Fields,
+    ];
     for (const id of [...absent, group('chest')]) expect(find(id)).toBeNull();
   });
 

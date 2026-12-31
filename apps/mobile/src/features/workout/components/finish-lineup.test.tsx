@@ -1,5 +1,5 @@
 import { COMMAND_KIND } from '@setvik/shared/commands';
-import { LOCALE, TABLE_NAME, WORKOUT_TEST_ID } from '@setvik/shared/model';
+import { LOCALE, SIDES, TABLE_NAME, WORKOUT_TEST_ID } from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeArchivedExercise,
@@ -10,6 +10,7 @@ import {
   PLANK,
   SQUAT,
   TEST_ID,
+  TEST_NOW,
   testIsoAt,
 } from '@setvik/shared/testing';
 import { act } from 'react';
@@ -41,8 +42,14 @@ const [YES, NO, SWITCH] = [
   PART_TEST_ID.cancel(FinishSheet),
   PART_TEST_ID.toggle(FinishSheet),
 ];
-const { ProgramExercises, ProgramExerciseSets, WorkoutExercises, Workouts, UserSettings } =
-  TABLE_NAME;
+const {
+  ProgramExercises,
+  ProgramExerciseSets,
+  WorkoutExercises,
+  WorkoutSets,
+  Workouts,
+  UserSettings,
+} = TABLE_NAME;
 const LINE = 'Не как в программе: Планка → Становая тяга';
 
 let app: AppHarness;
@@ -133,6 +140,20 @@ describe('the finish of a workout that is not as in its program', () => {
     tapSlowly(PART_TEST_ID.action(TOAST_TEST_ID));
     expect(program()).toEqual(before);
     expect(app.rows(Workouts)).toMatchObject([{ state: 'running' }]);
+  });
+
+  it('writes of a set of 20×10/8 the weaker side, for a program plans one number', () => {
+    const id = seedCard(app, 1, DEADLIFT.slug, [[20, null]]);
+    ofProgram(id, { replacedProgramExerciseId: legsRow(1), sides: SIDES.Apart });
+    const set = app.rows(WorkoutSets).find((row) => row.workoutExerciseId === id);
+    if (set === undefined) throw new Error('no set');
+    app.seed({ [WorkoutSets]: [{ ...set, repsLeft: 10, repsRight: 8, doneAt: TEST_NOW }] });
+    open();
+    tapSlowly(Finish);
+    tapSlowly(SWITCH);
+    tapSlowly(YES);
+    expect(inProgram()).toEqual([SQUAT.slug, DEADLIFT.slug]);
+    expect(app.rows(ProgramExerciseSets)).toMatchObject([{ weight: 20, reps: 8 }]);
   });
 
   it('does the same on the card of a paused one', () => {

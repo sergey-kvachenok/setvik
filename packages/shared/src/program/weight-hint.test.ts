@@ -13,17 +13,19 @@ import { offeredWeight } from './weight-hint';
 // When more weight is offered (requirements 5.2). The examples are of 100 kg with a step of 2.5.
 
 type Planned = readonly (number | null)[];
-type Done = Readonly<Record<number, number>>;
+/** The repetitions, or those of the left and of the right. */
+type Done = Readonly<Record<number, number | readonly [number, number]>>;
 
 const plannedOf = (reps: Planned): readonly SetValues[] =>
   reps.map((count) => makeExerciseSet({ weight: 100, weightUnit: 'kg', reps: count }));
 /** The last time: the repetitions of the sets that were done, by their places. */
 const lastOf = (done: Done) => ({
   localDay: '2026-01-03',
-  sets: Object.entries(done).map(([position, reps]) => ({
-    ...plannedOf([reps])[0]!,
-    position: Number(position),
-  })),
+  sets: Object.entries(done).map(([position, reps]) => {
+    const [one, repsLeft, repsRight] =
+      typeof reps === 'number' ? [reps, null, null] : [null, ...reps];
+    return { ...plannedOf([one])[0]!, repsLeft, repsRight, position: Number(position) };
+  }),
 });
 const CARD = makeWorkoutExercise({ programExerciseId: testUuid(500), weightUnit: 'kg' });
 const setsOf = (...weights: readonly (number | null)[]) =>
@@ -52,6 +54,7 @@ describe('more weight is offered', () => {
   it.each<[string, Parameters<typeof offered>[0], number]>([
     ['when every set was done as planned', {}, 102.5],
     ['with more repetitions than planned', { done: { 0: 8, 1: 5, 2: 6 } }, 102.5],
+    ['with the sides apart, each as planned', { done: { 0: [5, 5], 1: [6, 5], 2: 5 } }, 102.5],
     ['with a set done above the plan', { done: { 0: 5, 1: 5, 2: 5, 3: 2 } }, 102.5],
     ['by the step of the card', { card: { weightStep: 5 } }, 105],
     ['by its own step', { card: { ownWeightStep: 1.25, usesOwnWeightStep: true } }, 101.25],
@@ -64,6 +67,7 @@ describe('more weight is offered', () => {
 
   it.each<[string, Parameters<typeof offered>[0]]>([
     ['a set was done with fewer repetitions', { done: { 0: 5, 1: 4, 2: 5 } }],
+    ['the weaker side was below the plan', { done: { 0: 5, 1: [5, 4], 2: 5 } }],
     ['a set of the plan was not done', { done: { 0: 5, 2: 5 } }],
     ['the program has one set more by now', { planned: [5, 5, 5, 5] }],
     ['a planned set names no repetitions', { planned: [5, null, 5] }],

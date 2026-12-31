@@ -6,6 +6,7 @@ export * from './weight-step';
 export * from './step-change';
 export * from './exercise-settings';
 export * from './exercise-type';
+export * from './sides';
 export * from './set-editor';
 export * from './main-measure';
 export * from './place-order';

@@ -29,8 +29,13 @@ export type NotBeforeRule<F extends string = string> = {
   readonly field: F;
   readonly notBefore: F;
 };
+/** While the field `when` is set, `allOrNone` are all set or all empty. */
+export type AllOrNoneRule<F extends string = string> = {
+  readonly when: F;
+  readonly allOrNone: readonly F[];
+};
 export type RowRule<F extends string = string> =
-  PairRule<F> | AboveRule<F> | ExactlyOneRule<F> | NotBeforeRule<F>;
+  PairRule<F> | AboveRule<F> | ExactlyOneRule<F> | NotBeforeRule<F> | AllOrNoneRule<F>;
 
 const BROKEN_ROW_RULE_MESSAGE = 'broken_row_rule';
 
@@ -41,6 +46,10 @@ const isNotBefore = (later: unknown, earlier: unknown): boolean =>
 const isKept = (row: Readonly<Record<string, unknown>>, rule: RowRule): boolean => {
   if ('exactlyOne' in rule)
     return rule.exactlyOne.filter((field) => isSet(row[field])).length === 1;
+  if ('allOrNone' in rule) {
+    const { length } = rule.allOrNone.filter((field) => isSet(row[field]));
+    return !isSet(row[rule.when]) || length === 0 || length === rule.allOrNone.length;
+  }
   if ('notBefore' in rule) {
     return !isSet(row[rule.field]) || isNotBefore(row[rule.field], row[rule.notBefore]);
   }
@@ -53,8 +62,10 @@ const isKept = (row: Readonly<Record<string, unknown>>, rule: RowRule): boolean 
 };
 
 /** The fields a broken rule is reported at. */
-const fieldsOf = (rule: RowRule): readonly string[] =>
-  'exactlyOne' in rule ? rule.exactlyOne : [rule.field];
+const fieldsOf = (rule: RowRule): readonly string[] => {
+  if ('exactlyOne' in rule) return rule.exactlyOne;
+  return 'allOrNone' in rule ? rule.allOrNone : [rule.field];
+};
 
 /** A Zod refinement that refuses an object breaking one of `rules`, at the fields it is about. */
 export const keepsRowRules =

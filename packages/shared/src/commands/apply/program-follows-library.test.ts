@@ -28,7 +28,7 @@ import {
   hasTime,
   hasWeight,
   isCardio,
-  SET_FIELDS,
+  PLANNED_FIELDS,
 } from '../../exercise/exercise-type';
 import { foreignFields, recordedForm, recordedSets } from '../../exercise/recorded-form';
 import { distanceIn, weightIn } from '../../exercise/set-editor';
@@ -98,7 +98,7 @@ const readAs = (exercise: ExerciseFields, sets: readonly PlannedSet[], defaults:
     type: exercise.type,
     settings,
     equipment: usesOwnEquipment ? ownEquipment : equipment,
-    sets: shown.map((set) => SET_FIELDS.map((field) => set[field])),
+    sets: shown.map((set) => PLANNED_FIELDS.map((field) => set[field])),
   };
 };
 const readInProgram = (

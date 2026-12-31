@@ -41,6 +41,8 @@ export const PREVIEW_LONGEST_NAMED = {
 export const PREVIEW_CATALOG = {
   Untouched: 'deadlift',
   LongName: 'chin-up',
+  /** With the sides apart, of PREVIEW_WORKOUT.Sides. */
+  Sided: 'dumbbell-row',
   Squat: 'back-squat',
   Edited: 'barbell-bench-press',
   Archived: 'leg-press',
@@ -62,7 +64,7 @@ export const PREVIEW_NAME = {
  * The running workout of a preview: none; one without exercises; one exercise at its first, a middle and
  * its last set, and one with nothing in its sets; the own exercise of a group (PREVIEW_EXERCISE), begun;
  * several exercises, the first finished, the second begun, the third not; one exercise after finished
- * workouts, the only ones a preview has; two exercises, the first with a rest that runs, or is over; an
+ * workouts, which only this one and that of the sides have; two exercises, the first with a rest that runs, or is over; an
  * exercise with a time, or cardio with one, begun; and one with a time whose set runs, or runs past its plan,
  * before another exercise; a superset of two in its second round, before another exercise; one of an exercise
  * with a time, at the tenth of its twelve sets, and one of a long name; the most sets with the largest
@@ -79,6 +81,8 @@ export const PREVIEW_WORKOUT = {
   Own: 'own',
   Several: 'several',
   Past: 'past',
+  /** Three sets with the sides apart, the first of them done with less on the right one, after a last time of the same. */
+  Sides: 'sides',
   Resting: 'resting',
   RestOver: 'rest-over',
   Timed: 'timed',

@@ -1,10 +1,12 @@
 import { COMMAND_KIND } from '@setvik/shared/commands';
-import { numbersFromMessage } from '@setvik/shared/i18n';
+import { MESSAGE_KEY, type MessageKey, numbersFromMessage } from '@setvik/shared/i18n';
 import {
   APP_ROUTES,
   exerciseKeyOf,
+  type GivenValues,
   type NumbersFrom,
-  type SetValues,
+  SIDES,
+  type Sides,
   type WorkoutExercise,
 } from '@setvik/shared/model';
 import { givenSets } from '@setvik/shared/workout';
@@ -12,12 +14,19 @@ import { router } from 'expo-router';
 
 import { useCloseThen } from '@/components/ui';
 import { showDone } from '@/lib/store/show-message';
-import { useGesture } from '@/lib/store/use-gesture';
+import { applyAndSay, useGesture } from '@/lib/store/use-gesture';
 
+import { keepOpenCard } from './keep-open-card';
 import { openOtherCard } from './open-other-card';
 import { useCardGesture } from './use-card-gesture';
 import { useSupersetGestures } from './use-superset-gestures';
 import { openSet } from './workout-ui-store';
+
+/** What «Стороны» says it did. */
+const SIDES_CHANGED: Readonly<Record<Sides, MessageKey>> = {
+  [SIDES.Apart]: MESSAGE_KEY.ToastSidesApart,
+  [SIDES.Together]: MESSAGE_KEY.ToastSidesTogether,
+};
 
 /** What the user does to an exercise in its «⋯»; the sheet is gone before each. */
 export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
@@ -28,7 +37,7 @@ export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
   const closeThen = useCloseThen(onClose);
   return {
     /** «Как в прошлый раз», «Как в программе»: at once and without «Отменить», for another choice undoes it. */
-    take: (from: NumbersFrom | null, sets: readonly SetValues[]) => {
+    take: (from: NumbersFrom | null, sets: readonly GivenValues[]) => {
       closeThen(() => {
         const isTaken = cardGesture(
           {
@@ -41,6 +50,21 @@ export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
         // At the set to go on with: the one it was open at may be gone.
         openSet({ cardId: id, setId: null });
         showDone(numbersFromMessage(from));
+      });
+    },
+    /** «Стороны»: at once, also while a timer runs. The ones it has already change nothing. */
+    chooseSides: (sides: Sides) => {
+      closeThen(() => {
+        if (sides === card.sides) return;
+        // The exercise that is open stays open, as with every gesture in it (useCardGesture).
+        keepOpenCard(workoutId);
+        applyAndSay(
+          {
+            kind: COMMAND_KIND.ChangeWorkoutSides,
+            payload: ({ newId }) => ({ id, sides, editsId: newId() }),
+          },
+          { message: { key: SIDES_CHANGED[sides] } },
+        );
       });
     },
     /** «Изменить в библиотеке»: its form over the workout. */

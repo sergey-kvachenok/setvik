@@ -29,6 +29,8 @@ type Props = {
   readonly heading?: boolean;
   readonly lines?: number;
   readonly maxFontScale?: number;
+  /** What TalkBack reads in its place. */
+  readonly said?: string | undefined;
   readonly testID?: string;
   readonly style?: StyleProp<TextStyle>;
 };
@@ -42,6 +44,7 @@ export const UiText = ({
   heading = false,
   lines,
   maxFontScale,
+  said,
   testID,
   style,
 }: Props) => {
@@ -51,6 +54,7 @@ export const UiText = ({
       testID={testID}
       {...(heading ? { accessibilityRole: 'header' } : {})}
       {...(lines === undefined ? {} : { numberOfLines: lines })}
+      {...(said === undefined ? {} : { accessibilityLabel: said })}
       {...(maxFontScale === undefined ? {} : { maxFontSizeMultiplier: maxFontScale })}
       style={[
         {

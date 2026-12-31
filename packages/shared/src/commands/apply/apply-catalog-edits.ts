@@ -36,7 +36,10 @@ type StoredEdits = Omit<PayloadOf<typeof COMMAND_KIND.RestoreCatalogExercise>, '
  * The edits of an exercise and their sets, whole. There is a row only while it says something; the one
  * there is keeps its id.
  */
-const editsWritten = (model: ReadModel, { sets, ...edits }: StoredEdits): readonly RowChange[] => {
+export const editsWritten = (
+  model: ReadModel,
+  { sets, ...edits }: StoredEdits,
+): readonly RowChange[] => {
   const row = model.getExerciseEdits(edits.exerciseSlug);
   const { id } = row ?? edits;
   const stored = row === null ? [] : model.getExerciseEditSets(id);

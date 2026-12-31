@@ -1,5 +1,4 @@
 import type { SetField } from '@setvik/shared/exercise';
-import type { SetNumbers } from '@setvik/shared/model';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -8,17 +7,17 @@ import { ReadOnly, UiText, useIsReadOnly } from '@/components/ui';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useNameInUnit } from '../hooks/use-name-in-unit';
-import type { SetFieldLook } from '../lib/set-fields';
+import type { SetFieldLook, ShownNumbers } from '../lib/set-fields';
 import { DeleteSet } from './delete-set';
 import { OpenFrame } from './open-frame';
 
-type Props = {
-  readonly set: SetNumbers;
+type Props<L extends SetFieldLook> = {
+  readonly set: ShownNumbers;
   /** What it is called: «Подход 2». */
   readonly title: string;
-  readonly looks: readonly SetFieldLook[];
+  readonly looks: readonly L[];
   /** False: the change was not made (NumberStepper). */
-  readonly onChange: (look: SetFieldLook, value: number | null) => boolean;
+  readonly onChange: (look: L, value: number | null) => boolean;
   /** A number being typed (NumberStepper). */
   readonly onTyping?: (field: SetField, value: number | null | undefined) => void;
   /** Which numbers may not be emptied (NumberStepper); without it all may. */
@@ -33,7 +32,7 @@ type Props = {
 };
 
 /** The open set of the list: «Подход N», «Удалить», and a row «− number +» for each number. */
-export const OpenSet = ({
+export const OpenSet = <L extends SetFieldLook>({
   set,
   title,
   looks,
@@ -44,7 +43,7 @@ export const OpenSet = ({
   isLocked = false,
   children,
   testID,
-}: Props) => {
+}: Props<L>) => {
   const nameIn = useNameInUnit();
   const isReadOnly = useIsReadOnly();
   const { theme } = useTheme();
@@ -83,7 +82,7 @@ export const OpenSet = ({
               testID={`${testID}-${look.field}`}
               label={nameIn(look.label, look.unit)}
               rules={look.rules}
-              value={set[look.field]}
+              value={set[look.field] ?? null}
               onChange={(value) => onChange(look, value)}
               {...(onTyping && {
                 onTyping: (value: number | null | undefined) => {

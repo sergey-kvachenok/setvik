@@ -1,7 +1,8 @@
-import { type Recording, SET_FIELDS, setFieldsOf } from '../exercise/exercise-type';
+import { plannedFieldsOf, type Recording, SET_FIELDS } from '../exercise/exercise-type';
 import { strongestOf } from '../exercise/main-measure';
 import { inPlaceOrder } from '../exercise/place-order';
-import type { SetValues } from '../model/exercise';
+import { withCountedReps } from '../exercise/sides';
+import type { GivenValues } from '../model/exercise';
 import type { NumbersFrom } from '../model/exercise-constants';
 import { exerciseKeyOf, NAMED_EXERCISE_FIELDS } from '../model/named-exercise';
 import { TABLE_NAME } from '../model/row-change-tables';
@@ -46,7 +47,7 @@ export type PastSet = {
 };
 
 /** A done set as it was recorded, and its place among those of its kind in its card. */
-export type TimeSet = SetValues & { readonly position: number };
+export type TimeSet = GivenValues & { readonly position: number };
 
 /** One time an exercise was done: with a warm-up alone it was not. */
 export type PastTime = {
@@ -116,7 +117,9 @@ const warmUpOf = (done: DoneCard | undefined): readonly TimeSet[] =>
 const saysSomething =
   (exercise: Recording) =>
   ({ sets }: PastTime): boolean =>
-    sets.some((set) => setFieldsOf(exercise).some((field) => set[field] !== null));
+    sets
+      .map(withCountedReps)
+      .some((set) => plannedFieldsOf(exercise).some((field) => set[field] !== null));
 
 /**
  * The best and the last of `times`, the later of which go first. The best has the strongest set by the main measure,

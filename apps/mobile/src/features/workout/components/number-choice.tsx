@@ -6,8 +6,8 @@ import {
   numbersOfDayMessage,
 } from '@setvik/shared/i18n';
 import {
+  type GivenValues,
   type NumbersFrom,
-  type SetValues,
   WORKOUT_TEST_ID,
   type WorkoutExercise,
 } from '@setvik/shared/model';
@@ -15,7 +15,7 @@ import { readInCard, unitsOfCard } from '@setvik/shared/workout';
 import { View } from 'react-native';
 
 import { ChoiceRow, SectionTitle, UiText } from '@/components/ui';
-import { useSetLooks, setsText } from '@/features/exercise';
+import { setsText, type SidesText, useSetLooks, useSidesSaid } from '@/features/exercise';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useLocale, useMessages } from '@/lib/i18n/use-messages';
 import { selectRunningWorkout } from '@/lib/store/selectors';
@@ -27,7 +27,7 @@ import { useNumbersLock } from '../hooks/use-numbers-lock';
 
 type Props = {
   readonly card: WorkoutExercise;
-  readonly onTake: (from: NumbersFrom | null, sets: readonly SetValues[]) => void;
+  readonly onTake: (from: NumbersFrom | null, sets: readonly GivenValues[]) => void;
 };
 
 /**
@@ -39,6 +39,7 @@ export const NumberChoice = ({ card, onTake }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const locale = useLocale();
+  const sidesSaid = useSidesSaid();
   const { numbers } = useTheme().theme.layout.workout.menu;
   const looks = useSetLooks(card, unitsOfCard(card));
   const today = useAppStore((state) => selectRunningWorkout(state)?.localDay);
@@ -53,6 +54,10 @@ export const NumberChoice = ({ card, onTake }: Props) => {
         {choices.map((choice) => {
           const { from, isChosen, sets } = choice;
           const day = choice.sets === null ? null : choice.day;
+          const holds = (sides?: SidesText): string =>
+            choice.sets === null
+              ? t(choice.missing)
+              : setsText(looks, readInCard(card, choice.sets), locale, sides);
           return (
             <ChoiceRow
               key={from}
@@ -62,11 +67,8 @@ export const NumberChoice = ({ card, onTake }: Props) => {
                   ? numbersFromMessage(from)
                   : numbersOfDayMessage(from, day, today),
               )}
-              detail={
-                choice.sets === null
-                  ? t(choice.missing)
-                  : setsText(looks, readInCard(card, choice.sets), locale)
-              }
+              detail={holds()}
+              detailSaid={holds(sidesSaid)}
               isChosen={isChosen}
               inactive={sets === null || lockReason !== null ? { reason: lockReason } : undefined}
               onPress={() => {

@@ -1,5 +1,5 @@
 import { DISTANCE_UNIT, WEIGHT_UNIT } from '../model/constants';
-import type { SetValues } from '../model/exercise';
+import type { GivenValues } from '../model/exercise';
 import {
   EXERCISE_TYPE,
   type ExerciseType,
@@ -7,7 +7,8 @@ import {
   type MeasureName,
 } from '../model/exercise-constants';
 import { exactDistance, exactWeight } from './convert-measure';
-import { type Recording, type SetField, setFieldsOf } from './exercise-type';
+import { type PlannedField, plannedFieldsOf, type Recording } from './exercise-type';
+import { countedReps } from './sides';
 
 // The main measure of an exercise (requirements 7.3 «Мера упражнения»): how strong a set is, by its type.
 // «Лучший раз», the records and the graph ask it here.
@@ -15,20 +16,23 @@ import { type Recording, type SetField, setFieldsOf } from './exercise-type';
 /** The repetitions that double the estimated maximum. */
 const REPS_THAT_DOUBLE = 30;
 
-type Measured = Pick<SetValues, SetField | 'weightUnit' | 'distanceUnit'>;
+type Measured = GivenValues;
 
 /**
  * The estimated maximum in kilograms: weight × (1 + repetitions / 30), with one division, so that equal
  * ones are equal numbers.
  */
-const oneRepMax = ({ weight, weightUnit, reps }: Measured): number | null =>
-  weight === null || weightUnit === null || reps === null
+const oneRepMax = (set: Measured): number | null => {
+  const { weight, weightUnit } = set;
+  const reps = countedReps(set);
+  return weight === null || weightUnit === null || reps === null
     ? null
     : exactWeight(
         (weight * (REPS_THAT_DOUBLE + reps)) / REPS_THAT_DOUBLE,
         weightUnit,
         WEIGHT_UNIT.Kg,
       );
+};
 
 const kilometres = ({ distance, distanceUnit }: Measured): number | null =>
   distance === null || distanceUnit === null
@@ -37,13 +41,13 @@ const kilometres = ({ distance, distanceUnit }: Measured): number | null =>
 
 type Measure = {
   /** What a set records for it. */
-  readonly needs: readonly SetField[];
+  readonly needs: readonly PlannedField[];
   readonly of: (set: Measured) => number | null;
 };
 
 const MEASURES: Readonly<Record<MeasureName, Measure>> = {
   [MEASURE.EstimatedMaximum]: { needs: ['weight', 'reps'], of: oneRepMax },
-  [MEASURE.SetReps]: { needs: ['reps'], of: ({ reps }) => reps },
+  [MEASURE.SetReps]: { needs: ['reps'], of: countedReps },
   [MEASURE.LongestSet]: { needs: ['timeSec'], of: ({ timeSec }) => timeSec },
   [MEASURE.Distance]: { needs: ['distance'], of: kilometres },
 };
@@ -65,7 +69,7 @@ export const mainMeasureNameOf = (type: ExerciseType): MeasureName => MAIN_MEASU
  */
 export const mainMeasureOf = (exercise: Recording, set: Measured): number | null => {
   const { needs, of } = MEASURES[mainMeasureNameOf(exercise.type)];
-  const recorded = setFieldsOf(exercise);
+  const recorded = plannedFieldsOf(exercise);
   return needs.every((field) => recorded.includes(field)) ? of(set) : null;
 };
 

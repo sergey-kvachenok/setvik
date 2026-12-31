@@ -5,7 +5,7 @@ import { memo } from 'react';
 import { View } from 'react-native';
 
 import { ICON, IconLine } from '@/components/ui';
-import { type SetFieldLook, setsText } from '@/features/exercise';
+import { type SetFieldLook, setsText, type SidesText, useSidesSaid } from '@/features/exercise';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useLocale } from '@/lib/i18n/use-messages';
 import { useRenderProbe } from '@/lib/perf/render-probe';
@@ -28,15 +28,18 @@ export const LastTime = memo(function LastTime({ card, last, looks }: Props) {
   useRenderProbe('LastTime');
   const locale = useLocale();
   const format = useFormatMessage();
+  const sidesSaid = useSidesSaid();
   const { theme } = useTheme();
   const today = useAppStore((state) => selectRunningWorkout(state)?.localDay);
   if (today === undefined) return null;
-  const sets = setsText(looks, setsInPlaces(readInCard(card, last.sets)), locale);
+  const sets = setsInPlaces(readInCard(card, last.sets));
+  const inLine = (sides?: SidesText) =>
+    format(lastTimeMessage(last.localDay, today, setsText(looks, sets, locale, sides)));
   const { side, bottom } = theme.layout.workout.lastTime;
   return (
     <View style={{ paddingHorizontal: side, paddingBottom: bottom }}>
-      <IconLine testID={WORKOUT_TEST_ID.LastTime} icon={ICON.History}>
-        {format(lastTimeMessage(last.localDay, today, sets))}
+      <IconLine testID={WORKOUT_TEST_ID.LastTime} icon={ICON.History} said={inLine(sidesSaid)}>
+        {inLine()}
       </IconLine>
     </View>
   );
