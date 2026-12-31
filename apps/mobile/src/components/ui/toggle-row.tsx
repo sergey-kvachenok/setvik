@@ -31,6 +31,7 @@ export const ToggleRow = ({ label, isOn, onTurn, testID }: Props) => {
         alignItems: 'center',
         gap: toggle.gap,
         minHeight: toggle.minHeight,
+        paddingVertical: toggle.vertical,
       }}
     >
       <UiText size="body" weight="semiBold" style={{ flex: 1, minWidth: 0 }}>

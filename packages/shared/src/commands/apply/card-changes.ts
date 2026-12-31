@@ -1,9 +1,11 @@
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { isStanding, type WorkoutExercise, type WorkoutSet } from '../../model/workout';
+import { kindByKind, warmUpsOf, workingSetsOf } from '../../workout/set-kinds';
 import { blocksOf } from '../../workout/superset';
+import { withoutSkippedWarmUps } from '../../workout/warm-up';
 import { type StoredCard, storedCardOf } from '../payloads/workout';
 import { supersetsWith, withCardsBack, withoutCards } from './block-changes';
-import { movedToPlace } from './place-changes';
+import { movedToPlace, withRowsBack } from './place-changes';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { deleteRow, insertRow, upsertRow } from './row-change-builders';
@@ -11,9 +13,31 @@ import { movedBlocks, standingBlocks } from './workout-blocks';
 
 // A card that enters a workout or leaves it, with its sets.
 
-/** The sets of a card that do not stand where the list has them. */
+/** The sets of a card, in their order, that do not stand among those of their kind where the list has them. */
 export const movedSets = (sets: readonly WorkoutSet[]): readonly RowChange[] =>
-  movedToPlace(sets).map((set) => upsertRow(TABLE_NAME.WorkoutSets, set));
+  kindByKind(sets, movedToPlace).map((set) => upsertRow(TABLE_NAME.WorkoutSets, set));
+
+/** The sets of a card with those that left it back, each at its place among those of its kind. */
+export const withSetsBack = (
+  sets: readonly WorkoutSet[],
+  back: readonly WorkoutSet[],
+): readonly WorkoutSet[] => [
+  ...withRowsBack(warmUpsOf(sets), warmUpsOf(back)),
+  ...withRowsBack(workingSetsOf(sets), workingSetsOf(back)),
+];
+
+/** The sets of a card once its warm-ups that are not done are passed over, and what deletes those. */
+export const warmUpsSkipped = (
+  sets: readonly WorkoutSet[],
+): { readonly left: readonly WorkoutSet[]; readonly gone: readonly RowChange[] } => {
+  const left = withoutSkippedWarmUps(sets);
+  return {
+    left,
+    gone: sets
+      .filter((set) => !left.includes(set))
+      .map(({ id }) => deleteRow(TABLE_NAME.WorkoutSets, id)),
+  };
+};
 
 /** A new card with its sets, each a whole row. */
 export const newCard = (

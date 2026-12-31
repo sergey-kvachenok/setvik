@@ -262,6 +262,8 @@ export const WORKOUT_TEST_ID = {
   Line: 'workout-sets',
   PagesBefore: 'workout-pages-before',
   PagesAfter: 'workout-pages-after',
+  /** «+ Разминка» beside «+ Подход». */
+  AddWarmUp: 'workout-warm-up-add',
   /** The hint of more weight, «Взять 105 кг» and «✕». */
   WeightHint: 'workout-weight-hint',
   TakeWeight: 'workout-weight-hint-take',

@@ -263,6 +263,11 @@ export const LAYOUT = {
   addButton: {
     /** The reason under an inactive one. */
     reasonTop: 12,
+    /**
+     * Two beside each other: `around` is what a button takes besides its label, `word` the room of the longest word of
+     * that (nameLeast), `reasonTop` over the first reason under them.
+     */
+    beside: { gap: 8, around: 54, word: { least: 60, letter: 9 }, reasonTop: 20 },
     list: { minHeight: 54, gap: 8, side: 12, padding: 6 },
     card: { minHeight: 48, gap: 6, side: 12, padding: 6 },
   },
@@ -341,9 +346,13 @@ export const LAYOUT = {
     tall: { side: 14, padding: 9 },
     beside: { side: 12, padding: 8 },
   },
-  /** A line that is on or off, with a knob in a bar at its end; `on` is where the knob goes then. */
+  /**
+   * A line that is on or off, with a knob in a bar at its end; `on` is where the knob goes then. With `vertical` a label
+   * of two lines still fits in `minHeight`, and one of a large font touches nothing over or under it.
+   */
   toggle: {
     minHeight: 52,
+    vertical: 6,
     gap: 12,
     bar: { width: 52, height: 32 },
     knob: { side: 23, top: 3, off: 3, on: 22 },

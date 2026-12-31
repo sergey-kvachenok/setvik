@@ -64,6 +64,7 @@ import { undoSaveExercisePayloadSchema } from './undo-save-exercise';
 import { updateSettingsPayloadSchema } from './update-settings';
 import {
   addWorkoutExercisePayloadSchema,
+  addWarmUpPayloadSchema,
   addWorkoutSetPayloadSchema,
   cancelWorkoutPayloadSchema,
   changeWorkoutWeightStepPayloadSchema,
@@ -129,6 +130,7 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.ChangeWorkoutWeightStep]: changeWorkoutWeightStepPayloadSchema,
   [COMMAND_KIND.ChangeWorkoutTimerMode]: changeWorkoutTimerModePayloadSchema,
   [COMMAND_KIND.AddWorkoutSet]: addWorkoutSetPayloadSchema,
+  [COMMAND_KIND.AddWarmUp]: addWarmUpPayloadSchema,
   [COMMAND_KIND.EditWorkoutSet]: editWorkoutSetPayloadSchema,
   [COMMAND_KIND.CompleteWorkoutSet]: completeWorkoutSetPayloadSchema,
   [COMMAND_KIND.DeleteWorkoutSet]: deleteWorkoutSetPayloadSchema,

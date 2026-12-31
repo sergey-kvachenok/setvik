@@ -1,5 +1,6 @@
 import { COMMAND_KIND } from '@setvik/shared/commands';
 import type { WorkoutExercise } from '@setvik/shared/model';
+import { WARM_UP_SETS } from '@setvik/shared/workout';
 import { useCallback, useContext } from 'react';
 
 import { OneAtATimeContext, takeFocusedField } from '@/components/ui';
@@ -67,8 +68,25 @@ export const useStackGestures = ({
       if (!isAdded) return;
       openOtherCard(workoutId, cardId);
       openSet({ cardId, setId: waiting ?? added });
-      spreadCard(cardId, true);
+      // Otherwise the sets stay as they are: under the only one the button is there without them being spread.
+      if (waiting === null) spreadCard(cardId, true);
     });
   }, [cardId, gesture, turnPage, workoutId]);
-  return { spread, fold, openAt, add };
+  const warmUp = useCallback(() => {
+    turnPage(() => {
+      let setIds: readonly string[] = [];
+      const isAdded = gesture({
+        kind: COMMAND_KIND.AddWarmUp,
+        payload: ({ newId }) => {
+          setIds = WARM_UP_SETS.map(() => newId());
+          return { id: cardId, setIds: [...setIds] };
+        },
+      });
+      const [first] = setIds;
+      if (!isAdded || first === undefined) return;
+      openOtherCard(workoutId, cardId);
+      openSet({ cardId, setId: first });
+    });
+  }, [cardId, gesture, turnPage, workoutId]);
+  return { spread, fold, openAt, add, warmUp };
 };

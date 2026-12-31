@@ -1,6 +1,6 @@
 import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import type { WorkoutSet } from '@setvik/shared/model';
-import { isDone } from '@setvik/shared/workout';
+import { isDone, setPlaceOf } from '@setvik/shared/workout';
 
 import { type SetFieldLook, useSetTitle, setText } from '@/features/exercise';
 import { useLocale, useMessages } from '@/lib/i18n/use-messages';
@@ -15,6 +15,10 @@ export const useSetsSaid = (): ((
   const titleOf = useSetTitle();
   return (sets, looks) =>
     `${t(MESSAGE_KEY.SetsAll)}: ${sets
-      .map((set, index) => `${titleOf(index, isDone(set))}: ${setText(looks, set, locale)}`)
+      .flatMap((set) => {
+        const place = setPlaceOf(sets, set.id);
+        if (place === null) return [];
+        return [`${titleOf(place, isDone(set))}: ${setText(looks, set, locale)}`];
+      })
       .join('; ')}`;
 };

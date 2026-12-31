@@ -121,6 +121,7 @@ const replace = (replacedId: string, card: Partial<PayloadOf<'ReplaceWorkoutExer
     exerciseSlug: SQUAT.slug,
     exerciseId: null,
     numbersFrom: null,
+    warmUp: [],
     sets: [70, 70].map((weight, at) => ({
       ...EMPTY_SET_VALUES,
       id: testUuid(400 + at),

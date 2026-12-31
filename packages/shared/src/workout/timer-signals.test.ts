@@ -121,7 +121,10 @@ describe('«По таймеру»', () => {
 describe('in a superset', () => {
   /** The other exercise, with a set to do or without. */
   const other = (doneAt: string | null) => [
-    { ...makeWorkoutExercise({ id: testUuid(299), restSec: 60 }), sets: [{ doneAt }] },
+    {
+      ...makeWorkoutExercise({ id: testUuid(299), restSec: 60 }),
+      sets: [{ doneAt, isWarmUp: false }],
+    },
   ];
   it('the end of a set leads to no rest while the round is not over', () => {
     const given = { others: other(null), hasOtherToDo: true };

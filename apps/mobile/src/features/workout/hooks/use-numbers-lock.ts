@@ -4,7 +4,7 @@ import { useAppStore } from '@/lib/store/use-app-store';
 
 import {
   selectIsLocked,
-  selectIsTimedInSuperset,
+  selectIsTimedInRound,
   selectRunningSetId,
   selectTimedId,
 } from '../lib/read-workout';
@@ -18,7 +18,7 @@ export const useNumbersLock = (cardId: string): MessageRef | null => {
   const timedId = useAppStore(selectTimedId);
   const isSet = useAppStore((state) => selectRunningSetId(state) !== null);
   const isLocked = useAppStore((state) => selectIsLocked(state, cardId));
-  const isInSuperset = useAppStore(selectIsTimedInSuperset);
+  const isInSuperset = useAppStore(selectIsTimedInRound);
   const name = useCardName(timedId ?? '');
   if (isLocked) return isSet ? setRunsMessage(name) : restRunsMessage(name, isInSuperset);
   return isSet && timedId === cardId ? { key: MESSAGE_KEY.ToastStopSetFirst } : null;

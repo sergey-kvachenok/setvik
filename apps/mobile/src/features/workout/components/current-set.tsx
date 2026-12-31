@@ -1,7 +1,7 @@
 import { hasWeight, type SetField } from '@setvik/shared/exercise';
 import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
-import { canBeDone, editedNumbers, isDone } from '@setvik/shared/workout';
-import { type ComponentRef, type ReactNode, type RefObject, useState } from 'react';
+import { canBeDone, editedNumbers, isDone, type SetPlace } from '@setvik/shared/workout';
+import type { ComponentRef, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
 
 import { OpenSet, type SetFieldLook } from '@/features/exercise';
@@ -13,13 +13,18 @@ import { BegunReminder } from './begun-reminder';
 import { CardWeightStep } from './card-weight-step';
 import { DoneButton } from './done-button';
 
+export type Typing = { readonly field: SetField; readonly value: number | null };
+
 type Props = {
   readonly card: WorkoutExercise;
   readonly set: WorkoutSet;
-  readonly index: number;
+  readonly place: SetPlace;
   /** As the head of it says. */
   readonly title: string;
   readonly looks: readonly SetFieldLook[];
+  /** A number of it that is being typed; null: none is. */
+  readonly typing: Typing | null;
+  readonly onTyping: (typing: Typing | null) => void;
   /** The only set of its card stays. */
   readonly isOnly: boolean;
   /** Why it waits for a timer, in place of «Готово»; null: it does not wait. */
@@ -31,8 +36,6 @@ type Props = {
   readonly frame: RefObject<ComponentRef<typeof View> | null>;
 };
 
-type Typing = { readonly field: SetField; readonly value: number | null };
-
 /**
  * The open set: its numbers, the weight step of its exercise, and «Готово» once it can be done with them. A
  * done one is corrected: «Сохранить», and no number of it is emptied. While it waits it has no
@@ -41,9 +44,11 @@ type Typing = { readonly field: SetField; readonly value: number | null };
 export const CurrentSet = ({
   card,
   set,
-  index,
+  place,
   title,
   looks,
+  typing,
+  onTyping,
   isOnly,
   waitingNote,
   isReadOnly,
@@ -53,7 +58,6 @@ export const CurrentSet = ({
   const { change, complete, save, remove } = useSetGestures(card, set.id);
   const begunId = useAppStore((state) => selectBegunId(state, card.workoutId, card.id));
   // A number that is being typed counts before it is taken: «Готово» takes it.
-  const [typing, setTyping] = useState<Typing | null>(null);
   const numbers = typing === null ? set : { ...set, [typing.field]: typing.value };
   const isSaving = isDone(set);
   return (
@@ -62,12 +66,11 @@ export const CurrentSet = ({
       <OpenSet
         testID={WORKOUT_TEST_ID.Set}
         set={set}
-        index={index}
         title={title}
         looks={looks}
         onChange={({ field }, value) => change(field, value)}
         onTyping={(field, value) => {
-          setTyping(value === undefined ? null : { field, value });
+          onTyping(value === undefined ? null : { field, value });
         }}
         isRequired={(field) => editedNumbers(card, set, { [field]: null }) === null}
         onRemove={isOnly || isReadOnly ? undefined : remove}
@@ -83,7 +86,7 @@ export const CurrentSet = ({
               isSaving={isSaving}
               isInactive={!canBeDone(card, numbers)}
               onPress={() => {
-                if (isSaving) save(index + 1);
+                if (isSaving) save(place);
                 else complete();
               }}
             />

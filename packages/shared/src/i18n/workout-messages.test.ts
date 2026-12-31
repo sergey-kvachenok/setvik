@@ -1,3 +1,4 @@
+import { LOCALES } from '../model/constants';
 import { mainMeasureNameOf } from '../exercise/main-measure';
 import { describe, expect, it } from 'vitest';
 
@@ -21,10 +22,12 @@ import {
   removedMessage,
   restRunsMessage,
   roundsLeftMessage,
-  runningSetMessage,
   setLockedMessage,
+  setOfCountMessage,
+  setSavedMessage,
   setsDoneMessage,
   setsSaidMessage,
+  setTitleMessage,
   setTooShortMessage,
   supersetHintMessage,
   supersetLetter,
@@ -99,10 +102,25 @@ it.each([
   const said = [
     lockedBySetMessage('Планка'),
     setLockedMessage(1),
-    runningSetMessage(2, 3),
+    setOfCountMessage({ isWarmUp: false, number: 2, count: 3 }),
     setTooShortMessage(),
   ].map((message) => formatParam(locale, message));
   expect(said).toEqual([other, another, running, short]);
+});
+
+it('a warm-up is called so, and never a set', () => {
+  const warmUp = { isWarmUp: true, number: 1, count: 2 };
+  const messages = [
+    setTitleMessage(warmUp),
+    setTitleMessage(warmUp, true),
+    setOfCountMessage(warmUp),
+    setSavedMessage(warmUp),
+  ];
+  expect(LOCALES.map((locale) => messages.map((said) => formatParam(locale, said)))).toEqual([
+    ['Разминка 1', 'Разминка 1, сделана', 'Разминка 1 из 2', 'Разминка 1 сохранена'],
+    ['Warm-up 1', 'Warm-up 1, done', 'Warm-up 1 of 2', 'Warm-up 1 saved'],
+    ['Rozgrzewka 1', 'Rozgrzewka 1, zrobiona', 'Rozgrzewka 1 z 2', 'Zapisano rozgrzewkę 1'],
+  ]);
 });
 
 describe('the history of an exercise', () => {
@@ -178,7 +196,6 @@ describe('what a deleted exercise takes from the running workout', () => {
 
 describe('what is said of an exercise taken out of the workout', () => {
   it.each([
-    ['ru', 0, 'Убрано: Планка'],
     ['ru', 1, 'Убрано: Планка · 1 сделанный подход сохранится в истории'],
     ['ru', 2, 'Убрано: Планка · 2 сделанных подхода сохранятся в истории'],
     ['ru', 5, 'Убрано: Планка · 5 сделанных подходов сохранятся в истории'],
@@ -188,7 +205,18 @@ describe('what is said of an exercise taken out of the workout', () => {
     ['pl', 2, 'Usunięto: Планка · 2 zrobione serie zostaną w historii'],
     ['pl', 5, 'Usunięto: Планка · 5 zrobionych serii zostanie w historii'],
   ] as const)('%s: %i done', (locale, done, said) => {
-    expect(formatParam(locale, removedMessage('Планка', done))).toBe(said);
+    expect(formatParam(locale, removedMessage('Планка', done, true))).toBe(said);
+  });
+
+  it('of nothing done, and of only a warm-up', () => {
+    const texts = (isWarmUpDone: boolean) =>
+      LOCALES.map((locale) => formatParam(locale, removedMessage('Жим', 0, isWarmUpDone)));
+    expect(texts(false)).toEqual(['Убрано: Жим', 'Removed: Жим', 'Usunięto: Жим']);
+    expect(texts(true)).toEqual([
+      'Убрано: Жим · разминка сохранится в истории',
+      'Removed: Жим · the warm-up stays in the history',
+      'Usunięto: Жим · rozgrzewka zostanie w historii',
+    ]);
   });
 });
 

@@ -1,8 +1,8 @@
 import { COMMAND_KIND } from '@setvik/shared/commands';
 import { placeAfterRemoved, type SetField } from '@setvik/shared/exercise';
-import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { setSavedMessage } from '@setvik/shared/i18n';
 import type { WorkoutExercise } from '@setvik/shared/model';
-import { isCardDone } from '@setvik/shared/workout';
+import { isCardDone, type SetPlace } from '@setvik/shared/workout';
 import { useCallback, useContext } from 'react';
 
 import { OneAtATimeContext, takeFocusedField } from '@/components/ui';
@@ -40,9 +40,9 @@ export const useSetGestures = (
       if (isCompleted) passTurnAfter({ id: cardId, workoutId });
     });
   }, [cardId, gesture, oneAtATime, setId, workoutId]);
-  const save = useCallback((number: number) => {
+  const save = useCallback((place: SetPlace) => {
     // Each change is written by then: what is left is the number that is being typed.
-    if (takeFocusedField()) showDone({ key: MESSAGE_KEY.ToastSetSaved, params: { number } });
+    if (takeFocusedField()) showDone(setSavedMessage(place));
   }, []);
   const remove = useCallback(() => {
     oneAtATime(() => {

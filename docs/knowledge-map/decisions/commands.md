@@ -28,7 +28,7 @@ adds its rules here.
   «Отменить» has neither.
 - **Cards stay at positions 0..n-1.** A card entering at p moves the cards at or after p down
   by one, a card leaving p moves the cards after it up by one; a reorder names every
-  card once. The sets of a card keep their places the same way
+  card once. The sets of a card keep their places the same way, each kind its own (`data-model.md`, "The place of a set")
   (`packages/shared/src/commands/apply/place-changes.ts`). A card taken out of the running workout with
   done sets has no place (`data-model.md`, "A card without a place"): the others close up as if it were gone.
 - **The exercises of a workout move as blocks** (requirements 5.6), those of a program workout too: a superset is one block, and an exercise
@@ -75,14 +75,29 @@ adds its rules here.
   said by `nextTurn`
   (`packages/shared/src/workout/turns.ts`), and no command stores it. `AddWorkoutSet` names the card and
   the id of the set, and the applier takes the numbers from the last set of the card (`setToRepeat`,
-  `packages/shared/src/exercise/set-editor.ts`, as the form does). `DeleteWorkoutSet` takes a set out, done
-  or not, but never the only one; its inverse carries the whole row, and is refused once the card is gone,
+  `packages/shared/src/exercise/set-editor.ts`, as the form does), a working one: the most sets a card may have are working
+  ones too. `DeleteWorkoutSet` takes a set out, done
+  or not, but never the only working one; its inverse carries the whole row, and is refused once the card is gone,
   is full or its workout runs no more. Of the gestures of this item no other has an inverse: the
   requirements give them no «Отменить».
+- **A warm-up is put in by one command** (`AddWarmUp`; requirements «5.2а»; owner, 31 Dec 2026), which names the card and an
+  id for each set there may be. The numbers are the applier's: one function says whether the button is there, why it is
+  inactive and which sets it puts in (`warmUpOffer`, `packages/shared/src/workout/warm-up.ts`), for the screen too. The warm-up of
+  the last time comes with the card instead, beside the numbers of its sets (`startSets`), and its later «+ Разминка» is
+  there once all of it was deleted. It has no inverse, as «+ Подход» has none.
+  - **A working set that is done takes the undone warm-ups of its exercise with it**, in the same command
+    (`warmUpsSkipped`, `packages/shared/src/commands/apply/card-changes.ts`), and so does a finish of every exercise,
+    whose inverse brings them back. No inverse brings one back to a working set that is done: the «Отменить» of
+    its delete then changes nothing and is no refusal, and the «Отменить» that brings a done working set back takes
+    a warm-up put in since. Nor does one come back once as many stand there as «+ Разминка» puts in: it was used since.
+    When it left one out for its weight of 0, the deleted one does come back beside the other. A done warm-up always
+    comes back.
+  - The numbers of a warm-up pass on to no other set, and no command that takes or raises the numbers of a card
+    (`TakeWorkoutNumbers`, `RaiseWorkoutWeights`) or writes its sets to the program touches it.
 - **A workout ends in one of two ways,** and one predicate says which (`hasDoneSet`,
-  `packages/shared/src/workout/card-sets.ts`), for the button and for the appliers. With a done set it is
+  `packages/shared/src/workout/card-sets.ts`), for the button and for the appliers; a warm-up will do. With a done set it is
   finished: `FinishWorkout` carries the time of the tap, takes the exercises without a done set away with
-  their sets and leaves the undone sets of the others (requirements 5.5). It gives those taken out with done
+  their sets and leaves the undone working sets of the others (requirements 5.5). It gives those taken out with done
   sets their places again, after the others (`inPlaceOrder`, `packages/shared/src/exercise/place-order.ts`). A set that its timer had ended by
   that time, though the write at 0 failed, is recorded first, by the same rows as `EndTimedSet` writes and
   without a rest after it. Without a done set it is cancelled: `CancelWorkout` deletes it

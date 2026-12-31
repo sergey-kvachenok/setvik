@@ -17,8 +17,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   a start of the app the workout opens at the turn after the set done last (`turnNow` and `nextTurn`
   in `packages/shared/src/workout/turns.ts` say whose turn it is, for both). Which set of an exercise
   that is, and so at which one its card opens, one function says for all of them (`openingSet`, the
-  same file): the exercise of the set done last goes on after that set, then with one passed by; any
-  other begins at its first set not done. With every set done the exercise done last stays open,
+  same file): the exercise of the working set done last goes on after that set, then with one passed by; any
+  other begins at its first set not done. A warm-up to do goes before all of them. With every set done the exercise done last stays open,
   after a start too (`openingCard`, the same file). While a set runs, the app opens at that set, wherever the
   turn is (`selectOpenCardId`, `selectOpenSetId`, `apps/mobile/src/features/workout/lib/read-workout.ts`).
 - **What each exercise shows is remembered with it**, in the same memory
@@ -39,6 +39,17 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   `apps/mobile/src/features/workout/lib/read-workout.ts`) stays the one whose turn it is: «Свернуть» and
   «+ Подход» open that one. With every set done «Свернуть» leaves the done one on top, and «+ Подход»
   opens the new one among the spread sets.
+- **«+ Подход» is under the open set while there is no stack** (requirements 5.2 «Подход у упражнения один»), and in the
+  stack from the second set on: one component for both (`AddSets`,
+  `apps/mobile/src/features/workout/components/add-sets.tsx`). The set it adds comes into a folded stack, so the open
+  set stays under the finger.
+- **«+ Разминка» stands beside it while it is offered** (requirements «5.2а»; `warmUpOffer`), under it when a large font or a
+  long word leaves the two no room side by side (`AddButtons`, `apps/mobile/src/components/ui/add-buttons.tsx`). As «Готово»,
+  it counts the weight that is still being typed. What it adds opens in a stack or among the spread sets, as they were.
+- **What a set is called is of its kind** (requirements «5.2а»): its number and how many there are come from `setPlaceOf`
+  (`packages/shared/src/workout/set-kinds.ts`), its words from `setTitleMessage`, `setOfCountMessage` and `setSavedMessage`
+  (`packages/shared/src/i18n/workout-messages.ts`). The letter in place of a number is of the language of the app, and
+  TalkBack says the word and never the letter. A name of a set that runs is always of a working one: no warm-up has a time.
 - **A set that is deleted leaves its place to the next one,** and the last one to the one before it, done
   or not (`placeAfterRemoved`, `packages/shared/src/exercise/set-editor.ts`, for the form of an exercise
   too). When it was the last one to do, the exercise is done and shown spread, as after «Готово». Its
@@ -125,13 +136,19 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
     the superset whose turn it is, and to a set that runs. While a set of one exercise runs, the others of its
     superset may be prepared, and «Готово» or «Старт» waits for the timer (`isSetHeldUp`,
     `packages/shared/src/workout/current-timer.ts`).
+  - Its warm-ups are no part of the rounds (requirements «5.2а»): all of the first exercise, all of the second, then the
+    rounds go on after the working set done last in it. After a warm-up the rest is that of its own exercise
+    (`isRestAfterWarmUp`), and none on the way to the warm-up of an exercise after it.
   - A superset that was just made opens at the first of its exercises with a set to do (`firstTurnInBlock`), and
     goes on there after another exercise was looked at or the app was started again. Nothing is stored for it: a
-    rest that followed the set done last in the block, whether it runs, waits or is recorded, says that a round is
-    over (`turnCardsOf`, `packages/shared/src/workout/turns.ts`), and then the turn is the first exercise's.
+    rest that followed the working set done last in the block, whether it runs, waits or is recorded, says that a
+    round is over (`turnCardsOf`, `packages/shared/src/workout/turns.ts`), and then the turn is the first exercise's;
+    a rest after a warm-up says nothing of a round.
     Without that rest (the timer off, a planned rest of 0:00, the set deleted, the rest ended by «Продолжить» of a
     forgotten workout) a set done before the superset was made is taken for one of its round, so opened again it
-    goes on with the exercise after that one.
+    goes on with the exercise after that one. When an exercise joined to it brings a warm-up, that is so every time,
+    not only once it is opened again: the superset opens at the warm-up, and after it goes on with that exercise's
+    first working set.
   - An exercise that is spread beside the open one is looked at and its sets are chosen in it; a tap on one opens
     the exercise at that set.
 - **An exercise dragged onto another is joined with it** (requirements 5.6; the drag: `platform.md`, "A list

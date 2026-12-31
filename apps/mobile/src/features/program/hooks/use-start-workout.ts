@@ -12,26 +12,26 @@ import { useGesture } from '@/lib/store/use-gesture';
 
 type Cards = PayloadOf<typeof COMMAND_KIND.StartProgramWorkout>['cards'];
 
-/** The last time of an exercise of the workout there. It throws when the history or the library cannot be read. */
-const lastOf = (state: AppState, row: ProgramExercise) => {
+/** The times of an exercise in the workout there. It throws when the history or the library cannot be read. */
+const timesOf = (state: AppState, row: ProgramExercise) => {
   const key = exerciseKeyOf(row) ?? '';
   const place = readTimesInProgram(state, row.programWorkoutId, row.id);
-  return readPastTimes(key, readLibraryExercise(state, key), place).last;
+  return readPastTimes(key, readLibraryExercise(state, key), place);
 };
 
 /**
- * A card for each exercise, with the sets its row says and the numbers of the last time there (requirements 3.2). They
+ * A card for each exercise, with the sets its row says and the numbers and the warm-up of the last times there (requirements 3.2). They
  * are chosen here, by the gesture; when they cannot be read, nothing begins, which is said.
  */
 const cardsOf = (programWorkoutId: string, newId: () => string): Cards =>
   readAppState((state) =>
     readExercises(state, programWorkoutId).map((row) => {
-      const { numbersFrom, sets } = programStart(
+      const { sets, warmUp, ...start } = programStart(
         readSetsOfEach(state, row.id),
-        lastOf(state, row),
+        timesOf(state, row),
         newId,
       );
-      return { id: newId(), programExerciseId: row.id, numbersFrom, sets: [...sets] };
+      return { id: newId(), programExerciseId: row.id, ...start, sets, warmUp };
     }),
   );
 

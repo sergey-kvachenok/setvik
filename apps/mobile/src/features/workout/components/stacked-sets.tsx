@@ -17,6 +17,8 @@ type Props = {
   readonly at: number;
   readonly looks: readonly SetFieldLook[];
   readonly onSpread: () => void;
+  /** What adds a set: here only under one that has no others to stack; with more it is in the list they spread to. */
+  readonly adding: ReactNode;
   /** The empty end of what they are in, under them. */
   readonly roomUnder: number;
   /** The open set. */
@@ -27,7 +29,7 @@ type Props = {
  * The open set as the top page of a stack: the edges of the others around it, and all of them in one line.
  * A tap on the edges or on the line spreads them out.
  */
-export const StackedSets = ({ sets, at, looks, onSpread, roomUnder, children }: Props) => {
+export const StackedSets = ({ sets, at, looks, onSpread, adding, roomUnder, children }: Props) => {
   const t = useMessages();
   const said = useSetsSaid();
   const { layout, touch } = useTheme().theme;
@@ -65,7 +67,9 @@ export const StackedSets = ({ sets, at, looks, onSpread, roomUnder, children }: 
         </TapArea>
       )}
       {children}
-      {sets.length === 1 ? null : (
+      {sets.length === 1 ? (
+        adding
+      ) : (
         <TapArea
           testID={PART_TEST_ID.toggle(WORKOUT_TEST_ID.Line)}
           accessibilityLabel={said(sets, looks)}

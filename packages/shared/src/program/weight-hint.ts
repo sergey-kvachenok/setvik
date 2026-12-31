@@ -2,8 +2,9 @@ import { withoutTail } from '../exercise/convert-measure';
 import { stepInUse } from '../exercise/exercise-settings';
 import { EXERCISE_TYPE } from '../model/exercise-constants';
 import type { WorkoutExercise, WorkoutSet } from '../model/workout';
-import { hasDoneSet, isDone, mayHold } from '../workout/card-sets';
+import { hasDoneWorkingSet, isDone, mayHold } from '../workout/card-sets';
 import { type PastTime, setsInPlaces } from '../workout/past-times';
+import { workingSetsOf } from '../workout/set-kinds';
 import { programSets, type SetsOfEach } from './planned-sets';
 
 // «В прошлый раз все повторы сделаны» (requirements 5.2 «Подсказка прогрессии»): when more weight is offered on the card
@@ -13,7 +14,7 @@ import { programSets, type SetsOfEach } from './planned-sets';
 type Raised = { readonly set: WorkoutSet; readonly had: number; readonly weight: number };
 
 /**
- * The sets that get the step of the card: those that are not done and have a weight. None when one of them may not hold
+ * The sets that get the step of the card: the working ones that are not done and have a weight. None when one of them may not hold
  * it: a weight is never made to fit.
  */
 export const raisedSets = (
@@ -21,7 +22,7 @@ export const raisedSets = (
   sets: readonly WorkoutSet[],
 ): readonly Raised[] => {
   const step = stepInUse(card);
-  const raised = sets.flatMap((set) =>
+  const raised = workingSetsOf(sets).flatMap((set) =>
     isDone(set) || set.weight === null
       ? []
       : [{ set, had: set.weight, weight: withoutTail(set.weight + step) }],
@@ -52,8 +53,10 @@ export const offeredWeight = (
   plan: SetsOfEach | null,
   last: PastTime | null,
 ): number | null => {
-  const [first] = sets;
-  if (plan === null || last === null || !mayBeRaised(card) || hasDoneSet(sets)) return null;
+  const [first] = workingSetsOf(sets);
+  if (plan === null || last === null || !mayBeRaised(card) || hasDoneWorkingSet(sets)) {
+    return null;
+  }
   const raised = raisedSets(card, sets).find(({ set }) => set === first);
   return raised !== undefined && wasDoneInFull(plan, last) ? raised.weight : null;
 };

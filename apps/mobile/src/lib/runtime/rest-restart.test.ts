@@ -30,6 +30,7 @@ const begin = (): StartedApp => {
       workoutId: TEST_ID.Workout,
       ...namedExerciseOf(SQUAT.slug, false),
       numbersFrom: null,
+      warmUp: [],
       sets,
     },
   });

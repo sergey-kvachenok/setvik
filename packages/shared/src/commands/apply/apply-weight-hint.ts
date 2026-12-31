@@ -1,7 +1,7 @@
 import { TABLE_NAME } from '../../model/row-change-tables';
 import type { WorkoutExercise } from '../../model/workout';
 import { mayBeRaised, raisedSets } from '../../program/weight-hint';
-import { hasDoneSet, isDone } from '../../workout/card-sets';
+import { hasDoneWorkingSet, isDone } from '../../workout/card-sets';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
@@ -15,7 +15,7 @@ import { applied, refuse, upsertRow } from './row-change-builders';
 const answered = (card: WorkoutExercise, isWeightHintAnswered: boolean): RowChange =>
   upsertRow(TABLE_NAME.WorkoutExercises, { ...card, isWeightHintAnswered });
 
-/** «Взять 105 кг»: every set with a weight gets one step more, or none does. */
+/** «Взять 105 кг»: every working set with a weight gets one step more, or none does. */
 export const applyRaiseWorkoutWeights: Applier<typeof COMMAND_KIND.RaiseWorkoutWeights> = (
   model,
   { payload: { id } },
@@ -25,7 +25,7 @@ export const applyRaiseWorkoutWeights: Applier<typeof COMMAND_KIND.RaiseWorkoutW
   const { card } = found;
   if (card.isWeightHintAnswered) return refuse(REFUSAL_REASON.WeightHintAnswered);
   const sets = model.getWorkoutSets([id]);
-  if (hasDoneSet(sets)) return refuse(REFUSAL_REASON.WorkoutSetDone);
+  if (hasDoneWorkingSet(sets)) return refuse(REFUSAL_REASON.WorkoutSetDone);
   const raised = mayBeRaised(card) ? raisedSets(card, sets) : [];
   if (raised.length === 0) return refuse(REFUSAL_REASON.ValueNotRecorded);
   return applied(

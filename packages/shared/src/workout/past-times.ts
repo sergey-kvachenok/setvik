@@ -6,7 +6,8 @@ import type { NumbersFrom } from '../model/exercise-constants';
 import { exerciseKeyOf, NAMED_EXERCISE_FIELDS } from '../model/named-exercise';
 import { TABLE_NAME } from '../model/row-change-tables';
 import type { Workout, WorkoutExercise, WorkoutSet } from '../model/workout';
-import { isDone, withUnits } from './card-sets';
+import { hasDoneWorkingSet, isDone, withUnits } from './card-sets';
+import { warmUpsOf, workingSetsOf } from './set-kinds';
 
 // «Прошлый раз» and «Лучший раз» (requirements 3.2, 7.3): which times an exercise was done count, and
 // which of them is the last and which the best. A time is a card of a finished workout.
@@ -24,6 +25,7 @@ const CARD_FIELDS = [
 ] as const satisfies readonly (keyof WorkoutExercise)[];
 const DONE_SET_FIELDS = [
   'id',
+  'isWarmUp',
   'position',
   ...SET_FIELDS,
   'doneAt',
@@ -43,24 +45,30 @@ export type PastSet = {
   readonly set: Pick<WorkoutSet, (typeof DONE_SET_FIELDS)[number]>;
 };
 
-/** A done set as it was recorded, and its place among the sets of its card. */
+/** A done set as it was recorded, and its place among those of its kind in its card. */
 export type TimeSet = SetValues & { readonly position: number };
 
-/** One time an exercise was done. */
+/** One time an exercise was done: with a warm-up alone it was not. */
 export type PastTime = {
   /** The day of the workout. */
   readonly localDay: string;
-  /** Its done sets, in their order; there is one. */
+  /** Its done working sets, in their order; there is one. */
   readonly sets: readonly TimeSet[];
 };
 
-export type PastTimes = Readonly<Record<NumbersFrom, PastTime | null>>;
+export type PastTimes = Readonly<Record<NumbersFrom, PastTime | null>> & {
+  /**
+   * The warm-up of today (requirements «5.2а»): the done warm-ups of the last workout, which may be another one than that of
+   * the numbers. None: there was none then.
+   */
+  readonly warmUp: readonly TimeSet[];
+};
 
 /** Of an exercise that was never done. */
-export const NO_PAST_TIMES: PastTimes = { best: null, last: null };
+export const NO_PAST_TIMES: PastTimes = { best: null, last: null, warmUp: [] };
 
 type Card = Pick<PastSet, 'workout' | 'card'>;
-/** A card with a done set, and those of it. */
+/** A card with a done set of either kind, and those of it. */
 type DoneCard = Card & { readonly sets: readonly PastSet['set'][] };
 
 /** A day one of the workouts of a program was done, by the id of that one there. */
@@ -72,11 +80,12 @@ const compare = (a: string, b: string): number => (a === b ? 0 : a < b ? -1 : 1)
 const laterDayFirst = (a: Pick<Workout, 'localDay'>, b: Pick<Workout, 'localDay'>): number =>
   compare(b.localDay, a.localDay);
 
+const laterWorkoutFirst = (a: Card, b: Card): number =>
+  laterDayFirst(a.workout, b.workout) || compare(b.workout.startedAt, a.workout.startedAt);
+
 /** A later workout goes first, and in one workout the card that stands first. */
 const latestFirst = (a: Card, b: Card): number =>
-  laterDayFirst(a.workout, b.workout) ||
-  compare(b.workout.startedAt, a.workout.startedAt) ||
-  inPlaceOrder(a.card, b.card);
+  laterWorkoutFirst(a, b) || inPlaceOrder(a.card, b.card);
 
 /** The cards of the exercise under the type it has now, each with its done sets; the later first. */
 const doneCardsOf = (exercise: Recording, rows: readonly PastSet[]): readonly DoneCard[] => {
@@ -90,12 +99,18 @@ const doneCardsOf = (exercise: Recording, rows: readonly PastSet[]): readonly Do
   return [...cards.values()].sort(latestFirst);
 };
 
-const timeOf = ({ workout, card, sets }: DoneCard): PastTime => ({
-  localDay: workout.localDay,
-  sets: [...sets]
-    .sort(inPlaceOrder)
-    .map((set) => ({ ...withUnits(card, set), position: set.position })),
+const timeSetsOf = ({ card }: Card, sets: readonly PastSet['set'][]): readonly TimeSet[] =>
+  [...sets].sort(inPlaceOrder).map((set) => ({ ...withUnits(card, set), position: set.position }));
+
+const hasWorkingSet = ({ sets }: DoneCard): boolean => hasDoneWorkingSet(sets);
+
+const timeOf = (done: DoneCard): PastTime => ({
+  localDay: done.workout.localDay,
+  sets: timeSetsOf(done, workingSetsOf(done.sets)),
 });
+
+const warmUpOf = (done: DoneCard | undefined): readonly TimeSet[] =>
+  done === undefined ? [] : timeSetsOf(done, warmUpsOf(done.sets));
 
 /** Whether a set of the time has a number the exercise records now. */
 const saysSomething =
@@ -108,7 +123,10 @@ const saysSomething =
  * and of equal ones it is the later; there is none when no set has that measure. The last has at least one number the
  * exercise records now.
  */
-const bestAndLastOf = (exercise: Recording, times: readonly PastTime[]): PastTimes => {
+const bestAndLastOf = (
+  exercise: Recording,
+  times: readonly PastTime[],
+): Omit<PastTimes, 'warmUp'> => {
   let best: { readonly time: PastTime; readonly measure: number } | null = null;
   for (const time of times) {
     const measure = strongestOf(exercise, time.sets);
@@ -118,11 +136,16 @@ const bestAndLastOf = (exercise: Recording, times: readonly PastTime[]): PastTim
 };
 
 /**
- * The best and the last time of an exercise, from every set of it in the history. A time under another type
- * is neither (requirements 3.2 «Тип в истории»).
+ * The best and the last time of an exercise, from every set of it in the history, and the warm-up of the last workout it
+ * has a done set in. A time under another type is none of them (requirements 3.2 «Тип в истории»).
  */
-export const pastTimesOf = (exercise: Recording, rows: readonly PastSet[]): PastTimes =>
-  bestAndLastOf(exercise, doneCardsOf(exercise, rows).map(timeOf));
+export const pastTimesOf = (exercise: Recording, rows: readonly PastSet[]): PastTimes => {
+  const cards = doneCardsOf(exercise, rows);
+  return {
+    ...bestAndLastOf(exercise, cards.filter(hasWorkingSet).map(timeOf)),
+    warmUp: warmUpOf(cards[0]),
+  };
+};
 
 /** An exercise of a workout of a program: its row there, and all the rows that workout has now. */
 export type ProgramPlace = {
@@ -131,10 +154,25 @@ export type ProgramPlace = {
 };
 
 /**
+ * Of each workout the card that is meant by a row of the program, from the later to the earlier: the one made of this
+ * row, or the one that stands first, when the exercise was put in there by hand or its row was made anew.
+ */
+const oneOfEachWorkout = (rowId: string, cards: readonly DoneCard[]): readonly DoneCard[] => {
+  const chosen = new Map<string, DoneCard>();
+  for (const done of cards) {
+    const { workoutId, programExerciseId } = done.card;
+    if (!chosen.has(workoutId) || programExerciseId === rowId) chosen.set(workoutId, done);
+  }
+  // A key that is set again keeps its place.
+  return [...chosen.values()];
+};
+
+/**
  * The same of the exercise of `key` (exerciseKeyOf) in a workout of a program, from every set of the workouts that were
  * started from it (requirements 3.2). The exercise may stand there twice, and in one past workout too: a card that was
- * made of another row of that workout is a time of that one. Of the others the time is the card made of this row, or
- * the one that stands first: the exercise was put in there by hand, or its row was made anew.
+ * made of another row of that workout is a time of that one, and of the others oneOfEachWorkout says which is meant. The
+ * numbers skip a workout in which the exercise was not done; the warm-up is that of the last one, or none
+ * (requirements «5.2а»).
  */
 export const pastTimesInProgram = (
   key: string,
@@ -145,13 +183,18 @@ export const pastTimesInProgram = (
   const isOfAnother = ({ programExerciseId }: PastSet['card']) =>
     programExerciseId !== null && programExerciseId !== rowId && rowIds.includes(programExerciseId);
   const own = rows.filter(({ card }) => exerciseKeyOf(card) === key && !isOfAnother(card));
-  const chosen = new Map<string, DoneCard>();
-  for (const done of doneCardsOf(exercise, own)) {
-    const { workoutId, programExerciseId } = done.card;
-    if (!chosen.has(workoutId) || programExerciseId === rowId) chosen.set(workoutId, done);
-  }
-  // A key that is set again keeps its place, so they still go from the later to the earlier.
-  return bestAndLastOf(exercise, [...chosen.values()].map(timeOf));
+  const cards = doneCardsOf(exercise, own);
+  const times = oneOfEachWorkout(rowId, cards.filter(hasWorkingSet)).map(timeOf);
+  const [first, ...others] = rows;
+  const last = others.reduce(
+    (latest, row) => (laterWorkoutFirst(row, latest ?? row) < 0 ? row : latest),
+    first,
+  );
+  const ofLast = cards.filter(({ card }) => card.workoutId === last?.card.workoutId);
+  return {
+    ...bestAndLastOf(exercise, times),
+    warmUp: warmUpOf(oneOfEachWorkout(rowId, ofLast)[0]),
+  };
 };
 
 /** The day each workout of a program was last done, from all the days it was, by its id. */

@@ -3,7 +3,7 @@ import { NUMBERS_FROM } from '../model/exercise-constants';
 import type { ProgramExercise } from '../model/program';
 import type { WorkoutExercise } from '../model/workout';
 import { givenSets, type Start } from '../workout/entry';
-import { type PastTime, setsInPlaces } from '../workout/past-times';
+import { type PastTime, type PastTimes, setsInPlaces } from '../workout/past-times';
 import { programSets, type SetsOfEach } from './planned-sets';
 
 // What a workout takes of the workout of a program it was started from (requirements 3.2 «Тренировка программы», 5.5).
@@ -25,14 +25,18 @@ export const setsOfPlan = (
   );
 };
 
-/** What an exercise of a program starts with: the last time in that workout of the program, never the best one. */
+/**
+ * What an exercise of a program starts with: the last time in that workout of the program, never the best one, and the
+ * warm-up of the last such workout.
+ */
 export const programStart = (
   sets: SetsOfEach,
-  last: PastTime | null,
+  { last, warmUp }: Pick<PastTimes, 'last' | 'warmUp'>,
   newId: () => string,
 ): Start => ({
   numbersFrom: last === null ? null : NUMBERS_FROM.Last,
   sets: setsOfPlan(sets, last, newId),
+  warmUp: givenSets(warmUp, newId),
 });
 
 /**

@@ -36,10 +36,14 @@ export const REFUSAL_REASON = {
   WorkoutSetDone: 'workout_set_done',
   /** A number of the set the exercise records is empty. */
   WorkoutSetIncomplete: 'workout_set_incomplete',
-  /** The card has as many sets as it may. */
+  /** The card has as many working sets as it may. */
   WorkoutSetsFull: 'workout_sets_full',
-  /** The only set of a card stays. */
+  /** The only working set of a card stays. */
   WorkoutSetOnly: 'workout_set_only',
+  /** The exercise has a warm-up, a working set of it is done, or its type has none. */
+  WarmUpNotOffered: 'warm_up_not_offered',
+  /** The weight of the first working set leaves none for a warm-up. */
+  WarmUpTooLight: 'warm_up_too_light',
   /** The timer of another exercise runs, so this one is only to be looked at. */
   WorkoutCardLocked: 'workout_card_locked',
   /** Another set of the exercise runs. */

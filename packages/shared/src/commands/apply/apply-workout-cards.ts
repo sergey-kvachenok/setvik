@@ -7,19 +7,19 @@ import {
   programRowIdOf,
 } from '../../model/workout';
 import { hasDoneSet, isDone } from '../../workout/card-sets';
+import { kindByKind } from '../../workout/set-kinds';
 import { blocksOf } from '../../workout/superset';
 import { type StoredCard, storedCardOf } from '../payloads/workout';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier, ApplySuccess, Found } from './apply-result';
 import { supersetIdsOf, withCardBack, withInstead, withoutCards } from './block-changes';
-import { movedSets, newCard } from './card-changes';
+import { movedSets, newCard, withSetsBack } from './card-changes';
 import { standingIn } from './cards-of-workout';
 import { standingCardOf } from './changeable-of';
 import { libraryExerciseOf } from './library-exercise-of';
 import { newCardOf } from './new-card-of';
 import { rowsOrdered } from './list-gestures';
-import { withRowsBack } from './place-changes';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
@@ -154,17 +154,17 @@ const backAsStored = (model: ReadModel, { sets, ...card }: StoredCard): Back => 
   const back = { ...kept, position: card.position, isWithPrevious: card.isWithPrevious };
   const now = model.getWorkoutSets([card.id]);
   const isThere = ({ id }: { readonly id: string }) => now.some((set) => set.id === id);
-  const missing = sets
-    .filter((set) => !isDone(set) || isThere(set))
-    .map((set, position) => ({ ...set, position, workoutExerciseId: card.id }))
-    .filter((set) => !isThere(set));
+  const missing = kindByKind(
+    sets.filter((set) => !isDone(set) || isThere(set)),
+    (ofKind) => ofKind.map((set, position) => ({ ...set, position, workoutExerciseId: card.id })),
+  ).filter((set) => !isThere(set));
   return {
     card: back,
     sets: [...now, ...missing],
     rows: [
       upsertRow(TABLE_NAME.WorkoutExercises, back),
       ...missing.map((set) => insertRow(TABLE_NAME.WorkoutSets, set)),
-      ...movedSets(withRowsBack(now, missing)),
+      ...movedSets(withSetsBack(now, missing)),
     ],
   };
 };

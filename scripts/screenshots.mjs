@@ -606,7 +606,7 @@ const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun, TimerMode } = WORK
 const { StartTimer, StopTimer, RunningTime } = WORKOUT_TEST_ID;
 /** Of the bar of the rest, and of what waits for a timer. */
 const { RestOpen, RestTime, RestLess, RestMore, RestEnd, Locked, ToTimer } = WORKOUT_TEST_ID;
-const { TakeExercise } = WORKOUT_TEST_ID;
+const { TakeExercise, AddWarmUp } = WORKOUT_TEST_ID;
 /** «⋯» of the open exercise. */
 const { MenuNote, MenuLocked, numbers } = WORKOUT_TEST_ID;
 const { MenuSheet, Replace, EditInLibrary, Remove } = EXERCISE_LIST_TEST_ID;
@@ -1421,6 +1421,44 @@ const workoutStates = (words) => [
     hides: [Line, PagesBefore, PagesAfter],
   },
   {
+    // Under the only set, without the weight it is counted from.
+    state: 'workout-warm-up-no-weight',
+    workout: PREVIEW_WORKOUT.Unfilled,
+    shows: [PART_TEST_ID.add(Rows), AddWarmUp],
+    inactive: AddWarmUp,
+    hides: [Line],
+    scrollTo: AddWarmUp,
+  },
+  {
+    state: 'workout-warm-up-offer',
+    workout: PREVIEW_WORKOUT.First,
+    isNarrowToo: true,
+    act: tap(PART_TEST_ID.toggle(Line)),
+    shows: [PART_TEST_ID.add(Rows), AddWarmUp],
+    active: AddWarmUp,
+    hides: [Line],
+    scrollTo: AddWarmUp,
+  },
+  {
+    // Its first set is open, among the rows as they were.
+    state: 'workout-warm-up-spread',
+    workout: PREVIEW_WORKOUT.First,
+    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(AddWarmUp)),
+    shows: [PART_TEST_ID.row(Rows, 1), PART_TEST_ID.row(Rows, 6)],
+    inside: [Rows, WORKOUT_TEST_ID.Set],
+    hides: [AddWarmUp, PART_TEST_ID.row(Rows, 0)],
+  },
+  {
+    // One is done: a page before the open one, and a check in the line.
+    state: 'workout-warm-up-stack',
+    workout: PREVIEW_WORKOUT.First,
+    isNarrowToo: true,
+    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(AddWarmUp), apart, tap(Complete)),
+    shows: [WORKOUT_TEST_ID.Set, Line, RestOpen],
+    exists: [PagesBefore, PagesAfter],
+    hides: [Rows],
+  },
+  {
     state: 'workout-several',
     workout: PREVIEW_WORKOUT.Several,
     shows: [
@@ -1490,6 +1528,33 @@ const workoutStates = (words) => [
     shows: [MenuLocked, MenuSheet],
     inactive: numbers(NUMBERS_FROM.Last),
     hides: [EXERCISE_LIST_TEST_ID.SupersetSheet],
+  },
+  {
+    // Between two warm-ups the rest is of their own exercise, on its bar and for the one that waits.
+    state: 'workout-superset-warm-up',
+    workout: PREVIEW_WORKOUT.SupersetToBegin,
+    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(AddWarmUp), apart, tap(Complete)),
+    shows: [SupersetHead, RestOpen],
+    labels: { [SupersetHead]: /3/ },
+    inside: [card(0), WORKOUT_TEST_ID.Set],
+    hides: [Locked],
+  },
+  {
+    state: 'workout-superset-warm-up-locked',
+    workout: PREVIEW_WORKOUT.SupersetToBegin,
+    act: inOrder(
+      tap(PART_TEST_ID.toggle(Line)),
+      apart,
+      tap(AddWarmUp),
+      apart,
+      tap(Complete),
+      apart,
+      tap(card(2)),
+    ),
+    shows: [Locked, TakeExercise, ToTimer, RestOpen],
+    inside: [card(2), WORKOUT_TEST_ID.Set],
+    hides: [Complete],
+    scrollTo: ToTimer,
   },
   {
     state: 'workout-superset-closed',

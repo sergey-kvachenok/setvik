@@ -1,7 +1,13 @@
-import { hasTime, isOnlySet } from '@setvik/shared/exercise';
-import { runningSetMessage } from '@setvik/shared/i18n';
+import { hasTime } from '@setvik/shared/exercise';
+import { setOfCountMessage } from '@setvik/shared/i18n';
 import type { WorkoutExercise, WorkoutSet } from '@setvik/shared/model';
-import { isDone, isSetHeldUp, isSetLocked } from '@setvik/shared/workout';
+import {
+  isDone,
+  isOnlyWorkingSet,
+  isSetHeldUp,
+  isSetLocked,
+  setPlaceOf,
+} from '@setvik/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
 import type { View } from 'react-native';
 
@@ -10,7 +16,7 @@ import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useAppStore } from '@/lib/store/use-app-store';
 
 import { selectIsLocked, selectRestingSetId, selectRunningSet } from '../lib/read-workout';
-import { CurrentSet } from './current-set';
+import { CurrentSet, type Typing } from './current-set';
 import { LockedNote } from './locked-note';
 import { LockedSetNote } from './locked-set-note';
 import { RestingNote } from './resting-note';
@@ -19,10 +25,12 @@ import { TimedSet } from './timed-set';
 type Props = {
   readonly card: WorkoutExercise;
   readonly sets: readonly WorkoutSet[];
-  /** The open one, and its place. */
+  /** The open one. */
   readonly set: WorkoutSet;
-  readonly at: number;
   readonly looks: readonly SetFieldLook[];
+  /** As those of CurrentSet. */
+  readonly typing: Typing | null;
+  readonly onTyping: (typing: Typing | null) => void;
   readonly isInSuperset: boolean;
   /** The exercise whose timer runs; null: none does. */
   readonly timedId: string | null;
@@ -37,8 +45,9 @@ export const OpenPage = ({
   card,
   sets,
   set,
-  at,
   looks,
+  typing,
+  onTyping,
   isInSuperset,
   timedId,
   onOpenCard,
@@ -50,6 +59,8 @@ export const OpenPage = ({
   const running = useAppStore(selectRunningSet);
   const restingSetId = useAppStore(selectRestingSetId);
   const isLocked = useAppStore((state) => selectIsLocked(state, card.id));
+  const place = setPlaceOf(sets, set.id);
+  if (place === null) return null;
   const isReadOnly = isLocked || isSetLocked(set, running);
   // One of the same superset may be prepared while another one runs, and done once that is over.
   const isWaiting = isReadOnly || (!isDone(set) && isSetHeldUp(set.id, running?.id ?? null));
@@ -68,16 +79,15 @@ export const OpenPage = ({
       />
     );
   // In a superset the exercises go in turns, so it says how far it is in its own (requirements 5.6).
-  const title = isInSuperset ? format(runningSetMessage(at + 1, sets.length)) : titleOf(at, false);
+  const title = isInSuperset ? format(setOfCountMessage(place)) : titleOf(place, false);
   if (hasTime(card) && !isDone(set) && waitingNote === null)
     return (
       <TimedSet
         key={set.id}
         card={card}
         set={set}
-        index={at}
+        place={place}
         title={title}
-        count={sets.length}
         looks={looks}
         frame={frame}
       />
@@ -88,10 +98,12 @@ export const OpenPage = ({
       key={set.id}
       card={card}
       set={set}
-      index={at}
+      place={place}
       title={title}
       looks={looks}
-      isOnly={isOnlySet(sets)}
+      typing={typing}
+      onTyping={onTyping}
+      isOnly={isOnlyWorkingSet(sets, set)}
       waitingNote={waitingNote}
       isReadOnly={isReadOnly}
       onOpenCard={onOpenCard}

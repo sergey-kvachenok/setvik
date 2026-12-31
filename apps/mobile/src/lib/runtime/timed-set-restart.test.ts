@@ -37,6 +37,7 @@ const begin = (): StartedApp => {
       workoutId: TEST_ID.Workout,
       ...namedExerciseOf(PLANK.slug, false),
       numbersFrom: null,
+      warmUp: [],
       sets: [FIRST, SECOND].map((id) => ({ id, ...EMPTY_SET_VALUES, timeSec: 20 })),
     },
   });

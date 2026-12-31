@@ -158,10 +158,16 @@ export const WORKOUT_EXERCISE_RULES: readonly RowRule<keyof WorkoutExercise>[] =
   { when: 'isWeightHintAnswered', field: 'programExerciseId', must: 'set' },
 ];
 
-/** A set of a card: its numbers, in the units of the card, when it was done and the rest before it. */
+/**
+ * A set of a card: its numbers, in the units of the card, when it was done and the rest before it. The warm-ups of a card
+ * stand before its working sets.
+ */
 export const workoutSetSchema = z.object({
   id: uuidSchema,
   workoutExerciseId: uuidSchema,
+  /** A warm-up (requirements «5.2а»), and not a working set. */
+  isWarmUp: z.boolean(),
+  /** Among the sets of its kind. */
   position: setPlaceSchema,
   ...setNumbersShape,
   /** The time of the first «Готово», which no later edit moves; null: not done. */

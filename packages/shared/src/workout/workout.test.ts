@@ -16,6 +16,7 @@ const cardsOf = (...sets: (string | null)[][]): TurnCard[] =>
     sets: doneAt.map((done, at) => ({
       id: `${String(card)}.${String(at)}`,
       doneAt: done,
+      isWarmUp: false,
       hadRestAfter: false,
     })),
   }));
@@ -84,6 +85,13 @@ describe('the exercise to be reminded of', () => {
     const cards = cardsOf([null], [D, D], [D, null], [null]);
     expect(begunCard(cards, 'card3')).toBe('card2');
     expect(begunCard(cards, 'card2')).toBeNull();
+  });
+
+  it('is not one whose warm-up alone is done', () => {
+    const [warmed, open] = cardsOf([D, null], [null]);
+    if (warmed === undefined || open === undefined) throw new Error('no card');
+    const sets = warmed.sets.map((set, at) => ({ ...set, isWarmUp: at === 0 }));
+    expect(begunCard([{ ...warmed, sets }, open], 'card1')).toBeNull();
   });
 });
 
@@ -161,10 +169,12 @@ describe('what a card starts with', () => {
         { ...empty, id: testUuid(1), weight: 60, weightUnit: 'kg', reps: 8 },
         { ...empty, id: testUuid(2) },
       ],
+      warmUp: [],
     });
     expect(startSets({ past: NO_PAST_TIMES, library: [] }, ids())).toEqual({
       numbersFrom: null,
       sets: [{ ...empty, id: testUuid(1) }],
+      warmUp: [],
     });
   });
 

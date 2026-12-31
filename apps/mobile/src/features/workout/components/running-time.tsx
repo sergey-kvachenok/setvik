@@ -1,6 +1,6 @@
-import { MESSAGE_KEY, runningSetMessage } from '@setvik/shared/i18n';
+import { MESSAGE_KEY, setOfCountMessage } from '@setvik/shared/i18n';
 import { WORKOUT_TEST_ID } from '@setvik/shared/model';
-import type { TimedRun } from '@setvik/shared/workout';
+import type { SetPlace, TimedRun } from '@setvik/shared/workout';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -15,22 +15,18 @@ import { TimedHead } from './timed-head';
 
 type Props = {
   readonly run: TimedRun;
-  readonly number: number;
-  /** How many sets the exercise has. */
-  readonly count: number;
+  readonly place: SetPlace;
   /** «Удалить», if the set has it. */
   readonly children: ReactNode;
 };
 
 /** What a second changes in a set that runs: «Приготовьтесь» or «Подход 2 из 3», and the time. */
-export const RunningTime = ({ run, number, count, children }: Props) => {
+export const RunningTime = ({ run, place, children }: Props) => {
   useRenderProbe('RunningTime');
   const t = useMessages();
   const format = useFormatMessage();
   const { isPreparing, isOver, time } = runView(run, useNow(run.startsAt));
-  const name = isPreparing
-    ? t(MESSAGE_KEY.TimerGetReady)
-    : format(runningSetMessage(number, count));
+  const name = isPreparing ? t(MESSAGE_KEY.TimerGetReady) : format(setOfCountMessage(place));
   const left = format({
     key: isOver ? MESSAGE_KEY.WorkoutRestPast : MESSAGE_KEY.WorkoutRestLeft,
     params: { time },

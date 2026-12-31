@@ -141,9 +141,18 @@ database is opened, checked and migrated: `local-data.md`.
     one fact until step 12b, which adds the first set done at an unknown time (requirements 7.1): a second
     column before it would repeat the first. The numbers of a set are in the units of its card, so the set
     names none and every value is converted before it enters a card.
+  - **A warm-up is a set with a mark** (`isWarmUp`; requirements «5.2а»; owner, 31 Dec 2026), in the table of the sets:
+    it has the numbers, the «Готово», the rest and the timer of any other. That it stands on a card of «Вес × повторы»
+    alone, and never to be done beside a working set that is done, is the commands' rule (`commands.md`, "A warm-up is
+    put in by one command"), as the places are, and not of the tables. The program and the library have none.
+  - **The place of a set is counted within its kind**, so each kind begins at 0. The order of a card is its warm-ups and
+    then its working sets, and one function says it for the database and the commands (`inPlaceOrder`,
+    `packages/shared/src/exercise/place-order.ts`). So a warm-up that comes or goes moves no working set, and the third
+    working set of the last time is still the third of the program.
   - **The plan of a set is not stored** (owner, 26 Dec 2026). A finished workout keeps the sets that were
     not done of an exercise that was begun, as rows like the done ones, so «не сделано: 3» is counted from
-    them; an exercise without a done set is not kept (requirements 5.5). The hint of requirements 5.2
+    them; an exercise without a done set is not kept (requirements 5.5), one with a warm-up alone done is. A warm-up that
+    was not done is not kept: it says nothing in the history, and the next time takes over the done ones only. The hint of requirements 5.2
     «Подсказка прогрессии» compares the last time with the program as it is now (`offeredWeight`,
     `packages/shared/src/program/weight-hint.ts`).
   - **A card without a place** is an exercise taken out of the running workout with done sets (requirements 5.5;
@@ -355,6 +364,11 @@ database is opened, checked and migrated: `local-data.md`.
   exercise, but never a card of another row the program has now. «Лучший раз» there is the best of the same times.
   The day «Сегодня» names is the last one of the program workout, whichever of its exercises were done (`lastDaysOf`,
   the same file).
+- **A warm-up is in no number of the times** (requirements «5.2а»): a time is a card with a done working set, and only
+  those sets are of it. The warm-up of today is read beside them (`PastTimes.warmUp`, the same file) and may be of another
+  workout: the last one in which a set of the exercise was done; in a program the last one of the program workout,
+  whether the exercise was done in it or not, so one that was skipped or left out has none the next time. Which sets are of which
+  kind one place says for every rule (`packages/shared/src/workout/set-kinds.ts`).
 - **Numbers are exact until they are shown.** What is converted, compared and rounded, and when:
   requirements 3.2 «Единицы». An empty value is not counted (requirements 7.3).
 - **A workout belongs to the day it was done**, not to the day it was recorded (requirements 7.1); it is

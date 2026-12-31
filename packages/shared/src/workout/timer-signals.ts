@@ -6,6 +6,7 @@ import {
   type Signal,
 } from '../model/constants';
 import { type CurrentTimer, isRestTimer, type RestTimer } from '../model/current-timer';
+import { setPlaceOf } from './set-kinds';
 import { plannedEndOf, timedSetOf } from './timed-set';
 import { type ChainStep, type RestRules, stepOfChain, type TimedCard } from './timer-chain';
 
@@ -32,7 +33,7 @@ type RunningPhase = {
   readonly kind: (typeof PHASE)[keyof typeof PHASE];
   /** The 0 its time is counted to, or since. */
   readonly zeroAt: number;
-  /** Of the set that runs, or of the one the rest follows, in its exercise. */
+  /** Of the set that runs, or of the one the rest follows, among those of its kind in its exercise. */
   readonly setNumber: number;
 };
 /** From `from` on; one without a kind: no timer runs. */
@@ -44,7 +45,7 @@ export type TimerPlan = {
 };
 
 const numberOf = ({ sets }: Pick<TimedCard, 'sets'>, setId: string): number =>
-  sets.findIndex(({ id }) => id === setId) + 1;
+  setPlaceOf(sets, setId)?.number ?? 0;
 
 /** What one timer tells, up to its own 0. */
 type OwnPlan = TimerPlan & { readonly zeroAt: number };

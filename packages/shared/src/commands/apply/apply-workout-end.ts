@@ -14,7 +14,7 @@ import type { CircleBefore, LineupBefore, StoredCard } from '../payloads/workout
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import { type Applier, APPLY_PROBLEM } from './apply-result';
-import { cardsRemoved, newCard } from './card-changes';
+import { cardsRemoved, movedSets, newCard, warmUpsSkipped } from './card-changes';
 import { lineupAfter, lineupBefore } from './program-lineup';
 import { circleAfter, circleBefore } from './program-circle';
 import type { ReadModel } from './read-model';
@@ -94,9 +94,20 @@ const settledSets = (
   return { sets: withChangedSets(sets, due), due };
 };
 
+/** What takes the warm-ups that were not done from the cards that stay; `sets`: of every card, in their order. */
+const withoutWarmUpsToDo = (
+  sets: readonly WorkoutSet[],
+  cardIds: ReadonlySet<string>,
+): readonly RowChange[] =>
+  [...cardIds].flatMap((cardId) => {
+    const ofCard = sets.filter(({ workoutExerciseId }) => workoutExerciseId === cardId);
+    const { left, gone } = warmUpsSkipped(ofCard);
+    return gone.length === 0 ? [] : [...gone, ...movedSets(left)];
+  });
+
 /**
  * «Завершить тренировку»: an exercise without a done set goes with its sets, the undone sets of the others
- * stay, one that was taken out with done sets gets a place after the others, and the timer goes: a rest and a
+ * stay but for the warm-ups, one that was taken out with done sets gets a place after the others, and the timer goes: a rest and a
  * set that still runs are not recorded, a set the timer had ended by then is. A clock set back before the
  * start gives no end: which it was is not known. One the user had left ended before (endOf), and a set that was left
  * to run in it is recorded. The circle of its program goes on (program-circle.ts), and its workout there takes the
@@ -129,6 +140,7 @@ export const applyFinishWorkout: Applier<typeof COMMAND_KIND.FinishWorkout> = (m
     ...timersRemoved(allTimers(model)),
     ...due.map((row) => upsertRow(TABLE_NAME.WorkoutSets, row)),
     ...changes,
+    ...withoutWarmUpsToDo(sets, begun),
     upsertRow(TABLE_NAME.Workouts, finished),
     ...circle.changes,
     ...lineup.changes,

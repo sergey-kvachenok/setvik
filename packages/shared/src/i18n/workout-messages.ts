@@ -8,6 +8,7 @@ import {
 } from '../model/exercise-constants';
 import { SETS_SAID, type SetsSaid } from '../workout/forgotten';
 import { daysBetween } from '../workout/local-day';
+import type { SetPlace } from '../workout/set-kinds';
 import { dayMessage } from './day-messages';
 import type { MessageRef } from './format';
 import { MESSAGE_KEY, type MessageKey } from './keys';
@@ -77,10 +78,17 @@ export const leavesWorkoutMessage = (done: number): MessageRef =>
         params: { done, sets: { count: done, word: WITH_DONE_SETS } },
       };
 
-/** «Убрано: Жим ногами · 2 сделанных подхода сохранятся в истории»; without a done set, no word of them. */
-export const removedMessage = (name: string, done: number): MessageRef => {
+/**
+ * «Убрано: Жим ногами · 2 сделанных подхода сохранятся в истории»; with only a warm-up done, that it stays there;
+ * without a done set, no word of them.
+ */
+export const removedMessage = (name: string, done: number, isWarmUpDone: boolean): MessageRef => {
   const removed = { key: MESSAGE_KEY.ToastWorkoutRemoved, params: { name } };
-  if (done === 0) return removed;
+  if (done === 0) {
+    return isWarmUpDone
+      ? { key: MESSAGE_KEY.ToastWorkoutRemovedWarmUp, params: { removed } }
+      : removed;
+  }
   return {
     key: MESSAGE_KEY.ToastWorkoutRemovedDone,
     params: { removed, done, kept: { count: done, word: KEPT_DONE_SETS } },
@@ -211,10 +219,26 @@ export const setLockedMessage = (runningNumber: number): MessageRef => ({
   params: { number: runningNumber },
 });
 
-/** «Подход 2 из 3», of the set that runs. */
-export const runningSetMessage = (number: number, count: number): MessageRef => ({
-  key: MESSAGE_KEY.SetNumberOf,
+type SetNumber = Pick<SetPlace, 'isWarmUp' | 'number'>;
+
+/** What a set is called by its place: «Подход 2», «Разминка 1»; for a screen reader also that it is done. */
+export const setTitleMessage = ({ isWarmUp, number }: SetNumber, isDone = false): MessageRef => {
+  const [title, titleOfDone] = isWarmUp
+    ? [MESSAGE_KEY.WarmUpNumber, MESSAGE_KEY.WarmUpNumberDone]
+    : [MESSAGE_KEY.SetNumber, MESSAGE_KEY.SetNumberDone];
+  return { key: isDone ? titleOfDone : title, params: { number } };
+};
+
+/** The same with how many there are, in a superset and of the set that runs: «Подход 2 из 3», «Разминка 1 из 2». */
+export const setOfCountMessage = ({ isWarmUp, number, count }: SetPlace): MessageRef => ({
+  key: isWarmUp ? MESSAGE_KEY.WarmUpNumberOf : MESSAGE_KEY.SetNumberOf,
   params: { number, count },
+});
+
+/** «Подход 2 сохранён», «Разминка 1 сохранена». */
+export const setSavedMessage = ({ isWarmUp, number }: SetNumber): MessageRef => ({
+  key: isWarmUp ? MESSAGE_KEY.ToastWarmUpSaved : MESSAGE_KEY.ToastSetSaved,
+  params: { number },
 });
 
 /** «Меньше 5 секунд — подход не записан». */

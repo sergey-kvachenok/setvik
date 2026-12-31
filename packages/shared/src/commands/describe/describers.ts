@@ -8,7 +8,8 @@ import { FALLBACK_LOCALE, type Locale } from '../../model/constants';
 import { exerciseKeyOf, type NamedExercise } from '../../model/named-exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { type ProgramWith, programsWith } from '../../program/programs-with';
-import { doneCount } from '../../workout/card-sets';
+import { doneCount, hasDoneSet } from '../../workout/card-sets';
+import { warmUpsOf } from '../../workout/set-kinds';
 import { blockWith } from '../../workout/superset';
 import { type Blocks, joinedBlocks, type PlacedRow } from '../apply/block-changes';
 import { knownGroups } from '../apply/known-groups';
@@ -116,7 +117,9 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
     if (card === null) return { ok: false, refusal: REFUSAL_REASON.WorkoutCardNotFound };
     const found = libraryExerciseOf(model, card, localeOf(model));
     if (!found.ok) return found;
-    const message = removedMessage(found.exercise.name, doneCount(model.getWorkoutSets([id])));
+    const sets = model.getWorkoutSets([id]);
+    const isWarmUpDone = hasDoneSet(warmUpsOf(sets));
+    const message = removedMessage(found.exercise.name, doneCount(sets), isWarmUpDone);
     return { ok: true, message };
   },
   [K.RaiseWorkoutWeights]: ({ payload: { id } }, model) => {
@@ -136,7 +139,7 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
     const found = knownProgramExercise(model, id);
     if (!found.ok) return found;
     const known = libraryExerciseOf(model, found.row, localeOf(model));
-    return known.ok ? { ok: true, message: removedMessage(known.exercise.name, 0) } : known;
+    return known.ok ? { ok: true, message: removedMessage(known.exercise.name, 0, false) } : known;
   },
   [K.JoinProgramSuperset]: ({ payload: { id, withId } }, model) => {
     const found = knownProgramExercise(model, id);

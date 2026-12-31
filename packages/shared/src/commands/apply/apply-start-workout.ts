@@ -84,7 +84,12 @@ const programCards = (
         programExerciseId: row.id,
         numbersFrom: card.numbersFrom,
       },
-      { exercise: exerciseInProgram(fields, row, defaults), defaults, sets: card.sets },
+      {
+        exercise: exerciseInProgram(fields, row, defaults),
+        defaults,
+        sets: card.sets,
+        warmUp: card.warmUp,
+      },
     );
     if (!next.ok) return next;
     rows.push(...next.at({ position, isWithPrevious }).rows);

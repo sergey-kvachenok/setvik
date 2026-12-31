@@ -1,6 +1,6 @@
 import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
-import { canBeStarted, timedRunOf } from '@setvik/shared/workout';
+import { canBeStarted, type SetPlace, timedRunOf } from '@setvik/shared/workout';
 import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 
@@ -23,11 +23,10 @@ import { TimerModeSwitch } from './timer-mode-switch';
 type Props = {
   readonly card: WorkoutExercise;
   readonly set: WorkoutSet;
-  readonly index: number;
+  /** The only one stays. */
+  readonly place: SetPlace;
   /** As that of CurrentSet. */
   readonly title: string;
-  /** How many sets the card has; the only one stays. */
-  readonly count: number;
   readonly looks: readonly SetFieldLook[];
   /** As that of CurrentSet. */
   readonly frame: RefObject<ComponentRef<typeof View> | null>;
@@ -38,7 +37,7 @@ type Props = {
  * while it runs with «Стоп»; what the timer does at 0; and the other numbers of cardio as rows. Once done it is
  * an ordinary one (CurrentSet).
  */
-export const TimedSet = ({ card, set, index, title, count, looks, frame }: Props) => {
+export const TimedSet = ({ card, set, place, title, looks, frame }: Props) => {
   const t = useMessages();
   const nameIn = useNameInUnit();
   const { change, remove } = useSetGestures(card, set.id);
@@ -53,7 +52,7 @@ export const TimedSet = ({ card, set, index, title, count, looks, frame }: Props
   const { top, right } = timed.remove;
   // It stays while the set runs: a tap then says to stop the set first.
   const deletes =
-    count === 1 ? null : (
+    place.count === 1 ? null : (
       <DeleteSet
         testID={WORKOUT_TEST_ID.Set}
         title={title}
@@ -76,7 +75,7 @@ export const TimedSet = ({ card, set, index, title, count, looks, frame }: Props
         {run === null ? (
           <TimedHead name={title}>{deletes}</TimedHead>
         ) : (
-          <RunningTime run={run} number={index + 1} count={count}>
+          <RunningTime run={run} place={place}>
             {deletes}
           </RunningTime>
         )}

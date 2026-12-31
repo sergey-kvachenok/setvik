@@ -103,6 +103,7 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
     isWeightHintAnswered: false,
   };
   const set = {
+    isWarmUp: false,
     position: 0,
     timeSec: null,
     distance: null,

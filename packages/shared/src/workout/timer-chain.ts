@@ -8,7 +8,7 @@ import { SET_TIMER_MODE } from '../model/exercise-constants';
 import { NO_REST_BEFORE, type WorkoutExercise, type WorkoutSet } from '../model/workout';
 import { hasSetToDo, setsOnDone, withChangedSets } from './card-sets';
 import { restAfter } from './rest';
-import { type Block, isRoundOver, isSuperset } from './superset';
+import { type Block, isRestAfterWarmUp, isRestOfRound, isRoundOver, isSuperset } from './superset';
 import { canBeStarted, doneAsPlanned, endsByTimerAt, setBegun, timedSetOf } from './timed-set';
 import { openingSet } from './turns';
 
@@ -17,7 +17,7 @@ import { openingSet } from './turns';
 
 /** What the end of a round asks of an exercise in it. */
 export type RoundCard = Pick<WorkoutExercise, 'id' | 'restSec'> & {
-  readonly sets: readonly Pick<WorkoutSet, 'doneAt'>[];
+  readonly sets: readonly Pick<WorkoutSet, 'doneAt' | 'isWarmUp'>[];
 };
 
 /** A card with its sets in their order. */
@@ -75,21 +75,26 @@ type SetOver = { readonly setId: string; readonly doneAt: string; readonly goesO
 
 /**
  * The timer after a set that was done, which the sets say already: a rest, while «Таймер отдыха» is on and a
- * set of the workout is to be done. In a superset it is the one of its first exercise, after a round. With a planned rest of none «По таймеру» begins the next set at once.
+ * set of the workout is to be done. In a superset it is the one of its first exercise, after a round, and after a warm-up
+ * its own. With a planned rest of none «По таймеру» begins the next set at once.
  */
 export const timerAfterSet = (
   { setId, doneAt, goesOn }: SetOver,
   of: TimedCard,
   rules: RestRules,
 ): CurrentTimer | null => {
-  const { card, block } = of;
-  if (!rules.isRestOn || !isRoundOver(block, card.id)) return null;
-  const rest = restAfter(setId, doneAt, (block[0] ?? card).restSec);
+  const { card, sets } = of;
+  const block = of.block.map((one) => (one.id === card.id ? { ...one, sets } : one));
+  const isWarmUp = sets.find(({ id }) => id === setId)?.isWarmUp ?? false;
+  const isRestDue = isWarmUp ? isRestAfterWarmUp : isRoundOver;
+  if (!rules.isRestOn || !isRestDue(block, card.id)) return null;
+  const { restSec } = (isRestOfRound(block, { isWarmUp }) ? block[0] : undefined) ?? card;
+  const rest = restAfter(setId, doneAt, restSec);
   if (rest === null) {
     const next = setLedTo({ goesOn }, of);
     return next && setInChain(next.id, doneAt);
   }
-  if (hasSetToDo(of.sets)) return { ...rest, goesOn: goesOn && mayGoOn(block, rules.isRestOn) };
+  if (hasSetToDo(sets)) return { ...rest, goesOn: goesOn && mayGoOn(block, rules.isRestOn) };
   return rules.hasOtherToDo() ? rest : null;
 };
 

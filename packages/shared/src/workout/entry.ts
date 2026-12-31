@@ -8,6 +8,7 @@ import type { NamedExercise } from '../model/named-exercise';
 import { type CardSettings, type WorkoutSet } from '../model/workout';
 import { isDone } from './card-sets';
 import type { PastTimes } from './past-times';
+import { workingSetsOf } from './set-kinds';
 
 // How an exercise enters a workout (requirements 3.2 «С чего начинается тренировка»).
 
@@ -58,14 +59,14 @@ export const setsForAnother = <S extends Pick<SetValues, 'reps'>>(
   return sets.map((set) => ({ ...set, ...EMPTY_SET_VALUES, reps: hasReps ? set.reps : null }));
 };
 
-/** Those of a card that are not done. */
+/** The working sets of a card that are not done. */
 export const setsLeftOf = (
   replaced: { readonly card: Recording; readonly sets: readonly WorkoutSet[] },
   exercise: Recording,
 ): readonly SetValues[] =>
   setsForAnother(
     replaced.card,
-    replaced.sets.filter((set) => !isDone(set)),
+    workingSetsOf(replaced.sets).filter((set) => !isDone(set)),
     exercise,
   );
 
@@ -79,7 +80,12 @@ export const takesReplaced = ({ past, library }: Pick<StartSources, 'past' | 'li
 /** What the sets of a card are to hold, in the units it was entered in. */
 type GivenSet = SetValues & { readonly id: string };
 
-export type Start = { readonly numbersFrom: NumbersFrom | null; readonly sets: GivenSet[] };
+export type Start = {
+  readonly numbersFrom: NumbersFrom | null;
+  readonly sets: GivenSet[];
+  /** Of the last time by itself, wherever the numbers are from (PastTimes). */
+  readonly warmUp: GivenSet[];
+};
 
 /** Each of the numbers for a set of its own. */
 export const givenSets = (numbers: readonly SetValues[], newId: () => string): GivenSet[] =>
@@ -89,7 +95,7 @@ export const givenSets = (numbers: readonly SetValues[], newId: () => string): G
  * The sets a new card starts with, and where they are from (requirements 3.2 «Без программы»): the done ones
  * of the best time, of the last one when there is no best, those of the library when it was never done, those
  * left of the exercise it replaces when nobody gave it any in the library, and one empty set without all of
- * them. This is the one place that chooses the source.
+ * them; and its warm-up. This is the one place that chooses the source.
  */
 export const startSets = (
   { past, library, replaced = [] }: StartSources,
@@ -104,5 +110,6 @@ export const startSets = (
       setsOrNew(sets, () => ''),
       newId,
     ),
+    warmUp: givenSets(past.warmUp, newId),
   };
 };

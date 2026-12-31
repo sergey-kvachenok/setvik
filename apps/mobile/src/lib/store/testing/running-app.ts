@@ -74,6 +74,7 @@ export const runningApp = (db = openSettingsDb()) => {
       workoutId,
       ...namedExerciseOf(exercise, isOwn),
       numbersFrom: null,
+      warmUp: [],
       sets: filled(n, sets, isTimed),
     };
   };
@@ -109,6 +110,7 @@ export const runningApp = (db = openSettingsDb()) => {
             workoutId,
             ...namedExerciseOf(id, true),
             numbersFrom: null,
+            warmUp: [],
             sets: filled(n, sets),
           },
         },

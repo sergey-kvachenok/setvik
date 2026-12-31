@@ -8,7 +8,7 @@ import { useAppStore } from '@/lib/store/use-app-store';
 
 import { useCardName } from '../hooks/use-card';
 import { useRestGestures } from '../hooks/use-rest-gestures';
-import { selectIsTimedInSuperset } from '../lib/read-workout';
+import { selectIsTimedInRound } from '../lib/read-workout';
 import { OtherExerciseNote } from './other-exercise-note';
 
 type Props = {
@@ -25,7 +25,7 @@ export const RestingNote = ({ card, restingId, setId, onOpen }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const name = useCardName(restingId);
-  const isAfterRound = useAppStore(selectIsTimedInSuperset);
+  const isAfterRound = useAppStore(selectIsTimedInRound);
   const { leaveFor } = useRestGestures(setId);
   return (
     <OtherExerciseNote

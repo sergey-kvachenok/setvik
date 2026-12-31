@@ -195,6 +195,7 @@ describe('a group whose gesture has no "Undo"', () => {
         exerciseId: TEST_ID.Exercise,
         exerciseSlug: null,
         numbersFrom: null,
+        warmUp: [],
         sets: [{ id: testUuid(97), ...EMPTY_SET_VALUES }],
       },
     };

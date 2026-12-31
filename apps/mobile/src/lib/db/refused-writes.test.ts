@@ -87,6 +87,8 @@ describe('a value outside its domain is refused', () => {
     ['a rest that took less than nothing', TAKEN_REST, -1],
     ['a rest that took a part of a second', TAKEN_REST, 90.5],
     ['a flag of the rest that is neither', `${SET} is_rest_approximate = 2`],
+    ['a warm-up that is neither one nor not', `${SET} is_warm_up = 2`],
+    ['no word of whether it is one', `${SET} is_warm_up = ?`, null],
     ['an end of the rest that is a word', `${TIMER} rest_ends_at = 'soon'`],
     ['a start of a set in another form', `${TIMER} rest_ends_at = NULL, set_starts_at = '10:00'`],
     ['a tap on «Начать подход» in another form', `${ENDED} ended_at = '10:00'`],

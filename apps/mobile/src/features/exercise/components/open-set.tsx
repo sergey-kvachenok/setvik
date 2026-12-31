@@ -8,16 +8,14 @@ import { ReadOnly, UiText, useIsReadOnly } from '@/components/ui';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useNameInUnit } from '../hooks/use-name-in-unit';
-import { useSetTitle } from '../hooks/use-set-title';
 import type { SetFieldLook } from '../lib/set-fields';
 import { DeleteSet } from './delete-set';
 import { OpenFrame } from './open-frame';
 
 type Props = {
   readonly set: SetNumbers;
-  readonly index: number;
-  /** What it is called when «Подход N» does not say enough. */
-  readonly title?: string | undefined;
+  /** What it is called: «Подход 2». */
+  readonly title: string;
   readonly looks: readonly SetFieldLook[];
   /** False: the change was not made (NumberStepper). */
   readonly onChange: (look: SetFieldLook, value: number | null) => boolean;
@@ -37,8 +35,7 @@ type Props = {
 /** The open set of the list: «Подход N», «Удалить», and a row «− number +» for each number. */
 export const OpenSet = ({
   set,
-  index,
-  title: ownTitle,
+  title,
   looks,
   onChange,
   onTyping,
@@ -48,14 +45,12 @@ export const OpenSet = ({
   children,
   testID,
 }: Props) => {
-  const titleOf = useSetTitle();
   const nameIn = useNameInUnit();
   const isReadOnly = useIsReadOnly();
   const { theme } = useTheme();
   const { hairline, setList } = theme.layout;
   const { open } = setList;
   const c = theme.colors;
-  const title = ownTitle ?? titleOf(index, false);
   return (
     <OpenFrame
       testID={testID}
