@@ -1,7 +1,7 @@
 import { NOT_DONE, type WorkoutSet } from '../model/workout';
 import { restBefore } from '../workout/rest';
 import { movedBy } from '../workout/stored-times';
-import { blocksOf } from '../workout/superset';
+import { blocksOf, roundsOf } from '../workout/superset';
 import type { PickBelow, UntimedSet } from './long-history-sets';
 
 // When each set of a workout of the long history was done, and when the workout ended.
@@ -34,7 +34,7 @@ type Turn = { readonly set: UntimedSet; readonly restSec: number | null };
 /** The done sets in the order they were done: card by card, those of a superset in rounds with a rest before each. */
 const turnsOf = (cards: readonly OfCard[]): readonly Turn[] =>
   blocksOf(cards).flatMap((block) => {
-    const rounds = Math.max(...block.map(({ sets }) => sets.length));
+    const rounds = roundsOf(block.map(({ sets }) => sets.length));
     return Array.from({ length: rounds }, (_, round) =>
       block
         .flatMap(({ sets }) => sets[round] ?? [])

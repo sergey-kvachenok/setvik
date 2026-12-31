@@ -24,6 +24,18 @@ export const blocksOf = <C extends Marked>(cards: readonly C[]): readonly Block<
   return blocks;
 };
 
+/**
+ * The cards of the blocks in their order, each marked as blocksOf reads it: the first of a block goes with none, so one
+ * that is left alone is no superset. A card that has its mark already is the same object.
+ */
+export const markedAsBlocks = <C extends Marked>(blocks: readonly Block<C>[]): readonly C[] =>
+  blocks.flatMap((block) =>
+    block.map((card, at) => {
+      const isWithPrevious = at > 0;
+      return card.isWithPrevious === isWithPrevious ? card : { ...card, isWithPrevious };
+    }),
+  );
+
 /** The block a card is in; empty when it is not among them. */
 export const blockWith = <C extends WithId>(blocks: readonly Block<C>[], id: string): Block<C> =>
   blocks.find((block) => block.some((card) => card.id === id)) ?? [];

@@ -1,8 +1,9 @@
+import { withoutCards } from '../commands/apply/block-changes';
 import { MS_PER_SECOND } from '../model/constants';
 import { STARTED_FROM_NONE } from '../model/program';
 import { MS_PER_DAY, localDayOf } from '../workout/local-day';
 import { movedBy } from '../workout/stored-times';
-import { blocksOf } from '../workout/superset';
+import { blocksOf, markedAsBlocks } from '../workout/superset';
 import { TEST_ZONE } from './clock';
 import { makeHistory, type PastWorkout } from './history';
 import {
@@ -109,15 +110,6 @@ const ofNoProgram = (pick: PickBelow): Origin => {
   };
 };
 
-/** The exercises without one of them; what is left of a superset stays one, and one exercise is none. */
-const without = (
-  exercises: Origin['exercises'],
-  skipped: Origin['exercises'][number] | undefined,
-): Origin['exercises'] =>
-  blocksOf(exercises).flatMap((block) =>
-    block.filter((one) => one !== skipped).map((one, at) => ({ ...one, isWithPrevious: at > 0 })),
-  );
-
 /** The workouts of the programs in turn, some without an exercise, and now and then one of no program. */
 const originsInTurn = ({ first, second }: LongHistoryLibrary, pick: PickBelow) => {
   const turns = new Map([
@@ -132,7 +124,8 @@ const originsInTurn = ({ first, second }: LongHistoryLibrary, pick: PickBelow) =
     const origin = turnOf(program, turn);
     const { exercises } = origin;
     const skipped = pick(SKIPS_ONE_IN) === 0 ? exercises[pick(exercises.length)] : undefined;
-    return { ...origin, exercises: without(exercises, skipped) };
+    const left = withoutCards(blocksOf(exercises), (one) => one === skipped);
+    return { ...origin, exercises: markedAsBlocks(left) };
   };
 };
 
