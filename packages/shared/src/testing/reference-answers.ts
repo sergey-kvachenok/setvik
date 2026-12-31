@@ -6,8 +6,7 @@ import type { REFERENCE_PROGRAM, ReferenceExercise } from './reference-history';
 // «5.2б», never with the code. Every number is exact and not as a screen rounds it: weights in kilograms, a distance in
 // kilometres, a time in seconds. 1 lb = 0.45359237 kg, 1 mi = 1.609344 km. A set is given as it was recorded.
 //
-// Left out, for the owner has not decided them: whether the first set without help after sets with help is a «Рекорд»
-// (the history has no such case), and the numbers of «Итоги» (requirements «7.3а»).
+// Left out: the numbers of «Итоги» (requirements «7.3а»).
 
 /** What of an exercise one workout comes to; a number is absent where its type has no such measure. */
 type DayAnswer = {
@@ -17,7 +16,12 @@ type DayAnswer = {
    * workout has none, and no point on the graph.
    */
   readonly measure: number | null;
-  /** The mark of requirements 7.1: the measure is higher than at any time before; the first time has none. */
+  /** «Свой вес»: every set was with help, which counts for nothing, as the exercise has sets without it (7.3). */
+  readonly isHelpLeftOut?: true;
+  /**
+   * The mark of requirements 7.1: higher than at any time before, by the measure those times had then (7.3), so a set
+   * without help done since takes no mark away; the first time has none.
+   */
   readonly isRecord: boolean;
   /** «Вес × повторы»: the heaviest weight, and the sum of weight × repetitions. */
   readonly heaviestKg?: number;
@@ -198,6 +202,8 @@ export const REFERENCE_ANSWERS: Readonly<Record<ReferenceExercise, ExerciseAnswe
       { day: '2025-12-10', measure: 8, isRecord: false, reps: 20 },
       // 6 with 10 kg added, 9 without. 6 + 9.
       { day: '2025-12-17', measure: 9, isRecord: true, reps: 15 },
+      // 12 with help alone, after days without it: no measure, no point and no record.
+      { day: '2025-12-27', measure: null, isHelpLeftOut: true, isRecord: false, reps: 12 },
       // 7 + 6.
       { day: '2026-01-04', measure: 7, isRecord: false, reps: 13 },
     ],
@@ -215,6 +221,18 @@ export const REFERENCE_ANSWERS: Readonly<Record<ReferenceExercise, ExerciseAnswe
     ],
     best: { day: '2025-12-27', set: { weight: -15, reps: 10 } },
     last: '2025-12-27',
+    mostAdded: null,
+  },
+  AssistedDip: {
+    days: [
+      { day: '2025-12-15', measure: null, isHelpLeftOut: true, isRecord: false, reps: 8 },
+      // 10 over 8, when every set was with help.
+      { day: '2025-12-27', measure: null, isHelpLeftOut: true, isRecord: true, reps: 10 },
+      // The first without help: it leaves the two days before without a measure, and 6 is not over their 10.
+      { day: '2026-01-01', measure: 6, isRecord: false, reps: 6 },
+    ],
+    best: { day: '2026-01-01', set: { weight: 0, reps: 6 } },
+    last: '2026-01-01',
     mostAdded: null,
   },
   Plank: {

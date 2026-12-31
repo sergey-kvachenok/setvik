@@ -32,6 +32,7 @@ export const REFERENCE_EXERCISE = {
   LegPress: inCatalog('leg-press', EXERCISE_TYPE.WeightReps),
   PullUp: inCatalog('pull-up', EXERCISE_TYPE.Bodyweight),
   AssistedPullUp: inCatalog('assisted-pull-up', EXERCISE_TYPE.Bodyweight),
+  AssistedDip: inCatalog('assisted-dip', EXERCISE_TYPE.Bodyweight),
   Plank: inCatalog('plank', EXERCISE_TYPE.Time),
   Run: {
     key: 'running',
@@ -139,8 +140,6 @@ const POUNDS = { weightUnit: WEIGHT_UNIT.Lb };
 const MILES = { distanceUnit: DISTANCE_UNIT.Mi };
 const { Upper, Lower } = REFERENCE_PROGRAM;
 
-// No workout has sets of «Свой вес» without help after one that had only sets with help: whether the first of them is a
-// «Рекорд» is not decided.
 const PAST: readonly PastWorkout[] = [
   workoutOn(
     '2025-12-08',
@@ -161,6 +160,7 @@ const PAST: readonly PastWorkout[] = [
     null,
     did('Bench', [lifted(105, 1), lifted(70, 12)]),
     did('AssistedPullUp', [lifted(-20, 8)]),
+    did('AssistedDip', [lifted(-20, 8)]),
   ),
   workoutOn(
     '2025-12-17',
@@ -181,12 +181,15 @@ const PAST: readonly PastWorkout[] = [
     null,
     did('Run', [ran(5, 1500)]),
     did('AssistedPullUp', [lifted(-15, 10)]),
+    did('AssistedDip', [lifted(-15, 10)]),
+    did('PullUp', [lifted(-20, 12)]),
   ),
   workoutOn(
     '2026-01-01',
     null,
     did('Bench', [lifted(225, 5), lifted(245, 1)], POUNDS),
     did('Run', [ran(3.5, 1900)], MILES),
+    did('AssistedDip', [lifted(0, 6)]),
   ),
   workoutOn(
     '2026-01-04',

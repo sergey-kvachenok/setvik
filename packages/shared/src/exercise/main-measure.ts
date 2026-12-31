@@ -4,6 +4,7 @@ import {
   EXERCISE_TYPE,
   type ExerciseType,
   MEASURE,
+  MEASURE_SCALE,
   type MeasureName,
 } from '../model/exercise-constants';
 import { exactDistance, exactWeight } from './convert-measure';
@@ -20,16 +21,23 @@ const BRZYCKI_REPS = BRZYCKI_SCALE + 1;
 /** A longer set counts as one of so many repetitions: the estimate is not exact beyond them. */
 const MOST_REPS_ESTIMATED = 10;
 
+/** A stored weight is a whole number of such parts of its unit. */
+const WEIGHT_PARTS = 10 ** MEASURE_SCALE;
+
 type Measured = GivenValues;
 
-/** The estimated maximum in kilograms, with one division, so that equal ones are equal numbers. */
+/**
+ * The estimated maximum in kilograms. One division of whole numbers: equal ones are equal numbers, whatever decimals the
+ * weights have, and that of one repetition is the weight itself.
+ */
 const oneRepMax = (set: Measured): number | null => {
   const { weight, weightUnit } = set;
   const reps = countedReps(set);
   return weight === null || weightUnit === null || reps === null
     ? null
     : exactWeight(
-        (weight * BRZYCKI_SCALE) / (BRZYCKI_REPS - Math.min(reps, MOST_REPS_ESTIMATED)),
+        (Math.round(weight * WEIGHT_PARTS) * BRZYCKI_SCALE) /
+          (WEIGHT_PARTS * (BRZYCKI_REPS - Math.min(reps, MOST_REPS_ESTIMATED))),
         weightUnit,
         WEIGHT_UNIT.Kg,
       );

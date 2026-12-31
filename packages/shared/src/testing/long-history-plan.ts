@@ -106,7 +106,9 @@ export const ARCHIVED: Trained = {
 };
 
 /** An exercise of a workout of a program, with how many working sets. */
-type Planned = readonly [exercise: Trained, sets: number];
+type Planned = readonly [exercise: Trained, sets: number, isWithPrevious?: true];
+/** In a superset with the exercise above it. Neither is warmed up, so all their sets go in rounds. */
+const WITH_PREVIOUS = true;
 export type PlannedProgram = {
   readonly name: string;
   readonly workouts: readonly { readonly name: string; readonly exercises: readonly Planned[] }[];
@@ -146,7 +148,7 @@ export const FIRST_PROGRAM: PlannedProgram = {
         [INCLINE, 4],
         [DUMBBELL_ROW, 4],
         [LATERAL, 4],
-        [PUSHDOWN, 3],
+        [PUSHDOWN, 3, WITH_PREVIOUS],
         [DEAD_HANG, 3],
       ],
     },
@@ -176,7 +178,7 @@ export const SECOND_PROGRAM: PlannedProgram = {
         [SMITH, 4],
         [ASSISTED_DIP, 3],
         [LATERAL, 4],
-        [PUSHDOWN, 4],
+        [PUSHDOWN, 4, WITH_PREVIOUS],
       ],
     },
     {

@@ -30,6 +30,17 @@ describe('the main measure', () => {
   it('is the same number for sets that are as strong', () => {
     expect(mainMeasureOf(BENCH, kg(67.5, 10))).toBe(mainMeasureOf(BENCH, kg(80, 5)));
     expect(mainMeasureOf(BENCH, kg(75, 10))).toBe(mainMeasureOf(BENCH, kg(100, 1)));
+    // 21 × 36 / 35 and 20.4 × 36 / 34, which decimals would make 21.599999999999998.
+    expect([kg(21, 2), kg(20.4, 3)].map((one) => mainMeasureOf(BENCH, one))).toEqual([21.6, 21.6]);
+    expect(mainMeasureOf(BENCH, lb(20.4, 3))).toBe(mainMeasureOf(BENCH, lb(21, 2)));
+  });
+
+  it('of one repetition is the weight itself', () => {
+    expect([0.03, 32.55, 109.6].map((weight) => mainMeasureOf(BENCH, kg(weight, 1)))).toEqual([
+      0.03, 32.55, 109.6,
+    ]);
+    // 245 lb.
+    expect(mainMeasureOf(BENCH, lb(245, 1))).toBeCloseTo(111.130_130_65, 9);
   });
 
   it('takes a set of more than 10 repetitions as one of 10, by the weaker side', () => {
@@ -70,6 +81,8 @@ describe('the strongest of the sets', () => {
     const [longer, shorter] = [kg(70, 15), kg(70, 12)];
     expect(strongestOf(BENCH, [shorter, longer])).toBe(longer);
     expect(strongestOf(BENCH, [longer, shorter, kg(70, 15)])).toBe(longer);
+    const three = kg(20.4, 3);
+    expect(strongestOf(BENCH, [kg(21, 2), three])).toBe(three);
     const run5 = (reps: number) => set({ distance: 5, distanceUnit: 'km', reps });
     const first = run5(10);
     expect(strongestOf(run(true), [first, run5(20)])).toBe(first);

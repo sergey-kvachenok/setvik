@@ -39,6 +39,8 @@ type ToDo = {
   readonly sets: number;
   /** The row of the program it is made of; null: of none. */
   readonly programExerciseId: string | null;
+  /** In a superset with the one before it. */
+  readonly isWithPrevious: boolean;
 };
 /** A workout of a program as one of the history is started from it. */
 export type Origin = { readonly startedFrom: StartedFrom; readonly exercises: readonly ToDo[] };
@@ -98,16 +100,19 @@ const programOf = (
       const isNext = position === 0;
       const id = newId();
       const workout = makeProgramWorkout({ id, programId, name: planned.name, position, isNext });
-      const exercises = planned.exercises.map(([exercise, sets], place) => ({
-        exercise,
-        sets,
-        row: makeProgramExercise({
-          id: newId(),
-          programWorkoutId: id,
-          position: place,
-          ...namedOf(exercise),
+      const exercises = planned.exercises.map(
+        ([exercise, sets, isWithPrevious = false], place) => ({
+          exercise,
+          sets,
+          row: makeProgramExercise({
+            id: newId(),
+            programWorkoutId: id,
+            position: place,
+            isWithPrevious,
+            ...namedOf(exercise),
+          }),
         }),
-      }));
+      );
       return { workout, exercises };
     }),
   };
@@ -141,6 +146,7 @@ const originsOf = ({ program, workouts }: ProgramRows): readonly Origin[] =>
       exercise,
       sets,
       programExerciseId: row.id,
+      isWithPrevious: row.isWithPrevious,
     })),
   }));
 

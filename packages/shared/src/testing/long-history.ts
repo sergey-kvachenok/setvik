@@ -2,6 +2,7 @@ import { MS_PER_SECOND } from '../model/constants';
 import { STARTED_FROM_NONE } from '../model/program';
 import { MS_PER_DAY, localDayOf } from '../workout/local-day';
 import { movedBy } from '../workout/stored-times';
+import { blocksOf } from '../workout/superset';
 import { TEST_ZONE } from './clock';
 import { makeHistory, type PastWorkout } from './history';
 import {
@@ -18,9 +19,10 @@ import { timesOf } from './long-history-times';
 import type { MemorySeed } from './memory-store';
 import { seededPick } from './seeded-pick';
 
-// The rows of a user who trained for ten years, made by a program: what the app is measured with, and a history with
-// something of everything a stored workout may be. The numbers are only plausible: no answer of a statistic is taken
-// from here.
+// The rows of a user who trained for ten years, made by a program: what the app is measured with. It has every type of
+// exercise, warm-ups, supersets, sides apart, units that changed, sets that were not done, pauses, two programs and
+// workouts of none, and own exercises, one of them in the archive; no exercise whose type changed and none that was
+// replaced. The numbers are only plausible: no answer of a statistic is taken from here.
 
 const LONG_HISTORY_YEARS = 10;
 const DAYS_PER_YEAR = 365.25;
@@ -102,9 +104,19 @@ const ofNoProgram = (pick: PickBelow): Origin => {
       exercise: turnOf(TRAINED, first + at),
       sets: LEAST_SETS + pick(SETS_CHOICES),
       programExerciseId: null,
+      isWithPrevious: false,
     })),
   };
 };
+
+/** The exercises without one of them; what is left of a superset stays one, and one exercise is none. */
+const without = (
+  exercises: Origin['exercises'],
+  skipped: Origin['exercises'][number] | undefined,
+): Origin['exercises'] =>
+  blocksOf(exercises).flatMap((block) =>
+    block.filter((one) => one !== skipped).map((one, at) => ({ ...one, isWithPrevious: at > 0 })),
+  );
 
 /** The workouts of the programs in turn, some without an exercise, and now and then one of no program. */
 const originsInTurn = ({ first, second }: LongHistoryLibrary, pick: PickBelow) => {
@@ -118,8 +130,9 @@ const originsInTurn = ({ first, second }: LongHistoryLibrary, pick: PickBelow) =
     const turn = turns.get(program) ?? 0;
     turns.set(program, turn + 1);
     const origin = turnOf(program, turn);
-    const skipped = pick(SKIPS_ONE_IN) === 0 ? pick(origin.exercises.length) : null;
-    return { ...origin, exercises: origin.exercises.filter((_, at) => at !== skipped) };
+    const { exercises } = origin;
+    const skipped = pick(SKIPS_ONE_IN) === 0 ? exercises[pick(exercises.length)] : undefined;
+    return { ...origin, exercises: without(exercises, skipped) };
   };
 };
 
@@ -128,11 +141,11 @@ const workoutsOf =
   (settingsOf: SettingsOf, pick: PickBelow) =>
   ({ at, share }: Day, { startedFrom, exercises }: Origin): PastWorkout => {
     const startedAt = movedBy(at, STARTS_AT_SEC + pick(STARTS_WITHIN_SEC));
-    const cards = exercises.map(({ exercise, sets: count, programExerciseId }) => {
+    const cards = exercises.map(({ exercise, sets: count, programExerciseId, isWithPrevious }) => {
       const { before, after } = settingsOf(exercise);
       const card = share < LATER_FROM ? before : after;
       const sets = setsOfDay(card, exercise, { count, share }, pick);
-      return { exercise, programExerciseId, card, restSec: card.restSec, sets };
+      return { exercise, programExerciseId, isWithPrevious, card, restSec: card.restSec, sets };
     });
     const { sets, ...ended } = timesOf(startedAt, cards, pick);
     return {
@@ -142,10 +155,10 @@ const workoutsOf =
         startedAt,
         localDay: localDayOf(new Date(startedAt), TEST_ZONE),
       },
-      cards: cards.map(({ exercise, programExerciseId, card }, place) => ({
+      cards: cards.map(({ exercise, programExerciseId, isWithPrevious, card }, place) => ({
         key: exercise.key,
         isOwn: isOwn(exercise),
-        settings: { ...card, programExerciseId },
+        settings: { ...card, programExerciseId, isWithPrevious },
         sets: sets[place] ?? [],
       })),
     };

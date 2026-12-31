@@ -12,7 +12,15 @@ import {
   type WorkoutSet,
 } from '@setvik/shared/model';
 import { makeLongHistory, type MemorySeed } from '@setvik/shared/testing';
-import { canBeDone, isDone, mayHold, warmUpsOf, workingSetsOf } from '@setvik/shared/workout';
+import {
+  blocksOf,
+  canBeDone,
+  isDone,
+  isSuperset,
+  mayHold,
+  warmUpsOf,
+  workingSetsOf,
+} from '@setvik/shared/workout';
 import { beforeAll, expect, it } from 'vitest';
 
 import { storeShippedCatalog } from './catalog-store';
@@ -23,7 +31,7 @@ import { seedChanges } from './testing/seed';
 import { writeRowChanges } from './write-row-changes';
 
 // The ten years that the app is measured with (makeLongHistory) are a history the phone could have: its own database
-// takes every row, and there is something in it of everything a stored workout may be.
+// takes every row, and there is in it what makeLongHistory says of it.
 
 const END_DAY = '2026-12-30';
 
@@ -135,6 +143,22 @@ it('has every type, warm-ups, and sets that were not done', () => {
   expect(warmUpsOf(sets).length).toBeGreaterThan(1_000);
   expect(warmUpsOf(sets).every(isDone)).toBe(true);
   expect(sets.filter((set) => !isDone(set)).length).toBeGreaterThan(100);
+});
+
+it('has supersets, done in rounds with a rest only before each', () => {
+  const supersets = [...grouped(cards, ({ workout }) => workout.id).values()]
+    .flatMap((ofWorkout) => blocksOf(ofWorkout.map(({ card, sets }) => ({ ...card, sets }))))
+    .filter(isSuperset);
+  expect(supersets.length).toBeGreaterThan(100);
+  for (const [first, second, ...others] of supersets) {
+    expect([others, warmUpsOf(second?.sets ?? [])]).toEqual([[], []]);
+    // Three sets each or more, of which only the last one may be not done.
+    const [a, b] = [first?.sets.slice(0, 2), second?.sets.slice(0, 2)];
+    const done = [a?.[0], b?.[0], a?.[1], b?.[1]].map((set) => set?.doneAt ?? '');
+    expect(done).toEqual([...new Set(done)].sort());
+    expect(b?.map(({ restBeforeSec }) => restBeforeSec)).toEqual([null, null]);
+    expect(a?.[1]?.restBeforeSec).not.toBeNull();
+  }
 });
 
 it('has an exercise in kg and then in lb, one in km and then in mi, and sides that came apart', () => {
