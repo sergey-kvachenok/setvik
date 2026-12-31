@@ -122,20 +122,22 @@ const saysSomething =
       .some((set) => plannedFieldsOf(exercise).some((field) => set[field] !== null));
 
 /**
- * The best and the last of `times`, the later of which go first. The best has the strongest set by the main measure,
- * and of equal ones it is the later; there is none when no set has that measure. The last has at least one number the
- * exercise records now.
+ * The best and the last of `times`, the later of which go first. The best has the strongest set of them all
+ * (strongestOf, which also decides by these times alone whether a set with help counts), and of equal ones it is the
+ * later; there is none when no set has the main measure. The last has at least one number the exercise records now.
  */
 const bestAndLastOf = (
   exercise: Recording,
   times: readonly PastTime[],
 ): Omit<PastTimes, 'warmUp'> => {
-  let best: { readonly time: PastTime; readonly measure: number } | null = null;
-  for (const time of times) {
-    const measure = strongestOf(exercise, time.sets);
-    if (measure !== null && (best === null || measure > best.measure)) best = { time, measure };
-  }
-  return { best: best?.time ?? null, last: times.find(saysSomething(exercise)) ?? null };
+  const strongest = strongestOf(
+    exercise,
+    times.flatMap(({ sets }) => sets),
+  );
+  return {
+    best: times.find(({ sets }) => sets.some((set) => set === strongest)) ?? null,
+    last: times.find(saysSomething(exercise)) ?? null,
+  };
 };
 
 /**

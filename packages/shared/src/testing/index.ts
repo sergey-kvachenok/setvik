@@ -6,6 +6,8 @@ export * from './rows';
 export * from './program-rows';
 export * from './history';
 export * from './long-history';
+export * from './reference-history';
+export * from './reference-answers';
 export * from './orders';
 export * from './commands';
 export * from './superset-shape';
