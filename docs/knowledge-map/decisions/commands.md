@@ -22,8 +22,8 @@ adds its rules here.
   about to change (a deleted set is gone afterwards) and returns an i18n key + params. Only a kind whose gesture has an «Отменить» is
   described (`DESCRIBERS`); what another one did, its screen says. A gesture whose toast says what no
   command knows gives the text itself (`DispatchOptions.message`): how many exercises went to the archive
-  with a group is what the library lists in it (`ArchiveGroup`). So does a save of the library, which says the same
-  text whether it has an «Отменить» or not (`applyAndSay`, `apps/mobile/src/lib/store/use-gesture.ts`). `toastMessageOf`
+  with a group is what the library lists in it (`ArchiveGroup`). So do a save of the library and «Стороны» of a workout,
+  which say what they did whether they have an «Отменить» or not (`applyAndSay`, `apps/mobile/src/lib/store/use-gesture.ts`). `toastMessageOf`
   (`apps/mobile/src/lib/store/toast-message.ts`) decides between the two, and that a gesture without an
   «Отменить» has neither.
 - **Cards stay at positions 0..n-1.** A card entering at p moves the cards at or after p down
@@ -220,6 +220,15 @@ adds its rules here.
   keeps the offered step under an own one, so an own step that is emptied returns to it.
 - **What the timer of a set does is of the card too** (requirements 5.4; owner, 27 Dec 2026):
   `ChangeWorkoutTimerMode` changes it for this workout only, and the library never follows.
+- **The sides are of the card and of the library in one command** (requirements 5.5, «5.2б»; owner, 31 Dec 2026).
+  `ChangeWorkoutSides` changes every set of this card, the done ones and the warm-ups too, and writes the choice to the own
+  exercise or to the edits of the catalog one, as a save of the form does: with an id for a row of edits there is not
+  yet, and with no row left that says nothing. No other card changes, no timer holds it up, and the side the card has
+  already changes nothing. A save of the form changes no running workout.
+  - «Отдельно» loses nothing and has no inverse. That of «Вместе», `UndoChangeWorkoutSides`, carries the two numbers of
+    each set and what the library said. A set changed, done or added since has what it has now on both sides, and a
+    choice made in the library since stays. It is refused once the sides are apart again.
+  - Numbers and sets that come back or are taken after a switch enter in the sides the card has then (`inSidesOf`).
 - **The numbers of a time are taken by one command** (requirements 3.2 «Откуда брать значения», 5.5; owner,
   27 Dec 2026). `TakeWorkoutNumbers` carries the source and its numbers, as `AddWorkoutExercise` does and for
   the same reason, with an id for each set that may be added. No source is «Как в программе», which is refused once the

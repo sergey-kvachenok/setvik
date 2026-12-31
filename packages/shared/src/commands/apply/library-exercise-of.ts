@@ -19,6 +19,8 @@ export type KnownExercise = {
   readonly own: Exercise | null;
   /** The row of the user's edits of one of the catalog. */
   readonly edits: ExerciseEdits | null;
+  /** What the catalog says of it; null: it is an own one. */
+  readonly catalog: ExerciseFields | null;
   readonly groups: readonly Group[];
   /** Where it is listed. */
   readonly list: Group;
@@ -26,7 +28,6 @@ export type KnownExercise = {
 /** A catalog exercise as the user has it. */
 export type KnownCatalogExercise = KnownExercise & {
   readonly entry: CatalogEntry;
-  /** What the catalog says of it. */
   readonly catalog: ExerciseFields;
   /** Its group in the catalog, whatever the edits say, is in the archive. */
   readonly isCatalogGroupArchived: boolean;
@@ -59,7 +60,8 @@ const ownExerciseOf = (model: ReadModel, id: string): Found<KnownOwnExercise> =>
   const own = model.getExercise(id);
   if (own === null) return refuse(REFUSAL_REASON.ExerciseNotFound);
   const groups = knownGroups(model);
-  return { ok: true, exercise: own, own, edits: null, groups, list: listOf(groups, own) };
+  const known = { exercise: own, own, edits: null, catalog: null };
+  return { ok: true, ...known, groups, list: listOf(groups, own) };
 };
 
 /** An exercise of either kind, in the archive or not. */

@@ -1,5 +1,6 @@
 import { nextGroupPlace } from '../exercise/groups';
 import { EMPTY_SET_VALUES, newSet } from '../exercise/set-editor';
+import { withCountedReps } from '../exercise/sides';
 import type { ArchivedExercise } from '../model/archived-exercise';
 import { LOCALE } from '../model/constants';
 import { EMPTY_EXERCISE_SETTINGS, type Exercise, type ExerciseSet } from '../model/exercise';
@@ -147,7 +148,7 @@ export const makeWorkoutSet = (overrides: Partial<WorkoutSet> = {}): WorkoutSet 
   workoutExerciseId: TEST_ID.WorkoutExercise,
   isWarmUp: false,
   position: 0,
-  ...setNumbersOf(EMPTY_SET_VALUES),
+  ...setNumbersOf(withCountedReps(EMPTY_SET_VALUES)),
   ...NOT_DONE,
   ...overrides,
 });

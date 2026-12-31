@@ -46,6 +46,7 @@ import {
   MUSCLE_GROUP,
   NUMBERS_FROM,
   SET_TIMER_MODE,
+  SIDES,
 } from '../packages/shared/src/model/exercise-constants.ts';
 // eslint-disable-next-line no-restricted-imports -- see above
 import { LOCALE, LOCALES, THEME_MODE, THEME_NAME } from '../packages/shared/src/model/constants.ts';
@@ -528,6 +529,21 @@ const formStates = [
     scrollTo: Equipment,
   },
   {
+    // «Отдельно» was chosen, and the row is open again.
+    state: 'form-sides',
+    act: inOrder(
+      openForm,
+      tap(PART_TEST_ID.toggle(EXERCISE_TEST_ID.Sides)),
+      tap(`${EXERCISE_TEST_ID.Sides}-${SIDES.Apart}`),
+      apart,
+      tap(PART_TEST_ID.toggle(EXERCISE_TEST_ID.Sides)),
+    ),
+    chosen: `${EXERCISE_TEST_ID.Sides}-${SIDES.Apart}`,
+    shows: [`${EXERCISE_TEST_ID.Sides}-${SIDES.Together}`],
+    hides: [ownOf(WeightStep), ownOf(Equipment)],
+    scrollTo: Equipment,
+  },
+  {
     state: 'form-equipment',
     act: inOrder(openForm, tap(PART_TEST_ID.toggle(Equipment))),
     shows: [ownOf(Equipment)],
@@ -600,6 +616,11 @@ const openWorkoutForm = inOrder(
 /** The numbers of the open set. */
 const WEIGHT_FIELD = `${WORKOUT_TEST_ID.Set}-weight`;
 const TIME_FIELD = `${WORKOUT_TEST_ID.Set}-timeSec`;
+/** «Повторы» of the open set; with the sides apart «Левая» and «Правая» stand in its place. */
+const ONE_NUMBER = `${WORKOUT_TEST_ID.Set}-reps-field`;
+const [LEFT_FIELD, RIGHT_FIELD] = ['repsLeft', 'repsRight'].map(
+  (field) => `${WORKOUT_TEST_ID.Set}-${field}-field`,
+);
 /** What only an open set of several, the first, a middle or the last, has around it. */
 const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun, TimerMode } = WORKOUT_TEST_ID;
 /** Of a set that is timed. */
@@ -1852,6 +1873,43 @@ const workoutStates = (words) => [
     chosen: numbers(NUMBERS_FROM.Last),
     shows: [MenuSheet],
     hides: [MenuLocked],
+  },
+  {
+    // A row for each side in the open set, and 20×10/8 in the line.
+    state: 'workout-sides',
+    workout: PREVIEW_WORKOUT.Sides,
+    isNarrowToo: true,
+    shows: [Line],
+    text: /20×10\/8/,
+    exists: [LEFT_FIELD, RIGHT_FIELD],
+    hides: [Rows, ONE_NUMBER],
+  },
+  {
+    state: 'workout-sides-spread',
+    workout: PREVIEW_WORKOUT.Sides,
+    act: tap(PART_TEST_ID.toggle(Line)),
+    isNarrowToo: true,
+    shows: [Rows, WORKOUT_TEST_ID.LastTime, PART_TEST_ID.row(Rows, 0), PART_TEST_ID.row(Rows, 2)],
+    hides: [Line, ONE_NUMBER],
+  },
+  {
+    state: 'workout-sides-menu',
+    workout: PREVIEW_WORKOUT.Sides,
+    act: openMenu,
+    chosen: `${WORKOUT_TEST_ID.Sides}-${SIDES.Apart}`,
+    shows: [numbers(NUMBERS_FROM.Last)],
+    text: /20×10 · 20×10 · 20×10\/8$/,
+    hides: [MenuLocked, MenuNote],
+  },
+  {
+    // The weaker side stays, and «Отменить» brings the other back.
+    state: 'workout-sides-together',
+    workout: PREVIEW_WORKOUT.Sides,
+    act: inOrder(openMenu, apart, tap(`${WORKOUT_TEST_ID.Sides}-${SIDES.Together}`)),
+    shows: [Line],
+    text: /20×8/,
+    exists: [ONE_NUMBER, UNDO],
+    hides: [MenuSheet, LEFT_FIELD],
   },
   {
     // An exercise that was never done, with a note.

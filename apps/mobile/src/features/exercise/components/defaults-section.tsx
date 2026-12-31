@@ -20,7 +20,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 import type { FormRow } from '../constants';
 import type { ExerciseFormModel } from '../hooks/use-exercise-form';
-import { useSetFieldLooks } from '../hooks/use-set-field-looks';
+import { usePlannedLooks } from '../hooks/use-set-field-looks';
 import { SetEditor } from './set-editor';
 import { UnitSwitch } from './unit-switch';
 import { WeightStepRow } from './weight-step-row';
@@ -39,7 +39,7 @@ export const DefaultsSection = ({ form, fold, onToggle }: Props) => {
   const { card } = useTheme().theme.layout;
   const { draft, openSet, isRestEmpty } = form.state;
   const { weightUnit, distanceUnit, restSec } = resolveSettings(draft, form.defaults);
-  const looks = useSetFieldLooks(draft, form.defaults);
+  const looks = usePlannedLooks(draft, form.defaults);
   const isWeighted = hasWeight(draft);
   const hints = [
     ...(isWeightAdded(draft) ? [t(MESSAGE_KEY.ExerciseHintAddedWeight)] : []),

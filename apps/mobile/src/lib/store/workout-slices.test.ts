@@ -5,6 +5,7 @@ import {
   isSetTimer,
   SET_TIMER_MODE,
   type SetTimerMode,
+  SIDES,
   TABLE_NAME,
 } from '@setvik/shared/model';
 import { blocksOf, isDone } from '@setvik/shared/workout';
@@ -47,6 +48,7 @@ describe('the workout in the store', () => {
     left: 0,
     movedWhole: 0,
     torn: 0,
+    sidesTogether: 0,
   };
   /** A workout from its start: random gestures, and after each the store is what the database gives. */
   const playWorkout = (seed: number): void => {
@@ -191,10 +193,19 @@ describe('the workout in the store', () => {
         mayLoseDone = true;
       } else if (gesture === 9) {
         const id = set.workoutExerciseId;
+        const sides = step % 2 === 0 ? SIDES.Apart : SIDES.Together;
         const change = pick(2) === 0 ? chosenStep(1) : chosenOwnStep(1 + pick(9));
         const timerMode = pick(2) === 0 ? SET_TIMER_MODE.Planned : SET_TIMER_MODE.UntilStopped;
-        if (set.timeSec === null) h.runInCard(COMMAND_KIND.ChangeWorkoutWeightStep, { id, change });
-        else h.runInCard(COMMAND_KIND.ChangeWorkoutTimerMode, { id, timerMode, changedAt: now });
+        if (set.timeSec === null && pick(2) === 0) {
+          undo = h.run(COMMAND_KIND.ChangeWorkoutSides, {
+            id,
+            sides,
+            editsId: testUuid(n),
+          }).inverse;
+          if (undo !== null) seen.sidesTogether += 1;
+        } else if (set.timeSec === null) {
+          h.runInCard(COMMAND_KIND.ChangeWorkoutWeightStep, { id, change });
+        } else h.runInCard(COMMAND_KIND.ChangeWorkoutTimerMode, { id, timerMode, changedAt: now });
       } else if (gesture < 12) {
         const numbers =
           set.timeSec === null ? { weight: 5 * pick(20) } : { timeSec: 5 * (1 + pick(20)) };
@@ -295,6 +306,13 @@ describe('the workout in the store', () => {
           h.run(COMMAND_KIND.ChangeWorkoutWeightStep, {
             id: testUuid(1_000),
             change: chosenStep(1),
+          }),
+        ),
+        apart: counted(() =>
+          h.run(COMMAND_KIND.ChangeWorkoutSides, {
+            id: testUuid(1_000),
+            sides: SIDES.Apart,
+            editsId: testUuid(6_001),
           }),
         ),
         moveRest: counted(() =>

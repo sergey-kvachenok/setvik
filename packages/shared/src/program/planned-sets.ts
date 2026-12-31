@@ -1,7 +1,14 @@
 import { areNewSets, isWithoutSets } from '../exercise/exercise-form';
 import type { Recording } from '../exercise/exercise-type';
 import { allowedSets } from '../exercise/recorded-form';
-import { type PlannedSet, plannedSetOf, type SetNumbers, type SetValues } from '../model/exercise';
+import { withCountedReps } from '../exercise/sides';
+import {
+  type GivenValues,
+  type PlannedSet,
+  plannedSetOf,
+  type SetNumbers,
+  type SetValues,
+} from '../model/exercise';
 import type { CardSettings, WorkoutSet } from '../model/workout';
 import { withUnits } from '../workout/card-sets';
 import { setsForAnother, startSets, takesReplaced } from '../workout/entry';
@@ -10,7 +17,7 @@ import { workingSetsOf } from '../workout/set-kinds';
 import { roundsOf } from '../workout/superset';
 import { setsInProgram } from './program-exercise';
 
-type StartingSet = SetValues & { readonly id: string };
+type StartingSet = GivenValues & { readonly id: string };
 
 /** The sets the library has of an exercise, and those it has of its own in a program. */
 export type SetsOfEach<S extends SetValues = SetValues> = {
@@ -63,8 +70,9 @@ export const setsOfReplaced = (
 
 /**
  * The sets of its own that an exercise has in a program it comes into with the finish of a workout (requirements 3.2
- * «Состав в программу»): the working ones of its card there, done and not done, when nobody ever gave it any. None: they are the
- * library's. `exercise`: as the library has it now; what it does not record any more is left out.
+ * «Состав в программу»): the working ones of its card there, done and not done, with the weaker side, when nobody
+ * ever gave it any. None: they are the library's. `exercise`: as the library has it now; what it does not record any
+ * more is left out.
  */
 export const setsOfCardInProgram = (
   {
@@ -80,7 +88,7 @@ export const setsOfCardInProgram = (
   if (!isWithoutSets(library)) return [];
   const today = allowedSets(
     exercise,
-    workingSetsOf(sets).map((set) => withUnits(card, set)),
+    workingSetsOf(sets).map((set) => withUnits(card, withCountedReps(set))),
   );
   return asOwnSets(
     today.map((set) => ({ ...set, isCustomized: false })),

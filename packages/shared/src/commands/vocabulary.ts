@@ -40,6 +40,8 @@ export const COMMAND_KIND = {
   HideWeightHint: 'HideWeightHint',
   ChangeWorkoutWeightStep: 'ChangeWorkoutWeightStep',
   ChangeWorkoutTimerMode: 'ChangeWorkoutTimerMode',
+  ChangeWorkoutSides: 'ChangeWorkoutSides',
+  UndoChangeWorkoutSides: 'UndoChangeWorkoutSides',
   AddWorkoutSet: 'AddWorkoutSet',
   AddWarmUp: 'AddWarmUp',
   EditWorkoutSet: 'EditWorkoutSet',

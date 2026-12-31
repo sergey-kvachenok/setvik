@@ -1,7 +1,6 @@
-import { setsAsRecorded } from '../../exercise/exercise-form';
 import type { SettingDefaults } from '../../exercise/exercise-settings';
 import { isWithinBounds } from '../../exercise/recorded-form';
-import type { ExerciseFields, SetValues } from '../../model/exercise';
+import type { ExerciseFields, GivenValues } from '../../model/exercise';
 import {
   type CardSettings,
   isStanding,
@@ -10,7 +9,7 @@ import {
   type StandingCard,
   type WorkoutSet,
 } from '../../model/workout';
-import { setNumbersOf } from '../../workout/card-sets';
+import { setNumbersOf, takenInCard } from '../../workout/card-sets';
 import { cardSettingsOf } from '../../workout/entry';
 import { mayWarmUp } from '../../workout/warm-up';
 import type { PayloadOf } from '../command';
@@ -24,16 +23,15 @@ import type { RowChange } from './row-change';
 import { refuse } from './row-change-builders';
 import { runningWorkoutOf } from './running-workout-of';
 
-type StartSet = SetValues & { readonly id: string };
+type StartSet = GivenValues & { readonly id: string };
 
 /** The sets of one kind of a new card: the start values read in its units, none of them done. */
 const cardSetsOf = (
-  exercise: ExerciseFields,
+  card: CardSettings,
   sets: readonly StartSet[],
-  defaults: SettingDefaults,
   isWarmUp: boolean,
 ): readonly Omit<WorkoutSet, 'workoutExerciseId'>[] =>
-  setsAsRecorded(exercise, sets, defaults).map((set, position) => ({
+  takenInCard(card, sets).map((set, position) => ({
     id: set.id,
     isWarmUp,
     position,
@@ -72,10 +70,7 @@ export const newCardRows = (
     ok: true,
     at: (place) => {
       const card = { ...named, ...cardSettingsOf(exercise, defaults), ...place };
-      const both = [
-        ...cardSetsOf(exercise, warmUp, defaults, true),
-        ...cardSetsOf(exercise, sets, defaults, false),
-      ];
+      const both = [...cardSetsOf(card, warmUp, true), ...cardSetsOf(card, sets, false)];
       return { card, rows: newCard(card, both) };
     },
   };

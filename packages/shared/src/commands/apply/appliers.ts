@@ -77,6 +77,7 @@ import {
   applyReplaceWorkoutExercise,
   applyRestoreWorkoutExercise,
 } from './apply-workout-cards';
+import { applyChangeWorkoutSides, applyUndoChangeWorkoutSides } from './apply-workout-sides';
 import { applyCancelWorkout, applyFinishWorkout, applyRestoreWorkout } from './apply-workout-end';
 import {
   applyAddWarmUp,
@@ -126,6 +127,8 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.HideWeightHint]: applyHideWeightHint,
   [COMMAND_KIND.ChangeWorkoutWeightStep]: applyChangeWorkoutWeightStep,
   [COMMAND_KIND.ChangeWorkoutTimerMode]: applyChangeWorkoutTimerMode,
+  [COMMAND_KIND.ChangeWorkoutSides]: applyChangeWorkoutSides,
+  [COMMAND_KIND.UndoChangeWorkoutSides]: applyUndoChangeWorkoutSides,
   [COMMAND_KIND.AddWorkoutSet]: applyAddWorkoutSet,
   [COMMAND_KIND.AddWarmUp]: applyAddWarmUp,
   [COMMAND_KIND.EditWorkoutSet]: applyEditWorkoutSet,

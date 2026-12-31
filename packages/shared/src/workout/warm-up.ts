@@ -1,6 +1,7 @@
 import { downToStep } from '../exercise/convert-measure';
 import { stepInUse } from '../exercise/exercise-settings';
 import { EMPTY_SET_VALUES } from '../exercise/set-editor';
+import { inSidesOf } from '../exercise/sides';
 import type { SetNumbers } from '../model/exercise';
 import { EXERCISE_TYPE } from '../model/exercise-constants';
 import type { CardSettings, WorkoutSet } from '../model/workout';
@@ -46,7 +47,9 @@ export const warmUpOffer = (card: CardSettings, sets: readonly WorkoutSet[]): Wa
   const step = stepInUse(card);
   const added = WARM_UP_SETS.flatMap(({ share, reps }) => {
     const down = downToStep(weight * share, step);
-    return down > 0 ? [{ ...setNumbersOf(EMPTY_SET_VALUES), weight: down, reps }] : [];
+    return down > 0
+      ? [setNumbersOf(inSidesOf(card, { ...EMPTY_SET_VALUES, weight: down, reps }))]
+      : [];
   });
   return added.length === 0
     ? { kind: WARM_UP_OFFER.TooLight }

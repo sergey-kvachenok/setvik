@@ -18,7 +18,7 @@ import {
   saysAnything,
   withEquipmentOfType,
 } from './exercise-parts';
-import { DEFAULT_SET_TIMER_MODE, NO_WEIGHT_STEP } from './exercise-settings';
+import { chosenSides, DEFAULT_SET_TIMER_MODE, NO_WEIGHT_STEP, sidesOf } from './exercise-settings';
 import { recordingOf } from './exercise-type';
 import { laidOver, type OwnPart } from './laid-over';
 import { recordedExercise } from './recorded-form';
@@ -119,10 +119,11 @@ const editedPart = (
 };
 
 /** The settings, with nothing chosen where what is chosen applies without a choice too. */
-const chosenSettings = (form: ExerciseSettings): ExerciseSettings => ({
+const chosenSettings = (catalog: ExerciseFields, form: ExerciseSettings): ExerciseSettings => ({
   ...settingsOf(form),
   ...(form.weightStep === null && form.ownWeightStep === null ? NO_WEIGHT_STEP : {}),
   timerMode: form.timerMode === DEFAULT_SET_TIMER_MODE ? null : form.timerMode,
+  sides: chosenSides(catalog, sidesOf(form)),
 });
 
 /**
@@ -146,7 +147,7 @@ export const catalogEditsOf = <S extends PlannedSet>(
   };
   return EDITED_PARTS.reduce((edits, part) => ({ ...edits, ...editedPart(versions, part) }), {
     ...NO_CATALOG_EDITS,
-    ...chosenSettings(form),
+    ...chosenSettings(catalog, form),
     name: editedField(versions, 'name'),
     type: editedField(versions, 'type'),
     sets: areNewSets(sets) ? [] : sets,

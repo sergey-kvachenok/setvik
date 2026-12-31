@@ -23,7 +23,7 @@ export const applyGesture: Gesture = (input, options) => isApplied(dispatchComma
 /** The same of a gesture that always says what it did: with an «Отменить» when the command gave one. */
 export const applyAndSay = <K extends ImplementedKind>(
   input: DispatchInput<K>,
-  said: { readonly message: MessageRef; readonly onUndone: () => void },
+  said: { readonly message: MessageRef; readonly onUndone?: () => void },
 ): boolean => {
   const result = dispatchCommand(input, said);
   if (result.ok && result.inverse === null) showDone(said.message);

@@ -124,6 +124,10 @@ export const rowRuleSql = (rule: RowRule, columns: readonly ColumnSpec[]): strin
   if ('exactlyOne' in rule) {
     return `${rule.exactlyOne.map((field) => `(${isSet(field)})`).join(' + ')} = 1`;
   }
+  if ('allOrNone' in rule) {
+    const count = rule.allOrNone.map((field) => `(${isSet(field)})`).join(' + ');
+    return `NOT (${isSet(rule.when)}) OR (${count}) IN (0, ${String(rule.allOrNone.length)})`;
+  }
   if ('notBefore' in rule) {
     const [later, earlier] = [snakeOf(rule.field), snakeOf(rule.notBefore)];
     return `NOT (${isSet(rule.field)}) OR (${isSet(rule.notBefore)} AND ${later} >= ${earlier})`;

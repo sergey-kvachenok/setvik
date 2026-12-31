@@ -126,6 +126,8 @@ describe('AddWorkoutExercise', () => {
         // The app's, as the exercise has none of its own.
         restSec: 90,
         timerMode: 'planned',
+        // The library says nothing of them.
+        sides: 'together',
         numbersFrom: 'last',
       },
     ]);

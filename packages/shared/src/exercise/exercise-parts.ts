@@ -6,6 +6,7 @@ import {
   hasDistance,
   hasEquipment,
   hasGroup,
+  hasSides,
   hasTime,
   hasWeight,
   isCardio,
@@ -35,6 +36,7 @@ export const EXERCISE_PART = {
   Weight: { isOf: hasWeight, fields: ['weightUnit', ...keysOf(NO_WEIGHT_STEP)] },
   Distance: { isOf: hasDistance, fields: ['distanceUnit'] },
   Timer: { isOf: hasTime, fields: ['timerMode'] },
+  Sides: { isOf: hasSides, fields: ['sides'] },
 } as const satisfies Readonly<Record<string, ExercisePart>>;
 
 /**

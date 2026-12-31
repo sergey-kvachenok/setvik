@@ -88,6 +88,19 @@ describe('the best time', () => {
     expect(said(times.last)).toEqual(['2026-01-03', '90×8', '90×8']);
   });
 
+  it('takes a set with the sides apart by the weaker one, and shows it as it was done', () => {
+    const apart = { weight: 20, reps: null, repsLeft: 10, repsRight: 8 };
+    const times = timesOf(
+      BENCH,
+      time('2026-01-01', kg([20, 9])),
+      time('2026-01-02', [apart], { sides: 'apart' }),
+    );
+    expect(times.best?.localDay).toBe('2026-01-01');
+    expect(times.last?.sets).toMatchObject([apart]);
+    const asStrong = timesOf(BENCH, time('2026-01-01', kg([20, 8])), time('2026-01-02', [apart]));
+    expect(asStrong.best?.localDay).toBe('2026-01-02');
+  });
+
   it('is the later one of two that are as strong, also on one day', () => {
     const day = '2026-01-01';
     const later = { ...time(day, kg([90, 10])), workout: { startedAt: testIsoAt(60) } };

@@ -1,7 +1,6 @@
-import { allowedSets } from '../exercise/recorded-form';
-import type { SetValues } from '../model/exercise';
+import type { GivenValues } from '../model/exercise';
 import { NOT_DONE, type WorkoutExercise, type WorkoutSet } from '../model/workout';
-import { isDone, readInCard, setNumbersOf } from './card-sets';
+import { isDone, setNumbersOf, takenInCard } from './card-sets';
 
 /**
  * The working `sets` of a card, at their places, after its numbers are taken from a time in the history
@@ -12,9 +11,9 @@ import { isDone, readInCard, setNumbersOf } from './card-sets';
 export const setsTaking = (
   card: WorkoutExercise,
   sets: readonly WorkoutSet[],
-  given: readonly (SetValues & { readonly id: string })[],
+  given: readonly (GivenValues & { readonly id: string })[],
 ): readonly WorkoutSet[] => {
-  const numbers = readInCard(card, allowedSets(card, given));
+  const numbers = takenInCard(card, given);
   const left = sets.flatMap((set, at) => {
     const taken = numbers[at];
     if (isDone(set)) return [set];

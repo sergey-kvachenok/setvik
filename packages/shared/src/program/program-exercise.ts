@@ -7,7 +7,7 @@ import {
   type SettingDefaults,
   stepInUse,
 } from '../exercise/exercise-settings';
-import { SET_FIELDS } from '../exercise/exercise-type';
+import { PLANNED_FIELDS } from '../exercise/exercise-type';
 import { laidOver, type OwnPart } from '../exercise/laid-over';
 import { allowedSets, recordedExercise } from '../exercise/recorded-form';
 import type { ExerciseFields, SetValues } from '../model/exercise';
@@ -132,7 +132,7 @@ const FIELDS_ALONE = keysOf(NO_PROGRAM_DIFFERENCES).filter(
 /** Whether both are read as the same numbers; which set was changed by itself is not one of them. */
 const isSameSets = (a: readonly SetValues[], b: readonly SetValues[]): boolean =>
   a.length === b.length &&
-  a.every((set, at) => SET_FIELDS.every((field) => set[field] === b[at]?.[field]));
+  a.every((set, at) => PLANNED_FIELDS.every((field) => set[field] === b[at]?.[field]));
 
 const fieldDifferences = ({
   library,

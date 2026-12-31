@@ -45,6 +45,8 @@ const takes = (sql: string, values: readonly SqlValue[]): void => {
 };
 
 const SET = 'UPDATE workout_sets SET';
+const LEFT_AND_RIGHT = `${SET} reps = NULL, reps_left = ?, reps_right = ?`;
+const NOT_DONE = 'done_at = NULL, reps = NULL';
 const EXERCISE = 'UPDATE exercises SET';
 /** The rest that runs after the one set there is; the row of the one that ended follows the same set. */
 const TIMER = 'UPDATE current_timer SET';
@@ -93,6 +95,13 @@ describe('a value outside its domain is refused', () => {
     ['a start of a set in another form', `${TIMER} rest_ends_at = NULL, set_starts_at = '10:00'`],
     ['a tap on «Начать подход» in another form', `${ENDED} ended_at = '10:00'`],
     ['no repetitions', `${SET} reps = ?`, 0],
+    ['no repetitions of the left', LEFT_AND_RIGHT, 0, 8],
+    ['repetitions of the right that are a text', LEFT_AND_RIGHT, 8, 'many'],
+    ['more of the right than there may be', LEFT_AND_RIGHT, 8, 10_000],
+    ['sides of a card there are not', "UPDATE workout_exercises SET sides = 'left'"],
+    ['no word of the sides of a card', 'UPDATE workout_exercises SET sides = NULL'],
+    ['sides of an exercise there are not', `${EXERCISE} sides = 'left'`],
+    ['sides of the edits there are not', "UPDATE exercise_edits SET sides = ''"],
     ['a place before the first', `${SET} position = ?`, -1],
     ['a place of a card before the first', CARD_PLACE, -1],
     ['a place of a card between two', CARD_PLACE, 0.5],
@@ -178,6 +187,13 @@ describe('a value outside its domain is refused', () => {
       `${TIMER} set_starts_at = rest_ends_at, rest_ends_at = NULL`,
     ],
     ['no place of a card', CARD_PLACE, null],
+    ['a done set of 10 and 8', LEFT_AND_RIGHT, 10, 8],
+    ['a done set without repetitions of any kind', LEFT_AND_RIGHT, null, null],
+    ['one side alone before «Готово», the left', `${SET} ${NOT_DONE}, reps_left = 10`],
+    ['and the right', `${SET} ${NOT_DONE}, reps_right = 8`],
+    ['a card with the sides apart', "UPDATE workout_exercises SET sides = 'apart'"],
+    ['an exercise that says nothing of the sides', `${EXERCISE} sides = NULL`],
+    ['edits that say the sides are together', "UPDATE exercise_edits SET sides = 'together'"],
     ['the most of any unit', `${SET} weight = ?`, 2205],
     ['the least added weight', `${SET} weight = ?`, -660],
     ['two decimals', `${SET} weight = ?`, 102.35],
@@ -223,6 +239,11 @@ describe('columns that contradict each other are refused', () => {
       'the own equipment and one of the list',
       `${EXERCISE} uses_own_equipment = 1, own_equipment = 'x', equipment = 'cable'`,
     ],
+    ['one number and the left', `${SET} reps_left = 8`],
+    ['one number and the right', `${SET} reps_right = 8`],
+    ['one number and both sides', `${SET} reps_left = 8, reps_right = 8`],
+    ['a done set with the left alone', LEFT_AND_RIGHT, 10, null],
+    ['a done set with the right alone', LEFT_AND_RIGHT, null, 8],
     ['a rest of about nothing', `${SET} is_rest_approximate = 1`],
     ['a rest before a set that is not done', `${SET} done_at = NULL, rest_before_sec = 130`],
     ['a weight without its unit', 'UPDATE exercise_sets SET weight = 0'],

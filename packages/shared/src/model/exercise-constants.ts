@@ -17,6 +17,13 @@ export type CardioField = (typeof CARDIO_FIELD)[keyof typeof CARDIO_FIELD];
 export const SET_TIMER_MODE = { Planned: 'planned', UntilStopped: 'until_stopped' } as const;
 export type SetTimerMode = (typeof SET_TIMER_MODE)[keyof typeof SET_TIMER_MODE];
 
+/**
+ * Whether a set of a workout has one number of repetitions for both sides, or one for each (requirements «5.2б»); a plan has
+ * one number always.
+ */
+export const SIDES = { Together: 'together', Apart: 'apart' } as const;
+export type Sides = (typeof SIDES)[keyof typeof SIDES];
+
 /** A time in the history the numbers of a card may be taken from (requirements 3.2 «Откуда брать значения»). */
 export const NUMBERS_FROM = { Best: 'best', Last: 'last' } as const;
 export type NumbersFrom = (typeof NUMBERS_FROM)[keyof typeof NUMBERS_FROM];

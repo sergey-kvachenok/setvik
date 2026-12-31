@@ -14,7 +14,7 @@ import {
   resolveSettings,
   type SettingDefaults,
 } from './exercise-settings';
-import { DEFAULT_CARDIO_FIELDS, isCardio, SET_FIELDS, weightBoundsOf } from './exercise-type';
+import { DEFAULT_CARDIO_FIELDS, isCardio, PLANNED_FIELDS, weightBoundsOf } from './exercise-type';
 import { withEquipmentOfType } from './exercise-parts';
 import { allowedSets } from './recorded-form';
 import { emptiedSets, newSet, setsRead } from './set-editor';
@@ -39,7 +39,7 @@ export const setsOrNew = <S extends SetValues>(
 
 /** Whether no set has a number. */
 export const areWithoutNumbers = (sets: readonly SetValues[]): boolean =>
-  sets.every((set) => SET_FIELDS.every((field) => set[field] === null));
+  sets.every((set) => PLANNED_FIELDS.every((field) => set[field] === null));
 
 /** Whether the sets are what an exercise nobody gave any has: as many, and nothing entered. */
 export const areNewSets = (sets: readonly SetValues[]): boolean =>

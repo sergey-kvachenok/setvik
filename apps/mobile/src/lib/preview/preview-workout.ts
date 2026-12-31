@@ -6,6 +6,8 @@ import {
   namedExerciseOf,
   REPS_MAX,
   SET_TIMER_MODE,
+  type SideReps,
+  SIDES,
   TABLE_NAME,
   WEIGHT_MAX,
   WEIGHT_UNIT,
@@ -50,6 +52,8 @@ type Card = {
   readonly isOwn?: boolean;
   /** The weight and the repetitions of each set. */
   readonly sets: readonly (readonly [number | null, number | null])[];
+  /** The repetitions of each set for the left and the right side, in place of the one number of its `sets`. */
+  readonly sides?: readonly SideReps[];
   /** What it records, when the library says something else or it has a time. */
   readonly recording?: Partial<WorkoutExercise>;
   /** What it records and the time of each of its sets, of an exercise with a time. */
@@ -64,6 +68,7 @@ const SQUAT = PREVIEW_CATALOG.Squat;
 const EIGHT = [80, 8] as const;
 const HEAVY = [102.5, 5] as const;
 const LIGHT = [90, 8] as const;
+const TWENTY = [20, null] as const;
 const DEADLIFT = PREVIEW_CATALOG.Untouched;
 
 /** An exercise with a set done, and one that waits for the rest after it. */
@@ -95,6 +100,18 @@ const RUNS_SET_FOR_SEC: Partial<Record<PreviewWorkout, number>> = {
 };
 
 const NOTHING = [null, null] as const;
+
+/** 20×10, 20×10 and 20×10/8. */
+const SIDED: Omit<Card, 'done'> = {
+  exercise: PREVIEW_CATALOG.Sided,
+  recording: { sides: SIDES.Apart },
+  sets: [TWENTY, TWENTY, TWENTY],
+  sides: [
+    { repsLeft: 10, repsRight: 10 },
+    { repsLeft: 10, repsRight: 10 },
+    { repsLeft: 10, repsRight: 8 },
+  ],
+};
 
 /** Three sets of 0:25, the first of them done. */
 const PLANK: Card = {
@@ -143,6 +160,17 @@ const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
   [PREVIEW_WORKOUT.Last]: [{ exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT, EIGHT, EIGHT], done: 4 }],
   [PREVIEW_WORKOUT.Unfilled]: [{ exercise: SQUAT, sets: [[null, null]], done: 0 }],
   [PREVIEW_WORKOUT.Past]: [{ exercise: SQUAT, sets: [EIGHT, EIGHT, EIGHT], done: 1 }],
+  [PREVIEW_WORKOUT.Sides]: [
+    {
+      ...SIDED,
+      sides: [
+        { repsLeft: 10, repsRight: 8 },
+        { repsLeft: 10, repsRight: 10 },
+        { repsLeft: 10, repsRight: 8 },
+      ],
+      done: 1,
+    },
+  ],
   [PREVIEW_WORKOUT.Own]: [
     { exercise: PREVIEW_EXERCISE.InGroup, isOwn: true, sets: [EIGHT, EIGHT, EIGHT], done: 2 },
   ],
@@ -257,14 +285,19 @@ const PAST: readonly { readonly daysAgo: number; readonly cards: readonly Omit<C
 export const dayBefore = (now: Date, daysAgo: number): string =>
   localDayOf(new Date(now.getTime() - daysAgo * MS_PER_DAY), systemZone);
 
-const historyBefore = (now: Date): MemorySeed =>
+const PAST_OF: Partial<Record<PreviewWorkout, typeof PAST>> = {
+  [PREVIEW_WORKOUT.Past]: PAST,
+  [PREVIEW_WORKOUT.Sides]: [{ daysAgo: 4, cards: [SIDED] }],
+};
+
+const historyBefore = (now: Date, past: typeof PAST): MemorySeed =>
   makeHistory(
-    PAST.map(({ daysAgo, cards }) => ({
+    past.map(({ daysAgo, cards }) => ({
       workout: { localDay: dayBefore(now, daysAgo) },
-      cards: cards.map(({ exercise, sets }) => ({
+      cards: cards.map(({ exercise, recording, sets, sides }) => ({
         key: exercise,
-        settings: SETTINGS,
-        sets: sets.map(([weight, reps]) => ({ weight, reps })),
+        settings: { ...SETTINGS, ...recording },
+        sets: sets.map(([weight, reps], at) => ({ weight, reps, ...sides?.[at] })),
       })),
     })),
   );
@@ -297,7 +330,7 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
           setId: setIdOf(0, 1),
           setStartsAt: new Date(now.getTime() - runsFor * MS_PER_SECOND).toISOString(),
         });
-  const past = workout === PREVIEW_WORKOUT.Past ? historyBefore(now) : {};
+  const past = historyBefore(now, PAST_OF[workout] ?? []);
   return {
     [TABLE_NAME.Workouts]: [
       ...(past.workouts ?? []),
@@ -323,7 +356,7 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
     ],
     [TABLE_NAME.WorkoutSets]: [
       ...(past.workout_sets ?? []),
-      ...cards.flatMap(({ id, position: place, sets, done, timed }) =>
+      ...cards.flatMap(({ id, position: place, sets, sides, done, timed }) =>
         sets.map(([weight, reps], position) =>
           makeWorkoutSet({
             id: setIdOf(place, position),
@@ -331,6 +364,7 @@ export const previewWorkoutSeed = (workout: PreviewWorkout, now: Date): MemorySe
             position,
             weight,
             reps,
+            ...sides?.[position],
             timeSec: timed?.timeSec ?? null,
             doneAt: position < done ? doneAt : null,
           }),

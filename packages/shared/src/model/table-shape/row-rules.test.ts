@@ -29,6 +29,10 @@ const placed = z
   .object({ isOn: z.boolean(), place: z.number().nullable() })
   .superRefine(keepsRowRules([{ when: 'isOn', field: 'place', above: 0 }]));
 
+const finished = z
+  .object({ at: z.string().nullable(), left: z.number().nullable(), right: z.number().nullable() })
+  .superRefine(keepsRowRules([{ when: 'at', allOrNone: ['left', 'right'] }]));
+
 describe('the rules between the fields of a row', () => {
   it.each([
     ['a flag that is off asks nothing', { isOwn: false, name: null, choice: 'a' }, []],
@@ -68,6 +72,17 @@ describe('the rules between the fields of a row', () => {
     ['a flag that is off asks nothing', { isOn: false, place: 0 }, []],
   ])('a flag needs a number that is more: %s', (_case, row, broken) => {
     const parsed = placed.safeParse(row);
+    expect(parsed.error?.issues.map((issue) => issue.path.join()) ?? []).toEqual(broken);
+  });
+
+  it.each([
+    ['all of them', { at: AT, left: 1, right: 2 }, []],
+    ['none', { at: AT, left: null, right: null }, []],
+    ['the first alone', { at: AT, left: 1, right: null }, ['left', 'right']],
+    ['the second alone', { at: AT, left: null, right: 2 }, ['left', 'right']],
+    ['nothing is asked while the field is empty', { at: null, left: 1, right: null }, []],
+  ])('while a field is set, all are or none: %s', (_case, row, broken) => {
+    const parsed = finished.safeParse(row);
     expect(parsed.error?.issues.map((issue) => issue.path.join()) ?? []).toEqual(broken);
   });
 

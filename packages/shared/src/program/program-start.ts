@@ -1,4 +1,4 @@
-import type { SetValues } from '../model/exercise';
+import type { GivenValues } from '../model/exercise';
 import { NUMBERS_FROM } from '../model/exercise-constants';
 import type { ProgramExercise } from '../model/program';
 import type { WorkoutExercise } from '../model/workout';
@@ -18,7 +18,7 @@ export const setsOfPlan = (
   newId: () => string,
 ): Start['sets'] => {
   const done = setsInPlaces(time?.sets ?? []);
-  const plan: readonly SetValues[] = programSets(sets, () => '');
+  const plan: readonly GivenValues[] = programSets(sets, () => '');
   return givenSets(
     plan.map((set, at) => done[at] ?? set),
     newId,

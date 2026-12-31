@@ -1,6 +1,7 @@
 import { COMMAND_KIND, type PayloadOf } from '@setvik/shared/commands';
 import {
   catalogEditsOf,
+  chosenSides,
   type Group,
   groupOf,
   hasCatalogEdits,
@@ -11,6 +12,7 @@ import {
   recordedForm,
   savedSets,
   setsOrNew,
+  sidesOf,
   type SettingDefaults,
   takesExercises,
 } from '@setvik/shared/exercise';
@@ -231,8 +233,10 @@ type Save = { [K in SaveKind]: { readonly kind: K; readonly payload: PayloadOf<K
  * what differs there.
  */
 export const saveOf = ({ origin, defaults }: OpenedForm, saved: ExerciseDraft): Save => {
-  if (origin.kind === 'new') return { kind: COMMAND_KIND.CreateExercise, payload: saved };
-  if (origin.kind === 'own') return { kind: COMMAND_KIND.SaveExercise, payload: saved };
+  if (origin.kind === 'new' || origin.kind === 'own') {
+    const kind = origin.kind === 'new' ? COMMAND_KIND.CreateExercise : COMMAND_KIND.SaveExercise;
+    return { kind, payload: { ...saved, sides: chosenSides(null, sidesOf(saved)) } };
+  }
   if (origin.kind === 'program') {
     const { sets, ...differences } = programDifferencesOf(
       origin.library,

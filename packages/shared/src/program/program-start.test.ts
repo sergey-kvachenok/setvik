@@ -1,15 +1,26 @@
 import { expect, it } from 'vitest';
 
+import { COMMAND_KIND } from '../commands/vocabulary';
 import { setsAsRecorded } from '../exercise/exercise-form';
 import type { ExerciseSet } from '../model/exercise';
+import { SIDES } from '../model/exercise-constants';
+import { TABLE_NAME } from '../model/row-change-tables';
 import {
+  createMemoryModel,
+  makeCommand,
   makeExercise,
   makeExerciseSet,
+  makeHistory,
+  makeProgram,
   makeProgramExercise,
+  makeProgramWorkout,
   makeSettings,
+  TEST_DAY,
+  TEST_ID,
+  testIsoAt,
   testUuid,
 } from '../testing';
-import { NO_PAST_TIMES, type PastTime } from '../workout/past-times';
+import { NO_PAST_TIMES, type PastTime, pastTimesInProgram } from '../workout/past-times';
 import { programRowOf, programStart, setsOfPlan } from './program-start';
 
 // With what an exercise of a program begins (requirements 3.2 «Тренировка программы»).
@@ -87,6 +98,58 @@ it('the warm-up is that of the last time, beside the numbers of the program too'
   expect([start.numbersFrom, numbers(start.warmUp)]).toEqual([null, ['50×10', '75×5']]);
   expect(numbers(start.sets)).toEqual(['100×5', '100×5', '100×5', '100×5', '100×5']);
   expect(new Set([...start.warmUp, ...start.sets].map((set) => set.id)).size).toBe(7);
+});
+
+it('with the sides apart the first set has both numbers of the last time, the others that of the plan on both', () => {
+  const exercise = makeExercise({ sides: SIDES.Apart });
+  const row = makeProgramExercise();
+  // Other numbers than the plan's: a set that was not done gives none.
+  const toDo = { weight: 20, reps: null, repsLeft: 12, repsRight: 12, doneAt: null };
+  const last = {
+    workout: { localDay: '2026-01-01', programWorkoutId: row.programWorkoutId },
+    cards: [
+      {
+        key: TEST_ID.Exercise,
+        isOwn: true,
+        settings: { programExerciseId: row.id, sides: SIDES.Apart },
+        sets: [{ weight: 20, reps: null, repsLeft: 10, repsRight: 8 }, toDo, toDo],
+      },
+    ],
+  };
+  const model = createMemoryModel({
+    ...makeHistory([last]),
+    [TABLE_NAME.UserSettings]: [makeSettings()],
+    [TABLE_NAME.Exercises]: [exercise],
+    [TABLE_NAME.Programs]: [makeProgram()],
+    [TABLE_NAME.ProgramWorkouts]: [makeProgramWorkout()],
+    [TABLE_NAME.ProgramExercises]: [row],
+  });
+  const past = pastTimesInProgram(
+    TEST_ID.Exercise,
+    exercise,
+    { rowId: row.id, rowIds: [row.id] },
+    model.getPastSetsOfProgramWorkout(row.programWorkoutId),
+  );
+  const plan = { library: [], own: [kg(20, 10), kg(20, 10), kg(20, 10)] };
+  const card = { id: newId(), programExerciseId: row.id, ...programStart(plan, past, newId) };
+  const begun = model.execute(
+    makeCommand(COMMAND_KIND.StartProgramWorkout, {
+      id: TEST_ID.Workout,
+      startedAt: testIsoAt(0),
+      localDay: TEST_DAY,
+      programWorkoutId: row.programWorkoutId,
+      cards: [card],
+    }),
+  );
+  expect(begun.ok).toBe(true);
+  const today = model.getWorkoutSets([card.id]);
+  expect(
+    today.map(({ weight, reps, repsLeft, repsRight }) => [weight, reps, repsLeft, repsRight]),
+  ).toEqual([
+    [20, null, 10, 8],
+    [20, null, 10, 10],
+    [20, null, 10, 10],
+  ]);
 });
 
 it('a card finds the exercise of the program it was made of, while it is there', () => {

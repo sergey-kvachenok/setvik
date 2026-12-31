@@ -3,7 +3,7 @@ import type { ExerciseFields, Locale, SetValues, UserSettings } from '@setvik/sh
 import { exerciseInProgram, programSets } from '@setvik/shared/program';
 import { useMemo } from 'react';
 
-import { setFieldLooks, setText } from '@/features/exercise';
+import { plannedFieldLooks, setText } from '@/features/exercise';
 import { useExerciseFields } from '@/features/library';
 import { useLocale } from '@/lib/i18n/use-messages';
 import { formatMinutesSeconds } from '@/lib/number-entry/minutes-seconds';
@@ -22,7 +22,7 @@ const planOf = (
   locale: Locale,
 ): Plan => {
   const settings = resolveSettings(exercise, defaults);
-  const looks = setFieldLooks(exercise, settings);
+  const looks = plannedFieldLooks(exercise, settings);
   return {
     sets: setsShown(exercise, sets, settings).map((set) => setText(looks, set, locale)),
     rest: formatMinutesSeconds(settings.restSec),

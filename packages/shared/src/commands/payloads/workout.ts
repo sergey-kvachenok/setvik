@@ -2,7 +2,14 @@ import { z } from 'zod';
 
 import { stepChangeSchema } from '../../exercise/step-change';
 import { hasNoDuplicates } from '../../model/catalog-seed';
-import { PLANNED_SET_RULES, setNumbersShape, setValuesShape } from '../../model/exercise';
+import {
+  exerciseSettingsShape,
+  givenValuesShape,
+  PLANNED_SET_RULES,
+  setNumbersShape,
+  SIDE_REPS_RULES,
+} from '../../model/exercise';
+import { exerciseEditsSchema } from '../../model/exercise-edits';
 import { EXERCISE_SETS_MAX } from '../../model/exercise-constants';
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from '../../model/named-exercise';
 import { programExerciseSchema, programWorkoutSchema } from '../../model/program';
@@ -68,8 +75,8 @@ export const finishWorkoutPayloadSchema = z.strictObject({
 export const cancelWorkoutPayloadSchema = z.strictObject(whichWorkout);
 
 const startSetSchema = z
-  .strictObject({ id: workoutSetSchema.shape.id, ...setValuesShape })
-  .superRefine(keepsRowRules(PLANNED_SET_RULES));
+  .strictObject({ id: workoutSetSchema.shape.id, ...givenValuesShape })
+  .superRefine(keepsRowRules([...PLANNED_SET_RULES, ...SIDE_REPS_RULES]));
 
 /** The warm-up a card starts with, the same way; it may have none. */
 const startWarmUpSchema = z.array(startSetSchema).superRefine(hasNoRepeatedSet);
@@ -161,6 +168,31 @@ export const undoRaiseWorkoutWeightsPayloadSchema = z.strictObject({
 export const changeWorkoutWeightStepPayloadSchema = z.strictObject({
   ...whichCard,
   change: stepChangeSchema,
+});
+
+/**
+ * ChangeWorkoutSides: which card, the choice, and an id for the first row of edits that a catalog exercise may get in the
+ * library with it (requirements 5.5).
+ */
+export const changeWorkoutSidesPayloadSchema = z.strictObject({
+  ...workoutExerciseSchema.pick({ id: true, sides: true }).shape,
+  editsId: exerciseEditsSchema.shape.id,
+});
+
+/**
+ * The «Отменить» of «Вместе»: which card, the sides of each of its sets as they were, with when it was done, and what the
+ * library said of the exercise in which row of edits; null: nothing was written there.
+ */
+export const undoChangeWorkoutSidesPayloadSchema = z.strictObject({
+  ...whichCard,
+  sets: z.array(
+    z.strictObject(
+      workoutSetSchema.pick({ id: true, repsLeft: true, repsRight: true, doneAt: true }).shape,
+    ),
+  ),
+  library: z
+    .strictObject({ sides: exerciseSettingsShape.sides, editsId: exerciseEditsSchema.shape.id })
+    .nullable(),
 });
 
 /** AddWorkoutSet: the id of the new set, and of which card it is. */

@@ -2,15 +2,17 @@ import { setsShown, type ShownIn } from '../exercise/exercise-form';
 import { picked } from '../exercise/exercise-parts';
 import { stepInUse } from '../exercise/exercise-settings';
 import {
+  type CardRecording,
   isWeightAdded,
   mayRecord,
-  type Recording,
   type SetField,
   SET_FIELDS,
   setFieldsOf,
 } from '../exercise/exercise-type';
+import { allowedSets } from '../exercise/recorded-form';
+import { inSidesOf } from '../exercise/sides';
 import { distanceIn, isOnlySet, weightIn } from '../exercise/set-editor';
-import type { SetNumbers, SetValues } from '../model/exercise';
+import type { GivenValues, SetNumbers, SetValues, SideReps } from '../model/exercise';
 import type { CardSettings, SetDone, WorkoutSet } from '../model/workout';
 import { workingSetsOf } from './set-kinds';
 import { laterOf } from './stored-times';
@@ -25,11 +27,13 @@ export const setNumbersOf = (set: SetNumbers): SetNumbers =>
 /** The numbers with the units the card says they are in. */
 export const withUnits = (
   { weightUnit, distanceUnit }: Pick<CardSettings, 'weightUnit' | 'distanceUnit'>,
-  { weight, distance, reps, timeSec }: SetNumbers,
-): SetValues => ({
+  { weight, distance, reps, repsLeft, repsRight, timeSec }: SetNumbers,
+): SetValues & SideReps => ({
   ...weightIn(weight, weightUnit),
   ...distanceIn(distance, distanceUnit),
   reps,
+  repsLeft,
+  repsRight,
   timeSec,
 });
 
@@ -46,18 +50,34 @@ export const readInCard = <S extends SetValues>(
   sets: readonly S[],
 ): readonly S[] => setsShown(card, sets, unitsOfCard(card));
 
+/**
+ * The numbers a set of the card takes from a plan or from any time: only what it records, in its units, and the
+ * repetitions as its sides are (requirements «5.2б» «Настройку переключили»).
+ */
+export const takenInCard = <S extends GivenValues>(
+  card: CardSettings,
+  sets: readonly S[],
+): readonly (S & SideReps)[] =>
+  readInCard(
+    card,
+    allowedSets(
+      card,
+      sets.map((set) => inSidesOf(card, set)),
+    ),
+  );
+
 /** Whether a set of the card may hold the numbers. */
 export const mayHold = (card: CardSettings, numbers: SetNumbers): boolean =>
   SET_FIELDS.every((field) => mayRecord(card, withUnits(card, numbers), field));
 
 /** The numbers a set is done with: an added weight left empty is «without weight», which is 0. */
-const numbersDone = (card: Recording, numbers: SetNumbers): SetNumbers => ({
+const numbersDone = (card: CardRecording, numbers: SetNumbers): SetNumbers => ({
   ...setNumbersOf(numbers),
   weight: numbers.weight ?? (isWeightAdded(card) ? 0 : null),
 });
 
 /** Whether a set with the numbers can be done: every number the exercise records is there. */
-export const canBeDone = (card: Recording, numbers: SetNumbers): boolean => {
+export const canBeDone = (card: CardRecording, numbers: SetNumbers): boolean => {
   const done = numbersDone(card, numbers);
   return setFieldsOf(card).every((field) => done[field] !== null);
 };
@@ -68,7 +88,7 @@ export const canBeDone = (card: Recording, numbers: SetNumbers): boolean => {
  * repetitions were entered keeps them empty until they are.
  */
 export const editedNumbers = (
-  card: Recording,
+  card: CardRecording,
   set: SetNumbers & Pick<WorkoutSet, 'doneAt'>,
   changed: Partial<SetNumbers>,
 ): SetNumbers | null => {
@@ -131,7 +151,7 @@ export const withChangedSets = (
  * when it was timed: the planned one is what passes on.
  */
 export const setsOnDone = (
-  card: Recording,
+  card: CardRecording,
   sets: readonly WorkoutSet[],
   set: WorkoutSet,
   done: SetDone & { readonly timeSec?: number },

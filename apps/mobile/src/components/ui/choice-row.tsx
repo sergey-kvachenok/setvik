@@ -12,6 +12,8 @@ type Props = {
   readonly name: string;
   /** What it holds, under the name. */
   readonly detail: string;
+  /** What TalkBack reads in its place. */
+  readonly detailSaid?: string;
   readonly isChosen: boolean;
   /** Why it cannot be chosen now, for TalkBack; the screen says it too: null when `detail` does. */
   readonly inactive?: { readonly reason: string | null } | undefined;
@@ -20,11 +22,19 @@ type Props = {
 };
 
 /** One of a few choices, each a row across its container; the chosen one is marked. */
-export const ChoiceRow = ({ name, detail, isChosen, inactive, onPress, testID }: Props) => {
+export const ChoiceRow = ({
+  name,
+  detail,
+  detailSaid = detail,
+  isChosen,
+  inactive,
+  onPress,
+  testID,
+}: Props) => {
   const { theme } = useTheme();
   const { choiceRow, border } = theme.layout;
   const c = theme.colors;
-  const label = inactiveLabel(name, detail);
+  const label = inactiveLabel(name, detailSaid);
   const reason = inactive?.reason ?? null;
   // What it holds is read while it waits: only its name is faint.
   const opacity = inactive === undefined ? 1 : theme.opacity.inactive;
