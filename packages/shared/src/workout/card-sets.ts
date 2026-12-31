@@ -3,16 +3,19 @@ import { picked } from '../exercise/exercise-parts';
 import { stepInUse } from '../exercise/exercise-settings';
 import {
   type CardRecording,
+  hasSides,
   isWeightAdded,
   mayRecord,
+  type Recording,
   type SetField,
   SET_FIELDS,
   setFieldsOf,
 } from '../exercise/exercise-type';
 import { allowedSets } from '../exercise/recorded-form';
-import { inSidesOf } from '../exercise/sides';
+import { countedReps, inSidesOf } from '../exercise/sides';
 import { distanceIn, isOnlySet, weightIn } from '../exercise/set-editor';
 import type { GivenValues, SetNumbers, SetValues, SideReps } from '../model/exercise';
+import { SIDES } from '../model/exercise-constants';
 import type { CardSettings, SetDone, WorkoutSet } from '../model/workout';
 import { workingSetsOf } from './set-kinds';
 import { laterOf } from './stored-times';
@@ -65,6 +68,25 @@ export const takenInCard = <S extends GivenValues>(
       sets.map((set) => inSidesOf(card, set)),
     ),
   );
+
+/**
+ * The card as the set of it is recorded (requirements «5.2б» «Каждый подход хранит свою запись сам»): a done set keeps the
+ * kind of repetitions it has, and one not done has the sides of the card. Whoever asks what a set records, or shows it,
+ * asks with this card, and of an edit with the set as it was before it.
+ */
+export const cardOfSet = <C extends CardRecording>(
+  card: C,
+  set: SideReps & Pick<WorkoutSet, 'doneAt'>,
+): C =>
+  isDone(set) && hasSides(card)
+    ? { ...card, sides: set.repsLeft === null ? SIDES.Together : SIDES.Apart }
+    : card;
+
+/** Whether a done set has no repetitions where its exercise records them, so that nothing says in which kind it is. */
+export const isDoneWithoutReps = (
+  exercise: Recording,
+  set: Pick<SetNumbers, 'reps' | keyof SideReps> & Pick<WorkoutSet, 'doneAt'>,
+): boolean => isDone(set) && hasSides(exercise) && countedReps(set) === null;
 
 /** Whether a set of the card may hold the numbers. */
 export const mayHold = (card: CardSettings, numbers: SetNumbers): boolean =>

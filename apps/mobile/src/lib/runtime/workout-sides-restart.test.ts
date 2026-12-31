@@ -4,7 +4,7 @@ import { namedExerciseOf, SIDES, type Sides } from '@setvik/shared/model';
 import { SQUAT, TEST_ID, testUuid } from '@setvik/shared/testing';
 import { expect, it } from 'vitest';
 
-import { expectKept, expectUndone } from './testing/expect-kept';
+import { expectAsItWas, expectKept, expectUndone } from './testing/expect-kept';
 import { type StartedApp, startApp } from './testing/start-app';
 
 // The sides of an exercise after the app was killed and started again (requirements «5.2б»).
@@ -62,17 +62,36 @@ it('the two numbers of each set, the card and the library are kept', () => {
   expect(again.rows().exercise_edits).toMatchObject([{ exerciseSlug: SQUAT.slug, sides: 'apart' }]);
 });
 
-it('«Вместе» is kept with the weaker side, and leaves no edit of the exercise', () => {
+it('«Вместе» is kept with one number of the set not done and both of the done one, and leaves no edit', () => {
   const app = apart();
   switchTo(app, SIDES.Together);
   const again = expectKept(app, {
     workoutExercises: { [CARD]: { sides: 'together' } },
     workoutSets: {
-      [SET_1]: { reps: 8, repsLeft: null, repsRight: null },
+      [SET_1]: { reps: null, repsLeft: 10, repsRight: 8 },
       [SET_2]: { reps: 10, repsLeft: null, repsRight: null },
     },
   });
   expect(again.rows().exercise_edits).toEqual([]);
+});
+
+it('a card with sets of both kinds is finished, and its «Отменить» gives every row as it was', () => {
+  const app = apart();
+  switchTo(app, SIDES.Together);
+  expectAsItWas(app, () =>
+    app.run({
+      kind: COMMAND_KIND.FinishWorkout,
+      payload: ({ now }) => ({ id: TEST_ID.Workout, finishedAt: now, isLeft: false, lineup: null }),
+    }),
+  );
+});
+
+it('a done set of the other kind is corrected, deleted and brought back past a restart', () => {
+  const app = apart();
+  switchTo(app, SIDES.Together);
+  app.run({ kind: COMMAND_KIND.EditWorkoutSet, payload: { id: SET_1, repsRight: 9 } });
+  expectUndone(app, () => app.run({ kind: COMMAND_KIND.DeleteWorkoutSet, payload: { id: SET_1 } }));
+  expectKept(app, { workoutSets: { [SET_1]: { reps: null, repsLeft: 10, repsRight: 9 } } });
 });
 
 it('its «Отменить» gives every row as it was', () => {

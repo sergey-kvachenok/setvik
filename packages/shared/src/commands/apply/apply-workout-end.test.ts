@@ -123,6 +123,7 @@ describe('FinishWorkout', () => {
     const done = makeWorkoutSet({
       id: testUuid(290),
       workoutExerciseId: gone.id,
+      reps: 8,
       doneAt: TEST_NOW,
     });
     const { Insert } = ROW_CHANGE_OP;
@@ -241,6 +242,7 @@ describe('the «Отменить» of a finished workout', () => {
     const done = makeWorkoutSet({
       id: testUuid(290),
       workoutExerciseId: gone.id,
+      reps: 8,
       doneAt: TEST_NOW,
     });
     const { Insert, Upsert } = ROW_CHANGE_OP;

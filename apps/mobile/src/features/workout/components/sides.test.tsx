@@ -132,7 +132,7 @@ afterEach(() => {
 });
 
 describe('«Стороны» in «⋯»', () => {
-  it('«Отдельно» gives every set both numbers at once, a done one too, and the library remembers it', () => {
+  it('«Отдельно» gives every set not done both numbers at once, and the library remembers it', () => {
     seedCard(
       app,
       0,
@@ -155,7 +155,7 @@ describe('«Стороны» in «⋯»', () => {
     // Nothing is lost, so there is no «Отменить».
     expect(message()).toBe('Стороны отдельно');
     expect(reps()).toEqual([
-      [null, 10, 10],
+      [10, null, null],
       [null, 10, 10],
     ]);
     expect(inLibrary()).toEqual(['apart']);
@@ -166,17 +166,21 @@ describe('«Стороны» in «⋯»', () => {
     expect(isChosen(APART)).toBe(true);
   });
 
-  it('«Вместе» leaves the weaker side, and «Отменить» brings back both numbers and the library', () => {
-    seedCard(app, 0, SQUAT.slug, [[20, 10]]);
+  it('«Вместе» leaves the weaker side of a set not done, and «Отменить» brings back both numbers and the library', () => {
+    seedCard(app, 0, SQUAT.slug, [
+      [20, 10],
+      [20, 10],
+    ]);
     open();
     choose(APART);
-    enter(RIGHT, '8');
     tapSlowly(Complete);
+    enter(RIGHT, '8');
     choose(TOGETHER);
     expect(message()).toBe('Стороны вместеОтменить');
-    expect([reps(), inLibrary()]).toEqual([[[8, null, null]], []]);
+    const doneSet = [null, 10, 10];
+    expect([reps(), inLibrary()]).toEqual([[doneSet, [8, null, null]], []]);
     tapSlowly(PART_TEST_ID.action(TOAST_TEST_ID));
-    expect([reps(), inLibrary()]).toEqual([[[null, 10, 8]], ['apart']]);
+    expect([reps(), inLibrary()]).toEqual([[doneSet, [null, 10, 8]], ['apart']]);
   });
 
   it('the choice that is there already closes the sheet and changes nothing', () => {

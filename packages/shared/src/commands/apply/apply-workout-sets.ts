@@ -5,9 +5,11 @@ import { TABLE_NAME } from '../../model/row-change-tables';
 import { NOT_DONE, type WorkoutExercise, type WorkoutSet } from '../../model/workout';
 import {
   canBeDone,
+  cardOfSet,
   editedNumbers,
   hasDoneWorkingSet,
   isDone,
+  isDoneWithoutReps,
   isOnlyWorkingSet,
   mayHold,
   setNumbersOf,
@@ -35,8 +37,8 @@ import {
 // decisions/commands.md, "A workout is written by its gestures".
 
 /**
- * The numbers of one set, and of no other. A done one is corrected: it stays done, and when it was. The time
- * of one that runs is its plan until it ends.
+ * The numbers of one set, and of no other. A done one is corrected: it stays done, and when it was, in the kind of
+ * repetitions it was recorded with. The time of one that runs is its plan until it ends.
  */
 export const applyEditWorkoutSet: Applier<typeof COMMAND_KIND.EditWorkoutSet> = (
   model,
@@ -47,7 +49,8 @@ export const applyEditWorkoutSet: Applier<typeof COMMAND_KIND.EditWorkoutSet> = 
   if (!found.ok) return found;
   const runs = changed.timeSec === undefined ? null : refusedIfRuns(model, id);
   if (runs !== null) return runs;
-  const { card, set } = found;
+  const { set } = found;
+  const card = cardOfSet(found.card, set);
   const numbers = editedNumbers(card, set, changed);
   if (numbers === null) return refuse(REFUSAL_REASON.WorkoutSetIncomplete);
   if (!mayHold(card, numbers)) return refuse(REFUSAL_REASON.ValueNotRecorded);
@@ -93,7 +96,7 @@ const setsToJoin = (
     : refuse(REFUSAL_REASON.WorkoutSetsFull);
 };
 
-/** «+ Подход»: one more working set at the end, to be done, with the numbers of the last. */
+/** «+ Подход»: one more working set at the end, to be done, with the numbers of the last in the sides the card has now. */
 export const applyAddWorkoutSet: Applier<typeof COMMAND_KIND.AddWorkoutSet> = (model, command) => {
   const { id, workoutExerciseId } = command.payload;
   const found = setsToJoin(model, { id, workoutExerciseId, isWarmUp: false });
@@ -109,7 +112,7 @@ export const applyAddWorkoutSet: Applier<typeof COMMAND_KIND.AddWorkoutSet> = (m
       workoutExerciseId,
       isWarmUp: false,
       position: placeAtEnd(sets),
-      ...setNumbersOf(last),
+      ...setNumbersOf(inSidesOf(found.card, last)),
       ...NOT_DONE,
     }),
   ]);
@@ -177,7 +180,8 @@ const isWarmUpOver = (sets: readonly WorkoutSet[]): boolean =>
   hasDoneWorkingSet(sets) || warmUpsOf(sets).length >= WARM_UP_SETS.length;
 
 /**
- * The «Отменить» of a delete: the row as it was, at its place, whichever exercise rests by then. A warm-up that is not
+ * The «Отменить» of a delete: the row as it was, at its place, whichever exercise rests by then; one that is not done in
+ * the sides the card has by then. A warm-up that is not
  * done never stands beside a working set that is: it does not come back to one, and goes when that one comes back
  * (requirements «5.2а» «Пропустить»). Nor does it come back beside a whole new warm-up.
  */
@@ -188,8 +192,8 @@ export const applyRestoreWorkoutSet: Applier<typeof COMMAND_KIND.RestoreWorkoutS
   const { timer, endedRest, ...stored } = command.payload;
   const found = setsToJoin(model, stored);
   if (!found.ok) return found;
-  // The sides of the exercise may have been switched since.
-  const set = inSidesOf(found.card, stored);
+  if (isDoneWithoutReps(found.card, stored)) return refuse(REFUSAL_REASON.WorkoutSetIncomplete);
+  const set = inSidesOf(cardOfSet(found.card, stored), stored);
   const isToDo = !isDone(set);
   if (set.isWarmUp && isToDo && isWarmUpOver(found.sets)) return applied([]);
   const { left, gone } =
