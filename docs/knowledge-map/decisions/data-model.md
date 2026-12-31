@@ -377,8 +377,9 @@ database is opened, checked and migrated: `local-data.md`.
   `mainMeasureOf` and which measure a type has `mainMeasureNameOf`, for the texts too
   (`packages/shared/src/exercise/main-measure.ts`); which times count, which is the best
   and which the last is `pastTimesOf` (`packages/shared/src/workout/past-times.ts`). The measure stays one number, which
-  a «Рекорд» compares; which of several sets is the strongest, with the repetitions of an equal maximum and the sets with
-  help, only `strongestOf` says (`main-measure.ts`), over all the sets it is given: for «Лучший раз» those of the times
+  a «Рекорд» compares (the exception, the first time without help: requirements 7.3); which of several sets is the
+  strongest, with the repetitions of an equal maximum and the sets with help, only `strongestOf` says
+  (`main-measure.ts`), over all the sets it is given: for «Лучший раз» those of the times
   that are compared (`bestAndLastOf`, `past-times.ts`). The database only finds
   the sets of an exercise (`getPastSets` of the read model): no formula, no type and no order is written in SQL.
 - **The times of an exercise of a program are those of its program workout** (requirements 3.2 «Прошлый раз», 5.5;

@@ -20,7 +20,8 @@ type DayAnswer = {
   readonly isHelpLeftOut?: true;
   /**
    * The mark of requirements 7.1: higher than at any time before, by the measure those times had then (7.3), so a set
-   * without help done since takes no mark away; the first time has none.
+   * without help done since takes no mark away; or the first time without help after times with help alone, with fewer
+   * repetitions too (7.3). The very first time has none.
    */
   readonly isRecord: boolean;
   /** «Вес × повторы»: the heaviest weight, and the sum of weight × repetitions. */
@@ -228,8 +229,8 @@ export const REFERENCE_ANSWERS: Readonly<Record<ReferenceExercise, ExerciseAnswe
       { day: '2025-12-15', measure: null, isHelpLeftOut: true, isRecord: false, reps: 8 },
       // 10 over 8, when every set was with help.
       { day: '2025-12-27', measure: null, isHelpLeftOut: true, isRecord: true, reps: 10 },
-      // The first without help: it leaves the two days before without a measure, and 6 is not over their 10.
-      { day: '2026-01-01', measure: 6, isRecord: false, reps: 6 },
+      // The first without help: a record though 6 is fewer than 10, and it leaves the two days before without a measure.
+      { day: '2026-01-01', measure: 6, isRecord: true, reps: 6 },
     ],
     best: { day: '2026-01-01', set: { weight: 0, reps: 6 } },
     last: '2026-01-01',

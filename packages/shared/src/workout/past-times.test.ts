@@ -224,15 +224,18 @@ describe('the times of an exercise of a program', () => {
     })),
   });
   type Day = ReturnType<typeof day>;
-  const timesIn = (from: string, rowId: string, ...past: readonly Day[]) => {
-    const { best, last } = pastTimesInProgram(
-      KEY,
-      BENCH,
-      { rowId, rowIds: [ROW, TWIN] },
-      createMemoryModel(makeHistory(past)).getPastSetsOfProgramWorkout(from),
-    );
-    return [said(last), said(best)];
-  };
+  const timesAs =
+    (exercise: Recording) =>
+    (from: string, rowId: string, ...past: readonly Day[]) => {
+      const { best, last } = pastTimesInProgram(
+        KEY,
+        exercise,
+        { rowId, rowIds: [ROW, TWIN] },
+        createMemoryModel(makeHistory(past)).getPastSetsOfProgramWorkout(from),
+      );
+      return [said(last), said(best)];
+    };
+  const timesIn = timesAs(BENCH);
 
   it('are only those of this workout of the program, by its id', () => {
     const past = [
@@ -287,6 +290,18 @@ describe('the times of an exercise of a program', () => {
     expect(timesIn(LEGS, ROW, body)).toEqual([null, null]);
     const before = day('2026-12-01', LEGS, [ROW, kg([100, 5])]);
     expect(timesIn(LEGS, ROW, before, body)[0]).toEqual(['2026-12-01', '100×5']);
+  });
+
+  it('of the body with help count where all are with it, though another workout has some without', () => {
+    const body: Recording = { ...BENCH, type: 'bodyweight' };
+    const PULL = testUuid(720);
+    const past = [
+      day('2026-12-01', LEGS, [ROW, kg([-20, 12]), KEY, body]),
+      day('2026-12-02', UPPER, [PULL, kg([0, 5]), KEY, body]),
+      day('2026-12-03', LEGS, [ROW, kg([-20, 15]), KEY, body]),
+    ];
+    expect(timesAs(body)(LEGS, ROW, ...past)[1]).toEqual(['2026-12-03', '-20×15']);
+    expect(timesAs(body)(UPPER, PULL, ...past)[1]).toEqual(['2026-12-02', '0×5']);
   });
 });
 
