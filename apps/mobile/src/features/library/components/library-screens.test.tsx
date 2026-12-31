@@ -38,7 +38,7 @@ import { GroupScreen } from './group-screen';
 import { LibraryScreen } from './library-screen';
 
 // The library's screens over the catalog as SQLite gives it (requirements 4.1–4.4, 8 «Язык»). Counts
-// and names are written by hand from packages/shared/src/catalog/catalog.json, version 2.
+// and names are written by hand from packages/shared/src/catalog/catalog.json.
 
 let m: Mounted;
 
@@ -114,11 +114,11 @@ describe('the main screen', () => {
     expect(chosen()).toEqual(['Все']);
     expect(labels(TILE)).toHaveLength(12);
     expect(labels(TILE).slice(0, 3)).toEqual([
-      'Грудь, 15 упражнений',
-      'Верх спины, 10 упражнений',
-      'Широчайшие, 9 упражнений',
+      'Грудь, 19 упражнений',
+      'Верх спины, 11 упражнений',
+      'Широчайшие, 11 упражнений',
     ]);
-    expect(byTestId(LIBRARY_TEST_ID.group('quads')).textContent).toBe('Квадрицепс24');
+    expect(byTestId(LIBRARY_TEST_ID.group('quads')).textContent).toBe('Квадрицепс25');
   });
 
   it('counts the chosen type only, hides the tiles without it, and shows all after a second tap', () => {
@@ -165,7 +165,7 @@ describe('the main screen', () => {
     expect((byTestId(LIBRARY_TEST_ID.Search) as HTMLInputElement).value).toBe('');
     expect(document.activeElement).toBe(byTestId(LIBRARY_TEST_ID.Search));
     expect(chosen()).toEqual(['Свой вес']);
-    expect(labels(TILE)[0]).toBe('Грудь, 4 упражнения');
+    expect(labels(TILE)[0]).toBe('Грудь, 5 упражнений');
   });
 
   it('a tile opens its group', () => {
@@ -179,7 +179,7 @@ describe('the main screen', () => {
     setLocale('en');
     expect(labels(ROW)).toContain('Barbell back squat, Weight');
     type('');
-    expect(labels(TILE)[0]).toBe('Chest, 15 exercises');
+    expect(labels(TILE)[0]).toBe('Chest, 19 exercises');
     setLocale('pl');
     expect(labels(TILE)[6]).toBe('Przedramiona, 4 ćwiczenia');
     tap(LIBRARY_TEST_ID.type('cardio'));
@@ -212,7 +212,7 @@ describe('a group', () => {
     chooseType('weight_reps');
     open('calves');
     expect(all(TYPE)).toEqual([]);
-    expect(all(ROW)).toHaveLength(4);
+    expect(all(ROW)).toHaveLength(5);
   });
 
   /** The type the main screen shows when the user is back on it. */
@@ -226,7 +226,7 @@ describe('a group', () => {
     chooseType('time');
     open('chest');
     expect(chosen()).toEqual(['Все']);
-    expect(m.container.textContent).toContain('15 упражнений');
+    expect(m.container.textContent).toContain('19 упражнений');
     expect(chosenOnMain()).toEqual(['Все']);
   });
 
@@ -375,12 +375,12 @@ describe('own exercises', () => {
   });
 
   it('open their form by a tap, and so does an exercise of the catalog', () => {
-    own(INCLINE);
-    m = mount(<GroupScreen groupKey="chest" />);
-    tap(LIBRARY_TEST_ID.exercise(INCLINE.id));
-    expect(router.push).toHaveBeenCalledWith(`/exercise/${INCLINE.id}`);
-    tap(LIBRARY_TEST_ID.exercise('barbell-bench-press'));
-    expect(router.push).toHaveBeenLastCalledWith('/exercise/barbell-bench-press');
+    own({ ...HANG, muscleGroup: 'forearms' });
+    m = mount(<GroupScreen groupKey="forearms" />);
+    tap(LIBRARY_TEST_ID.exercise(HANG.id));
+    expect(router.push).toHaveBeenCalledWith(`/exercise/${HANG.id}`);
+    tap(LIBRARY_TEST_ID.exercise('dead-hang'));
+    expect(router.push).toHaveBeenLastCalledWith('/exercise/dead-hang');
   });
 
   it('a new one renders no row that was there', () => {

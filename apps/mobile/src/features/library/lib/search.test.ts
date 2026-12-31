@@ -49,7 +49,7 @@ describe('the search of the library', () => {
     expect(find('становая')).toEqual([
       ['upper_back', 'Тяга с плинтов ~ частичная становая'],
       ['quads', 'Становая с трэп-грифом'],
-      ['hamstrings', 'Становая тяга'],
+      ['hamstrings', 'Становая тяга', 'Становая тяга с гантелями'],
       ['glutes', 'Становая тяга сумо'],
     ]);
   });
@@ -70,6 +70,7 @@ describe('the search of the library', () => {
       [
         'lats',
         'Тяга верхнего блока ~ верхняя тяга',
+        'Тяга верхнего блока обратным хватом ~ верхняя тяга обратным хватом',
         'Тяга верхнего блока узким хватом ~ верхняя тяга узким',
       ],
     ]);
@@ -113,6 +114,36 @@ describe('the search of the library', () => {
     expect(find('skull', 'pl')).toEqual([]);
     expect(find('wioślarz', 'pl')).toEqual([['cardio', 'Wioślarz']]);
   });
+
+  // In every language of the app: one query finds by the name, the other by the synonym.
+  it.each([
+    ['ru', 'гантелей пола', 'флор', 'chest', 'Жим гантелей с пола', 'флор пресс'],
+    [
+      'ru',
+      'мост одной',
+      'мостик одной',
+      'glutes',
+      'Ягодичный мост на одной ноге',
+      'мостик на одной ноге',
+    ],
+    ['en', 'pull-up negative', 'eccentric', 'lats', 'Negative pull-up', 'eccentric pull-up'],
+    ['en', 'plie', 'sumo squat', 'quads', 'Dumbbell plie squat', 'dumbbell sumo squat'],
+    [
+      'pl',
+      'palce hantlami',
+      'łydki hantlami',
+      'calves',
+      'Wspięcia na palce z hantlami',
+      'łydki z hantlami',
+    ],
+    ['pl', 'boczne', 'skłony bok', 'core', 'Skłony boczne z hantlem', 'skłony w bok'],
+  ] as const)(
+    'in %s finds an exercise by its name, «%s», and by a synonym, «%s»',
+    (locale, byName, bySynonym, group, name, synonym) => {
+      expect(find(byName, locale)).toEqual([[group, name]]);
+      expect(find(bySynonym, locale)).toEqual([[group, `${name} ~ ${synonym}`]]);
+    },
+  );
 
   it('finds nothing by a word no exercise has', () => {
     expect(find('йога')).toEqual([]);
