@@ -23,6 +23,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PART_TEST_ID, TOAST_TEST_ID } from '@/components/ui';
 import { DOUBLE_TAP_MS } from '@/components/ui/use-one-at-a-time';
+import { TodayScreen } from '@/features/today';
 import { systemClock } from '@/lib/runtime/system-clock';
 import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
@@ -31,7 +32,6 @@ import { gesturesOn, labelOf } from '@/testing/screen-gestures';
 import { seedCard, seedTimedCard, setId } from '@/testing/workout-cards';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
-import { TodayScreen } from './today-screen';
 import { WorkoutScreen } from './workout-screen';
 
 // A forgotten workout on the screens (requirements 5.8), over the real dispatcher and SQLite: it began at 19:00,

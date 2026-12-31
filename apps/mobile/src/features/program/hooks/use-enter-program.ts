@@ -14,10 +14,11 @@ import { useLocale } from '@/lib/i18n/use-messages';
 import type { AppState } from '@/lib/store/app-state';
 import { knowNoPastTimes, readPastTimes } from '@/lib/store/history-reader';
 import { newUuid } from '@/lib/store/new-uuid';
+import { readSetsOfEach, selectExerciseKey } from '@/lib/store/program-selectors';
 import { readLibrarySets, readNamedExercise } from '@/lib/store/selectors';
 import { readAppState } from '@/lib/store/use-app-store';
 
-import { readSetsOfEach, readSupersetOf, selectExerciseKey } from '../lib/read-program-workout';
+import { readSupersetOf } from '../lib/read-program-workout';
 
 type NewExercise = PayloadOf<typeof COMMAND_KIND.CreateExercise>;
 

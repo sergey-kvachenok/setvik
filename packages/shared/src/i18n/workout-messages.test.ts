@@ -197,6 +197,7 @@ it('a time the numbers may be taken from has its day, once there was one', () =>
     'Как в прошлый раз, 1 дек',
   );
   expect(formatParam('ru', numbersFromMessage('best'))).toBe('Как в лучший раз');
+  expect(formatParam('ru', numbersFromMessage(null))).toBe('Как в программе');
 });
 
 it.each([

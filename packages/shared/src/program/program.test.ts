@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { makeProgram, makeProgramWorkout, TEST_ID, testUuid } from '../testing';
 import { newNumberedName } from './new-name';
-import { activeProgramOf, activeWithout, nextWorkoutOf, workoutAfter } from './programs';
+import {
+  activeProgramOf,
+  activeWithout,
+  nextWorkoutOf,
+  roundPlacesOf,
+  workoutAfter,
+} from './programs';
 import { programsWith } from './programs-with';
 
 const ACTIVE = makeProgram();
@@ -37,6 +43,26 @@ describe('the circle of a program', () => {
     expect(workoutAfter([first], first.id)).toBe(first);
     expect(workoutAfter([first], second.id)).toBeNull();
   });
+});
+
+it('a workout is done in the round, passed over before the next one, next, or ahead', () => {
+  const round = (next: number, ...done: readonly number[]) =>
+    roundPlacesOf(
+      [0, 1, 2, 3].map((position) =>
+        makeProgramWorkout({
+          id: testUuid(130 + position),
+          position,
+          isNext: position === next,
+          isDoneInRound: done.includes(position),
+        }),
+      ),
+    );
+  expect(round(0)).toEqual(['next', 'ahead', 'ahead', 'ahead']);
+  // The third one was done first: the example of requirements 5.1.
+  expect(round(3, 2)).toEqual(['passed_over', 'passed_over', 'done', 'next']);
+  // «Сделать следующей» on one before it, and on one that was done.
+  expect(round(1, 0, 2)).toEqual(['done', 'next', 'done', 'ahead']);
+  expect(round(2, 0, 2)).toEqual(['done', 'passed_over', 'done', 'ahead']);
 });
 
 describe('the name of one more', () => {

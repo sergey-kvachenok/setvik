@@ -182,6 +182,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   name TEXT NOT NULL CHECK (typeof(name) = 'text' AND instr(name, char(0)) = 0 AND trim(name, char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)) <> '' AND length(name) <= 40),
   position INTEGER NOT NULL CHECK (typeof(position) = 'integer' AND position BETWEEN -2147483648 AND 2147483647 AND position BETWEEN 0 AND 2147483647),
   is_next INTEGER NOT NULL CHECK (is_next IN (0, 1)),
+  is_done_in_round INTEGER NOT NULL CHECK (is_done_in_round IN (0, 1)),
   FOREIGN KEY (program_id) REFERENCES programs (id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
 );`,
   `CREATE TABLE IF NOT EXISTS program_exercises (
@@ -262,6 +263,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   is_with_previous INTEGER NOT NULL CHECK (is_with_previous IN (0, 1)),
   exercise_slug TEXT CHECK (exercise_slug IS NULL OR (typeof(exercise_slug) = 'text')),
   exercise_id TEXT CHECK (exercise_id IS NULL OR (typeof(exercise_id) = 'text' AND length(CAST(exercise_id AS BLOB)) = length(exercise_id) AND (exercise_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR exercise_id GLOB '00000000-0000-0000-0000-000000000000' OR exercise_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff'))),
+  program_exercise_id TEXT CHECK (program_exercise_id IS NULL OR (typeof(program_exercise_id) = 'text' AND length(CAST(program_exercise_id AS BLOB)) = length(program_exercise_id) AND (program_exercise_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR program_exercise_id GLOB '00000000-0000-0000-0000-000000000000' OR program_exercise_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff'))),
   type TEXT NOT NULL CHECK (typeof(type) = 'text' AND type IN ('weight_reps', 'bodyweight', 'time', 'cardio')),
   records_distance INTEGER NOT NULL CHECK (records_distance IN (0, 1)),
   records_time INTEGER NOT NULL CHECK (records_time IN (0, 1)),
@@ -326,6 +328,7 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   `CREATE INDEX IF NOT EXISTS program_exercises_exercise_id_idx ON program_exercises (exercise_id);`,
   `CREATE INDEX IF NOT EXISTS program_exercise_sets_program_exercise_id_idx ON program_exercise_sets (program_exercise_id);`,
   `CREATE UNIQUE INDEX IF NOT EXISTS workouts_active_idx ON workouts ((1)) WHERE state = 'running';`,
+  `CREATE INDEX IF NOT EXISTS workouts_program_workout_id_idx ON workouts (program_workout_id);`,
   `CREATE INDEX IF NOT EXISTS workout_exercises_workout_id_idx ON workout_exercises (workout_id);`,
   `CREATE INDEX IF NOT EXISTS workout_exercises_exercise_slug_idx ON workout_exercises (exercise_slug);`,
   `CREATE INDEX IF NOT EXISTS workout_exercises_exercise_id_idx ON workout_exercises (exercise_id);`,

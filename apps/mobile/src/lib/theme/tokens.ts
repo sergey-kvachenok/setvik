@@ -362,7 +362,23 @@ export const LAYOUT = {
   /** A small action in words over a list. */
   linkButton: { height: 32, side: 4, gap: 4, top: 6, bottom: 4 },
   /** The parts of «Сегодня», one under another. */
-  today: { gap: 14 },
+  today: {
+    gap: 14,
+    /** The workouts of the program: a bar of each over its name. One that was passed over is an outline. */
+    strip: {
+      gap: 4,
+      minHeight: 40,
+      top: 4,
+      nameGap: 5,
+      bar: { height: 6, radius: 3, outline: 1.5 },
+    },
+    /** What is said under them: nearer to them than to the exercises. `actionBottom`: no button is below. */
+    hint: { top: -6, bottom: 12, gap: 8, actionTop: 6, actionBottom: 32 },
+    /** The exercises of the shown one; the short summary of each has a half of the line at the most. */
+    list: { gap: 8, iconGap: 10, summaryMost: '50%' },
+  },
+  /** Between a small remark and its icon. */
+  iconLine: { gap: 6 },
   /** A card that is one button, or has its own: `actionGap` is between them. */
   tapCard: { padding: 16, gap: 12, actionGap: 10 },
   /** The exercises of a workout, one under another. */
@@ -386,7 +402,7 @@ export const LAYOUT = {
       title: { top: 10, bottom: 4, left: 2, gap: 8, minHeight: 44, dotsTop: 5 },
     },
     /** «Прошлый раз» between the title and the spread sets. */
-    lastTime: { side: 2, bottom: 8, gap: 6 },
+    lastTime: { side: 2, bottom: 8 },
     /** A dot per set; `maxWidth` is of those beside the name, in a closed exercise. */
     dots: { size: 9, gap: 3, maxWidth: 80 },
     /**

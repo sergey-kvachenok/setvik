@@ -5,6 +5,13 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
 - **Every data gesture is one command, or one gesture group** with one toast and one "Undo"
   (`.claude/rules/state-model.md`). Expanding a set, collapsing the stack and open sheets are
   screen state, never commands.
+- **The other workout chosen on «Сегодня» lives in memory** (requirements 5.1; owner, 31 Dec 2026; `useShownDay`,
+  `apps/mobile/src/features/today/hooks/use-shown-day.ts`): it is no command and changes nothing of the program. The
+  start of a workout, another active program, another day and a new start of the app forget it, and so does the end of
+  that workout in the program. The card draws every workout of the program at once, each over the same place
+  (`SteadyPlace`, `apps/mobile/src/components/ui/steady-place.tsx`), so its height is that of the highest one and a tap
+  in the strip moves nothing. The days for the line of the last time are one read for all of them; one that fails is
+  reported and leaves the line out.
 - **The open exercise and set are not stored.** The user opens an exercise, and «Готово» opens the
   one whose turn comes next (requirements 5.2); it lives in memory for as long as the app does. After
   a start of the app the workout opens at the turn after the set done last (`turnNow` and `nextTurn`
@@ -146,7 +153,10 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   `apps/mobile/src/features/workout/components/number-choice.tsx`), through the cache the entry of the exercise
   filled. A choice is inactive with its reason under its name, or, while a timer stands in its way, with the
   reason under the list. An inactive one keeps what it says at full contrast, only its name and its mark are
-  faint. «Как в программе» comes with step 10; until then it is absent.
+  faint. An exercise of the program takes from each choice as many sets as the program has now, and its sheet offers
+  all three; which times are its own: `data-model.md`, "Statistics". «Как в программе» reads the program as it is now,
+  since the plan of a set is not stored. One that was added by hand has the times of any workout, and «Как в программе»
+  is inactive.
 - **After «Убрать из тренировки» the exercise whose turn it is opens**, the one that came instead after
   «Заменить упражнение», and the one that is back after either «Отменить».
 - **«Изменить в библиотеке» is the form of the library opened over the workout** (`StoredExercise` with

@@ -4,9 +4,9 @@
 // Builds the web target (expo export -p web), serves it with a one-page fallback and captures every preview of apps/mobile/src/lib/preview
 // with Playwright (decisions/platform.md). Each capture is checked right before it is written:
 // the screen's own testID is on the page with text in it, and the page root says the store holds
-// the theme, mode, workout and programs the URL asked for; the library, the form of an exercise, the programs
-// and the workout also show what is chosen and what the state holds, and nothing of another state
-// (libraryStates, formStates, programStates, programWorkoutStates, workoutStates). A
+// the theme, mode, workout and programs the URL asked for; the library, the form of an exercise, the programs,
+// «Сегодня» and the workout also show what is chosen and what the state holds, and nothing of another state
+// (libraryStates, formStates, programStates, programWorkoutStates, idleStates, pausedStates, workoutStates). A
 // blank, wrong or default page fails the run. First it checks that the start route ("/") opens the first tab.
 //
 //   node scripts/screenshots.mjs [--skip-export] [--dist <dir>] [--out <dir>] [--locale ru-RU]
@@ -35,6 +35,7 @@ import {
   TABS,
   tabScreenTestId,
   tabTestId,
+  TODAY_TEST_ID,
   EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
 } from '../packages/shared/src/model/app-routes.ts';
@@ -1033,7 +1034,101 @@ const programWorkoutStates = [
 ].map((state) => ({ path: APP_ROUTES.programWorkout(First), ...state }));
 
 /** «Сегодня» while no workout runs. */
-const idleToday = { shows: [WORKOUT_TEST_ID.Start], hides: [WORKOUT_TEST_ID.Running] };
+const {
+  Program: OfProgram,
+  Label,
+  Name,
+  Back,
+  Last,
+  Start: StartDay,
+  AddExercises,
+} = TODAY_TEST_ID;
+const { day } = TODAY_TEST_ID;
+const {
+  First: FirstDay,
+  Next: NextDay,
+  Third: ThirdDay,
+  Empty: EmptyDay,
+} = PREVIEW_PROGRAM_WORKOUT;
+
+/** «Сегодня» while nothing runs: the workout of the program, another one, and without a program. */
+const idleStates = [
+  {
+    state: null,
+    shows: [Label, Name, StartDay, WORKOUT_TEST_ID.Start],
+    exists: [day(FirstDay), day(NextDay), day(ThirdDay), day(EmptyDay)],
+    chosen: day(NextDay),
+    hides: [Last, AddExercises, WORKOUT_TEST_ID.Running],
+  },
+  {
+    state: 'none',
+    programs: PREVIEW_PROGRAMS.None,
+    shows: [WORKOUT_TEST_ID.Start],
+    hides: [OfProgram, WORKOUT_TEST_ID.Running],
+  },
+  {
+    state: 'chosen',
+    act: tap(day(FirstDay)),
+    shows: [Back, StartDay],
+    chosen: day(FirstDay),
+    hides: [Last, AddExercises],
+  },
+  {
+    state: 'chosen-empty',
+    act: tap(day(EmptyDay)),
+    shows: [Back, AddExercises],
+    chosen: day(EmptyDay),
+    hides: [Last, StartDay],
+  },
+  {
+    // The empty one opens in the tab «Программа», and the way back from it is the program.
+    state: 'add-exercises',
+    act: inOrder(tap(day(EmptyDay)), apart, tap(AddExercises)),
+    shows: [PROGRAM_TEST_ID.WorkoutScreen],
+    hides: [],
+  },
+  {
+    // Seven workouts: one done, one passed over, the next one, which was done before, and four ahead.
+    state: 'in-round',
+    programs: PREVIEW_PROGRAMS.InRound,
+    isNarrowToo: true,
+    shows: [Last, StartDay],
+    chosen: day(ThirdDay),
+    hides: [AddExercises],
+  },
+  {
+    // Begun with the numbers of that time: each of the three choices has its own.
+    state: 'in-round-menu',
+    programs: PREVIEW_PROGRAMS.InRound,
+    act: inOrder(tap(StartDay), apart, openMenu),
+    shows: [WORKOUT_TEST_ID.numbers(null)],
+    chosen: WORKOUT_TEST_ID.numbers(NUMBERS_FROM.Last),
+    text: /65×12 · 65×10$/,
+    active: WORKOUT_TEST_ID.numbers(null),
+    hides: [WORKOUT_TEST_ID.MenuLocked],
+  },
+  {
+    state: 'in-round-finish-sheet',
+    programs: PREVIEW_PROGRAMS.InRound,
+    act: inOrder(
+      tap(StartDay),
+      apart,
+      tap(WORKOUT_TEST_ID.Complete),
+      apart,
+      tap(WORKOUT_TEST_ID.Finish),
+    ),
+    shows: [WORKOUT_TEST_ID.FinishSheet],
+    hides: [TOAST_TEST_ID],
+  },
+  {
+    state: 'longest-names',
+    programs: PREVIEW_PROGRAMS.LongestNames,
+    isNarrowToo: true,
+    act: tap(day(FirstDay)),
+    shows: [Back, StartDay],
+    hides: [AddExercises],
+  },
+];
 
 /** The card of a paused workout, and its two ways to an end. */
 const pausedStates = [
@@ -1836,10 +1931,17 @@ const workoutStates = (words) => [
 
 /** What is captured: every tab as it opens, the library, the programs, the workout. */
 const scenesIn = (language) => [
-  ...TABS.filter((tab) => tab !== TAB.Library && tab !== TAB.Program).map((tab) => ({
+  ...TABS.filter((tab) => ![TAB.Today, TAB.Library, TAB.Program].includes(tab)).map((tab) => ({
     tab,
     state: null,
-    ...(tab === TAB.Today ? { expected: idleToday } : {}),
+  })),
+  ...idleStates.flatMap(atEachWidth).map((expected) => ({
+    tab: TAB.Today,
+    state: expected.state,
+    width: expected.width,
+    programs: expected.programs,
+    act: expected.act,
+    expected,
   })),
   ...[...libraryStates(FOUND_BY_SYNONYM[language], CATALOG_NAME[language]), ...formStates].map(
     (library) => ({

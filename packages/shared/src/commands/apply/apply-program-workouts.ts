@@ -29,7 +29,12 @@ export const applyAddProgramWorkout: Applier<typeof COMMAND_KIND.AddProgramWorko
   }
   const position = placeAtEnd(model.getProgramWorkouts(programId));
   return applied([
-    insertRow(TABLE_NAME.ProgramWorkouts, { ...command.payload, position, isNext: false }),
+    insertRow(TABLE_NAME.ProgramWorkouts, {
+      ...command.payload,
+      position,
+      isNext: false,
+      isDoneInRound: false,
+    }),
   ]);
 };
 

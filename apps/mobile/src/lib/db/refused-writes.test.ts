@@ -57,6 +57,7 @@ const STARTED_FROM =
 const PLANNED_REST = 'UPDATE workout_exercises SET rest_sec = ?';
 const TAKEN_REST = `${SET} rest_before_sec = ?`;
 const CARD_PLACE = 'UPDATE workout_exercises SET position = ?';
+const OF_PROGRAM = 'UPDATE workout_exercises SET program_exercise_id = ?';
 const REST = 'UPDATE user_settings SET default_rest_sec = ?';
 const START = 'UPDATE workouts SET started_at = ?';
 /** The workout there is runs, so an end comes with the state. */
@@ -111,6 +112,12 @@ describe('a value outside its domain is refused', () => {
     ['a place of its workout before the first', `${PROGRAM_WORKOUT} position = ?`, -1],
     ['a program neither active nor not', `${PROGRAM} is_active = 2`],
     ['a workout of it neither next nor not', `${PROGRAM_WORKOUT} is_next = ?`, null],
+    [
+      'a workout of it neither done in the round nor not',
+      `${PROGRAM_WORKOUT} is_done_in_round = 2`,
+    ],
+    ['no word of the round', `${PROGRAM_WORKOUT} is_done_in_round = ?`, null],
+    ['an exercise of the program that is a word', OF_PROGRAM, 'squat'],
     ['no place of an exercise in it', `${PROGRAM_EXERCISE} position = ?`, null],
     [
       'an exercise in it neither with the one before nor not',
@@ -183,6 +190,7 @@ describe('a value outside its domain is refused', () => {
       `${PROGRAM_EXERCISE} position = 1, is_with_previous = 1`,
     ],
     ['the workout of a program there is not, with both names', STARTED_FROM, NONE, 'А', 'Б'],
+    ['an exercise of a program there is not', OF_PROGRAM, NONE],
     ['a leap day of a workout', DAY, '2028-02-29'],
     ['the first day there is', DAY, '0001-01-01'],
   ])('and taken inside it: %s', (_name, { sql, values }) => {
@@ -361,6 +369,7 @@ describe('a row that names one that is not there is refused', () => {
   it('and a deleted program takes its workouts with it, and nothing of the workouts there were', () => {
     const db = phone();
     db.run(STARTED_FROM, [TEST_ID.ProgramWorkout, 'Ноги А', 'Мой сплит']);
+    db.run(OF_PROGRAM, [TEST_ID.ProgramExercise]);
     const before = snapshotLocalDb(db);
     db.run('DELETE FROM programs');
     expect(snapshotLocalDb(db)).toEqual({
@@ -394,7 +403,7 @@ describe('a second one of what there is one of is refused', () => {
     ['active program', again('programs', 'name, position, is_active'), NEW],
     [
       'next workout of a program',
-      again('program_workouts', 'program_id, name, position, is_next'),
+      again('program_workouts', 'program_id, name, position, is_next, is_done_in_round'),
       NEW,
     ],
     ['place of a group', again('group_places', 'muscle_group, own_group_id, position'), NEW],
@@ -460,7 +469,7 @@ describe('a second one of what there is one of is refused', () => {
     const db = phone();
     db.run("INSERT INTO programs (id, name, position, is_active) VALUES (?, 'x', 1, 0)", [NEW]);
     const insert =
-      'INSERT INTO program_workouts (id, program_id, name, position, is_next) VALUES (?, ?, ?, ?, ?)';
+      'INSERT INTO program_workouts (id, program_id, name, position, is_next, is_done_in_round) VALUES (?, ?, ?, ?, ?, 0)';
     db.run(insert, [testUuid(900), NEW, 'x', 0, 1]);
     for (const n of [1, 2]) db.run(insert, [testUuid(900 + n), NEW, 'x', n, 0]);
   });

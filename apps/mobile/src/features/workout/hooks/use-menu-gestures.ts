@@ -4,9 +4,10 @@ import {
   APP_ROUTES,
   exerciseKeyOf,
   type NumbersFrom,
+  type SetValues,
   type WorkoutExercise,
 } from '@setvik/shared/model';
-import { givenSets, type PastTime } from '@setvik/shared/workout';
+import { givenSets } from '@setvik/shared/workout';
 import { router } from 'expo-router';
 
 import { useCloseThen } from '@/components/ui';
@@ -26,13 +27,13 @@ export const useMenuGestures = (card: WorkoutExercise, onClose: () => void) => {
   const { leave } = useSupersetGestures(workoutId);
   const closeThen = useCloseThen(onClose);
   return {
-    /** «Как в прошлый раз», «Как в лучший раз»: at once and without «Отменить», for another choice undoes it. */
-    take: (from: NumbersFrom, time: PastTime) => {
+    /** «Как в прошлый раз», «Как в программе»: at once and without «Отменить», for another choice undoes it. */
+    take: (from: NumbersFrom | null, sets: readonly SetValues[]) => {
       closeThen(() => {
         const isTaken = cardGesture(
           {
             kind: COMMAND_KIND.TakeWorkoutNumbers,
-            payload: ({ newId }) => ({ id, numbersFrom: from, sets: givenSets(time.sets, newId) }),
+            payload: ({ newId }) => ({ id, numbersFrom: from, sets: givenSets(sets, newId) }),
           },
           { undoable: false },
         );

@@ -4,7 +4,7 @@ import { type PastTime, readInCard, setsInPlaces } from '@setvik/shared/workout'
 import { memo } from 'react';
 import { View } from 'react-native';
 
-import { Icon, ICON, UiText } from '@/components/ui';
+import { ICON, IconLine } from '@/components/ui';
 import { type SetFieldLook, setsText } from '@/features/exercise';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useLocale } from '@/lib/i18n/use-messages';
@@ -21,8 +21,8 @@ type Props = {
 
 /**
  * «Прошлый раз, 1 дек: 100×5 · 90×8» (requirements 5.2): the last finished workout with the exercise of the
- * card, its numbers in the units of the card, «—» for a set that was not done. A number that changes under it
- * does not draw it again.
+ * card, or the last one of its workout of the program (useTimesInProgram), its numbers in the units of the card, «—»
+ * for a set that was not done. A number that changes under it does not draw it again.
  */
 export const LastTime = memo(function LastTime({ card, last, looks }: Props) {
   useRenderProbe('LastTime');
@@ -32,25 +32,12 @@ export const LastTime = memo(function LastTime({ card, last, looks }: Props) {
   const today = useAppStore((state) => selectRunningWorkout(state)?.localDay);
   if (today === undefined) return null;
   const sets = setsText(looks, setsInPlaces(readInCard(card, last.sets)), locale);
-  const { side, bottom, gap } = theme.layout.workout.lastTime;
+  const { side, bottom } = theme.layout.workout.lastTime;
   return (
-    <View
-      testID={WORKOUT_TEST_ID.LastTime}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap,
-        paddingHorizontal: side,
-        paddingBottom: bottom,
-      }}
-    >
-      {/* In a view of its own the text alone gives way. */}
-      <View>
-        <Icon name={ICON.History} color={theme.colors.textSecondary} size="line" />
-      </View>
-      <UiText size="caption" tone="textSecondary" style={{ flexShrink: 1 }}>
+    <View style={{ paddingHorizontal: side, paddingBottom: bottom }}>
+      <IconLine testID={WORKOUT_TEST_ID.LastTime} icon={ICON.History}>
         {format(lastTimeMessage(last.localDay, today, sets))}
-      </UiText>
+      </IconLine>
     </View>
   );
 });

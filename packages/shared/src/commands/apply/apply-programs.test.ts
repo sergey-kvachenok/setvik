@@ -68,7 +68,14 @@ describe('CreateProgram', () => {
     const result = model.execute(create());
     expect(listed(model)).toEqual(['0 Мой сплит', '1 Фулбади', '2 Дома', '3 Программа 4 *']);
     expect(model.getProgramWorkouts(NEW)).toEqual([
-      { id: testUuid(120), programId: NEW, name: 'Тренировка 1', position: 0, isNext: true },
+      {
+        id: testUuid(120),
+        programId: NEW,
+        name: 'Тренировка 1',
+        position: 0,
+        isNext: true,
+        isDoneInRound: false,
+      },
     ]);
     expect(result).not.toHaveProperty('inverse');
   });

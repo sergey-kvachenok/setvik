@@ -49,6 +49,8 @@ vi.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'ru' }],
   getCalendars: vi.fn(() => [{ uses24hourClock: true }]),
 }));
+// Its addresses are of the build of the app; a test of what an address opens has its own.
+vi.mock('expo-linking', () => ({ createURL: (path: string) => path }));
 vi.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaProvider: ({ children }: { children: unknown }) => children,

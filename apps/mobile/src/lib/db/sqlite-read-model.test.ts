@@ -5,9 +5,11 @@ import {
   userSettingsSchema,
 } from '@setvik/shared/model';
 import {
+  createMemoryModel,
   makeCatalog,
   makeExercise,
   makeFinishedWorkout,
+  makeHistory,
   makeSettings,
   makeWorkout,
   makeWorkoutExercise,
@@ -83,6 +85,49 @@ describe('the SQLite read model', () => {
       2, 0, 1,
     ]);
     expect(db.statements()).toBe(3);
+  });
+
+  it('reads the past of the workouts of a program, without the one that runs, as the model of the tests does', () => {
+    const db = countingDb(openMigratedNodeDb());
+    storeShippedCatalog(db, makeCatalog(1, SQUAT));
+    const [A, B, NEVER] = [testUuid(920), testUuid(921), testUuid(922)];
+    const from = (programWorkoutId: string, localDay: string) => ({
+      localDay,
+      programWorkoutId,
+      programWorkoutName: 'Ноги А',
+      programName: 'Мой сплит',
+    });
+    const cards = [
+      { key: SQUAT.slug, settings: { programExerciseId: testUuid(930) }, sets: [{ reps: 5 }, {}] },
+    ];
+    const seed = makeHistory([
+      { workout: from(A, '2026-12-01'), cards },
+      { workout: from(A, '2026-11-20'), cards },
+      { workout: from(B, '2026-12-02'), cards },
+      { workout: from(B, '2026-12-02'), cards },
+      { cards },
+    ]);
+    const running = makeWorkout(from(A, '2026-12-05'));
+    const rows = { ...seed, [TABLE_NAME.Workouts]: [...seed[TABLE_NAME.Workouts]!, running] };
+    writeRowChanges(db, seedChanges(rows));
+    const model = createSqliteReadModel(db);
+    const expected = createMemoryModel(rows);
+    db.reset();
+    const past = model.getPastSetsOfProgramWorkout(A);
+    const days = model.getDaysOfProgramWorkouts([A, B, NEVER]);
+    expect(db.statements()).toBe(2);
+    expect(past).toHaveLength(4);
+    const ids = (sets: typeof past) => sets.map(({ set }) => set.id).sort();
+    expect(ids(past)).toEqual(ids(expected.getPastSetsOfProgramWorkout(A)));
+    expect(past[0]).toMatchObject({
+      workout: { localDay: expect.any(String) as string },
+      card: { exerciseSlug: SQUAT.slug, exerciseId: null, programExerciseId: testUuid(930) },
+    });
+    const said = (all: typeof days) =>
+      all.map(({ programWorkoutId, localDay }) => `${programWorkoutId} ${localDay}`).sort();
+    // Two were done on one day of B.
+    expect(said(days)).toEqual([`${A} 2026-11-20`, `${A} 2026-12-01`, `${B} 2026-12-02`]);
+    expect(said(expected.getDaysOfProgramWorkouts([A, B, NEVER]))).toEqual(said(days));
   });
 
   it('stores each storage kind with its SQLite type and reads the values back', () => {

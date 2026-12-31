@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { TodayScreen } from '@/features/workout';
+import { TodayScreen } from '@/features/today';
 
 export default function TabTodayScreen() {
   const { asked, end } = useLocalSearchParams<{ asked?: string; end?: string }>();

@@ -16,6 +16,8 @@ import {
   makeProgramWorkout,
   makeSettings,
   makeWorkout,
+  makeWorkoutExercise,
+  makeWorkoutSet,
   type MemoryModel,
   type MemorySeed,
   PLANK,
@@ -81,6 +83,7 @@ const startOf = (programWorkoutId: string, places = PLACES) =>
     cards: places.map(({ id, exerciseSlug }, at) => ({
       id: cardId(at),
       programExerciseId: id,
+      numbersFrom: null,
       sets: [
         {
           id: setId(at),
@@ -166,6 +169,10 @@ describe('StartProgramWorkout', () => {
       [cardId(1), TEST_ID.Exercise, 1, false, 'weight_reps', 45, null],
       [cardId(2), PLANK.slug, 2, true, 'time', 90, null],
     ]);
+    // Each names the exercise of the program it was made of.
+    expect(cards.map(({ programExerciseId }) => programExerciseId)).toEqual(
+      PLACES.map(({ id }) => id),
+    );
     const sets = model.getWorkoutSets(cards.map(({ id }) => id));
     expect(sets.map(({ id, reps, timeSec, doneAt }) => [id, reps, timeSec, doneAt])).toEqual([
       [setId(0), 5, null, null],
@@ -200,6 +207,19 @@ describe('StartProgramWorkout', () => {
     ]);
     // Of 60 kg, in the unit it has in the program.
     expect(model.getWorkoutSets([cardId(0)])).toMatchObject([{ weight: 130, reps: 5 }]);
+  });
+
+  it('says of each card where its numbers are from', () => {
+    const model = seeded();
+    const command = startOf(UPPER);
+    const cards = command.payload.cards.map((card, at) => ({
+      ...card,
+      numbersFrom: at === 1 ? ('last' as const) : null,
+    }));
+    run(model, makeCommand(COMMAND_KIND.StartProgramWorkout, { ...command.payload, cards }));
+    expect(
+      model.getWorkoutExercises(TEST_ID.Workout).map(({ numbersFrom }) => numbersFrom),
+    ).toEqual([null, 'last', null]);
   });
 
   it('writes nothing of the program, and does not make its workout the next one', () => {
@@ -323,6 +343,103 @@ describe('the circle of a program', () => {
     if (back === null) throw new Error('no «Отменить»');
     run(gone, back);
     expect(nextOf(gone)).toEqual(['Верх А', 'Фулбади А']);
+  });
+});
+
+describe('the round of a program', () => {
+  const NAMES = ['А', 'Б', 'В', 'Г'];
+  const IDS = NAMES.map((_, at) => testUuid(500 + at));
+  /** «А✓ Б> В Г»: a ✓ after what was done in the round, a > after «Следующая». */
+  const roundOf = (model: MemoryModel, programId: string = TEST_ID.Program) =>
+    model
+      .getProgramWorkouts(programId)
+      .map((row) => `${row.name}${row.isDoneInRound ? '✓' : ''}${row.isNext ? '>' : ''}`)
+      .join(' ');
+  /** A workout that was started from the one of `name` runs, with a set done; the round is as `round` says. */
+  const running = (round: string, name: string, isActive = true) =>
+    createMemoryModel({
+      [TABLE_NAME.UserSettings]: [makeSettings()],
+      [TABLE_NAME.Exercises]: [makeExercise()],
+      [TABLE_NAME.Programs]: [
+        makeProgram({ isActive }),
+        makeProgram({ id: FULL, position: 1, isActive: !isActive }),
+      ],
+      [TABLE_NAME.ProgramWorkouts]: [
+        ...round.split(' ').map((one, position) =>
+          makeProgramWorkout({
+            id: IDS[position]!,
+            name: one.charAt(0),
+            position,
+            isNext: one.includes('>'),
+            isDoneInRound: one.includes('✓'),
+          }),
+        ),
+        makeProgramWorkout({ id: FULL_A, programId: FULL, name: 'Ф', isDoneInRound: true }),
+      ],
+      [TABLE_NAME.Workouts]: [
+        makeWorkout({
+          programWorkoutId: IDS[NAMES.indexOf(name)]!,
+          programWorkoutName: name,
+          programName: 'Мой сплит',
+        }),
+      ],
+      [TABLE_NAME.WorkoutExercises]: [makeWorkoutExercise()],
+      [TABLE_NAME.WorkoutSets]: [makeWorkoutSet({ weight: 60, reps: 5, doneAt: testIsoAt(30) })],
+    });
+
+  it.each([
+    ['the next one', 'А> Б В Г', 'А', 'А✓ Б> В Г'],
+    // The example of requirements 5.1: the others stay undone, and the order is as it was.
+    ['another one, and those before it are passed over', 'А> Б В Г', 'В', 'А Б В✓ Г>'],
+    ['one behind which the next one stands already', 'А Б> В Г', 'А', 'А✓ Б> В Г'],
+    ['the last one, though two were not done', 'А Б В✓ Г>', 'Г', 'А> Б В Г'],
+    ['the last one out of turn', 'А✓ Б> В Г', 'Г', 'А> Б В Г'],
+    ['one that was done in it already', 'А✓ Б✓ В> Г', 'А', 'А✓ Б✓> В Г'],
+    ['the only one', 'А>', 'А', 'А>'],
+  ])('has %s done by its finish; «Отменить» brings it back', (_name, before, done, after) => {
+    for (const isActive of [true, false]) {
+      const model = running(before, done, isActive);
+      const rows = model.domainState();
+      const undo = run(model, finish);
+      expect(roundOf(model)).toBe(after);
+      // No other program is touched.
+      expect(roundOf(model, FULL)).toBe('Ф✓>');
+      if (undo === null) throw new Error('no «Отменить»');
+      run(model, undo);
+      expect(model.domainState()).toEqual(rows);
+    }
+  });
+
+  it('is brought back by «Отменить» around what the user made of the program since', () => {
+    const undone = (round: string, name: string, since: Command) => {
+      const model = running(round, name);
+      const undo = run(model, finish);
+      run(model, since);
+      if (undo === null) throw new Error('no «Отменить»');
+      run(model, undo);
+      return roundOf(model);
+    };
+    const [first, , , last] = IDS;
+    const makeNext = makeCommand(COMMAND_KIND.MakeProgramWorkoutNext, { id: last! });
+    expect(undone('А✓ Б> В Г', 'Б', makeNext)).toBe('А✓ Б В Г>');
+    const drop = makeCommand(COMMAND_KIND.DeleteProgramWorkout, { id: first! });
+    // «Следующая» was on the one that is gone.
+    expect(undone('А> Б✓ В Г', 'В', drop)).toBe('Б✓ В Г>');
+    const add = makeCommand(COMMAND_KIND.AddProgramWorkout, {
+      id: NONE,
+      programId: TEST_ID.Program,
+      name: 'Д',
+    });
+    expect(undone('А✓ Б✓ В✓ Г>', 'Г', add)).toBe('А✓ Б✓ В✓ Г> Д');
+    const dropProgram = makeCommand(COMMAND_KIND.DeleteProgram, { id: TEST_ID.Program });
+    expect(undone('А> Б', 'А', dropProgram)).toBe('');
+  });
+
+  it('is as it was after a workout that was cancelled', () => {
+    const model = seeded();
+    run(model, startOf(UPPER));
+    run(model, makeCommand(COMMAND_KIND.CancelWorkout, { id: TEST_ID.Workout }));
+    expect(model.rows(TABLE_NAME.ProgramWorkouts)).toEqual(SEED[TABLE_NAME.ProgramWorkouts]);
   });
 });
 

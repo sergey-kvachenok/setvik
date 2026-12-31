@@ -19,6 +19,7 @@ import { act, type ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { DOUBLE_TAP_MS } from '@/components/ui/use-one-at-a-time';
+import { TodayScreen } from '@/features/today';
 import { startAppHarness } from '@/testing/app-harness';
 import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
@@ -26,7 +27,6 @@ import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn } from '@/testing/screen-gestures';
 import { stopPhoneTime } from '@/testing/phone-time';
 
-import { TodayScreen } from './today-screen';
 import { WorkoutScreen } from './workout-screen';
 
 // What a workout done on the screens leaves in the database (requirements 5.1, 5.2, 5.5): every field of
@@ -98,6 +98,7 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
     restSec: 90,
     timerMode: 'planned',
     numbersFrom: null,
+    programExerciseId: null,
   };
   const set = {
     position: 0,

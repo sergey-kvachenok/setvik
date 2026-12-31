@@ -1,5 +1,5 @@
 import { inPlaceOrder } from '@setvik/shared/exercise';
-import type { Program } from '@setvik/shared/model';
+import type { Program, ProgramWorkout } from '@setvik/shared/model';
 import { activeProgramOf } from '@setvik/shared/program';
 
 import type { AppState } from '@/lib/store/app-state';
@@ -20,3 +20,7 @@ export const selectWorkoutIds = (state: AppState, programId: string): readonly s
   state.programWorkoutIds[programId] ?? NONE;
 
 const NONE: readonly string[] = [];
+
+/** The workouts themselves; a new list each time. */
+export const readWorkouts = (state: AppState, programId: string): readonly ProgramWorkout[] =>
+  selectWorkoutIds(state, programId).flatMap((id) => state.programWorkouts[id] ?? []);

@@ -8,11 +8,11 @@ import { LetterBox, useExerciseName } from '@/features/exercise-list';
 import { TYPE_ICON, useExerciseField } from '@/features/library';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useRenderProbe } from '@/lib/perf/render-probe';
+import { selectExerciseKey } from '@/lib/store/program-selectors';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useExercisePlan } from '../hooks/use-exercise-plan';
-import { selectExerciseKey } from '../lib/read-program-workout';
 
 type Props = {
   readonly id: string;

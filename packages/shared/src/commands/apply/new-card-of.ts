@@ -88,7 +88,9 @@ export const newCardOf = (
   if (defaults === null) return refuse(REFUSAL_REASON.SettingsNotFound);
   const found = openExerciseOf(model, named);
   if (!found.ok) return found;
-  const next = newCardRows(named, { exercise: found.exercise, defaults, sets });
+  // Of no exercise of the program, also when it comes in place of one (requirements 3.2).
+  const card = { ...named, programExerciseId: null };
+  const next = newCardRows(card, { exercise: found.exercise, defaults, sets });
   if (!next.ok) return next;
   return {
     ok: true,

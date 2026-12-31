@@ -134,6 +134,7 @@ export const makeWorkoutExercise = (overrides: Partial<WorkoutExercise> = {}): W
   isWithPrevious: false,
   exerciseSlug: null,
   exerciseId: TEST_ID.Exercise,
+  programExerciseId: null,
   ...cardSettingsOf(makeExercise(), makeSettings()),
   numbersFrom: null,
   ...overrides,

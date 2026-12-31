@@ -28,7 +28,13 @@ export const applyCreateProgram: Applier<typeof COMMAND_KIND.CreateProgram> = (m
   return applied([
     ...programsListed(programs, id),
     insertRow(TABLE_NAME.Programs, { id, name, position, isActive: true }),
-    insertRow(TABLE_NAME.ProgramWorkouts, { ...workout, programId: id, position: 0, isNext: true }),
+    insertRow(TABLE_NAME.ProgramWorkouts, {
+      ...workout,
+      programId: id,
+      position: 0,
+      isNext: true,
+      isDoneInRound: false,
+    }),
   ]);
 };
 

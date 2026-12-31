@@ -8,9 +8,17 @@ import {
   WORKOUT_STATE,
 } from '@setvik/shared/model';
 import { exerciseInProgram } from '@setvik/shared/program';
-import { DEADLIFT, makeExerciseForm, SQUAT, TEST_ID, testUuid } from '@setvik/shared/testing';
+import {
+  DEADLIFT,
+  makeExercise,
+  makeExerciseForm,
+  SQUAT,
+  TEST_ID,
+  testUuid,
+} from '@setvik/shared/testing';
 import { describe, expect, it } from 'vitest';
 
+import { readLastDays, readPastTimes } from '../store/history-reader';
 import { selectSettings } from '../store/selectors';
 import { expectAsItWas, expectKept, expectUndone } from './testing/expect-kept';
 import { type StartedApp, startApp } from './testing/start-app';
@@ -107,6 +115,7 @@ const start: Gesture = ({ run }) =>
       cards: ROWS.map((programExerciseId, at) => ({
         id: testUuid(130 + at),
         programExerciseId,
+        numbersFrom: null,
         sets: [{ id: setAt(at), ...EMPTY_SET_VALUES, ...weightIn(60, 'kg'), reps: 5 }],
       })),
     }),
@@ -183,8 +192,12 @@ describe('a workout of a program', () => {
       runningWorkout: { id: TEST_ID.Workout, ...NAMES },
       workoutExerciseIds: { [TEST_ID.Workout]: ROWS.map((_, at) => testUuid(130 + at)) },
       workoutExercises: {
-        [testUuid(131)]: { exerciseId: OWN, isWithPrevious: false },
-        [testUuid(132)]: { exerciseSlug: DEADLIFT.slug, isWithPrevious: true },
+        [testUuid(131)]: { exerciseId: OWN, isWithPrevious: false, programExerciseId: PRESS },
+        [testUuid(132)]: {
+          exerciseSlug: DEADLIFT.slug,
+          isWithPrevious: true,
+          programExerciseId: PULL,
+        },
       },
       programWorkouts: { [LEGS]: { isNext: true }, [UPPER]: { isNext: false } },
     });
@@ -303,13 +316,34 @@ describe('a workout of a program', () => {
     expect(past(app.restart())).toEqual(before);
   });
 
+  it('is done in the round after its finish and a restart, and its numbers are there for the next time', () => {
+    const app = after(start, complete(0), endRest, complete(1), finish);
+    const again = expectKept(app, {
+      programWorkouts: {
+        [LEGS]: { isNext: false, isDoneInRound: true },
+        [UPPER]: { isNext: true, isDoneInRound: false },
+      },
+    });
+    const last = (rowId: string, programWorkoutId = LEGS) =>
+      readPastTimes(OWN, makeExercise(), { programWorkoutId, rowId, rowIds: ROWS }).last?.sets.map(
+        ({ position, weight, reps }) => [position, weight, reps],
+      );
+    expect(last(PRESS)).toEqual([[0, 60, 5]]);
+    // Of another workout of the program, and of another exercise of this one, there is no time.
+    expect([last(PRESS, UPPER), last(PULL)]).toEqual([undefined, undefined]);
+    expect([...(readLastDays([LEGS, UPPER]) ?? [])]).toEqual([[LEGS, expect.any(String)]]);
+    // Deleted and brought back, it is still the one that was done.
+    expectAsItWas(again, () => removeWorkout(again));
+    expect(last(PRESS)).toEqual([[0, 60, 5]]);
+  });
+
   it('that was finished runs again after «Отменить», and its program goes back too', () => {
     const app = after(start, complete(0));
     expectAsItWas(app, () => {
       const result = finish(app);
       expect(app.state().programWorkouts).toMatchObject({
-        [LEGS]: { isNext: false },
-        [UPPER]: { isNext: true },
+        [LEGS]: { isNext: false, isDoneInRound: true },
+        [UPPER]: { isNext: true, isDoneInRound: false },
       });
       return result;
     });

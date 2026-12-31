@@ -92,16 +92,22 @@ adds its rules here.
   once an own exercise of its cards was deleted. An end before the start is not written (`data-model.md`, "What a workout
   is stands apart from its times"): the applier says so with its changes (`APPLY_PROBLEM`), and the dispatch
   reports it.
-  The finish of a workout of a program makes the one after it the next of that program, active or not
-  (`circleAfter`, `packages/shared/src/commands/apply/program-circle.ts`; requirements 3.2, 5.1, 6.1). The inverse carries
-  from where to where «Следующая» went and brings it back, unless the user moved it since or its workout is gone.
-  A cancel moves nothing, and neither does a finish once the program workout was deleted.
+  The finish of a workout of a program marks it done in the round and makes the one after it the next of that program,
+  active or not (`circleAfter`, `packages/shared/src/commands/apply/program-circle.ts`; requirements 3.2, 5.1, 6.1). When
+  that is the first one, the new round begins with no mark, in a program of one workout too (`circleOnceDone`,
+  `packages/shared/src/program/programs.ts`; owner, 31 Dec 2026). Nothing else changes a mark: not «Сделать следующей»,
+  a new order, or a workout that is added or deleted. The inverse carries the marks and from where to where
+  «Следующая» went. It brings back exactly those marks, and «Следующая» unless the user moved it since or its workout is
+  gone. A cancel changes nothing, and neither does a finish once the program workout was deleted.
   A workout the user had left ends where its time stands, and the set nobody stopped in it is recorded with its
   planned time by those same rows (requirements 5.8). A paused one was left; of one that is only asked about the
   command says so (`isLeft`), since «Завершить» under the exercises ends it now. Cancelled in a pause it comes back
   paused.
 - **A workout of a program begins by one command** (`StartProgramWorkout`; requirements 3.2, 6.2). It carries a card
-  for each exercise of the program workout with the numbers its sets start with (`programSets`), and the applier takes
+  for each exercise of the program workout with the numbers its sets start with and where they are from (`programStart`,
+  `packages/shared/src/program/program-start.ts`): as many sets as the program has, each with what was done in its place
+  the last time, or with what the program says. The gesture is one, `useStartWorkout`, from «Сегодня» and from the
+  program workout; a history it cannot read begins nothing. The applier takes
   the exercises, their places and supersets from the program and the rest of each card from the exercise as the program
   has it (`exerciseInProgram`; `newCardRows`, which `AddWorkoutExercise` uses too). So it is one transaction with as many
   statements whatever the number of the exercises (`libraryFieldsOf`,
@@ -193,7 +199,8 @@ adds its rules here.
   `ChangeWorkoutTimerMode` changes it for this workout only, and the library never follows.
 - **The numbers of a time are taken by one command** (requirements 3.2 «Откуда брать значения», 5.5; owner,
   27 Dec 2026). `TakeWorkoutNumbers` carries the source and its numbers, as `AddWorkoutExercise` does and for
-  the same reason, with an id for each set that may be added. What it makes of the sets one function says
+  the same reason, with an id for each set that may be added. No source is «Как в программе», which is refused once the
+  program has the exercise no more. What it makes of the sets one function says
   (`setsTaking`, `packages/shared/src/workout/taken-numbers.ts`). It refuses while the timer of another
   exercise runs and while a set of this one does, as the screen shows it (`useNumbersLock`,
   `apps/mobile/src/features/workout/hooks/use-numbers-lock.ts`). It has no inverse: another choice undoes it.

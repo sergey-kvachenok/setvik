@@ -269,8 +269,24 @@ export const WORKOUT_TEST_ID = {
   /** In «⋯» of an exercise: its note, and why the numbers wait. */
   MenuNote: 'workout-menu-note',
   MenuLocked: 'workout-menu-locked',
-  /** «Как в прошлый раз», «Как в лучший раз». */
-  numbers: (from: NumbersFrom): string => `workout-menu-numbers-${from}`,
+  /** «Как в прошлый раз», «Как в лучший раз»; null: «Как в программе». */
+  numbers: (from: NumbersFrom | null): string => `workout-menu-numbers-${from ?? 'program'}`,
+} as const;
+
+/** The testIDs of the workout of the active program on «Сегодня» (the screenshot script taps and reads them). */
+export const TODAY_TEST_ID = {
+  Program: 'today-program',
+  /** Whose workout it is and whether it is the planned one, and its name; what is shown of them is read by these. */
+  Label: 'today-label',
+  Name: 'today-name',
+  /** A workout of the program in the strip under them, and «Вернуть» below it. */
+  day: (id: string): string => `today-day-${id}`,
+  Back: 'today-back',
+  /** The exercises of the shown workout, or that it has none, and where the numbers are from. */
+  Exercises: 'today-exercises',
+  Last: 'today-last',
+  Start: 'today-start',
+  AddExercises: 'today-add-exercises',
 } as const;
 
 /** The testIDs of the tab «Программа» (the screenshot script taps and reads them). */

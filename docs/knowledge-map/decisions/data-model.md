@@ -153,8 +153,15 @@ database is opened, checked and migrated: `local-data.md`.
     came in place of another is not stored.
   - **A card says which time in the history its numbers were taken from** (`numbersFrom`; owner, 27 Dec 2026):
     the best, the last, or none. It says where they began and not that they are still those: a number changed
-    since leaves it. The menu marks the choice by it (requirements 5.5), and nothing else reads it. A finished
-    workout keeps it as it was.
+    since leaves it. The menu marks the choice by it (requirements 5.5), and nothing else reads it. None is
+    «Как в программе» on a card whose exercise the program still has, so the choice needs no value of its own. A
+    finished workout keeps it as it was.
+  - **A card names the exercise of the program it was made of** (`programExerciseId`; owner, 31 Dec 2026), the row of
+    `program_exercises`, as a workout names its program workout: the id is no reference, so a delete in the program is
+    neither refused nor changes the card, and a finished workout keeps it. One that was added by hand, or came in place
+    of another, names none. By it an exercise that stands twice in a program workout has two last times, and a card
+    finds what the program says of it now ("Statistics"; `programRowOf`,
+    `packages/shared/src/program/program-start.ts`).
   - **A superset is one mark on a card** (requirements 5.6; owner, 27 Dec 2026): that it goes with the exercise
     before it (`isWithPrevious`). Nothing else of a superset is stored: which exercises it has, their letters,
     the rounds left and the turn are counted from the mark, the places and the sets
@@ -173,14 +180,18 @@ database is opened, checked and migrated: `local-data.md`.
     of deletes. The tables refuse a second active program and a second next workout of one program
     (`oneWhile` in `TABLE_FACTS`). That there is one whenever there is a program is the commands' rule
     (`commands.md`, "One program is active and each has a next workout"): no check of a row sees other rows.
+  - **What was done in the round is a mark too** (`isDoneInRound`; owner, 31 Dec 2026), of each program its own, so
+    another active program changes no round. It is not counted from the history: a new round begins by «Следующая», which
+    the user moves and the history does not know. That a workout was passed over is not stored: it stands before
+    «Следующая» and is not done (`roundPlacesOf`, `packages/shared/src/program/programs.ts`). When a mark is written
+    and when all go: `commands.md`, "A workout ends in one of two ways".
   - **History does not hang on a program.** The id a workout keeps of its program workout ("A workout is a row",
     «What it was started from») is no reference: a delete of the program is neither refused by a workout, running
     or finished, nor changes it.
 - **Programs store differences only.** An exercise of a program workout is a row (`program_exercises`) that names
   the exercise as "A catalog exercise is referred to directly" says, its place and the mark of a superset, the same
   one as on a card (`packages/shared/src/model/superset-mark.ts`), and stores only what differs from the library
-  (requirements 3.2, 6.3; owner, 29 Dec 2026). Each program keeps its own place in its round and the round's done
-  and skipped workouts (requirements 5.1, 6.1). A finished workout names the program workout it
+  (requirements 3.2, 6.3; owner, 29 Dec 2026). A finished workout names the program workout it
   started from by its permanent id, never by name (requirements 3.2 «История»).
   - **What may differ** (`programDifferencesShape`, `packages/shared/src/model/program.ts`): the units, the weight
     step, the set timer, the rest and the equipment, each a column of the row, and the sets, which are rows of their
@@ -315,6 +326,13 @@ database is opened, checked and migrated: `local-data.md`.
   (`packages/shared/src/exercise/main-measure.ts`); which times count, which is the best
   and which the last is `pastTimesOf` (`packages/shared/src/workout/past-times.ts`). The database only finds
   the sets of an exercise (`getPastSets` of the read model): no formula, no type and no order is written in SQL.
+- **The times of an exercise of a program are those of its program workout** (requirements 3.2 «Прошлый раз», 5.5;
+  owner, 31 Dec 2026; `pastTimesInProgram`, the same file, over `getPastSetsOfProgramWorkout`): of the finished
+  workouts that were started from it, by its id, the last one in which the exercise was done, also when it was skipped
+  since. In each the card made of the same row of the program counts; without one the first of the others with that
+  exercise, but never a card of another row the program has now. «Лучший раз» there is the best of the same times.
+  The day «Сегодня» names is the last one of the program workout, whichever of its exercises were done (`lastDaysOf`,
+  the same file).
 - **Numbers are exact until they are shown.** What is converted, compared and rounded, and when:
   requirements 3.2 «Единицы». An empty value is not counted (requirements 7.3).
 - **A workout belongs to the day it was done**, not to the day it was recorded (requirements 7.1); it is

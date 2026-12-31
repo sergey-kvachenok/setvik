@@ -248,10 +248,14 @@ const PAST: readonly { readonly daysAgo: number; readonly cards: readonly Omit<C
     { daysAgo: 400, cards: [{ exercise: DEADLIFT, sets: [[80, 5]] }] },
   ];
 
+/** The local day of a workout of a preview that was that many days ago. */
+export const dayBefore = (now: Date, daysAgo: number): string =>
+  localDayOf(new Date(now.getTime() - daysAgo * MS_PER_DAY), systemZone);
+
 const historyBefore = (now: Date): MemorySeed =>
   makeHistory(
     PAST.map(({ daysAgo, cards }) => ({
-      workout: { localDay: localDayOf(new Date(now.getTime() - daysAgo * MS_PER_DAY), systemZone) },
+      workout: { localDay: dayBefore(now, daysAgo) },
       cards: cards.map(({ exercise, sets }) => ({
         key: exercise,
         settings: SETTINGS,

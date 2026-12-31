@@ -11,6 +11,9 @@ import {
   makeCatalog,
   makeExercise,
   makeHistory,
+  makeProgram,
+  makeProgramExercise,
+  makeProgramWorkout,
   makeSettings,
   makeWorkout,
   makeWorkoutExercise,
@@ -24,6 +27,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PART_TEST_ID } from '@/components/ui';
 import { DOUBLE_TAP_MS } from '@/components/ui/use-one-at-a-time';
+import { TodayScreen } from '@/features/today';
 import { createSqliteReadModel } from '@/lib/db/sqlite-read-model';
 import { failingDb } from '@/lib/db/testing/failing-db';
 import { registerHistory } from '@/lib/store/history-reader';
@@ -36,7 +40,6 @@ import { gesturesOn } from '@/testing/screen-gestures';
 import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
-import { TodayScreen } from './today-screen';
 import { WorkoutScreen } from './workout-screen';
 
 // «Прошлый раз» on the open card (requirements 3.2, 5.2), over the real dispatcher and SQLite.
@@ -131,6 +134,39 @@ describe('what the line says', () => {
     expect(line()).toBeNull();
     spread();
     expect(line()).toBe('Прошлый раз, 3 янв: 100×5 · 90×8');
+  });
+
+  it('is the last time of this workout of the program for an exercise it was made of', () => {
+    const [LEGS, ROW] = [testUuid(410), testUuid(500)];
+    const ofLegs = {
+      programWorkoutId: LEGS,
+      programWorkoutName: 'Ноги А',
+      programName: 'Мой сплит',
+    };
+    const there = past('2026-01-02', [{ weight: 100, reps: 5 }], { programExerciseId: ROW });
+    app.seed(
+      makeHistory([
+        { ...there, workout: { ...there.workout, ...ofLegs } },
+        past('2026-01-04', [{ weight: 140, reps: 5 }]),
+      ]),
+    );
+    app.seed({
+      [Workouts]: [makeWorkout(ofLegs)],
+      [TABLE_NAME.Programs]: [makeProgram()],
+      [TABLE_NAME.ProgramWorkouts]: [makeProgramWorkout({ id: LEGS })],
+      [TABLE_NAME.ProgramExercises]: [
+        makeProgramExercise({ id: ROW, programWorkoutId: LEGS, exerciseId: OWN.id }),
+      ],
+      [WorkoutExercises]: [{ ...CARD, programExerciseId: ROW }],
+    });
+    show();
+    spread();
+    expect(line()).toBe('Прошлый раз, 2 янв: 100×5');
+    // Put in by hand, it is an exercise of any workout.
+    act(() => {
+      app.seed({ [WorkoutExercises]: [CARD] });
+    });
+    expect(line()).toBe('Прошлый раз, 4 янв: 140×5');
   });
 
   it('is in the units of the card, of another year with its year, and «—» for a set not done', () => {

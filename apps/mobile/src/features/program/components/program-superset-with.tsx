@@ -1,10 +1,11 @@
 import { exerciseKeyOf } from '@setvik/shared/model';
 
 import { type ListedPartner, SupersetSheet } from '@/features/exercise-list';
+import { selectExerciseKey } from '@/lib/store/program-selectors';
 import { useAppStore, useAppValue } from '@/lib/store/use-app-store';
 
 import { useExerciseGestures } from '../hooks/use-exercise-gestures';
-import { readJoinable, selectExerciseKey } from '../lib/read-program-workout';
+import { readJoinable } from '../lib/read-program-workout';
 
 type Props = {
   readonly programWorkoutId: string;

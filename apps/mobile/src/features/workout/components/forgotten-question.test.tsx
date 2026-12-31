@@ -23,6 +23,7 @@ import { AppState } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PART_TEST_ID, TOAST_TEST_ID } from '@/components/ui';
+import { TodayScreen } from '@/features/today';
 import { systemClock } from '@/lib/runtime/system-clock';
 import { INITIAL_APP_STATE } from '@/lib/store/app-state';
 import { appStore } from '@/lib/store/app-store';
@@ -37,7 +38,6 @@ import { answerQuestion } from '../hooks/answer-question';
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
 import { ForgottenQuestion } from './forgotten-question';
 import { TimerZero } from './timer-zero';
-import { TodayScreen } from './today-screen';
 
 // What the phone's own code is told of a workout nobody touches, and what its buttons do (requirements 5.8), over
 // the real dispatcher and SQLite: the workout began at 19:00, its last set was at 19:42 with a rest to 19:45.

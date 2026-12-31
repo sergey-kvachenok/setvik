@@ -5,20 +5,27 @@ import {
   WEIGHT_UNIT,
   EXERCISE_LIST_TEST_ID,
   WORKOUT_TEST_ID,
+  type WorkoutExercise,
 } from '@setvik/shared/model';
 import {
   DEADLIFT,
   makeCatalog,
   makeExerciseEdits,
   makeHistory,
+  makeProgram,
+  makeProgramExercise,
+  makeProgramExerciseSet,
+  makeProgramWorkout,
   makeRestTimer,
   makeSetTimer,
   makeSettings,
   makeWorkout,
+  makeWorkoutExercise,
   type PastCard,
   PLANK,
   SQUAT,
   testIsoAt,
+  testUuid,
 } from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -51,6 +58,7 @@ const { Menu, MenuSheet, Remove, card } = EXERCISE_LIST_TEST_ID;
 const { MenuNote, MenuLocked, Line, numbers } = WORKOUT_TEST_ID;
 const LAST = numbers('last');
 const BEST = numbers('best');
+const PLAN = numbers(null);
 const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
 const NEVER = 'Ещё не было тренировок с этим упражнением';
 
@@ -183,6 +191,180 @@ describe('what the sheet says', () => {
     tapSlowly(Menu);
     expect(counted.statements()).toBe(0);
     expect(m.renders.get('WorkoutCard')).toBeUndefined();
+  });
+});
+
+describe('the numbers of an exercise of a program (requirements 3.2, 5.5)', () => {
+  const [LEGS, ROW, WORKOUT] = [testUuid(410), testUuid(500), makeWorkout()];
+  const OF_LEGS = {
+    programWorkoutId: LEGS,
+    programWorkoutName: 'Ноги А',
+    programName: 'Мой сплит',
+  };
+  const NOT_THERE = 'Упражнения нет в этой тренировке программы';
+  const kg = (weight: number, reps: number) => ({ weight, weightUnit: WEIGHT_UNIT.Kg, reps });
+  /** The squats of «Ноги А», three sets of 70 × 10 there, are open; what `card` says of them is theirs. */
+  const seedOfProgram = (settings: Partial<WorkoutExercise> = {}) => {
+    app.seed({
+      [TABLE_NAME.Workouts]: [{ ...WORKOUT, ...OF_LEGS }],
+      [TABLE_NAME.Programs]: [makeProgram()],
+      [TABLE_NAME.ProgramWorkouts]: [makeProgramWorkout({ id: LEGS })],
+      [TABLE_NAME.ProgramExercises]: [
+        makeProgramExercise({
+          id: ROW,
+          programWorkoutId: LEGS,
+          exerciseSlug: SQUAT.slug,
+          exerciseId: null,
+        }),
+      ],
+      [TABLE_NAME.ProgramExerciseSets]: [0, 1, 2].map((position) =>
+        makeProgramExerciseSet({
+          id: testUuid(510 + position),
+          programExerciseId: ROW,
+          position,
+          ...kg(70, 10),
+        }),
+      ),
+    });
+    const id = seedCard(
+      app,
+      0,
+      SQUAT.slug,
+      [
+        [80, 8],
+        [80, 8],
+        [80, 8],
+      ],
+      [0],
+    );
+    app.seed({
+      [TABLE_NAME.WorkoutExercises]: [
+        makeWorkoutExercise({
+          id,
+          exerciseSlug: SQUAT.slug,
+          exerciseId: null,
+          programExerciseId: ROW,
+          ...settings,
+        }),
+      ],
+    });
+  };
+  /** Two times of this workout of the program, and a later and better one that is of none. */
+  const seedTimes = () => {
+    const of = (localDay: string, sets: PastCard['sets']) => {
+      const [one] = [past(localDay, sets)];
+      return {
+        workout: { ...one.workout, ...OF_LEGS },
+        cards: one.cards.map((card) => ({
+          ...card,
+          settings: { ...card.settings, programExerciseId: ROW },
+        })),
+      };
+    };
+    app.seed(
+      makeHistory([
+        of('2026-01-03', [null, { weight: 90, reps: 5 }]),
+        of('2026-01-01', [
+          { weight: 100, reps: 5 },
+          { weight: 100, reps: 5 },
+          { weight: 100, reps: 5 },
+          { weight: 100, reps: 4 },
+        ]),
+        past('2026-01-04', [{ weight: 150, reps: 1 }]),
+      ]),
+    );
+  };
+  const numbersNow = () =>
+    [...app.rows(TABLE_NAME.WorkoutSets)]
+      .filter(({ id }) => [0, 1, 2].some((at) => id === setId(0, at)))
+      .sort((a, b) => a.position - b.position)
+      .map(({ weight, reps }) => `${String(weight)}×${String(reps)}`);
+
+  it('are three choices in their order, each of as many sets as the program has', () => {
+    seedOfProgram();
+    seedTimes();
+    openMenu();
+    const said = byTestId(MenuSheet).textContent;
+    const places = ['Как в прошлый раз', 'Как в лучший раз', 'Как в программе'].map((one) =>
+      said.indexOf(one),
+    );
+    expect(places).toEqual(places.toSorted((a, b) => a - b));
+    expect([LAST, BEST, PLAN].map((id) => labelOf(byTestId(id)))).toEqual([
+      'Как в прошлый раз, 3 янв. 70×10 · 90×5 · 70×10',
+      'Как в лучший раз, 1 янв. 100×5 · 100×5 · 100×5',
+      'Как в программе. 70×10 · 70×10 · 70×10',
+    ]);
+    // Not chosen yet, they are those of the program.
+    expect([LAST, BEST, PLAN].map(isChosen)).toEqual([false, false, true]);
+  });
+
+  it('are put into the sets that are not done, and the chosen one is marked', () => {
+    seedOfProgram();
+    seedTimes();
+    openMenu();
+    tapSlowly(BEST);
+    expect(numbersNow()).toEqual(['80×8', '100×5', '100×5']);
+    tapSlowly(Menu);
+    expect([LAST, BEST, PLAN].map(isChosen)).toEqual([false, true, false]);
+    tapSlowly(LAST);
+    expect(numbersNow()).toEqual(['80×8', '90×5', '70×10']);
+    tapSlowly(Menu);
+    tapSlowly(PLAN);
+    expect(numbersNow()).toEqual(['80×8', '70×10', '70×10']);
+    tapSlowly(Menu);
+    expect([LAST, BEST, PLAN].map(isChosen)).toEqual([false, false, true]);
+  });
+
+  it('are the program’s as it is now, and only those before it was done there', () => {
+    seedOfProgram();
+    app.seed({
+      [TABLE_NAME.ProgramExerciseSets]: [
+        makeProgramExerciseSet({
+          id: testUuid(511),
+          programExerciseId: ROW,
+          ...kg(75, 8),
+          position: 1,
+        }),
+      ],
+      ...makeHistory([past('2026-01-04', [{ weight: 150, reps: 1 }])]),
+    });
+    openMenu();
+    expect(labelOf(byTestId(PLAN))).toBe('Как в программе. 70×10 · 75×8 · 70×10');
+    expect([LAST, BEST].map(isInactive)).toEqual([true, true]);
+    expect(labelOf(byTestId(LAST))).toBe(
+      'Как в прошлый раз. Ещё не было в этой тренировке программы',
+    );
+  });
+
+  it('are of any workout for one that was put in by hand, and the program has none for it', () => {
+    seedOfProgram({ programExerciseId: null });
+    seedTimes();
+    openMenu();
+    expect(labelOf(byTestId(LAST))).toBe('Как в прошлый раз, 4 янв. 150×1');
+    expect(labelOf(byTestId(PLAN))).toBe(`Как в программе. ${NOT_THERE}`);
+    expect([isInactive(PLAN), isChosen(PLAN)]).toEqual([true, false]);
+    tapSlowly(PLAN);
+    expect(numbersNow()).toEqual(['80×8', '80×8', '80×8']);
+  });
+
+  it('are still those of its workout when the program has the exercise no more, and none of the program', () => {
+    seedOfProgram();
+    seedTimes();
+    openMenu();
+    act(() => {
+      app.db.run('DELETE FROM program_exercises');
+      app.seed({});
+    });
+    expect(labelOf(byTestId(LAST))).toBe('Как в прошлый раз, 3 янв. 90×5');
+    expect(labelOf(byTestId(PLAN))).toBe(`Как в программе. ${NOT_THERE}`);
+    expect([isInactive(PLAN), isChosen(PLAN)]).toEqual([true, false]);
+  });
+
+  it('are not of a program in a workout without one', () => {
+    seedCard(app, 0, SQUAT.slug, [[80, 8]]);
+    openMenu();
+    expect(labelOf(byTestId(PLAN))).toBe('Как в программе. Тренировка не из программы');
+    expect([isInactive(PLAN), isChosen(PLAN)]).toEqual([true, false]);
   });
 });
 

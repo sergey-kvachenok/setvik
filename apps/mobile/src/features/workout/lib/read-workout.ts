@@ -96,6 +96,10 @@ export const readWorkoutProgress = (state: AppState): SetsProgress => progressOf
 /** Whether the running workout can be finished; otherwise it can be cancelled. */
 export const selectCanFinish = (state: AppState): boolean => hasDoneSet(allSets(state));
 
+/** Whether what is done in the running workout is what a program starts with the next time: its workout is still there. */
+export const selectIsOfProgram = ({ runningWorkout, programWorkouts }: AppState): boolean =>
+  (runningWorkout?.programWorkoutId ?? '') in programWorkouts;
+
 /** Whether the running workout is still to begin: no set of it is done, and none runs (requirements 5.2). */
 export const selectIsToBegin = (state: AppState): boolean =>
   !hasDoneSet(allSets(state)) && selectRunningSetId(state) === null;

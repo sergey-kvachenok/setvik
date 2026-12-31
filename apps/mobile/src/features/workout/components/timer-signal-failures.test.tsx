@@ -23,7 +23,6 @@ vi.mock('@sentry/react-native', () => sentry);
 vi.mock('expo-updates', () => ({ runtimeVersion: null }));
 vi.mock('expo-constants', () => ({ default: {} }));
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
-vi.mock('expo-linking', () => ({ createURL: (path: string) => path }));
 
 let app: AppHarness;
 let m: Mounted;

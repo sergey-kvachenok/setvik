@@ -5,6 +5,7 @@ import {
   WEIGHT_UNIT,
 } from '@setvik/shared/model';
 import {
+  makeHistory,
   makeProgram,
   makeProgramExercise,
   makeProgramExerciseSet,
@@ -22,6 +23,7 @@ import {
   PREVIEW_PROGRAMS,
   type PreviewPrograms,
 } from './preview-query';
+import { dayBefore } from './preview-workout';
 
 /** The names of the two programs and of the workouts of each; the second workout of the first one is the next. */
 type Named = {
@@ -62,6 +64,11 @@ const inSuperset = (exercise: Planned): Planned => ({ ...exercise, isWithPreviou
 
 /** Of the one that differs from the library, which has three sets of 60 and 70 kg. */
 const OWN_SETS = [12, 10].map((reps) => ({ weight: 65, weightUnit: WEIGHT_UNIT.Kg, reps }));
+
+const IN_ROUND: Named = { ...USUAL, ofActive: [...USUAL.ofActive, 'Руки', 'Спина', 'Плечи'] };
+const IDS_IN_ROUND = [...IDS_OF_ACTIVE, ...[0x145, 0x146, 0x147].map(testUuid)];
+/** The places of the one that is done in it and of the next one. */
+const ROUND = { done: 0, next: 2 };
 
 /** What is in each workout of the active program. */
 const EXERCISES: readonly (readonly [string, readonly Planned[]])[] = [
@@ -113,8 +120,59 @@ const exerciseRows = (exercises: typeof EXERCISES) => {
   };
 };
 
+const EXERCISES_IN_ROUND: typeof EXERCISES = [
+  ...EXERCISES,
+  [
+    Third,
+    [
+      { ...catalog(PREVIEW_CATALOG.Squat), sets: OWN_SETS },
+      catalog(PREVIEW_CATALOG.Untouched),
+      catalog(PREVIEW_CATALOG.Timed),
+    ],
+  ],
+];
+const DAYS_AGO = 4;
+
+/** The rows of the programs in the middle of a round, with a finished workout of the next one. */
+const inRoundSeed = (now: Date): MemorySeed => {
+  const { active, ofActive } = IN_ROUND;
+  const exercises = exerciseRows(EXERCISES_IN_ROUND);
+  const squat = exercises[TABLE_NAME.ProgramExercises].find(
+    ({ programWorkoutId }) => programWorkoutId === Third,
+  );
+  return {
+    ...exercises,
+    [TABLE_NAME.ProgramWorkouts]: makeProgramWorkouts(
+      PREVIEW_PROGRAM.Active,
+      IDS_IN_ROUND,
+      ofActive,
+      ROUND.next,
+    ).map((row, at) => ({ ...row, isDoneInRound: at === ROUND.done })),
+    ...makeHistory([
+      {
+        workout: {
+          localDay: dayBefore(now, DAYS_AGO),
+          programWorkoutId: Third,
+          programWorkoutName: ofActive[ROUND.next] ?? null,
+          programName: active,
+        },
+        cards: [
+          {
+            key: PREVIEW_CATALOG.Squat,
+            settings: { weightUnit: WEIGHT_UNIT.Kg, programExerciseId: squat?.id ?? null },
+            sets: [
+              { weight: 70, reps: 9 },
+              { weight: 72.5, reps: 8 },
+            ],
+          },
+        ],
+      },
+    ]),
+  };
+};
+
 /** The rows of the programs a preview opens with. */
-export const previewProgramSeed = (programs: PreviewPrograms): MemorySeed => {
+export const previewProgramSeed = (programs: PreviewPrograms, now: Date): MemorySeed => {
   if (programs === PREVIEW_PROGRAMS.None) return {};
   const isLongest = programs === PREVIEW_PROGRAMS.LongestNames;
   const { active, other, ofActive, ofOther } = isLongest ? LONGEST : USUAL;
@@ -128,5 +186,6 @@ export const previewProgramSeed = (programs: PreviewPrograms): MemorySeed => {
       ...makeProgramWorkouts(PREVIEW_PROGRAM.Other, IDS_OF_OTHER, ofOther),
     ],
     ...exerciseRows(isLongest ? LONGEST_EXERCISES : EXERCISES),
+    ...(programs === PREVIEW_PROGRAMS.InRound ? inRoundSeed(now) : {}),
   };
 };

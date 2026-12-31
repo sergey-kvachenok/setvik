@@ -62,7 +62,7 @@ const startSetsSchema = z
 
 /**
  * StartProgramWorkout: the new workout as StartWorkout has it, the workout of a program, and a card for each of
- * its exercises with the sets it starts with.
+ * its exercises with the sets it starts with and where those are from (programStart).
  */
 export const startProgramWorkoutPayloadSchema = z.strictObject({
   ...startWorkoutPayloadSchema.shape,
@@ -71,6 +71,7 @@ export const startProgramWorkoutPayloadSchema = z.strictObject({
     z.strictObject({
       id: workoutExerciseSchema.shape.id,
       programExerciseId: programExerciseSchema.shape.id,
+      numbersFrom: workoutExerciseSchema.shape.numbersFrom,
       sets: startSetsSchema,
     }),
   ),
@@ -106,12 +107,12 @@ export const orderWorkoutExercisesPayloadSchema = z.strictObject({
 });
 
 /**
- * TakeWorkoutNumbers: which card, the time in the history and its numbers, in the units they were recorded in.
- * The id of each is for the set it makes where the card has none.
+ * TakeWorkoutNumbers: which card, the time in the history and its numbers, in the units they were recorded in; null:
+ * the numbers of the program. The id of each is for the set it makes where the card has none.
  */
 export const takeWorkoutNumbersPayloadSchema = z.strictObject({
   ...whichCard,
-  numbersFrom: workoutExerciseSchema.shape.numbersFrom.unwrap(),
+  numbersFrom: workoutExerciseSchema.shape.numbersFrom,
   sets: startSetsSchema,
 });
 
@@ -186,11 +187,19 @@ export const restoreWorkoutExercisePayloadSchema = z
 
 const WRONG_CARD_WORKOUT_MESSAGE = 'wrong_card_workout';
 
-/** Where «Следующая» of a program was before a finish, and where the finish put it; null: it moved nothing. */
-const movedNextSchema = z
-  .strictObject({ fromId: programWorkoutSchema.shape.id, toId: programWorkoutSchema.shape.id })
+/**
+ * The circle of a program before a finish: where «Следующая» was, where the finish put it, and which workouts were
+ * done in the round; null: it moved nothing.
+ */
+const circleBeforeSchema = z
+  .strictObject({
+    programId: programWorkoutSchema.shape.programId,
+    fromId: programWorkoutSchema.shape.id,
+    toId: programWorkoutSchema.shape.id,
+    doneIds: z.array(programWorkoutSchema.shape.id),
+  })
   .nullable();
-export type MovedNext = z.infer<typeof movedNextSchema>;
+export type CircleBefore = z.infer<typeof circleBeforeSchema>;
 
 /**
  * RestoreWorkout: a running workout with its cards, their sets and the timer of one, as they were stored, and what
@@ -203,7 +212,7 @@ export const restoreWorkoutPayloadSchema = z
     lastActionAt: lastActionSchema,
     cards: storedCardsSchema,
     ...storedTimersShape,
-    movedNext: movedNextSchema,
+    circle: circleBeforeSchema,
   })
   .superRefine(keepsRowRules(WORKOUT_RULES))
   .refine(({ id, cards }) => cards.every(({ workoutId }) => workoutId === id), {

@@ -53,17 +53,22 @@ export const programWorkoutMessage = (names: readonly string[]): MessageRef => {
 };
 
 /**
- * What is planned of an exercise: how many sets, what each of them is, and the rest after it, as in «5 × 100×5»; sets
- * that are not all the same are only counted. Each of `sets`, and `rest`, is written already.
+ * The sets that are planned of an exercise: how many, and what each of them is, as in «5 × 100×5»; sets that are not all
+ * the same are only counted. Each of `sets` is written already.
  */
-export const programPlanMessage = (sets: readonly string[], rest: string): MessageRef => {
+export const plannedSetsMessage = (sets: readonly string[]): MessageRef => {
   const count = sets.length;
   const [set = ''] = sets;
-  const planned: MessageRef = sets.every((one) => one === set)
+  return sets.every((one) => one === set)
     ? { key: MESSAGE_KEY.ProgramPlanSame, params: { count, set } }
     : { key: MESSAGE_KEY.ProgramPlanSets, params: { count, sets: { count, word: SETS } } };
-  return { key: MESSAGE_KEY.ProgramPlan, params: { sets: planned, rest } };
 };
+
+/** The same and the rest after each: «5 × 100×5 · отдых 2:00»; `rest` is written already. */
+export const programPlanMessage = (sets: readonly string[], rest: string): MessageRef => ({
+  key: MESSAGE_KEY.ProgramPlan,
+  params: { sets: plannedSetsMessage(sets), rest },
+});
 
 /** A line of the sheet: «4 тренировки программы удалятся». */
 export const programDeleteMessage = (workouts: number): MessageRef => ({

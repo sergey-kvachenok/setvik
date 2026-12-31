@@ -79,7 +79,7 @@ export const takesReplaced = ({ past, library }: Pick<StartSources, 'past' | 'li
 /** What the sets of a card are to hold, in the units it was entered in. */
 type GivenSet = SetValues & { readonly id: string };
 
-type Start = { readonly numbersFrom: NumbersFrom | null; readonly sets: GivenSet[] };
+export type Start = { readonly numbersFrom: NumbersFrom | null; readonly sets: GivenSet[] };
 
 /** Each of the numbers for a set of its own. */
 export const givenSets = (numbers: readonly SetValues[], newId: () => string): GivenSet[] =>

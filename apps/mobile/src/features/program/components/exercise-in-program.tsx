@@ -13,10 +13,9 @@ import { useExerciseFields } from '@/features/library';
 import { useBackTo } from '@/lib/navigation/use-back-to';
 import { useRenderProbe } from '@/lib/perf/render-probe';
 import { newUuid } from '@/lib/store/new-uuid';
+import { readSetsOfEach } from '@/lib/store/program-selectors';
 import { selectIsRead, selectSettings } from '@/lib/store/selectors';
 import { readAppState, useAppStore } from '@/lib/store/use-app-store';
-
-import { readSetsOfEach } from '../lib/read-program-workout';
 
 type OpenedProps = {
   readonly row: ProgramExercise;

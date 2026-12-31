@@ -49,6 +49,11 @@ export const programWorkoutSchema = z.object({
   ...nameAndPlaceShape,
   /** «Следующая». Of the workouts of a program exactly one is. */
   isNext: z.boolean(),
+  /**
+   * It was done in the round of the circle that goes on. One before «Следующая» that was not is passed over, which
+   * is no value of its own (roundPlacesOf).
+   */
+  isDoneInRound: z.boolean(),
 });
 export type ProgramWorkout = z.infer<typeof programWorkoutSchema>;
 
