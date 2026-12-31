@@ -540,8 +540,11 @@ export const LAYOUT = {
     start: { top: 12, reasonGap: 6, side: 4 },
     /** Between the actions of «⋯», and under their title. */
     menu: { top: 12, gap: 10 },
-    /** «Мои программы»: over its hint and under it, as in «Готовые программы», and around «+ Новая программа». */
-    list: { hintTop: 4, hintBottom: 14, addTop: 10, addBottom: 12 },
+    /**
+     * «Мои программы»: over its hint and under it, as in «Готовые программы», over «+ Новая программа», and between its
+     * three buttons.
+     */
+    list: { hintTop: 4, hintBottom: 14, addTop: 10, buttonGap: 12 },
     /** «Готовые программы»: under the levels. */
     ready: { chipsBottom: 8 },
   },

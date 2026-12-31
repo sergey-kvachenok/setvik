@@ -56,7 +56,7 @@ export const ProgramList = ({ onClose, onOpen, onMenu, onReturn, onCreate, onRea
       {ids.map((id) => (
         <ProgramRow key={id} id={id} onOpen={openOne} onMenu={onMenu} />
       ))}
-      <View style={{ paddingTop: list.addTop, paddingBottom: list.addBottom }}>
+      <View style={{ paddingTop: list.addTop, paddingBottom: list.buttonGap }}>
         <AddButton
           testID={PROGRAM_TEST_ID.ListNew}
           place="card"
