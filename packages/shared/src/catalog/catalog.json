@@ -1,5 +1,5 @@
 {
-  "catalogVersion": 2,
+  "catalogVersion": 3,
   "exercises": [
     {
       "slug": "barbell-bench-press",
@@ -79,6 +79,22 @@
         "ru": ["жим гантелей"],
         "en": ["dumbbell press", "db bench"],
         "pl": ["wyciskanie hantli"]
+      }
+    },
+    {
+      "slug": "dumbbell-floor-press",
+      "type": "weight_reps",
+      "equipment": "dumbbell",
+      "muscleGroup": "chest",
+      "names": {
+        "ru": "Жим гантелей с пола",
+        "en": "Dumbbell floor press",
+        "pl": "Wyciskanie hantli leżąc na podłodze"
+      },
+      "synonyms": {
+        "ru": ["жим гантелей лёжа на полу", "флор пресс"],
+        "en": ["db floor press", "floor chest press"],
+        "pl": ["floor press", "wyciskanie z podłogi"]
       }
     },
     {
@@ -178,6 +194,38 @@
       }
     },
     {
+      "slug": "smith-machine-bench-press",
+      "type": "weight_reps",
+      "equipment": "machine",
+      "muscleGroup": "chest",
+      "names": {
+        "ru": "Жим лёжа в Смите",
+        "en": "Smith machine bench press",
+        "pl": "Wyciskanie leżąc na Smithie"
+      },
+      "synonyms": {
+        "ru": ["жим в машине смита", "жим в тренажёре смита"],
+        "en": ["smith chest press"],
+        "pl": ["wyciskanie na suwnicy smitha", "ławka na smithie"]
+      }
+    },
+    {
+      "slug": "incline-machine-chest-press",
+      "type": "weight_reps",
+      "equipment": "machine",
+      "muscleGroup": "chest",
+      "names": {
+        "ru": "Жим в тренажёре на наклонной",
+        "en": "Incline machine chest press",
+        "pl": "Wyciskanie skośne na maszynie"
+      },
+      "synonyms": {
+        "ru": ["наклонный жим в тренажёре", "хаммер на наклонной"],
+        "en": ["incline hammer press"],
+        "pl": ["hammer skos", "skos dodatni na maszynie"]
+      }
+    },
+    {
       "slug": "push-up",
       "type": "bodyweight",
       "muscleGroup": "chest",
@@ -190,6 +238,21 @@
         "ru": ["отжимания от пола"],
         "en": ["pushup", "press-up"],
         "pl": ["pompki klasyczne"]
+      }
+    },
+    {
+      "slug": "incline-push-up",
+      "type": "bodyweight",
+      "muscleGroup": "chest",
+      "names": {
+        "ru": "Отжимания с возвышения",
+        "en": "Incline push-up",
+        "pl": "Pompki z rękami na podwyższeniu"
+      },
+      "synonyms": {
+        "ru": ["наклонные отжимания", "отжимания с руками на скамье"],
+        "en": ["incline pushup", "elevated push-up"],
+        "pl": ["pompki skośne", "pompki z rękami na ławce"]
       }
     },
     {
@@ -287,6 +350,22 @@
       }
     },
     {
+      "slug": "dumbbell-deadlift",
+      "type": "weight_reps",
+      "equipment": "dumbbell",
+      "muscleGroup": "hamstrings",
+      "names": {
+        "ru": "Становая тяга с гантелями",
+        "en": "Dumbbell deadlift",
+        "pl": "Martwy ciąg z hantlami"
+      },
+      "synonyms": {
+        "ru": ["становая тяга гантелей"],
+        "en": ["db deadlift"],
+        "pl": ["mc z hantlami"]
+      }
+    },
+    {
       "slug": "barbell-row",
       "type": "weight_reps",
       "equipment": "barbell",
@@ -316,6 +395,22 @@
         "ru": ["тяга гантели", "тяга одной рукой"],
         "en": ["dumbbell row", "single arm row"],
         "pl": ["wiosłowanie jednorącz"]
+      }
+    },
+    {
+      "slug": "bent-over-dumbbell-row",
+      "type": "weight_reps",
+      "equipment": "dumbbell",
+      "muscleGroup": "upper_back",
+      "names": {
+        "ru": "Тяга двух гантелей в наклоне",
+        "en": "Bent-over dumbbell row",
+        "pl": "Wiosłowanie hantlami w opadzie"
+      },
+      "synonyms": {
+        "ru": ["тяга гантелей к поясу", "тяга гантелей двумя руками"],
+        "en": ["two arm dumbbell row", "double dumbbell row"],
+        "pl": ["wiosłowanie dwoma hantlami", "wiosłowanie oburącz"]
       }
     },
     {
@@ -383,6 +478,22 @@
       }
     },
     {
+      "slug": "reverse-grip-lat-pulldown",
+      "type": "weight_reps",
+      "equipment": "cable",
+      "muscleGroup": "lats",
+      "names": {
+        "ru": "Тяга верхнего блока обратным хватом",
+        "en": "Reverse-grip lat pulldown",
+        "pl": "Ściąganie drążka podchwytem"
+      },
+      "synonyms": {
+        "ru": ["верхняя тяга обратным хватом", "тяга к груди обратным хватом"],
+        "en": ["underhand lat pulldown", "supinated pulldown"],
+        "pl": ["wyciąg górny podchwytem"]
+      }
+    },
+    {
       "slug": "straight-arm-pulldown",
       "type": "weight_reps",
       "equipment": "cable",
@@ -441,6 +552,21 @@
         "ru": ["гравитрон"],
         "en": ["assisted pullup", "pull-up machine"],
         "pl": ["gravitron"]
+      }
+    },
+    {
+      "slug": "negative-pull-up",
+      "type": "bodyweight",
+      "muscleGroup": "lats",
+      "names": {
+        "ru": "Негативные подтягивания",
+        "en": "Negative pull-up",
+        "pl": "Podciąganie negatywne"
+      },
+      "synonyms": {
+        "ru": ["негативы", "эксцентрические подтягивания"],
+        "en": ["pull-up negatives", "eccentric pull-up"],
+        "pl": ["negatywy", "podciąganie ekscentryczne"]
       }
     },
     {
@@ -600,6 +726,22 @@
         "ru": ["жим гантелей сидя", "жим гантелей вверх"],
         "en": ["dumbbell shoulder press", "db ohp"],
         "pl": ["wyciskanie hantli nad głowę"]
+      }
+    },
+    {
+      "slug": "standing-dumbbell-press",
+      "type": "weight_reps",
+      "equipment": "dumbbell",
+      "muscleGroup": "shoulders",
+      "names": {
+        "ru": "Жим гантелей стоя",
+        "en": "Standing dumbbell shoulder press",
+        "pl": "Wyciskanie hantli stojąc"
+      },
+      "synonyms": {
+        "ru": ["жим гантелей над головой", "армейский жим с гантелями"],
+        "en": ["standing db press", "dumbbell overhead press"],
+        "pl": ["wyciskanie żołnierskie z hantlami", "ohp z hantlami"]
       }
     },
     {
@@ -1206,6 +1348,22 @@
       }
     },
     {
+      "slug": "dumbbell-plie-squat",
+      "type": "weight_reps",
+      "equipment": "dumbbell",
+      "muscleGroup": "quads",
+      "names": {
+        "ru": "Присед плие с гантелью",
+        "en": "Dumbbell plie squat",
+        "pl": "Przysiad plie z hantlem"
+      },
+      "synonyms": {
+        "ru": ["приседания плие", "присед сумо с гантелью"],
+        "en": ["dumbbell sumo squat", "wide stance squat"],
+        "pl": ["przysiad sumo z hantlem", "przysiad szeroko"]
+      }
+    },
+    {
       "slug": "leg-press",
       "type": "weight_reps",
       "equipment": "machine",
@@ -1506,6 +1664,22 @@
       }
     },
     {
+      "slug": "standing-leg-curl",
+      "type": "weight_reps",
+      "equipment": "machine",
+      "muscleGroup": "hamstrings",
+      "names": {
+        "ru": "Сгибание ног стоя",
+        "en": "Standing leg curl",
+        "pl": "Uginanie nóg stojąc"
+      },
+      "synonyms": {
+        "ru": ["сгибание одной ноги стоя", "бицепс бедра стоя"],
+        "en": ["standing hamstring curl", "single leg curl"],
+        "pl": ["uginanie jednonóż stojąc", "dwugłowe uda stojąc"]
+      }
+    },
+    {
       "slug": "nordic-curl",
       "type": "bodyweight",
       "muscleGroup": "hamstrings",
@@ -1580,6 +1754,21 @@
         "ru": ["мостик"],
         "en": ["bridge"],
         "pl": ["mostek"]
+      }
+    },
+    {
+      "slug": "single-leg-glute-bridge",
+      "type": "bodyweight",
+      "muscleGroup": "glutes",
+      "names": {
+        "ru": "Ягодичный мост на одной ноге",
+        "en": "Single-leg glute bridge",
+        "pl": "Mostek biodrowy na jednej nodze"
+      },
+      "synonyms": {
+        "ru": ["мостик на одной ноге"],
+        "en": ["one leg glute bridge"],
+        "pl": ["mostek jednonóż"]
       }
     },
     {
@@ -1727,6 +1916,22 @@
       }
     },
     {
+      "slug": "dumbbell-calf-raise",
+      "type": "weight_reps",
+      "equipment": "dumbbell",
+      "muscleGroup": "calves",
+      "names": {
+        "ru": "Подъём на носки с гантелями",
+        "en": "Dumbbell calf raise",
+        "pl": "Wspięcia na palce z hantlami"
+      },
+      "synonyms": {
+        "ru": ["икры с гантелями"],
+        "en": ["db calf raise", "standing dumbbell calf raise"],
+        "pl": ["łydki z hantlami"]
+      }
+    },
+    {
       "slug": "seated-calf-raise",
       "type": "weight_reps",
       "equipment": "machine",
@@ -1832,6 +2037,21 @@
         "ru": ["кранч", "скручивания лёжа"],
         "en": ["crunches", "sit-up"],
         "pl": ["brzuszki", "spięcia brzucha"]
+      }
+    },
+    {
+      "slug": "reverse-crunch",
+      "type": "bodyweight",
+      "muscleGroup": "core",
+      "names": {
+        "ru": "Обратные скручивания",
+        "en": "Reverse crunch",
+        "pl": "Odwrotne brzuszki"
+      },
+      "synonyms": {
+        "ru": ["обратный кранч", "подъём таза к груди"],
+        "en": ["reverse crunches"],
+        "pl": ["odwrotne spięcia brzucha", "reverse crunch"]
       }
     },
     {
@@ -2001,6 +2221,22 @@
         "ru": ["дровосек"],
         "en": ["woodchopper"],
         "pl": ["drwal"]
+      }
+    },
+    {
+      "slug": "dumbbell-side-bend",
+      "type": "weight_reps",
+      "equipment": "dumbbell",
+      "muscleGroup": "core",
+      "names": {
+        "ru": "Наклоны в сторону с гантелью",
+        "en": "Dumbbell side bend",
+        "pl": "Skłony boczne z hantlem"
+      },
+      "synonyms": {
+        "ru": ["боковые наклоны"],
+        "en": ["side bends", "oblique bend"],
+        "pl": ["skłony w bok"]
       }
     },
     {

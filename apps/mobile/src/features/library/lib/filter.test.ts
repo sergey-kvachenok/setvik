@@ -7,7 +7,7 @@ import { groupTiles, listIn, ofType, typesAmong } from './filter';
 import { libraryIn } from './library';
 
 // Requirements 4.1, 4.2 and 4.4 on the catalog the app ships; the counts were made by hand from
-// packages/shared/src/catalog/catalog.json, version 2.
+// packages/shared/src/catalog/catalog.json.
 
 const library = libraryIn(shippedCatalogView(), INITIAL_APP_STATE, 'ru');
 const tiles = (...args: Parameters<typeof groupTiles>) =>
@@ -16,18 +16,18 @@ const tiles = (...args: Parameters<typeof groupTiles>) =>
 describe('the tiles', () => {
   it('are the twelve muscle groups in the order of requirements 2.2', () => {
     expect(tiles(library, null)).toEqual([
-      'chest 15',
-      'upper_back 10',
-      'lats 9',
-      'shoulders 17',
+      'chest 19',
+      'upper_back 11',
+      'lats 11',
+      'shoulders 18',
       'biceps 11',
       'triceps 9',
       'forearms 4',
-      'core 19',
-      'quads 24',
-      'hamstrings 10',
-      'glutes 10',
-      'calves 4',
+      'core 21',
+      'quads 25',
+      'hamstrings 12',
+      'glutes 11',
+      'calves 5',
     ]);
   });
 
