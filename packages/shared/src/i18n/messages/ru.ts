@@ -255,7 +255,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.WeightHintTake]: 'Взять {weight}',
   [MESSAGE_KEY.WeightHintHide]: 'Скрыть',
   [MESSAGE_KEY.Finish]: 'Завершить',
-  [MESSAGE_KEY.WorkoutLastTime]: 'Прошлый раз, {day}: {sets}',
+  [MESSAGE_KEY.WorkoutLastTime]: 'Прошлый раз, {day}',
   [MESSAGE_KEY.MaximumShort]: 'Расч. максимум',
   [MESSAGE_KEY.MaximumFull]: 'Расчётный максимум',
   [MESSAGE_KEY.MaximumHow]: 'Как считается: {name}',

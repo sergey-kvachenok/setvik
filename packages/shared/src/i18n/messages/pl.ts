@@ -256,7 +256,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.WeightHintTake]: 'Weź {weight}',
   [MESSAGE_KEY.WeightHintHide]: 'Ukryj',
   [MESSAGE_KEY.Finish]: 'Zakończ',
-  [MESSAGE_KEY.WorkoutLastTime]: 'Ostatnio, {day}: {sets}',
+  [MESSAGE_KEY.WorkoutLastTime]: 'Ostatnio, {day}',
   [MESSAGE_KEY.MaximumShort]: 'Szac. maksimum',
   [MESSAGE_KEY.MaximumFull]: 'Szacowane maksimum',
   [MESSAGE_KEY.MaximumHow]: 'Jak to się liczy: {name}',

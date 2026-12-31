@@ -2,6 +2,7 @@ import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@setvik/shar
 import {
   DEADLIFT,
   makeCatalog,
+  makeHistory,
   makeSettings,
   makeWorkout,
   makeWorkoutSet,
@@ -222,6 +223,29 @@ it('among the spread sets the zones of ⓘ and of «Свернуть» do not me
   expect(slopOf(how).bottom + slopOf(FOLD).top).toBeLessThanOrEqual(styled(line, 'marginBottom'));
   const { top, bottom } = slopOf(FOLD);
   expect(styled(byTestId(FOLD), 'minHeight') + top + bottom).toBe(TOUCH.minDp);
+});
+
+it('«Прошлый раз» has the least touch zone, under the dots and over the first row', () => {
+  app.seed(
+    makeHistory([
+      {
+        workout: { localDay: '2026-01-03' },
+        cards: [{ key: SQUAT.slug, sets: [{ weight: 100, reps: 5 }] }],
+      },
+    ]),
+  );
+  seedCard(app, 0, SQUAT.slug, EIGHTS, [0]);
+  open();
+  tapSlowly(SPREAD);
+  const title = byTestId(WORKOUT_TEST_ID.LastTime);
+  const { top, bottom } = slopOf(WORKOUT_TEST_ID.LastTime);
+  expect(styled(title, 'minHeight') + top + bottom).toBe(TOUCH.minDp);
+  // Over it the zones of the dots end.
+  expect(top).toBe(0);
+  const rows = byTestId(Rows);
+  const [line, head] = [rows.previousElementSibling ?? rows, rows.firstElementChild ?? rows];
+  expect(line.contains(title)).toBe(true);
+  expect(bottom).toBeLessThanOrEqual(styled(line, 'paddingBottom') + styled(head, 'minHeight'));
 });
 
 it('the head of a closed superset has the least touch zone, between ⠿ and its first exercise', () => {

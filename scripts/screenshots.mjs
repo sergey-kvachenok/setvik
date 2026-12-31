@@ -1970,13 +1970,14 @@ const workoutStates = (words) => [
     hides: [TOAST_TEST_ID],
   },
   {
-    // Over the spread sets, of the last workout with it, though an earlier one was stronger.
+    // By a tap over the spread sets, of the last workout with it, though an earlier one was stronger.
     state: 'workout-last-time',
     workout: PREVIEW_WORKOUT.Past,
-    act: tap(SPREAD),
-    shows: [WORKOUT_TEST_ID.LastTime],
-    text: /102.5×5 · 102.5×5 · 100×5$/,
-    exists: [Rows],
+    act: inOrder(tap(SPREAD), apart, tap(WORKOUT_TEST_ID.LastTime)),
+    isNarrowToo: true,
+    shows: [PART_TEST_ID.bubble(WORKOUT_TEST_ID.LastTime)],
+    text: /^102.5×5 · 102.5×5 · 100×5$/,
+    exists: [Rows, WORKOUT_TEST_ID.LastTime],
     hides: [SPREAD],
   },
   {

@@ -154,10 +154,10 @@ export const begunMessage = (name: string, progress: SetsProgress): MessageRef =
   params: { name, progress: setsDoneMessage(progress) },
 });
 
-/** «Прошлый раз, 1 дек: 100×5 · 90×8»: `sets` as the card writes them, the day as of `today`. */
-export const lastTimeMessage = (localDay: string, today: string, sets: string): MessageRef => ({
+/** «Прошлый раз, 1 дек», the day as of `today`. */
+export const lastTimeMessage = (localDay: string, today: string): MessageRef => ({
   key: MESSAGE_KEY.WorkoutLastTime,
-  params: { day: dayMessage(localDay, today), sets },
+  params: { day: dayMessage(localDay, today) },
 });
 
 /** «Как в прошлый раз»; null: of no time in the history, «Как в программе». */

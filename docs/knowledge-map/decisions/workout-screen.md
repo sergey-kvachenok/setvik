@@ -214,6 +214,10 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   day the workout stands in and not the moment it began (`LastTime`,
   `apps/mobile/src/features/workout/components/last-time.tsx`); a set that was not done is a dash in its
   place. A last time that cannot be read is reported and leaves the line out: the workout goes on.
+  - Only the day is in the line; the sets are a hint by a tap (requirements 5.2; owner, 31 Dec 2026): `TapHint`,
+    `apps/mobile/src/components/ui/tap-hint.tsx`. The frame lies over the rows and moves none. The host around all
+    screens (`TapHintHost`) sees every touch as it begins, closes the hint and takes nothing from the touch, so «+» under a
+    hint is one tap and not two. A touch on the frame closes it as well.
 - **One current timer**, persisted on the phone: a table of one row for a rest or for a set with a time
   (`packages/shared/src/model/current-timer.ts`), so the database refuses a second timer of either kind. It
   says which set, one of two times (when the rest ends, or when the time of the set begins), and whether it goes

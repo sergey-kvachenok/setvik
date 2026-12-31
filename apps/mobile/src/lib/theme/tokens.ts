@@ -126,6 +126,8 @@ export const TYPE_SCALE = {
   /** What the user noted down, where it is only read. */
   note: { size: 14, line: 1.35, tracking: 0 },
   caption: { size: 13, line: 1.3, tracking: 0 },
+  /** What a hint shows by a tap. */
+  bubble: { size: 14, line: 1.7, tracking: 0 },
   /** The text of a notice and of its small buttons. */
   notice: { size: 13, line: 1.35, tracking: 0 },
   /** The upper-case name of a section. */
@@ -316,6 +318,16 @@ export const LAYOUT = {
   pill: { height: 40, side: 12, gap: 6, filledSide: 18 },
   /** «Старт» and «Стоп» of a set that is timed. */
   actionPill: { height: TOUCH.actionDp, minWidth: 150, side: 20, gap: 8 },
+  /**
+   * A text shown by a tap on its title. `vertical` is around the title, `underline` its dots under its text; `top` is between
+   * the row of the title and the frame.
+   */
+  tapHint: {
+    vertical: 2,
+    height: 28,
+    underline: 0,
+    bubble: { top: 2, maxWidth: 290, vertical: 10, side: 12, radius: 12 },
+  },
   /** The line under a header that says what to do on the screen. */
   screenHint: { side: 20, bottom: 10 },
   /** Why a screen is not as usual; `bottom` is under one between the parts

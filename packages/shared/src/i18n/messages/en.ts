@@ -260,7 +260,7 @@ export const en: Messages = {
   [MESSAGE_KEY.WeightHintTake]: 'Take {weight}',
   [MESSAGE_KEY.WeightHintHide]: 'Hide',
   [MESSAGE_KEY.Finish]: 'Finish',
-  [MESSAGE_KEY.WorkoutLastTime]: 'Last time, {day}: {sets}',
+  [MESSAGE_KEY.WorkoutLastTime]: 'Last time, {day}',
   [MESSAGE_KEY.MaximumShort]: 'Est. maximum',
   [MESSAGE_KEY.MaximumFull]: 'Estimated maximum',
   [MESSAGE_KEY.MaximumHow]: 'How it is calculated: {name}',

@@ -171,7 +171,14 @@ export const OpenCard = ({
       />
       {isFanned ? (
         <>
-          {last === null ? null : <LastTime card={card} last={last} looks={looks} />}
+          {last === null ? null : (
+            <LastTime
+              card={card}
+              last={last}
+              looks={looks}
+              testID={testIdOf(WORKOUT_TEST_ID.LastTime)}
+            />
+          )}
           <SetList
             testID={rows}
             sets={sets}

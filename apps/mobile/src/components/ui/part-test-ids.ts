@@ -24,4 +24,6 @@ export const PART_TEST_ID = {
   open: (testID: string): string => `${testID}-open`,
   delete: (testID: string): string => `${testID}-delete`,
   add: (testID: string): string => `${testID}-add`,
+  /** What a hint shows by a tap. */
+  bubble: (testID: string): string => `${testID}-bubble`,
 } as const;

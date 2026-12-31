@@ -462,7 +462,9 @@ describe('the numbers of the last time', () => {
     m?.unmount();
     m = mountWithToasts(<WorkoutScreen />);
     tapSlowly(PART_TEST_ID.toggle(WORKOUT_TEST_ID.Foot));
-    expect(textOf(WORKOUT_TEST_ID.LastTime)).toBe('Прошлый раз, 3 янв: — · — · 110×3');
+    expect(textOf(WORKOUT_TEST_ID.LastTime)).toBe('Прошлый раз, 3 янв');
+    tapSlowly(WORKOUT_TEST_ID.LastTime);
+    expect(textOf(PART_TEST_ID.bubble(WORKOUT_TEST_ID.LastTime))).toBe('— · — · 110×3');
     tapSlowly(EXERCISE_LIST_TEST_ID.card(1));
     expect(ofProgram()).toHaveLength(1);
   });

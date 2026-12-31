@@ -393,10 +393,11 @@ describe('a past time', () => {
     ]);
     open();
     tapSlowly(SPREAD);
-    const last = byTestId(LastTime);
-    expect(last.textContent).toBe('Прошлый раз, 5 янв: 20×10/8 · 20×10');
+    tapSlowly(LastTime);
+    const last = byTestId(PART_TEST_ID.bubble(LastTime));
+    expect(last.textContent).toBe('20×10/8 · 20×10');
     expect(last.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe(
-      'Прошлый раз, 5 янв: 20×левая 10, правая 8 · 20×10',
+      '20×левая 10, правая 8 · 20×10',
     );
     tapSlowly(Menu);
     const row = byTestId(numbers('last'));
