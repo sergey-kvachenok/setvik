@@ -80,6 +80,8 @@ const byTestId = (testId) => `[data-testid="${testId}"]`;
 const tap = (testId) => (page) => page.click(byTestId(testId));
 const fill = (testId, text) => (page) => page.fill(byTestId(testId), text);
 const type = (text) => fill(LIBRARY_TEST_ID.Search, text);
+/** A search that finds no exercise, neither of the catalog nor of the preview's user. */
+const FINDS_NOTHING = 'йога';
 /** Several gestures, one after another. */
 const inOrder =
   (...acts) =>
@@ -335,7 +337,7 @@ const libraryStates = (
   },
   {
     state: 'nothing-found',
-    act: type('йога'),
+    act: type(FINDS_NOTHING),
     shows: [LIBRARY_TEST_ID.NothingFound, LIBRARY_TEST_ID.Create],
     hides: [Type, Group, Exercise],
   },
@@ -2288,7 +2290,7 @@ const workoutStates = (words) => [
   {
     state: 'workout-add-nothing-found',
     workout: PREVIEW_WORKOUT.Empty,
-    act: inOrder(openSheet, fill(EXERCISE_LIST_TEST_ID.AddSearch, NEW_NAME)),
+    act: inOrder(openSheet, fill(EXERCISE_LIST_TEST_ID.AddSearch, FINDS_NOTHING)),
     shows: [EXERCISE_LIST_TEST_ID.NothingFound, EXERCISE_LIST_TEST_ID.Create],
     hides: [EXERCISE_LIST_TEST_ID.FoldAll, EXERCISE_LIST_TEST_ID.offered('')],
   },

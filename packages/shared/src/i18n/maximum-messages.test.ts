@@ -31,12 +31,12 @@ describe('«Как считается»', () => {
 
   it('names the day of the set, or today, and how a long one counts', () => {
     const today = '2025-12-31';
-    const best = (day: string, set: string, weight: number, reps: number) =>
-      ru(bestSetMessage(day, today, set, shownOf(weight, reps)));
-    expect(best('2025-12-01', '100×5', 100, 5)).toBe('Лучший подход 1 дек: 100×5');
-    expect(best('2024-12-01', '100×5', 100, 5)).toBe('Лучший подход 1 дек 2024: 100×5');
-    expect(best(today, '110×5', 110, 5)).toBe('Лучший подход сегодня: 110×5');
-    expect(best('2025-12-07', '10×15', 10, 15)).toBe(
+    const best = (day: string, set: string, countsAs: string | null = null) =>
+      ru(bestSetMessage(day, today, set, countsAs));
+    expect(best('2025-12-01', '100×5')).toBe('Лучший подход 1 дек: 100×5');
+    expect(best('2024-12-01', '100×5')).toBe('Лучший подход 1 дек 2024: 100×5');
+    expect(best(today, '110×5')).toBe('Лучший подход сегодня: 110×5');
+    expect(best('2025-12-07', '10×15', '10×10')).toBe(
       'Лучший подход 7 дек: 10×15, считается как 10×10',
     );
   });

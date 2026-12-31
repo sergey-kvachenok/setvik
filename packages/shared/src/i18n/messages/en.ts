@@ -270,7 +270,6 @@ export const en: Messages = {
   [MESSAGE_KEY.MaximumBestSet]: 'Best set {day}: {set}',
   [MESSAGE_KEY.MaximumBestSetToday]: 'Best set today: {set}',
   [MESSAGE_KEY.MaximumCountsAs]: '{best}, counts as {set}',
-  [MESSAGE_KEY.MaximumSet]: '{weight}×{reps}',
   [MESSAGE_KEY.MaximumExact]: '{weight} × {scale} / ({base} − {reps}) = {maximum}',
   [MESSAGE_KEY.MaximumRounded]: '{weight} × {scale} / ({base} − {reps}) ≈ {maximum}',
   [MESSAGE_KEY.MaximumSides]: 'Sides apart: the weaker one counts.',

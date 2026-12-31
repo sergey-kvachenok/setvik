@@ -266,7 +266,6 @@ export const pl: Messages = {
   [MESSAGE_KEY.MaximumBestSet]: 'Najlepsza seria {day}: {set}',
   [MESSAGE_KEY.MaximumBestSetToday]: 'Najlepsza seria dzisiaj: {set}',
   [MESSAGE_KEY.MaximumCountsAs]: '{best}, liczy się jako {set}',
-  [MESSAGE_KEY.MaximumSet]: '{weight}×{reps}',
   [MESSAGE_KEY.MaximumExact]: '{weight} × {scale} / ({base} − {reps}) = {maximum}',
   [MESSAGE_KEY.MaximumRounded]: '{weight} × {scale} / ({base} − {reps}) ≈ {maximum}',
   [MESSAGE_KEY.MaximumSides]: 'Strony osobno: liczy się słabsza.',

@@ -265,7 +265,6 @@ export const ru: Messages = {
   [MESSAGE_KEY.MaximumBestSet]: 'Лучший подход {day}: {set}',
   [MESSAGE_KEY.MaximumBestSetToday]: 'Лучший подход сегодня: {set}',
   [MESSAGE_KEY.MaximumCountsAs]: '{best}, считается как {set}',
-  [MESSAGE_KEY.MaximumSet]: '{weight}×{reps}',
   [MESSAGE_KEY.MaximumExact]: '{weight} × {scale} / ({base} − {reps}) = {maximum}',
   [MESSAGE_KEY.MaximumRounded]: '{weight} × {scale} / ({base} − {reps}) ≈ {maximum}',
   [MESSAGE_KEY.MaximumSides]: 'Стороны отдельно: считается слабая.',

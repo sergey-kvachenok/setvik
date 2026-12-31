@@ -277,7 +277,6 @@ export const MESSAGE_KEY = {
   MaximumBestSet: 'maximum.bestSet',
   MaximumBestSetToday: 'maximum.bestSetToday',
   MaximumCountsAs: 'maximum.countsAs',
-  MaximumSet: 'maximum.set',
   MaximumExact: 'maximum.exact',
   MaximumRounded: 'maximum.rounded',
   MaximumSides: 'maximum.sides',

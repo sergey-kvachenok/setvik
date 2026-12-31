@@ -386,7 +386,8 @@ database is opened, checked and migrated: `local-data.md`.
   strongest, with the repetitions of an equal maximum and the sets with help, only `strongestOf` says
   (`main-measure.ts`), over all the sets it is given: for «Лучший раз» those of the times
   that are compared (`bestAndLastOf`, `past-times.ts`). The database only finds
-  the sets of an exercise (`getPastSets` of the read model): no formula and no order is written in SQL.
+  the sets of an exercise (`getPastSets` of the read model): no formula is written in SQL, and of an order
+  only the last day of equal sets (`getDifferentSets`, below).
 - **The best over all time is the strongest set with the day it was done last** (requirements 5.2; owner, 31 Dec 2026:
   of equal sets the latest day, today included): `strongestDated`, `packages/shared/src/workout/strongest-set.ts`. For it the
   database gives each different set once (`getDifferentSets` of the read model, `DIFFERENT_SET`): the done working ones under the

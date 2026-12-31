@@ -61,8 +61,12 @@ export const MaximumSheet = ({
   const { theme } = useTheme();
   const { explained } = theme.layout.sheet;
   const best = (sides?: SidesText) => {
-    const text = setText(looks, { ...set, weight: shown.weight }, locale, sides);
-    return format(bestSetMessage(localDay, today, text, shown));
+    const { weight, reps, isCut } = shown;
+    const text = (numbers: GivenValues) => setText(looks, numbers, locale, sides);
+    const done = { ...set, weight };
+    // One number of repetitions, also where the set has two sides.
+    const countsAs = isCut ? text({ ...done, reps, repsLeft: null, repsRight: null }) : null;
+    return format(bestSetMessage(localDay, today, text(done), countsAs));
   };
   const close = t(MESSAGE_KEY.Understood);
   return (

@@ -21,13 +21,14 @@ export const maximumRuleMessage = (): MessageRef => ({
 
 /**
  * «Лучший подход 1 дек: 100×5», «Лучший подход сегодня: 110×5», and of a longer one than the formula takes
- * «Лучший подход 7 дек: 10×15, считается как 10×10». `set`: as the exercise writes it.
+ * «Лучший подход 7 дек: 10×15, считается как 10×10». `set` and `countsAs`: as the exercise writes them; null: the set
+ * counts as it is.
  */
 export const bestSetMessage = (
   localDay: string,
   today: string,
   set: string,
-  { weight, reps, isCut }: MaximumShown,
+  countsAs: string | null,
 ): MessageRef => {
   const best =
     localDay === today
@@ -36,12 +37,9 @@ export const bestSetMessage = (
           key: MESSAGE_KEY.MaximumBestSet,
           params: { day: dayMessage(localDay, today), set },
         };
-  return isCut
-    ? {
-        key: MESSAGE_KEY.MaximumCountsAs,
-        params: { best, set: { key: MESSAGE_KEY.MaximumSet, params: { weight, reps } } },
-      }
-    : best;
+  return countsAs === null
+    ? best
+    : { key: MESSAGE_KEY.MaximumCountsAs, params: { best, set: countsAs } };
 };
 
 /** «100 × 36 / (37 − 5) = 112,5 кг»; `maximum`: the number with its unit, as it is shown. */
