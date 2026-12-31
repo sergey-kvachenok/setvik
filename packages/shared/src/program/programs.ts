@@ -7,12 +7,17 @@ export const activeProgramOf = (programs: readonly Program[]): Program | null =>
   programs.find(({ isActive }) => isActive) ?? null;
 
 /**
- * The program that is active once the one of `id` is gone, of `programs` in their order: the first of the
- * others, when it was the active one. Null: it is the only program, so it does not go.
+ * The program that is active once the one of `id` is gone, of `programs` in their order: when it was the active one, the
+ * one of `beforeId`, which was active before it, or else the first of the others. Null: it is the only program.
  */
-export const activeWithout = (programs: readonly Program[], id: string): Program | null => {
+export const activeWithout = (
+  programs: readonly Program[],
+  id: string,
+  beforeId: string | null = null,
+): Program | null => {
   const others = programs.filter((program) => program.id !== id);
-  return activeProgramOf(others) ?? others[0] ?? null;
+  const before = others.find((program) => program.id === beforeId);
+  return activeProgramOf(others) ?? before ?? others[0] ?? null;
 };
 
 /** «Следующая» of a program, of its workouts; null: they are of none. */

@@ -5,13 +5,10 @@ import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { knownProgram, programsInOrder, programsListed } from './known-programs';
-import { placeAtEnd, placeOfReturn, withRowsBack } from './place-changes';
-import {
-  programExercisesBack,
-  programExercisesDeleted,
-  storedInPrograms,
-} from './program-exercises';
-import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
+import { placeOfReturn, withRowsBack } from './place-changes';
+import { programAdded, programRemoved } from './program-changes';
+import { programExercisesBack } from './program-exercises';
+import { applied, insertRow, refuse, upsertRow } from './row-change-builders';
 
 // The list of the programs (requirements 6.1; decisions/commands.md, "One program is active and each has a
 // next workout").
@@ -21,21 +18,9 @@ import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-b
  * destroys nothing, so it has no inverse.
  */
 export const applyCreateProgram: Applier<typeof COMMAND_KIND.CreateProgram> = (model, command) => {
-  const { id, name, workout } = command.payload;
-  const programs = programsInOrder(model);
-  if (programs.some((row) => row.id === id)) return refuse(REFUSAL_REASON.ProgramExists);
-  const position = placeAtEnd(programs);
-  return applied([
-    ...programsListed(programs, id),
-    insertRow(TABLE_NAME.Programs, { id, name, position, isActive: true }),
-    insertRow(TABLE_NAME.ProgramWorkouts, {
-      ...workout,
-      programId: id,
-      position: 0,
-      isNext: true,
-      isDoneInRound: false,
-    }),
-  ]);
+  const { workout, ...program } = command.payload;
+  const added = programAdded(programsInOrder(model), program, [workout]);
+  return added.ok ? applied(added.changes) : added;
 };
 
 /** «Переименовать». The requirements give it no «Отменить», so it has no inverse. */
@@ -69,24 +54,11 @@ export const applyDeleteProgram: Applier<typeof COMMAND_KIND.DeleteProgram> = (m
   if (!found.ok) return found;
   const active = activeWithout(found.programs, id);
   if (active === null) return refuse(REFUSAL_REASON.ProgramOnly);
-  const workouts = model.getProgramWorkouts(id);
-  const exercises = storedInPrograms(
-    model,
-    model.getProgramExercises(workouts.map((row) => row.id)),
-  );
-  const others = found.programs.filter((row) => row.id !== id);
-  return applied(
-    [
-      ...programExercisesDeleted(exercises),
-      ...workouts.map((row) => deleteRow(TABLE_NAME.ProgramWorkouts, row.id)),
-      deleteRow(TABLE_NAME.Programs, id),
-      ...programsListed(others, active.id),
-    ],
-    {
-      kind: COMMAND_KIND.RestoreProgram,
-      payload: restoreProgramPayloadOf(found.program, workouts, exercises),
-    },
-  );
+  const { workouts, exercises, changes } = programRemoved(model, found.programs, id, active.id);
+  return applied(changes, {
+    kind: COMMAND_KIND.RestoreProgram,
+    payload: restoreProgramPayloadOf(found.program, workouts, exercises),
+  });
 };
 
 /**

@@ -20,12 +20,18 @@ import { ProgramHead } from './program-head';
 import { ProgramList } from './program-list';
 import { ProgramMenu } from './program-menu';
 import { ProgramWorkouts } from './program-workouts';
+import { ReadyPrograms } from './ready-programs';
+
+type Props = {
+  /** The program another tab just added: its name is to be typed. */
+  readonly newId?: string | undefined;
+};
 
 /** The tab «Программа» (requirements 6.1): the active program, or another one opened from «Мои программы». */
-export const ProgramScreen = () => {
+export const ProgramScreen = ({ newId }: Props) => {
   const t = useMessages();
   const { content } = useTheme().theme.layout;
-  const shown = useShownProgram();
+  const shown = useShownProgram(newId ?? null);
   const { program, sheet, open, openSheet, closeSheet } = shown;
   const { create } = useProgramGestures();
   // A second fast tap would make another program, or fall on what came under the finger.
@@ -34,6 +40,9 @@ export const ProgramScreen = () => {
     oneAtATime(() => {
       if (takeFocusedField()) openSheet(...asked);
     });
+  };
+  const showReady = () => {
+    oneAtATime(shown.openReady);
   };
   const createOne = () => {
     const id = create();
@@ -65,6 +74,7 @@ export const ProgramScreen = () => {
         >
           {program === null ? (
             <NoPrograms
+              onReady={showReady}
               onCreate={() => {
                 oneAtATime(createOne);
               }}
@@ -85,7 +95,10 @@ export const ProgramScreen = () => {
         </FormScroll>
       </Screen>
       {sheet?.kind === 'list' ? (
-        <ProgramList onClose={closeSheet} onOpen={open} onCreate={createOne} />
+        <ProgramList onClose={closeSheet} onOpen={open} onCreate={createOne} onReady={showReady} />
+      ) : null}
+      {sheet?.kind === 'ready' ? (
+        <ReadyPrograms onClose={closeSheet} onTaken={shown.openActive} />
       ) : null}
       {sheet?.kind === 'menu' ? (
         <ProgramMenu

@@ -1,5 +1,5 @@
 import { areWithoutNumbers } from '../exercise/exercise-form';
-import { hasEquipment, plannedFieldsOf } from '../exercise/exercise-type';
+import { hasEquipment, plannedFieldsOf, type Recording } from '../exercise/exercise-type';
 import { absentFrom, recordedSets } from '../exercise/recorded-form';
 import type { ExerciseFields, SetValues } from '../model/exercise';
 import { NO_PROGRAM_DIFFERENCES, type ProgramDifferences } from '../model/program';
@@ -15,6 +15,15 @@ export const absentDifferences = (exercise: ExerciseFields): Partial<ProgramDiff
   ...(hasEquipment(exercise) ? {} : { changesEquipment: false }),
 });
 
+/** The sets with only what the exercise records; none when no number is left: they are the library's then. */
+export const setsLeft = <S extends SetValues>(
+  exercise: Recording,
+  sets: readonly S[],
+): readonly S[] => {
+  const left = recordedSets(exercise, sets);
+  return areWithoutNumbers(left) ? [] : left;
+};
+
 /**
  * What is left of the differences once the library has the exercise as `after` (requirements 3.2 «Тип в истории»).
  * Another type takes the sets, and what it does not have; a field that cardio records no more takes its numbers, and the
@@ -29,7 +38,5 @@ export const differencesLeft = <S extends SetValues>(
     return { ...own, ...absentDifferences(after), sets: [] };
   }
   const isLess = plannedFieldsOf(before).some((field) => !plannedFieldsOf(after).includes(field));
-  if (!isLess) return { ...own, sets };
-  const left = recordedSets(after, sets);
-  return { ...own, sets: areWithoutNumbers(left) ? [] : left };
+  return { ...own, sets: isLess ? setsLeft(after, sets) : sets };
 };

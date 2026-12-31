@@ -43,6 +43,8 @@ import {
   deleteProgramPayloadSchema,
   renameProgramPayloadSchema,
   restoreProgramPayloadSchema,
+  takeReadyProgramPayloadSchema,
+  undoTakeReadyProgramPayloadSchema,
 } from './programs';
 import {
   endRestPayloadSchema,
@@ -146,6 +148,8 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.EndRest]: endRestPayloadSchema,
   [COMMAND_KIND.StopTimerChain]: stopTimerChainPayloadSchema,
   [COMMAND_KIND.CreateProgram]: createProgramPayloadSchema,
+  [COMMAND_KIND.TakeReadyProgram]: takeReadyProgramPayloadSchema,
+  [COMMAND_KIND.UndoTakeReadyProgram]: undoTakeReadyProgramPayloadSchema,
   [COMMAND_KIND.RenameProgram]: renameProgramPayloadSchema,
   [COMMAND_KIND.ActivateProgram]: activateProgramPayloadSchema,
   [COMMAND_KIND.DeleteProgram]: deleteProgramPayloadSchema,

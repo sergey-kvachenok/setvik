@@ -1,6 +1,6 @@
 import { PROGRAM_TEST_ID, TAB, TABLE_NAME, tabScreenTestId } from '@setvik/shared/model';
 import { makeSettings, testUuid } from '@setvik/shared/testing';
-import { act } from 'react';
+import { act, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PART_TEST_ID, TOAST_TEST_ID } from '@/components/ui';
@@ -10,7 +10,7 @@ import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
-import { FULL_BODY, seedPrograms } from '@/testing/seed-programs';
+import { FULL_BODY, seedPrograms, SPLIT } from '@/testing/seed-programs';
 import { goToOtherTabAndBack } from '@/testing/tabs';
 
 import { ProgramScreen } from './program-screen';
@@ -125,6 +125,47 @@ describe('«Сделать активной»', () => {
   });
 });
 
+describe('a program that another tab just added', () => {
+  let goTo: (newId: string | undefined) => void;
+  /** The route of the tab, whose parameter the router changes. */
+  const Route = ({ first }: { readonly first: string }) => {
+    const [newId, setNewId] = useState<string | undefined>(first);
+    goTo = (next) => {
+      act(() => {
+        setNewId(next);
+      });
+    };
+    return <ProgramScreen newId={newId} />;
+  };
+
+  it('is shown with its name chosen, once: after another tab the active one is shown', () => {
+    m = mountWithToasts(<ProgramScreen newId={FULL_BODY.id} />);
+    const field = byTestId(NameField) as HTMLTextAreaElement;
+    expect(field.value).toBe('Фулбади');
+    expect(document.activeElement).toBe(field);
+    goToOtherTabAndBack();
+    expect(find(NameField)).toBeNull();
+    expect(textOf(Name)).toBe('Мой сплит');
+  });
+
+  it('leaves the one opened since as it is when the way back from a workout drops the parameter', () => {
+    m = mountWithToasts(<Route first={SPLIT.id} />);
+    goToOtherTabAndBack();
+    tapEach(Name, PROGRAM_TEST_ID.program(FULL_BODY.id));
+    goTo(undefined);
+    expect(textOf(Name)).toBe('Фулбади');
+    expect(find(Inactive)).not.toBeNull();
+  });
+
+  it('is shown when it is the second one, after the parameter of the first was dropped', () => {
+    m = mountWithToasts(<Route first={SPLIT.id} />);
+    goTo(undefined);
+    goToOtherTabAndBack();
+    goTo(FULL_BODY.id);
+    expect((byTestId(NameField) as HTMLTextAreaElement).value).toBe('Фулбади');
+  });
+});
+
 describe('«Новая программа»', () => {
   it.each([
     ['«⋯»', [MENU], PROGRAM_TEST_ID.New],
@@ -236,12 +277,13 @@ describe('without a program', () => {
     app.seed({ [TABLE_NAME.UserSettings]: [makeSettings()] });
   });
 
-  it('says so, speaks of no ready ones, and has no «⋯»', () => {
+  it('says so, offers a ready one first and then one to build, and has no «⋯»', () => {
     open();
     expect(labelOf(byTestId(None).firstElementChild ?? byTestId(None))).toBe(
-      'Программы пока нет. Соберите свою из упражнений библиотеки.',
+      'Программы пока нет. Возьмите готовую и поправьте под себя или соберите свою из упражнений библиотеки.',
     );
-    expect(byTestId(None).querySelectorAll('[role="button"], button')).toHaveLength(1);
+    const buttons = [...byTestId(None).querySelectorAll('[role="button"], button')];
+    expect(buttons.map(labelOf)).toEqual(['Выбрать готовую программу', 'Собрать свою программу']);
     expect(find(MENU)).toBeNull();
   });
 

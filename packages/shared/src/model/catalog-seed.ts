@@ -14,13 +14,13 @@ import {
 // entry of each type may hold (requirements 2.1–2.3) is decided here and nowhere else: the rows of
 // the database and of the phone are made from a parsed source.
 
-const DUPLICATE_MESSAGE = 'duplicate';
+export const DUPLICATE_MESSAGE = 'duplicate';
 
 export const hasNoDuplicates = (values: readonly string[]): boolean =>
   new Set(values).size === values.length;
 
 /** One value in every language of the app: a missing or unknown language is refused. */
-const inEveryLocale = <S extends z.ZodType>(value: S) =>
+export const inEveryLocale = <S extends z.ZodType>(value: S) =>
   z.strictObject(Object.fromEntries(LOCALES.map((locale) => [locale, value])) as Record<Locale, S>);
 
 const commonShape = {

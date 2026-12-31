@@ -55,6 +55,8 @@ export const COMMAND_KIND = {
   EndRest: 'EndRest',
   StopTimerChain: 'StopTimerChain',
   CreateProgram: 'CreateProgram',
+  TakeReadyProgram: 'TakeReadyProgram',
+  UndoTakeReadyProgram: 'UndoTakeReadyProgram',
   RenameProgram: 'RenameProgram',
   ActivateProgram: 'ActivateProgram',
   DeleteProgram: 'DeleteProgram',

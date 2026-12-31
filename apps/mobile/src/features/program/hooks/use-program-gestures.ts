@@ -1,9 +1,12 @@
 import { COMMAND_KIND } from '@setvik/shared/commands';
 import { programNumberMessage, programWorkoutNumberMessage } from '@setvik/shared/i18n';
-import { isBlank } from '@setvik/shared/model';
-import { newNumberedName } from '@setvik/shared/program';
+import { isBlank, type ReadyProgram } from '@setvik/shared/model';
+import { newNumberedName, takenProgramOf } from '@setvik/shared/program';
+import { useCallback } from 'react';
 
+import { readLibraryExercise } from '@/features/library';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
+import { localeOf } from '@/lib/i18n/use-messages';
 import { newUuid } from '@/lib/store/new-uuid';
 import { readAppState } from '@/lib/store/use-app-store';
 import { useGesture } from '@/lib/store/use-gesture';
@@ -29,6 +32,23 @@ export const useProgramGestures = () => {
     const input = { kind: COMMAND_KIND.CreateProgram, payload: { id, name, workout } };
     return gesture(input, { undoable: false }) ? id : null;
   };
+  /** A ready one becomes the user's, active at once, named in the language of the moment. */
+  const take = useCallback(
+    (program: ReadyProgram): boolean =>
+      gesture({
+        kind: COMMAND_KIND.TakeReadyProgram,
+        payload: ({ newId }) =>
+          readAppState((state) =>
+            takenProgramOf(
+              program,
+              localeOf(state),
+              (slug) => readLibraryExercise(state, slug),
+              newId,
+            ),
+          ),
+      }),
+    [gesture],
+  );
   const rename = (id: string, name: string): boolean => {
     const stored = readAppState(({ programs }) => programs[id]);
     if (isNameKept(name, stored)) return true;
@@ -64,6 +84,7 @@ export const useProgramGestures = () => {
     gesture({ kind: COMMAND_KIND.DeleteProgramWorkout, payload: { id } });
   return {
     create,
+    take,
     rename,
     activate,
     remove,

@@ -1,7 +1,7 @@
 import type { Clock } from '@setvik/shared/commands';
-import type { CatalogSeed, TableName } from '@setvik/shared/model';
+import type { TableName } from '@setvik/shared/model';
 
-import { readCatalog, storeShippedCatalog } from '@/lib/db/catalog-store';
+import { readCatalog, type ShippedCatalog, storeShippedCatalog } from '@/lib/db/catalog-store';
 import type { LocalDb } from '@/lib/db/local-db';
 import { createSqliteReadModel } from '@/lib/db/sqlite-read-model';
 import { seedChanges } from '@/lib/db/testing/seed';
@@ -18,7 +18,7 @@ import { toastStore } from '@/lib/store/toast-store';
 // Tests only: the app's own stores over the real dispatcher and an in-memory SQLite, for screens.
 
 export const startAppHarness = (
-  catalog?: CatalogSeed,
+  catalog?: ShippedCatalog,
   db: LocalDb = openSettingsDb(),
   clock?: Clock,
 ) => {

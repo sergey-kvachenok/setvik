@@ -1,0 +1,1840 @@
+{
+  "programs": [
+    {
+      "slug": "full-body-3x5",
+      "level": "beginner",
+      "timesAWeek": {
+        "min": 3,
+        "max": 3
+      },
+      "names": {
+        "ru": "Фулбади 3×5",
+        "en": "Full body 3×5",
+        "pl": "Całe ciało 3×5"
+      },
+      "about": {
+        "ru": "Три базовых упражнения за тренировку. Самый простой вход со штангой.",
+        "en": "Three basic lifts per workout. The simplest start with a barbell.",
+        "pl": "Trzy podstawowe ćwiczenia na trening. Najprostszy start ze sztangą."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Фулбади А",
+            "en": "Full body A",
+            "pl": "Całe ciało A"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "barbell-bench-press",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "barbell-row",
+              "sets": 3,
+              "reps": 5
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Фулбади Б",
+            "en": "Full body B",
+            "pl": "Całe ciało B"
+          },
+          "exercises": [
+            {
+              "slug": "lat-pulldown",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "overhead-press",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "deadlift",
+              "sets": 3,
+              "reps": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "full-body-5x5",
+      "level": "beginner",
+      "timesAWeek": {
+        "min": 3,
+        "max": 3
+      },
+      "names": {
+        "ru": "Фулбади 5×5",
+        "en": "Full body 5×5",
+        "pl": "Całe ciało 5×5"
+      },
+      "about": {
+        "ru": "Пять подходов по пять: приседания каждую тренировку.",
+        "en": "Five sets of five, with squats in every workout.",
+        "pl": "Pięć serii po pięć, przysiady na każdym treningu."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Фулбади А",
+            "en": "Full body A",
+            "pl": "Całe ciało A"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 5,
+              "reps": 5
+            },
+            {
+              "slug": "barbell-bench-press",
+              "sets": 5,
+              "reps": 5
+            },
+            {
+              "slug": "barbell-row",
+              "sets": 5,
+              "reps": 5
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Фулбади Б",
+            "en": "Full body B",
+            "pl": "Całe ciało B"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 5,
+              "reps": 5
+            },
+            {
+              "slug": "overhead-press",
+              "sets": 5,
+              "reps": 5
+            },
+            {
+              "slug": "deadlift",
+              "sets": 1,
+              "reps": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "full-body-dumbbell",
+      "level": "beginner",
+      "timesAWeek": {
+        "min": 3,
+        "max": 3
+      },
+      "names": {
+        "ru": "Фулбади с гантелями",
+        "en": "Dumbbell full body",
+        "pl": "Całe ciało z hantlami"
+      },
+      "about": {
+        "ru": "Всё тело, когда есть только гантели.",
+        "en": "The whole body when dumbbells are all you have.",
+        "pl": "Całe ciało, gdy masz tylko hantle."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Гантели А",
+            "en": "Dumbbells A",
+            "pl": "Hantle A"
+          },
+          "exercises": [
+            {
+              "slug": "goblet-squat",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "dumbbell-floor-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "dumbbell-romanian-deadlift",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "plank",
+              "sets": 3,
+              "timeSec": 30
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Гантели Б",
+            "en": "Dumbbells B",
+            "pl": "Hantle B"
+          },
+          "exercises": [
+            {
+              "slug": "lunge",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "seated-dumbbell-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "dumbbell-row",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "plank",
+              "sets": 3,
+              "timeSec": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "full-body-bodyweight",
+      "level": "beginner",
+      "timesAWeek": {
+        "min": 3,
+        "max": 3
+      },
+      "names": {
+        "ru": "Свой вес: всё тело",
+        "en": "Bodyweight: full body",
+        "pl": "Masa ciała: całe ciało"
+      },
+      "about": {
+        "ru": "Дома или на площадке: нужны турник и низкая перекладина.",
+        "en": "At home or in the park: you need a pull-up bar and a low bar.",
+        "pl": "W domu lub w parku: potrzebny drążek i niska poręcz."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Всё тело",
+            "en": "Full body",
+            "pl": "Całe ciało"
+          },
+          "exercises": [
+            {
+              "slug": "negative-pull-up",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "bodyweight-squat",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "push-up",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "glute-bridge",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "inverted-row",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "plank",
+              "sets": 3,
+              "timeSec": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "full-body-gentle",
+      "level": "beginner",
+      "timesAWeek": {
+        "min": 2,
+        "max": 3
+      },
+      "names": {
+        "ru": "Щадящий фулбади",
+        "en": "Gentle full body",
+        "pl": "Łagodny trening całego ciała"
+      },
+      "about": {
+        "ru": "Тренажёры и гантели, небольшой объём. После перерыва и тем, кому за 40.",
+        "en": "Machines and dumbbells, low volume. After a break or if you are over 40.",
+        "pl": "Maszyny i hantle, mała objętość. Po przerwie i dla osób po czterdziestce."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Щадящая А",
+            "en": "Gentle A",
+            "pl": "Łagodny A"
+          },
+          "exercises": [
+            {
+              "slug": "leg-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "machine-chest-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "seated-cable-row",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "seated-leg-curl",
+              "sets": 2,
+              "reps": 12
+            },
+            {
+              "slug": "plank",
+              "sets": 3,
+              "timeSec": 30
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Щадящая Б",
+            "en": "Gentle B",
+            "pl": "Łagodny B"
+          },
+          "exercises": [
+            {
+              "slug": "goblet-squat",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "lat-pulldown",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "seated-dumbbell-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "back-extension",
+              "sets": 2,
+              "reps": 12
+            },
+            {
+              "slug": "standing-calf-raise",
+              "sets": 2,
+              "reps": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "full-body-accessories",
+      "level": "beginner",
+      "timesAWeek": {
+        "min": 3,
+        "max": 3
+      },
+      "names": {
+        "ru": "Фулбади: база и добавки",
+        "en": "Full body: basics and extras",
+        "pl": "Całe ciało: baza i dodatki"
+      },
+      "about": {
+        "ru": "База со штангой и по два-три упражнения сверху.",
+        "en": "Barbell basics plus two or three extra exercises.",
+        "pl": "Podstawy ze sztangą i dwa-trzy ćwiczenia dodatkowe."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "База А",
+            "en": "Basics A",
+            "pl": "Baza A"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "barbell-bench-press",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "barbell-row",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "face-pull",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "standing-calf-raise",
+              "sets": 2,
+              "reps": 15
+            },
+            {
+              "slug": "triceps-pushdown",
+              "sets": 2,
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "База Б",
+            "en": "Basics B",
+            "pl": "Baza B"
+          },
+          "exercises": [
+            {
+              "slug": "front-squat",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "overhead-press",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "romanian-deadlift",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "lat-pulldown",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "cable-crunch",
+              "sets": 2,
+              "reps": 15
+            },
+            {
+              "slug": "barbell-curl",
+              "sets": 2,
+              "reps": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "glutes-full-body",
+      "level": "beginner",
+      "timesAWeek": {
+        "min": 3,
+        "max": 3
+      },
+      "names": {
+        "ru": "Ягодицы и всё тело",
+        "en": "Glutes and full body",
+        "pl": "Pośladki i całe ciało"
+      },
+      "about": {
+        "ru": "Каждая тренировка начинается с ягодиц, дальше всё тело.",
+        "en": "Every workout starts with glutes, then the whole body.",
+        "pl": "Każdy trening zaczyna się od pośladków, potem całe ciało."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Ягодицы А",
+            "en": "Glutes A",
+            "pl": "Pośladki A"
+          },
+          "exercises": [
+            {
+              "slug": "hip-thrust",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "goblet-squat",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "seated-cable-row",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "push-up",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "hip-abduction-machine",
+              "sets": 2,
+              "reps": 15
+            },
+            {
+              "slug": "plank",
+              "sets": 3,
+              "timeSec": 30
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Ягодицы Б",
+            "en": "Glutes B",
+            "pl": "Pośladki B"
+          },
+          "exercises": [
+            {
+              "slug": "glute-bridge",
+              "sets": 3,
+              "reps": 15
+            },
+            {
+              "slug": "romanian-deadlift",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "lat-pulldown",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "seated-dumbbell-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "cable-kickback",
+              "sets": 2,
+              "reps": 15
+            },
+            {
+              "slug": "crunch",
+              "sets": 2,
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Ягодицы В",
+            "en": "Glutes C",
+            "pl": "Pośladki C"
+          },
+          "exercises": [
+            {
+              "slug": "hip-thrust",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "leg-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "chest-supported-row",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "incline-dumbbell-bench-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "back-extension",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "side-plank",
+              "sets": 2,
+              "timeSec": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "push-pull-legs-dumbbell",
+      "level": "beginner",
+      "timesAWeek": {
+        "min": 3,
+        "max": 6
+      },
+      "names": {
+        "ru": "Жимы · Тяги · Ноги с гантелями",
+        "en": "Push · Pull · Legs with dumbbells",
+        "pl": "Pchanie · Ciągnięcie · Nogi z hantlami"
+      },
+      "about": {
+        "ru": "Нужны только гантели и скамья.",
+        "en": "You only need dumbbells and a bench.",
+        "pl": "Potrzebne tylko hantle i ławka."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Жимы",
+            "en": "Push",
+            "pl": "Pchanie"
+          },
+          "exercises": [
+            {
+              "slug": "dumbbell-bench-press",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "incline-dumbbell-fly",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "seated-dumbbell-press",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "overhead-triceps-extension",
+              "sets": 3,
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Тяги",
+            "en": "Pull",
+            "pl": "Ciągnięcie"
+          },
+          "exercises": [
+            {
+              "slug": "dumbbell-row",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "chest-supported-row",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "rear-delt-fly",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "dumbbell-shrug",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "dumbbell-curl",
+              "sets": 3,
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Ноги",
+            "en": "Legs",
+            "pl": "Nogi"
+          },
+          "exercises": [
+            {
+              "slug": "goblet-squat",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "lunge",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "dumbbell-romanian-deadlift",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "dumbbell-calf-raise",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "lying-leg-raise",
+              "sets": 3,
+              "reps": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "strength-and-volume",
+      "level": "intermediate",
+      "timesAWeek": {
+        "min": 3,
+        "max": 4
+      },
+      "names": {
+        "ru": "Сила и объём",
+        "en": "Strength and volume",
+        "pl": "Siła i objętość"
+      },
+      "about": {
+        "ru": "Четыре тренировки по кругу: одно упражнение тяжело, второе на объём.",
+        "en": "Four workouts in rotation: one lift heavy, another for volume.",
+        "pl": "Cztery treningi w cyklu: jedno ćwiczenie ciężko, drugie na objętość."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Присед тяжело",
+            "en": "Heavy squat",
+            "pl": "Ciężki przysiad"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 5,
+              "reps": 3
+            },
+            {
+              "slug": "barbell-bench-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "lat-pulldown",
+              "sets": 3,
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Жим стоя тяжело",
+            "en": "Heavy overhead press",
+            "pl": "Ciężkie wyciskanie stojąc"
+          },
+          "exercises": [
+            {
+              "slug": "overhead-press",
+              "sets": 5,
+              "reps": 3
+            },
+            {
+              "slug": "deadlift",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "dumbbell-row",
+              "sets": 3,
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Жим лёжа тяжело",
+            "en": "Heavy bench press",
+            "pl": "Ciężkie wyciskanie leżąc"
+          },
+          "exercises": [
+            {
+              "slug": "barbell-bench-press",
+              "sets": 5,
+              "reps": 3
+            },
+            {
+              "slug": "back-squat",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "lat-pulldown",
+              "sets": 3,
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Становая тяжело",
+            "en": "Heavy deadlift",
+            "pl": "Ciężki martwy ciąg"
+          },
+          "exercises": [
+            {
+              "slug": "deadlift",
+              "sets": 5,
+              "reps": 3
+            },
+            {
+              "slug": "overhead-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "dumbbell-row",
+              "sets": 3,
+              "reps": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "push-pull-legs",
+      "level": "intermediate",
+      "timesAWeek": {
+        "min": 3,
+        "max": 3
+      },
+      "names": {
+        "ru": "Жимы · Тяги · Ноги",
+        "en": "Push · Pull · Legs",
+        "pl": "Pchanie · Ciągnięcie · Nogi"
+      },
+      "about": {
+        "ru": "Жимы, тяги и ноги по очереди.",
+        "en": "Push, pull and legs in turn.",
+        "pl": "Pchanie, ciągnięcie i nogi na zmianę."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Жимы",
+            "en": "Push",
+            "pl": "Pchanie"
+          },
+          "exercises": [
+            {
+              "slug": "barbell-bench-press",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "overhead-press",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "incline-barbell-bench-press",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "lateral-raise",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "triceps-pushdown",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "overhead-triceps-extension",
+              "sets": 3,
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Тяги",
+            "en": "Pull",
+            "pl": "Ciągnięcie"
+          },
+          "exercises": [
+            {
+              "slug": "deadlift",
+              "sets": 1,
+              "reps": 5
+            },
+            {
+              "slug": "barbell-row",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "lat-pulldown",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "seated-cable-row",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "face-pull",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "barbell-curl",
+              "sets": 4,
+              "reps": 10
+            },
+            {
+              "slug": "hammer-curl",
+              "sets": 3,
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Ноги",
+            "en": "Legs",
+            "pl": "Nogi"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 4,
+              "reps": 5
+            },
+            {
+              "slug": "leg-press",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "leg-extension",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "lying-leg-curl",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "standing-calf-raise",
+              "sets": 5,
+              "reps": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "upper-lower",
+      "level": "intermediate",
+      "timesAWeek": {
+        "min": 4,
+        "max": 4
+      },
+      "names": {
+        "ru": "Верх / низ",
+        "en": "Upper / lower",
+        "pl": "Góra / dół"
+      },
+      "about": {
+        "ru": "Верх и ноги по очереди, на массу.",
+        "en": "Upper body and legs in turn, for muscle size.",
+        "pl": "Góra i nogi na zmianę, na masę."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Низ",
+            "en": "Lower",
+            "pl": "Dół"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 4,
+              "reps": 6
+            },
+            {
+              "slug": "romanian-deadlift",
+              "sets": 3,
+              "reps": 6
+            },
+            {
+              "slug": "leg-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "seated-leg-curl",
+              "sets": 2,
+              "reps": 10
+            },
+            {
+              "slug": "standing-calf-raise",
+              "sets": 3,
+              "reps": 6
+            },
+            {
+              "slug": "seated-calf-raise",
+              "sets": 3,
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Верх",
+            "en": "Upper",
+            "pl": "Góra"
+          },
+          "exercises": [
+            {
+              "slug": "barbell-bench-press",
+              "sets": 4,
+              "reps": 6
+            },
+            {
+              "slug": "barbell-row",
+              "sets": 4,
+              "reps": 6
+            },
+            {
+              "slug": "seated-dumbbell-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "lat-pulldown",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "triceps-pushdown",
+              "sets": 2,
+              "reps": 12
+            },
+            {
+              "slug": "dumbbell-curl",
+              "sets": 2,
+              "reps": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "upper-lower-strength-size",
+      "level": "intermediate",
+      "timesAWeek": {
+        "min": 4,
+        "max": 4
+      },
+      "names": {
+        "ru": "Верх / низ: сила и масса",
+        "en": "Upper / lower: strength and size",
+        "pl": "Góra / dół: siła i masa"
+      },
+      "about": {
+        "ru": "Два дня тяжёлых, два на объём.",
+        "en": "Two heavy days, two for volume.",
+        "pl": "Dwa dni ciężkie, dwa na objętość."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Верх: сила",
+            "en": "Upper: strength",
+            "pl": "Góra: siła"
+          },
+          "exercises": [
+            {
+              "slug": "barbell-bench-press",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "incline-dumbbell-bench-press",
+              "sets": 3,
+              "reps": 6
+            },
+            {
+              "slug": "barbell-row",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "lat-pulldown",
+              "sets": 3,
+              "reps": 6
+            },
+            {
+              "slug": "overhead-press",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "barbell-curl",
+              "sets": 2,
+              "reps": 6
+            },
+            {
+              "slug": "skull-crusher",
+              "sets": 2,
+              "reps": 6
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Низ: сила",
+            "en": "Lower: strength",
+            "pl": "Dół: siła"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "deadlift",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "leg-press",
+              "sets": 4,
+              "reps": 10
+            },
+            {
+              "slug": "lying-leg-curl",
+              "sets": 3,
+              "reps": 6
+            },
+            {
+              "slug": "standing-calf-raise",
+              "sets": 4,
+              "reps": 6
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Верх: масса",
+            "en": "Upper: size",
+            "pl": "Góra: masa"
+          },
+          "exercises": [
+            {
+              "slug": "incline-barbell-bench-press",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "dumbbell-fly",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "seated-cable-row",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "dumbbell-row",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "lateral-raise",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "incline-dumbbell-curl",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "triceps-pushdown",
+              "sets": 3,
+              "reps": 8
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Низ: масса",
+            "en": "Lower: size",
+            "pl": "Dół: masa"
+          },
+          "exercises": [
+            {
+              "slug": "front-squat",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "barbell-lunge",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "leg-extension",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "seated-leg-curl",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "seated-calf-raise",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "leg-press-calf-raise",
+              "sets": 3,
+              "reps": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "push-pull-legs-6-days",
+      "level": "intermediate",
+      "timesAWeek": {
+        "min": 6,
+        "max": 6
+      },
+      "names": {
+        "ru": "Жимы · Тяги · Ноги, 6 дней",
+        "en": "Push · Pull · Legs, 6 days",
+        "pl": "Pchanie · Ciągnięcie · Nogi, 6 dni"
+      },
+      "about": {
+        "ru": "Шесть тренировок по кругу: главное упражнение чередуется.",
+        "en": "Six workouts in rotation, with the main lift alternating.",
+        "pl": "Sześć treningów w cyklu: główne ćwiczenie się zmienia."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Тяги А",
+            "en": "Pull A",
+            "pl": "Ciągnięcie A"
+          },
+          "exercises": [
+            {
+              "slug": "deadlift",
+              "sets": 1,
+              "reps": 5
+            },
+            {
+              "slug": "lat-pulldown",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "seated-cable-row",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "face-pull",
+              "sets": 5,
+              "reps": 15
+            },
+            {
+              "slug": "hammer-curl",
+              "sets": 4,
+              "reps": 8
+            },
+            {
+              "slug": "dumbbell-curl",
+              "sets": 4,
+              "reps": 8
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Жимы А",
+            "en": "Push A",
+            "pl": "Pchanie A"
+          },
+          "exercises": [
+            {
+              "slug": "barbell-bench-press",
+              "sets": 5,
+              "reps": 5
+            },
+            {
+              "slug": "overhead-press",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "incline-dumbbell-bench-press",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "triceps-pushdown",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "lateral-raise",
+              "sets": 3,
+              "reps": 15
+            },
+            {
+              "slug": "overhead-triceps-extension",
+              "sets": 3,
+              "reps": 8
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Ноги А",
+            "en": "Legs A",
+            "pl": "Nogi A"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "romanian-deadlift",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "leg-press",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "lying-leg-curl",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "standing-calf-raise",
+              "sets": 5,
+              "reps": 8
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Тяги Б",
+            "en": "Pull B",
+            "pl": "Ciągnięcie B"
+          },
+          "exercises": [
+            {
+              "slug": "barbell-row",
+              "sets": 5,
+              "reps": 5
+            },
+            {
+              "slug": "lat-pulldown",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "seated-cable-row",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "face-pull",
+              "sets": 5,
+              "reps": 15
+            },
+            {
+              "slug": "hammer-curl",
+              "sets": 4,
+              "reps": 8
+            },
+            {
+              "slug": "dumbbell-curl",
+              "sets": 4,
+              "reps": 8
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Жимы Б",
+            "en": "Push B",
+            "pl": "Pchanie B"
+          },
+          "exercises": [
+            {
+              "slug": "overhead-press",
+              "sets": 5,
+              "reps": 5
+            },
+            {
+              "slug": "barbell-bench-press",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "incline-dumbbell-bench-press",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "triceps-pushdown",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "lateral-raise",
+              "sets": 3,
+              "reps": 15
+            },
+            {
+              "slug": "overhead-triceps-extension",
+              "sets": 3,
+              "reps": 8
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Ноги Б",
+            "en": "Legs B",
+            "pl": "Nogi B"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "romanian-deadlift",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "leg-press",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "lying-leg-curl",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "standing-calf-raise",
+              "sets": 5,
+              "reps": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "muscle-group-split",
+      "level": "advanced",
+      "timesAWeek": {
+        "min": 5,
+        "max": 5
+      },
+      "names": {
+        "ru": "Сплит по группам мышц",
+        "en": "Muscle group split",
+        "pl": "Split na partie mięśniowe"
+      },
+      "about": {
+        "ru": "Одна группа мышц в день, большой объём.",
+        "en": "One muscle group a day, high volume.",
+        "pl": "Jedna partia dziennie, duża objętość."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Грудь",
+            "en": "Chest",
+            "pl": "Klatka"
+          },
+          "exercises": [
+            {
+              "slug": "barbell-bench-press",
+              "sets": 4,
+              "reps": 8
+            },
+            {
+              "slug": "incline-dumbbell-bench-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "dip",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "cable-crossover",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "dumbbell-pullover",
+              "sets": 3,
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Спина",
+            "en": "Back",
+            "pl": "Plecy"
+          },
+          "exercises": [
+            {
+              "slug": "deadlift",
+              "sets": 3,
+              "reps": 5
+            },
+            {
+              "slug": "pull-up",
+              "sets": 3,
+              "reps": 8
+            },
+            {
+              "slug": "barbell-row",
+              "sets": 4,
+              "reps": 8
+            },
+            {
+              "slug": "seated-cable-row",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "straight-arm-pulldown",
+              "sets": 3,
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Плечи",
+            "en": "Shoulders",
+            "pl": "Barki"
+          },
+          "exercises": [
+            {
+              "slug": "overhead-press",
+              "sets": 4,
+              "reps": 8
+            },
+            {
+              "slug": "seated-dumbbell-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "lateral-raise",
+              "sets": 4,
+              "reps": 12
+            },
+            {
+              "slug": "face-pull",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "shrug",
+              "sets": 4,
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Ноги",
+            "en": "Legs",
+            "pl": "Nogi"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 4,
+              "reps": 8
+            },
+            {
+              "slug": "romanian-deadlift",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "leg-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "leg-extension",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "seated-leg-curl",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "standing-calf-raise",
+              "sets": 4,
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Руки",
+            "en": "Arms",
+            "pl": "Ramiona"
+          },
+          "exercises": [
+            {
+              "slug": "barbell-curl",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "close-grip-bench-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "hammer-curl",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "triceps-pushdown",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "preacher-curl",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "overhead-triceps-extension",
+              "sets": 3,
+              "reps": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "chest-back-shoulders-arms-legs",
+      "level": "advanced",
+      "timesAWeek": {
+        "min": 6,
+        "max": 6
+      },
+      "names": {
+        "ru": "Грудь и спина · Плечи и руки · Ноги",
+        "en": "Chest & back · Shoulders & arms · Legs",
+        "pl": "Klatka i plecy · Barki i ramiona · Nogi"
+      },
+      "about": {
+        "ru": "Три тренировки по кругу дважды в неделю, большой объём.",
+        "en": "Three workouts in rotation, twice a week, high volume.",
+        "pl": "Trzy treningi w cyklu dwa razy w tygodniu, duża objętość."
+      },
+      "workouts": [
+        {
+          "names": {
+            "ru": "Грудь и спина",
+            "en": "Chest and back",
+            "pl": "Klatka i plecy"
+          },
+          "exercises": [
+            {
+              "slug": "barbell-bench-press",
+              "sets": 4,
+              "reps": 8
+            },
+            {
+              "slug": "incline-dumbbell-bench-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "dumbbell-pullover",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "chin-up",
+              "sets": 4,
+              "reps": 8
+            },
+            {
+              "slug": "barbell-row",
+              "sets": 4,
+              "reps": 10
+            },
+            {
+              "slug": "crunch",
+              "sets": 3,
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Плечи и руки",
+            "en": "Shoulders and arms",
+            "pl": "Barki i ramiona"
+          },
+          "exercises": [
+            {
+              "slug": "overhead-press",
+              "sets": 4,
+              "reps": 8
+            },
+            {
+              "slug": "lateral-raise",
+              "sets": 4,
+              "reps": 12
+            },
+            {
+              "slug": "rear-delt-fly",
+              "sets": 3,
+              "reps": 12
+            },
+            {
+              "slug": "barbell-curl",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "incline-dumbbell-curl",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "close-grip-bench-press",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "skull-crusher",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "lying-leg-raise",
+              "sets": 3,
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "names": {
+            "ru": "Ноги",
+            "en": "Legs",
+            "pl": "Nogi"
+          },
+          "exercises": [
+            {
+              "slug": "back-squat",
+              "sets": 4,
+              "reps": 8
+            },
+            {
+              "slug": "barbell-lunge",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "romanian-deadlift",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "lying-leg-curl",
+              "sets": 3,
+              "reps": 10
+            },
+            {
+              "slug": "standing-calf-raise",
+              "sets": 4,
+              "reps": 12
+            },
+            {
+              "slug": "hanging-leg-raise",
+              "sets": 3,
+              "reps": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

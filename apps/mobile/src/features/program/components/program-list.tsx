@@ -3,13 +3,14 @@ import { PROGRAM_TEST_ID } from '@setvik/shared/model';
 import { useCallback } from 'react';
 import { View } from 'react-native';
 
-import { AddButton, Sheet, UiText, useCloseThen } from '@/components/ui';
+import { AddButton, ICON, OutlinedButton, Sheet, useCloseThen } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useAppRows } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { readProgramIds } from '../lib/read-programs';
 import { ProgramRow } from './program-row';
+import { ProgramSheetHead } from './program-sheet-head';
 
 type Props = {
   readonly onClose: () => void;
@@ -17,10 +18,12 @@ type Props = {
   readonly onOpen: (id: string) => void;
   /** The sheet is gone by then, as for `onOpen`. */
   readonly onCreate: () => void;
+  /** Puts another sheet in the place of this one. */
+  readonly onReady: () => void;
 };
 
 /** «Мои программы» (requirements 6.1). */
-export const ProgramList = ({ onClose, onOpen, onCreate }: Props) => {
+export const ProgramList = ({ onClose, onOpen, onCreate, onReady }: Props) => {
   const t = useMessages();
   const { list } = useTheme().theme.layout.program;
   const ids = useAppRows(readProgramIds);
@@ -35,16 +38,10 @@ export const ProgramList = ({ onClose, onOpen, onCreate }: Props) => {
   );
   return (
     <Sheet testID={PROGRAM_TEST_ID.List} closeLabel={t(MESSAGE_KEY.Close)} onClose={onClose}>
-      <UiText size="sheetTitle" weight="heading" heading>
-        {t(MESSAGE_KEY.ProgramsMine)}
-      </UiText>
-      <UiText
-        size="caption"
-        tone="textSecondary"
-        style={{ marginTop: list.hintTop, marginBottom: list.hintBottom }}
-      >
-        {t(MESSAGE_KEY.ProgramsMineHint)}
-      </UiText>
+      <ProgramSheetHead
+        title={t(MESSAGE_KEY.ProgramsMine)}
+        hint={t(MESSAGE_KEY.ProgramsMineHint)}
+      />
       {ids.map((id) => (
         <ProgramRow key={id} id={id} onOpen={openOne} />
       ))}
@@ -58,6 +55,12 @@ export const ProgramList = ({ onClose, onOpen, onCreate }: Props) => {
           }}
         />
       </View>
+      <OutlinedButton
+        testID={PROGRAM_TEST_ID.ListReady}
+        icon={ICON.Book}
+        label={t(MESSAGE_KEY.ReadyPrograms)}
+        onPress={onReady}
+      />
     </Sheet>
   );
 };

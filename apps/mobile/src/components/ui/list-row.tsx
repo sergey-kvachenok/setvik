@@ -14,8 +14,8 @@ type ContentProps = {
   /** In the box at the start of the row: an icon, or a small picture. */
   readonly sign: IconName | ReactElement;
   readonly title: string;
-  /** Small, under the title. */
-  readonly note?: string | undefined;
+  /** Small, under the title; of several, each begins its own line. */
+  readonly note?: string | readonly string[] | undefined;
   /** The last row of its section has no line under it. */
   readonly isLast: boolean;
   readonly tone: 'text' | 'textSecondary' | 'onAccentSecondary';
@@ -47,11 +47,11 @@ const Content = ({ sign, title, note, isLast, tone, isMuted, end, endTone }: Con
         <UiText size="item" weight="semiBold" tone={tone}>
           {title}
         </UiText>
-        {note === undefined ? null : (
-          <UiText size="caption" tone="textSecondary">
-            {note}
+        {[note ?? []].flat().map((line) => (
+          <UiText key={line} size="caption" tone="textSecondary">
+            {line}
           </UiText>
-        )}
+        ))}
       </View>
       {end === null ? null : <Icon name={end} color={c[endTone]} size="end" />}
     </View>

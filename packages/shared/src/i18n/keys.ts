@@ -202,6 +202,11 @@ export const MESSAGE_KEY = {
   WorkoutNamedIsPaused: 'workout.namedIsPaused',
   ForgottenChannel: 'workout.forgotten.channel',
   WorkoutEmpty: 'workout.empty',
+  // The first start: no program yet (requirements 5.1).
+  FirstWelcome: 'first.welcome',
+  FirstTitle: 'first.title',
+  FirstHint: 'first.hint',
+  FirstJustStart: 'first.justStart',
   // The workout of the active program on «Сегодня» (requirements 5.1).
   TodayByPlan: 'today.byPlan',
   TodayChosen: 'today.chosen',
@@ -437,6 +442,19 @@ export const MESSAGE_KEY = {
   ProgramsNone: 'program.none',
   ProgramsNoneHint: 'program.noneHint',
   ProgramCreateFirst: 'program.createFirst',
+  // The ready programs (requirements 6.5).
+  ReadyPrograms: 'readyPrograms',
+  ReadyProgramsHint: 'readyPrograms.hint',
+  ReadyProgramChoose: 'readyPrograms.choose',
+  /** The levels, and the chip of all of them. */
+  ReadyProgramsAll: 'readyPrograms.all',
+  LevelBeginner: 'readyPrograms.level.beginner',
+  LevelIntermediate: 'readyPrograms.level.intermediate',
+  LevelAdvanced: 'readyPrograms.level.advanced',
+  TimesAWeek: 'readyPrograms.timesAWeek',
+  TimesOne: 'plural.times.one',
+  TimesFew: 'plural.times.few',
+  TimesMany: 'plural.times.many',
   // Toasts: after a command (the "Undo" toast), after a failed gesture or undo.
   ToastUpdateSettings: 'toast.updateSettings',
   ToastGestureFailed: 'toast.gestureFailed',
@@ -494,6 +512,8 @@ export const MESSAGE_KEY = {
   ToastSidesTogether: 'toast.sidesTogether',
   ToastWorkoutCancelled: 'toast.workoutCancelled',
   ToastProgramActive: 'toast.programActive',
+  /** A ready program became the user's. */
+  ToastProgramTaken: 'toast.programTaken',
   ToastProgramWorkoutNext: 'toast.programWorkoutNext',
 } as const;
 export type MessageKey = (typeof MESSAGE_KEY)[keyof typeof MESSAGE_KEY];

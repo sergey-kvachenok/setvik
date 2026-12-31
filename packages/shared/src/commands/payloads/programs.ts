@@ -4,13 +4,34 @@ import { programSchema, programWorkoutSchema } from '../../model/program';
 import {
   type StoredProgramExercise,
   storedProgramExercisesSchema,
+  takenExerciseSchema,
   WRONG_WORKOUT_MESSAGE,
 } from './program-exercises';
 
+const newProgram = programSchema.pick({ id: true, name: true }).shape;
+const newWorkout = programWorkoutSchema.pick({ id: true, name: true }).shape;
+
 /** CreateProgram: the new program, and its first workout, which is its next one. */
 export const createProgramPayloadSchema = z.strictObject({
-  ...programSchema.pick({ id: true, name: true }).shape,
-  workout: z.strictObject(programWorkoutSchema.pick({ id: true, name: true }).shape),
+  ...newProgram,
+  workout: z.strictObject(newWorkout),
+});
+
+/**
+ * TakeReadyProgram: the new program, its workouts and the exercises of each, all of the catalog, in their order, with the
+ * sets of their own; none: they are the library's.
+ */
+export const takeReadyProgramPayloadSchema = z.strictObject({
+  ...newProgram,
+  workouts: z
+    .array(z.strictObject({ ...newWorkout, exercises: z.array(takenExerciseSchema).min(1) }))
+    .min(1),
+});
+
+/** UndoTakeReadyProgram: the program that was taken, and the one that was active before it; null: there was none. */
+export const undoTakeReadyProgramPayloadSchema = z.strictObject({
+  ...programSchema.pick({ id: true }).shape,
+  activeId: programSchema.shape.id.nullable(),
 });
 
 /** RenameProgram: which program, and its new name. */
