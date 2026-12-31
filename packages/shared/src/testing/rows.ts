@@ -145,6 +145,7 @@ export const makeWorkoutExercise = (overrides: Partial<WorkoutExercise> = {}): W
 export const makeWorkoutSet = (overrides: Partial<WorkoutSet> = {}): WorkoutSet => ({
   id: TEST_ID.WorkoutSet,
   workoutExerciseId: TEST_ID.WorkoutExercise,
+  isWarmUp: false,
   position: 0,
   ...setNumbersOf(EMPTY_SET_VALUES),
   ...NOT_DONE,

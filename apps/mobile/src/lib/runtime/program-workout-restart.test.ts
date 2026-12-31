@@ -116,6 +116,7 @@ const start: Gesture = ({ run }) =>
         id: testUuid(130 + at),
         programExerciseId,
         numbersFrom: null,
+        warmUp: [],
         sets: [{ id: setAt(at), ...EMPTY_SET_VALUES, ...weightIn(60, 'kg'), reps: 5 }],
       })),
     }),
@@ -150,6 +151,7 @@ const replacePress: Gesture = ({ run }) =>
       exerciseSlug: DEADLIFT.slug,
       exerciseId: null,
       numbersFrom: null,
+      warmUp: [],
       sets: [{ id: NEW_SET, ...EMPTY_SET_VALUES, ...weightIn(80, 'kg'), reps: 6 }],
     },
   });

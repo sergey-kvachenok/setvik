@@ -87,6 +87,8 @@ export const PREVIEW_WORKOUT = {
   TimedOver: 'timed-over',
   TimedResting: 'timed-resting',
   Superset: 'superset',
+  /** No set of it is done. */
+  SupersetToBegin: 'superset-to-begin',
   SupersetTimed: 'superset-timed',
   Limits: 'limits',
   LongestNames: 'longest-names',

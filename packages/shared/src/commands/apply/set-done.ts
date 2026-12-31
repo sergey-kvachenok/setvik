@@ -6,6 +6,7 @@ import { restBefore, restBeganAt } from '../../workout/rest';
 import { hasOtherToDo, timerAfterSet } from '../../workout/timer-chain';
 import { REFUSAL_REASON } from '../refusal';
 import type { ApplyResult } from './apply-result';
+import { movedSets, warmUpsSkipped } from './card-changes';
 import { timedCardOf } from './cards-of-workout';
 import type { SetOfCard } from './changeable-of';
 import type { ReadModel } from './read-model';
@@ -40,7 +41,7 @@ export const rowsDone = (
   setsOnDone(card, sets, set, { ...done, ...restTaken(model, done.doneAt) });
 
 /**
- * Those rows, and what begins after the set: a rest once its round is over, or, without one in «По таймеру», the next set. `goesOn`:
+ * Those rows, the warm-ups that go with it, and what begins after the set: a rest once its round is over, or, without one in «По таймеру», the next set. `goesOn`:
  * the set was ended by its timer, and that goes on by itself.
  */
 export const setDone = (
@@ -51,11 +52,15 @@ export const setDone = (
   const settings = model.getSettings();
   if (settings === null) return refuse(REFUSAL_REASON.SettingsNotFound);
   const timed = timedCardOf(model, card);
-  const { sets } = timed;
+  // A working set that is done passes the warm-up over.
+  const { left: sets, gone } = set.isWarmUp
+    ? { left: timed.sets, gone: [] }
+    : warmUpsSkipped(timed.sets);
   const rows = rowsDone(model, { card, set, sets }, done);
+  const after = withChangedSets(sets, rows);
   const next = timerAfterSet(
     { setId: set.id, doneAt: done.doneAt, goesOn },
-    { ...timed, sets: withChangedSets(sets, rows) },
+    { ...timed, sets: after },
     {
       isRestOn: settings.restTimerEnabled,
       hasOtherToDo: () => hasOtherToDo(setsOfWorkout(model, card.workoutId), card.id),
@@ -63,7 +68,9 @@ export const setDone = (
   );
   const { timer, endedRest } = allTimers(model);
   return applied([
+    ...gone,
     ...rows.map((row) => upsertRow(TABLE_NAME.WorkoutSets, row)),
+    ...(gone.length === 0 ? [] : movedSets(after)),
     // What begins takes the row of the timer that ended.
     ...timersRemoved({ timer: next === null ? timer : null, endedRest }),
     ...(next === null ? [] : [upsertRow(TABLE_NAME.CurrentTimer, next)]),

@@ -174,6 +174,11 @@ const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
     },
     { exercise: PREVIEW_CATALOG.Edited, sets: [EIGHT, EIGHT, EIGHT], done: 0 },
   ],
+  [PREVIEW_WORKOUT.SupersetToBegin]: [
+    WAITING,
+    { exercise: DEADLIFT, sets: [LIGHT, LIGHT, LIGHT], done: 0, isWithPrevious: true },
+    { exercise: PREVIEW_CATALOG.Edited, sets: [EIGHT, EIGHT, EIGHT], done: 0 },
+  ],
   [PREVIEW_WORKOUT.SupersetTimed]: [
     { ...PLANK, sets: Array.from({ length: 12 }, () => NOTHING), done: 9 },
     {

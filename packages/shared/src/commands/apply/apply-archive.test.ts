@@ -424,6 +424,7 @@ describe('an own exercise', () => {
         workoutId: TEST_ID.Workout,
         ...OWN,
         numbersFrom: null,
+        warmUp: [],
         sets: [{ id: testUuid(300), ...EMPTY_SET_VALUES }],
       }),
     ];

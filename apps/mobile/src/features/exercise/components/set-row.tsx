@@ -1,7 +1,8 @@
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { memo } from 'react';
 
 import { FittedNumber, NO_NUMBER, TapArea, UiText } from '@/components/ui';
-import { useLocale } from '@/lib/i18n/use-messages';
+import { useLocale, useMessages } from '@/lib/i18n/use-messages';
 import { useRenderProbe } from '@/lib/perf/render-probe';
 import { useTheme } from '@/lib/theme/use-theme';
 
@@ -13,16 +14,30 @@ import { SetColumns } from './set-columns';
 
 type Props = {
   readonly set: ListedSet;
+  /** Its place in the list. */
   readonly index: number;
+  readonly isWarmUp: boolean;
+  /** Among those of its kind. */
+  readonly number: number;
   readonly looks: readonly SetFieldLook[];
   readonly isDone: boolean;
   readonly onOpen: (index: number) => void;
   readonly testID: string;
 };
 
-/** A set of the list that is not open: its number and its numbers. A tap opens it. */
-export const SetRow = memo(function SetRow({ set, index, looks, isDone, onOpen, testID }: Props) {
+/** A set of the list that is not open: its number, or the mark of a warm-up, and its numbers. A tap opens it. */
+export const SetRow = memo(function SetRow({
+  set,
+  index,
+  isWarmUp,
+  number,
+  looks,
+  isDone,
+  onOpen,
+  testID,
+}: Props) {
   useRenderProbe('SetRow');
+  const t = useMessages();
   const titleOf = useSetTitle();
   const nameIn = useNameInUnit();
   const locale = useLocale();
@@ -36,7 +51,7 @@ export const SetRow = memo(function SetRow({ set, index, looks, isDone, onOpen, 
       text: value === null ? null : rules.kind.format(locale, value),
     };
   });
-  const said = `${titleOf(index, isDone)}: ${values.map(({ name, text }) => `${name} ${text ?? NO_NUMBER}`).join('; ')}`;
+  const said = `${titleOf({ isWarmUp, number }, isDone)}: ${values.map(({ name, text }) => `${name} ${text ?? NO_NUMBER}`).join('; ')}`;
   return (
     <TapArea
       testID={testID}
@@ -55,14 +70,14 @@ export const SetRow = memo(function SetRow({ set, index, looks, isDone, onOpen, 
         minHeight={setList.rowMinHeight - hairline}
         first={
           <UiText size="caption" weight="bold" tone="textSecondary">
-            {String(index + 1)}
+            {isWarmUp ? t(MESSAGE_KEY.WarmUpMark) : String(number)}
           </UiText>
         }
         cells={values.map(({ name, text }) => (
           <FittedNumber
             key={name}
             text={text ?? NO_NUMBER}
-            tone={isDone || text === null ? 'textSecondary' : 'text'}
+            tone={isDone || isWarmUp || text === null ? 'textSecondary' : 'text'}
           />
         ))}
         end={isDone ? <SetCheck /> : null}

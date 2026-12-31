@@ -2,7 +2,7 @@ import {
   MESSAGE_KEY,
   type MessageRef,
   runningRestMessage,
-  runningSetMessage,
+  setOfCountMessage,
 } from '@setvik/shared/i18n';
 import { PHASE, type TimerPhase } from '@setvik/shared/workout';
 
@@ -27,7 +27,8 @@ const messageOf = (
       return { key: MESSAGE_KEY.TimerGetReady };
     case PHASE.Set:
     case PHASE.OverPlan:
-      return runningSetMessage(phase.setNumber, count);
+      // A warm-up has no time, so none of them runs.
+      return setOfCountMessage({ isWarmUp: false, number: phase.setNumber, count });
     case PHASE.Rest:
       return runningRestMessage(name, isAfterRound);
     case PHASE.RestLeadingOn:

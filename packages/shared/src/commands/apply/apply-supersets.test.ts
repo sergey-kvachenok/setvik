@@ -100,6 +100,7 @@ const entering = {
   exerciseSlug: null,
   exerciseId: own('N'),
   numbersFrom: null,
+  warmUp: [],
   sets: [{ ...EMPTY_SET_VALUES, id: set('N1'), weight: 20, weightUnit: 'kg' as const, reps: 8 }],
 };
 const replace = (letter: string) =>

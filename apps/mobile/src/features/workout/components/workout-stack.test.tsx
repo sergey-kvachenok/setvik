@@ -1,5 +1,14 @@
 import { TABLE_NAME, EXERCISE_LIST_TEST_ID, WORKOUT_TEST_ID } from '@setvik/shared/model';
-import { DEADLIFT, makeCatalog, makeSettings, makeWorkout, SQUAT } from '@setvik/shared/testing';
+import {
+  DEADLIFT,
+  makeCatalog,
+  makeSettings,
+  makeWorkout,
+  makeWorkoutSet,
+  SQUAT,
+  TEST_NOW,
+  testUuid,
+} from '@setvik/shared/testing';
 import { act } from 'react';
 import { Dimensions, type PressableProps } from 'react-native';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -233,6 +242,32 @@ it('any set may be done in any order: the dots fill from the left, and «Гот�
   expect([isSpread(), openSet()]).toEqual([false, '1']);
 });
 
+// Requirements «5.2а»: «Сделано N из M» is of the working sets.
+it('a warm-up is in no count of the card, done or not', () => {
+  const id = seedCard(
+    app,
+    0,
+    SQUAT.slug,
+    [
+      [80, 8],
+      [80, 8],
+      [80, 8],
+      [80, 8],
+      [80, 8],
+    ],
+    [0],
+  );
+  const warmUp = { workoutExerciseId: id, isWarmUp: true, weight: 40, reps: 10 };
+  app.seed({
+    [TABLE_NAME.WorkoutSets]: [
+      makeWorkoutSet({ ...warmUp, id: testUuid(900), position: 0, doneAt: TEST_NOW }),
+      makeWorkoutSet({ ...warmUp, id: testUuid(901), position: 1 }),
+    ],
+  });
+  open();
+  expect(dots()).toBe('сделан 1 из 5 подходов');
+});
+
 it('with every set done the sets are spread, and there is nothing to stack them under', () => {
   seedCard(app, 0, SQUAT.slug, EIGHTS, [0, 1, 2, 3]);
   open();
@@ -240,6 +275,21 @@ it('with every set done the sets are spread, and there is nothing to stack them 
   tapSlowly(Complete);
   expect(byTestId(Rows).querySelectorAll('[aria-label*="сделан"]')).toHaveLength(5);
   for (const id of [SET, FOLD, LINE, BEFORE]) expect(find(id)).toBeNull();
+});
+
+// Requirements 5.2 «Подход у упражнения один».
+it('under the only set of an exercise is «+ Подход», before its first «Готово»; two sets are a stack without it', () => {
+  seedCard(app, 0, SQUAT.slug, [[80, 8]]);
+  open();
+  const ADD = PART_TEST_ID.add(Rows);
+  expect([isSpread(), find(LINE)]).toEqual([false, null]);
+  tapSlowly(ADD);
+  // The set whose turn it is stays open.
+  expect([isSpread(), openSet(), find(ADD)]).toEqual([false, '1', null]);
+  expect(find(LINE)).not.toBeNull();
+  tapSlowly(LINE);
+  expect(byTestId(Rows).contains(byTestId(SET))).toBe(true);
+  expect(find(ADD)).not.toBeNull();
 });
 
 it('a second fast tap is not for what comes under the finger', () => {

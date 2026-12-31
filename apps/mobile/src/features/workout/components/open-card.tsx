@@ -6,12 +6,12 @@ import {
   type WorkoutExercise,
   type WorkoutSet,
 } from '@setvik/shared/model';
-import { isDone, unitsOfCard } from '@setvik/shared/workout';
-import type { ComponentRef, RefObject } from 'react';
+import { isDone, setPlaceOf, unitsOfCard } from '@setvik/shared/workout';
+import { type ComponentRef, type RefObject, useState } from 'react';
 import { View } from 'react-native';
 
 import { DragHandle } from '@/components/ui';
-import { AddSetButton, SetList, useSetLooks } from '@/features/exercise';
+import { SetList, useSetLooks } from '@/features/exercise';
 import { LetterBox } from '@/features/exercise-list';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { readLastTime } from '@/lib/store/history-reader';
@@ -22,6 +22,8 @@ import { useOpenPage } from '../hooks/use-open-page';
 import { useStackGestures } from '../hooks/use-stack-gestures';
 import { useTimesInProgram } from '../hooks/use-times-in-program';
 import { selectIsLocked } from '../lib/read-workout';
+import { AddSets } from './add-sets';
+import type { Typing } from './current-set';
 import { FoldButton } from './fold-button';
 import { LastTime } from './last-time';
 import { OpenCardTitle } from './open-card-title';
@@ -71,18 +73,28 @@ export const OpenCard = ({
   const last = readLastTime(exerciseKeyOf(card) ?? '', card, useTimesInProgram(card));
   const isOpen = member?.isOpen ?? true;
   const { setId, isSpread } = useOpenPage(card.workoutId, card.id);
-  const { spread, fold, openAt, add } = useStackGestures(card);
+  const { spread, fold, openAt, add, warmUp } = useStackGestures(card);
   const isLocked = useAppStore((state) => selectIsLocked(state, card.id));
   const at = isOpen ? sets.findIndex(({ id }) => id === setId) : -1;
   const set = sets[at];
+  // A number that is being typed counts before it is taken, here as in the open set, but in no set opened since.
+  const [typed, setTyped] = useState<(Typing & { readonly setId: string }) | null>(null);
+  const typing = typed !== null && typed.setId === set?.id ? typed : null;
+  const setsAsTyped =
+    typing === null
+      ? sets
+      : sets.map((one) => (one === set ? { ...one, [typing.field]: typing.value } : one));
   const page =
     set === undefined ? null : (
       <OpenPage
         card={card}
         sets={sets}
         set={set}
-        at={at}
         looks={looks}
+        typing={typing}
+        onTyping={(now) => {
+          setTyped(now === null ? null : { ...now, setId: set.id });
+        }}
         isInSuperset={member !== undefined}
         timedId={timedId}
         onOpenCard={onOpenCard}
@@ -93,6 +105,16 @@ export const OpenCard = ({
   // More than one exercise of a superset may be spread, and only one is open.
   const testIdOf = (part: string) => (isOpen ? part : EXERCISE_LIST_TEST_ID.within(place, part));
   const rows = testIdOf(WORKOUT_TEST_ID.Rows);
+  const adding = isLocked ? null : (
+    <AddSets
+      testIdOf={testIdOf}
+      card={card}
+      sets={setsAsTyped}
+      open={at}
+      onAdd={add}
+      onWarmUp={warmUp}
+    />
+  );
   const { top, right, bottom, left } =
     member === undefined ? { ...open, left: open.side, right: open.side } : superset.body;
   return (
@@ -135,17 +157,25 @@ export const OpenCard = ({
             looks={looks}
             open={at}
             isDone={isDone}
+            placeOf={({ id }) => setPlaceOf(sets, id)}
             onOpen={openAt}
           >
             {page}
           </SetList>
-          {isLocked ? null : <AddSetButton testID={rows} sets={sets} open={at} onPress={add} />}
+          {adding}
           {page === null && isOpen ? null : <FoldButton testID={rows} onPress={fold} />}
         </>
       ) : (
         <>
           <WeightHint card={card} sets={sets} last={last} />
-          <StackedSets sets={sets} at={at} looks={looks} onSpread={spread} roomUnder={bottom}>
+          <StackedSets
+            sets={sets}
+            at={at}
+            looks={looks}
+            onSpread={spread}
+            adding={adding}
+            roomUnder={bottom}
+          >
             {page}
           </StackedSets>
         </>

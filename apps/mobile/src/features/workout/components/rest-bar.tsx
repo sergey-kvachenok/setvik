@@ -5,7 +5,7 @@ import { useAppStore } from '@/lib/store/use-app-store';
 import { useCardName } from '../hooks/use-card';
 import { useOpenCard } from '../hooks/use-open-card';
 import {
-  selectIsTimedInSuperset,
+  selectIsTimedInRound,
   selectLeadsOn,
   selectRestBeganAt,
   selectRestingId,
@@ -24,7 +24,7 @@ export const RestBar = ({ workoutId }: Props) => {
   const leadsOn = useAppStore(selectLeadsOn);
   const cardId = useAppStore(selectRestingId);
   const name = useCardName(cardId ?? '');
-  const isAfterRound = useAppStore(selectIsTimedInSuperset);
+  const isAfterRound = useAppStore(selectIsTimedInRound);
   const open = useOpenCard(workoutId);
   if (rest === null || beganAt === null || cardId === null) return null;
   return (

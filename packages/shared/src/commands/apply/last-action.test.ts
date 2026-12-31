@@ -74,6 +74,7 @@ const addExercise = makeCommand(COMMAND_KIND.AddWorkoutExercise, {
   exerciseSlug: null,
   exerciseId: TEST_ID.Exercise,
   numbersFrom: null,
+  warmUp: [],
   sets: [{ id: testUuid(320), ...EMPTY_SET_VALUES }],
 });
 const run = (model: MemoryModel, command: Command, time: string) => {

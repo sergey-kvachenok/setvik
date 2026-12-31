@@ -73,6 +73,16 @@ export const MESSAGE_KEY = {
   SetNumber: 'set.number',
   /** Of a set that is done, for a screen reader. */
   SetNumberDone: 'set.numberDone',
+  /** The same of a warm-up. */
+  WarmUpNumber: 'warmUp.number',
+  WarmUpNumberDone: 'warmUp.numberDone',
+  /** In the place of a number, and before the numbers of a set in a line. */
+  WarmUpMark: 'warmUp.mark',
+  WarmUpAdd: 'warmUp.add',
+  WarmUpAddLabel: 'warmUp.add.label',
+  /** Why it cannot be added. */
+  WarmUpNoWeight: 'warmUp.noWeight',
+  WarmUpTooLight: 'warmUp.tooLight',
   SetsAll: 'set.all',
   SetAdd: 'set.add',
   SetAddLabel: 'set.add.label',
@@ -259,6 +269,7 @@ export const MESSAGE_KEY = {
   TimerGetReady: 'timer.getReady',
   TimerChannel: 'timer.channel',
   SetNumberOf: 'set.numberOf',
+  WarmUpNumberOf: 'warmUp.numberOf',
   WorkoutSetRuns: 'workout.setRuns',
   WorkoutLockedBySet: 'workout.lockedBySet',
   WorkoutSetLocked: 'workout.setLocked',
@@ -448,6 +459,7 @@ export const MESSAGE_KEY = {
   ToastWorkoutCreated: 'toast.workoutCreated',
   ToastWorkoutRemoved: 'toast.workoutRemoved',
   ToastWorkoutRemovedDone: 'toast.workoutRemovedDone',
+  ToastWorkoutRemovedWarmUp: 'toast.workoutRemovedWarmUp',
   KeptDoneSetsOne: 'plural.keptDoneSets.one',
   KeptDoneSetsFew: 'plural.keptDoneSets.few',
   KeptDoneSetsMany: 'plural.keptDoneSets.many',
@@ -456,6 +468,7 @@ export const MESSAGE_KEY = {
   ToastSuperset: 'toast.superset',
   ToastSupersetLeft: 'toast.supersetLeft',
   ToastSetSaved: 'toast.setSaved',
+  ToastWarmUpSaved: 'toast.warmUpSaved',
   ToastSetDeleted: 'toast.setDeleted',
   ToastSetTooShort: 'toast.setTooShort',
   ToastStopSetFirst: 'toast.stopSetFirst',

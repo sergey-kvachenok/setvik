@@ -1,5 +1,6 @@
 import type { WorkoutExercise, WorkoutSet } from '../model/workout';
 import { hasSetToDo, isDone } from './card-sets';
+import { warmUpsOf, workingSetsOf } from './set-kinds';
 
 // Supersets of a workout (requirements 5.6): which of its exercises are done in turns, and what follows from
 // it. A card stores only that it goes with the one before it; everything else is counted here. The rules of an
@@ -7,7 +8,7 @@ import { hasSetToDo, isDone } from './card-sets';
 
 type Marked = Pick<WorkoutExercise, 'isWithPrevious'>;
 type WithId = { readonly id: string };
-type WithSets = { readonly sets: readonly Pick<WorkoutSet, 'doneAt'>[] };
+type WithSets = { readonly sets: readonly Pick<WorkoutSet, 'doneAt' | 'isWarmUp'>[] };
 
 /** The exercises done in turns, in the order of a round; one that stands alone is a block of its own. */
 export type Block<C> = readonly C[];
@@ -65,9 +66,9 @@ export const partnersOf = <C extends Marked & WithId>(
 /** How many rounds there are in a block, by how many sets each of its exercises has: the most of them. */
 export const roundsOf = (counts: readonly number[]): number => Math.max(0, ...counts);
 
-/** How many rounds are left: the most sets to do that an exercise of the block has. */
+/** How many rounds are left: the most working sets to do that an exercise of the block has. */
 export const roundsLeft = (block: Block<WithSets>): number =>
-  roundsOf(block.map(({ sets }) => sets.filter((set) => !isDone(set)).length));
+  roundsOf(block.map(({ sets }) => workingSetsOf(sets).filter((set) => !isDone(set)).length));
 
 /** The block from the exercise after `id` on, and round to that one again. */
 export const roundAfter = <C extends WithId>(block: Block<C>, id: string): Block<C> => {
@@ -75,8 +76,25 @@ export const roundAfter = <C extends WithId>(block: Block<C>, id: string): Block
   return [...block.slice(next), ...block.slice(0, next)];
 };
 
-/** Whether a round is over once a set of the exercise was done: none after it in the block has one to do. */
+/** Whether a round is over once a working set of the exercise was done: none after it in the block has one to do. */
 export const isRoundOver = (block: Block<WithId & WithSets>, id: string): boolean => {
   const at = block.findIndex((card) => card.id === id);
   return !block.slice(at + 1).some(({ sets }) => hasSetToDo(sets));
 };
+
+/**
+ * Whether a rest follows a warm-up of the exercise that was done, which the sets say already: always but on the way to
+ * the warm-up of an exercise after it in the block (requirements «5.2а»).
+ */
+export const isRestAfterWarmUp = (block: Block<WithId & WithSets>, id: string): boolean => {
+  const at = block.findIndex((card) => card.id === id);
+  const isToWarmUp = ({ sets }: WithSets): boolean => hasSetToDo(warmUpsOf(sets));
+  const own = block[at];
+  return (own !== undefined && isToWarmUp(own)) || block.findIndex(isToWarmUp) <= at;
+};
+
+/** Whether the rest after a set of the block is «Отдых после круга»; after a warm-up it is of its own exercise. */
+export const isRestOfRound = (
+  block: Block<unknown>,
+  { isWarmUp }: Pick<WorkoutSet, 'isWarmUp'>,
+): boolean => isSuperset(block) && !isWarmUp;

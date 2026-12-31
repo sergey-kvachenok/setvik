@@ -1,13 +1,13 @@
-import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { setTitleMessage } from '@setvik/shared/i18n';
+import type { SetPlace } from '@setvik/shared/workout';
 
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 
-/** What a set is called by its place, and that it is done. */
-export const useSetTitle = (): ((index: number, isDone: boolean) => string) => {
+/** What a set is called by its place among those of its kind, and that it is done. */
+export const useSetTitle = (): ((
+  place: Pick<SetPlace, 'isWarmUp' | 'number'>,
+  isDone: boolean,
+) => string) => {
   const format = useFormatMessage();
-  return (index, isDone) =>
-    format({
-      key: isDone ? MESSAGE_KEY.SetNumberDone : MESSAGE_KEY.SetNumber,
-      params: { number: index + 1 },
-    });
+  return (place, isDone) => format(setTitleMessage(place, isDone));
 };

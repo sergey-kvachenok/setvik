@@ -62,7 +62,7 @@ const programApp = (count: number, db = openSettingsDb()) => {
         h.store.getState().programExercises[programExerciseId]?.exerciseSlug === PLANK.slug;
       const values = isTimed ? { timeSec: 20 } : { ...weightIn(60, 'kg'), reps: 5 };
       const sets = [{ id: testUuid(n + 500 + at), ...EMPTY_SET_VALUES, ...values }];
-      return { id: testUuid(n + 1 + at), programExerciseId, numbersFrom: null, sets };
+      return { id: testUuid(n + 1 + at), programExerciseId, numbersFrom: null, warmUp: [], sets };
     });
     run(COMMAND_KIND.StartProgramWorkout, {
       id: testUuid(n),
@@ -281,6 +281,7 @@ describe('a finish that writes the exercises to the program', () => {
         workoutId: testUuid(50_000),
         ...app.named(EXERCISES[0]),
         numbersFrom: null,
+        warmUp: [],
         sets: sets(62_000 + at * 2),
       });
     }

@@ -1,16 +1,18 @@
 import type { WorkoutExercise, WorkoutSet } from '../model/workout';
-import { isCardDone, isDone } from './card-sets';
+import { hasDoneWorkingSet, isCardDone, isDone } from './card-sets';
+import { warmUpsOf, workingSetsOf } from './set-kinds';
 import { type Block, blocksOf, blockWith, roundAfter } from './superset';
 
-// Whose turn it is in a workout (requirements 5.2, 5.6). The cards and their sets are in their order.
+// Whose turn it is in a workout (requirements 5.2, «5.2а», 5.6). The cards and their sets are in their order. In a block the
+// warm-ups come first, exercise by exercise, and only the working sets go in rounds.
 
-type DoneSet = Pick<WorkoutSet, 'id' | 'doneAt'>;
+type DoneSet = Pick<WorkoutSet, 'id' | 'doneAt' | 'isWarmUp'>;
 /** A card, as the order in which its sets were done is asked of it. */
 type DoneCard = { readonly id: string; readonly sets: readonly DoneSet[] };
 type CardOfWorkout = Pick<WorkoutExercise, 'id' | 'isWithPrevious'>;
 export type TurnCard = CardOfWorkout & {
   readonly sets: readonly (DoneSet & {
-    /** A rest began with its «Готово». One does only once a round is over (isRoundOver). */
+    /** A rest began with its «Готово». After a working set one does only once a round is over (isRoundOver). */
     readonly hadRestAfter: boolean;
   })[];
 };
@@ -47,6 +49,7 @@ export const turnCardsOf = (
     sets: sets.map((set) => ({
       id: set.id,
       doneAt: set.doneAt,
+      isWarmUp: set.isWarmUp,
       hadRestAfter: rested.has(set.id),
     })),
   }));
@@ -64,14 +67,23 @@ const doneLast = (cards: readonly DoneCard[]): Turn | null =>
       null,
     );
 
+const withoutWarmUps = <C extends DoneCard>(cards: readonly C[]): readonly C[] =>
+  cards.map((card) => ({ ...card, sets: workingSetsOf(card.sets) }));
+
+const warmUpToDo = ({ sets }: DoneCard): string | null =>
+  warmUpsOf(sets).find((set) => !isDone(set))?.id ?? null;
+
 /**
- * The set a card opens at, and the one its turn is at. The exercise of the set done last goes on after that
- * set, and after its last one with one that was passed by; any other begins at its first set that is not
- * done. Null: all of them are done.
+ * The set a card opens at, and the one its turn is at: a warm-up to do before all. The exercise of the working set done
+ * last goes on after that set, and after its last one with one that was passed by; any other begins at its first set
+ * that is not done. Null: all of them are done.
  */
 export const openingSet = (cards: readonly DoneCard[], cardId: string): string | null => {
-  const sets = cards.find(({ id }) => id === cardId)?.sets ?? [];
-  const last = doneLast(cards)?.setId;
+  const card = cards.find(({ id }) => id === cardId);
+  const warmUp = card === undefined ? null : warmUpToDo(card);
+  if (warmUp !== null) return warmUp;
+  const sets = workingSetsOf(card?.sets ?? []);
+  const last = doneLast(withoutWarmUps(cards))?.setId;
   // The place after it; the first one when it is a set of another exercise.
   const after = sets.findIndex(({ id }) => id === last) + 1;
   return [...sets.slice(after), ...sets.slice(0, after)].find((set) => !isDone(set))?.id ?? null;
@@ -86,22 +98,63 @@ const firstTurn = (cards: readonly DoneCard[], asked: readonly DoneCard[]): Turn
   return null;
 };
 
+/** The first of `asked` that has a warm-up to do. */
+const warmUpTurn = (asked: readonly DoneCard[]): Turn | null => {
+  for (const card of asked) {
+    const setId = warmUpToDo(card);
+    if (setId !== null) return { cardId: card.id, setId };
+  }
+  return null;
+};
+
 /**
- * A block as its turns come after a set of the card, the one done last in it: on in the round, and from its first
+ * A block as its turns come after a working set of the card, the one done last in it: on in the round, and from its first
  * exercise once the round is over. A rest that followed the set says that it is, also of a set that was done
  * before the block was a superset (requirements 5.6 «Одно упражнение уже начато»).
  */
 const turnsAfter = (block: Block<TurnCard>, cardId: string): Block<TurnCard> => {
   const card = block.find(({ id }) => id === cardId);
-  const last = card && doneLast([card]);
+  const last = card && doneLast(withoutWarmUps([card]));
   const hadRest = card?.sets.some(({ id, hadRestAfter }) => id === last?.setId && hadRestAfter);
   return hadRest === true ? block : roundAfter(block, cardId);
 };
 
-/** A block as its turns come now: after the set done last in it, and in a new one from the first. */
+/** A block as its rounds go on now: after the working set done last in it, and in a new one from the first. */
 const inTurn = (block: Block<TurnCard>): Block<TurnCard> => {
-  const last = doneLast(block);
+  const last = doneLast(withoutWarmUps(block));
   return last === null ? block : turnsAfter(block, last.cardId);
+};
+
+/** Whose turn it is in a block as it opens. */
+const turnOfBlock = (cards: readonly TurnCard[], block: Block<TurnCard>): Turn | null =>
+  warmUpTurn(block) ?? firstTurn(cards, inTurn(block));
+
+/** The turn in the first of the blocks that has one. */
+const turnOfBlocks = (
+  cards: readonly TurnCard[],
+  blocks: readonly Block<TurnCard>[],
+): Turn | null => {
+  for (const block of blocks) {
+    const turn = turnOfBlock(cards, block);
+    if (turn !== null) return turn;
+  }
+  return null;
+};
+
+/** The turn in the block of a card after a set of it, the one done last in it: a warm-up goes on in its own exercise. */
+const turnInOwn = (
+  cards: readonly TurnCard[],
+  block: Block<TurnCard>,
+  cardId: string,
+): Turn | null => {
+  const own = block.filter(({ id }) => id === cardId);
+  const last = doneLast(own);
+  const isAfterWarmUp = own.some(({ sets }) =>
+    sets.some(({ id, isWarmUp }) => isWarmUp && id === last?.setId),
+  );
+  return isAfterWarmUp
+    ? (warmUpTurn(own) ?? turnOfBlock(cards, block))
+    : (warmUpTurn(block) ?? firstTurn(cards, turnsAfter(block, cardId)));
 };
 
 /** The blocks after one, and then those before it. */
@@ -117,25 +170,26 @@ const blocksAfter = (
 export const nextTurn = (cards: readonly TurnCard[], cardId: string): Turn | null => {
   const blocks = blocksOf(cards);
   const own = blockWith(blocks, cardId);
-  const others = blocksAfter(blocks, own);
-  return firstTurn(cards, [...turnsAfter(own, cardId), ...others.flatMap(inTurn)]);
+  return turnInOwn(cards, own, cardId) ?? turnOfBlocks(cards, blocksAfter(blocks, own));
 };
 
 /** Whose turn it is in the block of a card, as it opens (requirements 5.6); null: every set of it is done. */
 export const turnInBlock = (cards: readonly TurnCard[], cardId: string): Turn | null =>
-  firstTurn(cards, inTurn(blockWith(blocksOf(cards), cardId)));
+  turnOfBlock(cards, blockWith(blocksOf(cards), cardId));
 
 /**
- * Where a superset opens that was just made: at the first in its order that has a set to do. It is where
+ * Where a superset opens that was just made: at the first in its order that has a set to do, a warm-up before all. It is where
  * turnInBlock has it too, but after a set without a rest, which says nothing of a round.
  */
-export const firstTurnInBlock = (cards: readonly TurnCard[], cardId: string): Turn | null =>
-  firstTurn(cards, blockWith(blocksOf(cards), cardId));
+export const firstTurnInBlock = (cards: readonly TurnCard[], cardId: string): Turn | null => {
+  const block = blockWith(blocksOf(cards), cardId);
+  return warmUpTurn(block) ?? firstTurn(cards, block);
+};
 
 /** Whose turn it is in a workout just opened: after the set done last, and in a new one the first. */
 export const turnNow = (cards: readonly TurnCard[]): Turn | null => {
   const last = doneLast(cards);
-  return last === null ? firstTurn(cards, cards) : nextTurn(cards, last.cardId);
+  return last === null ? turnOfBlocks(cards, blocksOf(cards)) : nextTurn(cards, last.cardId);
 };
 
 /** The card such a workout opens at: the one whose turn it is, and with every set done the one done last. */
@@ -148,8 +202,6 @@ export const openingCard = (cards: readonly TurnCard[]): string | null =>
  */
 export const begunCard = (cards: readonly TurnCard[], openCardId: string): string | null => {
   const own = blockWith(blocksOf(cards), openCardId);
-  return (
-    cards.find((card) => !own.includes(card) && card.sets.some(isDone) && !isCardDone(card.sets))
-      ?.id ?? null
-  );
+  const isBegun = ({ sets }: TurnCard): boolean => hasDoneWorkingSet(sets) && !isCardDone(sets);
+  return cards.find((card) => !own.includes(card) && isBegun(card))?.id ?? null;
 };

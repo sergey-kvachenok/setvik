@@ -30,7 +30,7 @@ const addTo = (app: StartedApp, workoutId: string, cards: readonly Card[]) => {
     const sets = [{ id: setId, ...EMPTY_SET_VALUES, ...weightIn(60, 'kg'), reps: 8 }];
     app.run({
       kind: COMMAND_KIND.AddWorkoutExercise,
-      payload: { id, workoutId, ...exercise, numbersFrom: null, sets },
+      payload: { id, workoutId, ...exercise, numbersFrom: null, warmUp: [], sets },
     });
   }
 };

@@ -1,10 +1,11 @@
+import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import type { WorkoutSet } from '@setvik/shared/model';
 import { isDone } from '@setvik/shared/workout';
 import { View } from 'react-native';
 
 import { Icon, ICON, UiText } from '@/components/ui';
 import { type SetFieldLook, SET_SEPARATOR, setText } from '@/features/exercise';
-import { useLocale } from '@/lib/i18n/use-messages';
+import { useLocale, useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
 const DoneSet = ({ text }: { readonly text: string }) => {
@@ -35,16 +36,18 @@ type Props = {
   readonly testID?: string;
 };
 
-/** All sets of an exercise one after another, a check on the done ones. */
+/** All sets of an exercise one after another, a mark on the warm-ups and a check on the done ones. */
 export const SetsInLine = ({ sets, looks, testID }: Props) => {
   const locale = useLocale();
+  const t = useMessages();
   return (
     <View
       testID={testID}
       style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}
     >
       {sets.map((set, index) => {
-        const text = setText(looks, set, locale);
+        const numbers = setText(looks, set, locale);
+        const text = set.isWarmUp ? `${t(MESSAGE_KEY.WarmUpMark)} ${numbers}` : numbers;
         return (
           <View key={set.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
             {isDone(set) ? (

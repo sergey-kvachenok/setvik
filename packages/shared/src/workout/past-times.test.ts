@@ -17,6 +17,7 @@ import {
 import { startSets } from './entry';
 import {
   lastDaysOf,
+  NO_PAST_TIMES,
   type PastTime,
   pastTimesInProgram,
   pastTimesOf,
@@ -151,7 +152,7 @@ describe('the last time', () => {
     const onlyDistance: Recording = { type: 'cardio', ...cardioFlagsOf(['distance']) };
     const onlyReps = { ...run, ...cardioFlagsOf(['reps']) };
     const changed = timesOf(onlyDistance, time('2026-01-01', [{ distance: null, reps: 30 }]));
-    expect(changed).toEqual({ best: null, last: null });
+    expect(changed).toEqual(NO_PAST_TIMES);
     const without = timesOf(onlyReps, time('2026-01-01', [both]));
     expect(without.best).toBeNull();
     expect(said(without.last)).toEqual(['2026-01-01', '5×40']);
@@ -173,8 +174,8 @@ it('a time under another type is neither, and no time at all gives none', () => 
     ['2026-01-01', '60×5'],
     ['2026-01-01', '60×5'],
   ]);
-  expect(timesOf(BENCH, other)).toEqual({ best: null, last: null });
-  expect(timesOf(BENCH)).toEqual({ best: null, last: null });
+  expect(timesOf(BENCH, other)).toEqual(NO_PAST_TIMES);
+  expect(timesOf(BENCH)).toEqual(NO_PAST_TIMES);
 });
 
 describe('the times of an exercise of a program', () => {
@@ -262,6 +263,94 @@ describe('the times of an exercise of a program', () => {
   });
 });
 
+describe('the warm-up of today', () => {
+  /** Done and not done warm-ups at their places, then the working sets. */
+  const warm = (weights: readonly (number | null)[], working: Sets): Sets => [
+    ...weights.map((weight, position) => ({
+      isWarmUp: true,
+      position,
+      weight: weight ?? 1,
+      reps: 10,
+      ...(weight === null && { doneAt: null }),
+    })),
+    ...working.map((set, position) => ({ ...set, position })),
+  ];
+  const warmUpOf = ({ warmUp }: { readonly warmUp: PastTime['sets'] }) =>
+    warmUp.map(
+      ({ weight, weightUnit, reps }) => `${String(weight)}${String(weightUnit)}×${String(reps)}`,
+    );
+  const NOT_DONE: Sets = [{ weight: 100, reps: 5, doneAt: null }];
+  const HUNDRED = kg([100, 5]);
+
+  it('is what was done of it the last time: one of two, and none once it was skipped', () => {
+    const one = time('2026-01-01', warm([null, 75], HUNDRED));
+    expect(warmUpOf(timesOf(BENCH, one))).toEqual(['75kg×10']);
+    expect(warmUpOf(timesOf(BENCH, one, time('2026-01-03', HUNDRED)))).toEqual([]);
+  });
+
+  it('alone it is no time for the numbers, which come from an earlier one, but it is today’s', () => {
+    const times = timesOf(
+      BENCH,
+      time('2026-01-01', warm([40], HUNDRED)),
+      time('2026-01-03', warm([300, 50], NOT_DONE)),
+    );
+    expect([said(times.last), said(times.best)]).toEqual([
+      ['2026-01-01', '100×5'],
+      ['2026-01-01', '100×5'],
+    ]);
+    expect(warmUpOf(times)).toEqual(['300kg×10', '50kg×10']);
+  });
+
+  describe('in a program', () => {
+    const [FROM, ROW, TWIN] = [testUuid(700), testUuid(710), testUuid(711)];
+    type Card = readonly [rowId: string | null, sets: Sets, key?: string];
+    const inProgram = (...days: readonly (readonly [day: string, ...cards: Card[]])[]) => {
+      const past = days.map(([localDay, ...cards]) => ({
+        workout: {
+          localDay,
+          programWorkoutId: FROM,
+          programWorkoutName: 'Ноги А',
+          programName: 'Мой сплит',
+        },
+        cards: cards.map(([programExerciseId, sets, key = KEY]) => ({
+          key,
+          sets,
+          settings: { ...BENCH, programExerciseId },
+        })),
+      }));
+      const rows = createMemoryModel(makeHistory(past)).getPastSetsOfProgramWorkout(FROM);
+      const times = pastTimesInProgram(KEY, BENCH, { rowId: ROW, rowIds: [ROW, TWIN] }, rows);
+      return [said(times.last), warmUpOf(times)];
+    };
+    const FIRST = ['2026-01-01', [ROW, warm([50, 75], HUNDRED)]] as const;
+
+    it('is that of the last workout, with its numbers', () => {
+      expect(inProgram(FIRST)).toEqual([
+        ['2026-01-01', '100×5'],
+        ['50kg×10', '75kg×10'],
+      ]);
+    });
+
+    it('is none when the exercise was left out the last time, though the numbers go back past it', () => {
+      const without = ['2026-01-05', [null, HUNDRED, 'other']] as const;
+      expect(inProgram(FIRST, without)).toEqual([['2026-01-01', '100×5'], []]);
+      const undone = ['2026-01-05', [ROW, NOT_DONE], [null, HUNDRED, 'other']] as const;
+      expect(inProgram(FIRST, undone)).toEqual([['2026-01-01', '100×5'], []]);
+    });
+
+    it('is of the card that is meant there, and never of another row of the program', () => {
+      const twice = [
+        '2026-01-05',
+        [TWIN, warm([20], HUNDRED)],
+        [null, warm([30], HUNDRED)],
+        [ROW, warm([40], NOT_DONE)],
+      ] as const;
+      // Its own card has a warm-up alone: the numbers are of the one put in by hand.
+      expect(inProgram(FIRST, twice)).toEqual([['2026-01-05', '100×5'], ['40kg×10']]);
+    });
+  });
+});
+
 describe('what a card starts with', () => {
   const LIBRARY = [{ weight: 40, reps: 12 }];
   let next = 0;
@@ -290,7 +379,7 @@ describe('what a card starts with', () => {
       [100, 'kg', 5],
     ]);
     const { last } = timesOf(BENCH, time('2026-01-03', kg([90, 8])));
-    expect(numbers(start({ best: null, last }))).toEqual(['last', [90, 'kg', 8]]);
+    expect(numbers(start({ ...NO_PAST_TIMES, last }))).toEqual(['last', [90, 'kg', 8]]);
     expect(numbers(start(timesOf(BENCH)))).toEqual([null, [40, 'kg', 12]]);
   });
 

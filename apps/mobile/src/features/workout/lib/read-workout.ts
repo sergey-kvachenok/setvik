@@ -22,6 +22,7 @@ import {
   hasOtherToDo,
   isCardLocked,
   isDone,
+  isRestOfRound,
   isStillAsked,
   nextZeroAt,
   recordedIfLeft,
@@ -32,6 +33,7 @@ import {
   runningSetIdOf,
   type RunningTimer,
   setLedTo,
+  setPlaceOf,
   supersetWith,
   type TimedRun,
   timedRunOf,
@@ -43,6 +45,7 @@ import {
   turnInBlock,
   type WhatRuns,
   whatRunsOf,
+  workingSetsOf,
 } from '@setvik/shared/workout';
 
 import type { AppState } from '@/lib/store/app-state';
@@ -83,9 +86,10 @@ export const readSuperset = (state: AppState, cardId: string): readonly WorkoutE
 export const readSets = (state: AppState, cardId: string): readonly WorkoutSet[] =>
   (state.workoutSetIds[cardId] ?? NO_IDS).flatMap((id) => state.workoutSets[id] ?? []);
 
+/** How far the working sets are done: «Сделано 4 из 17» counts no warm-up. */
 export const progressOf = (sets: readonly WorkoutSet[]): SetsProgress => ({
   done: doneCount(sets),
-  count: sets.length,
+  count: workingSetsOf(sets).length,
 });
 
 /** Of the running workout: the store holds the sets of no other. */
@@ -93,7 +97,7 @@ const allSets = (state: AppState): readonly WorkoutSet[] => Object.values(state.
 
 export const readWorkoutProgress = (state: AppState): SetsProgress => progressOf(allSets(state));
 
-/** Whether the running workout can be finished; otherwise it can be cancelled. */
+/** Whether the running workout can be finished, a done warm-up will do; otherwise it can be cancelled. */
 export const selectCanFinish = (state: AppState): boolean => hasDoneSet(allSets(state));
 
 /** Whether what is done in the running workout is what a program starts with the next time: its workout is still there. */
@@ -214,9 +218,16 @@ export const selectLeadsOn = (state: AppState): boolean => {
   return setLedTo(running.timer, running) !== null;
 };
 
-/** How many sets the exercise has whose timer runs. */
-export const selectCountOfTimed = (state: AppState): number =>
-  readSets(state, selectTimedId(state) ?? '').length;
+/** The set the timer that runs is of, or follows. */
+const selectTimedSet = ({ currentTimer, workoutSets }: AppState): WorkoutSet | undefined =>
+  workoutSets[currentTimer?.setId ?? ''];
+
+/** How many sets of its kind the exercise has whose timer runs. */
+export const selectCountOfTimed = (state: AppState): number => {
+  const set = selectTimedSet(state);
+  if (set === undefined) return 0;
+  return setPlaceOf(readSets(state, set.workoutExerciseId), set.id)?.count ?? 0;
+};
 
 /** What the phone signals of the timer, and what its line says; a new object each time. */
 export const readTimerPlan = (state: AppState): TimerPlan | null => {
@@ -306,9 +317,11 @@ export const selectRestBeganAt = (state: AppState): string | null =>
 export const selectRestingId = (state: AppState): string | null =>
   cardOfTimer(selectRunningRest(state), (id) => state.workoutSets[id]);
 
-/** Whether the timer that runs is of a superset: its rest is the one after a round then. */
-export const selectIsTimedInSuperset = (state: AppState): boolean =>
-  readSuperset(state, selectTimedId(state) ?? '').length > 0;
+/** Whether the rest that runs is the one after a round of a superset, or the set that runs is of a round. */
+export const selectIsTimedInRound = (state: AppState): boolean => {
+  const set = selectTimedSet(state);
+  return set !== undefined && isRestOfRound(readSuperset(state, set.workoutExerciseId), set);
+};
 
 /** Another exercise that is begun and not finished. */
 export const selectBegunId = (state: AppState, workoutId: string, openId: string): string | null =>

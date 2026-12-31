@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { stepChangeSchema } from '../../exercise/step-change';
+import { hasNoDuplicates } from '../../model/catalog-seed';
 import { PLANNED_SET_RULES, setNumbersShape, setValuesShape } from '../../model/exercise';
 import { EXERCISE_SETS_MAX } from '../../model/exercise-constants';
 import { NAMED_EXERCISE_RULES, namedExerciseShape } from '../../model/named-exercise';
@@ -15,7 +16,8 @@ import {
   workoutSchema,
   workoutSetSchema,
 } from '../../model/workout';
-import { formSetsSchema, hasNoRepeatedSet } from './exercise-form';
+import { WARM_UP_SETS } from '../../workout/warm-up';
+import { formSetsSchema, hasNoRepeatedSet, WRONG_FORM_MESSAGE } from './exercise-form';
 import { patchPayload } from './fields';
 import { storedProgramExercisesSchema, WRONG_WORKOUT_MESSAGE } from './program-exercises';
 import { supersetSchema } from './supersets';
@@ -65,13 +67,16 @@ export const finishWorkoutPayloadSchema = z.strictObject({
 /** CancelWorkout: which one. */
 export const cancelWorkoutPayloadSchema = z.strictObject(whichWorkout);
 
-/** The sets a card starts with, in their order and in the units they were entered in. */
+const startSetSchema = z
+  .strictObject({ id: workoutSetSchema.shape.id, ...setValuesShape })
+  .superRefine(keepsRowRules(PLANNED_SET_RULES));
+
+/** The warm-up a card starts with, the same way; it may have none. */
+const startWarmUpSchema = z.array(startSetSchema).superRefine(hasNoRepeatedSet);
+
+/** The working sets a card starts with, in their order and in the units they were entered in. */
 const startSetsSchema = z
-  .array(
-    z
-      .strictObject({ id: workoutSetSchema.shape.id, ...setValuesShape })
-      .superRefine(keepsRowRules(PLANNED_SET_RULES)),
-  )
+  .array(startSetSchema)
   .min(1)
   .max(EXERCISE_SETS_MAX)
   .superRefine(hasNoRepeatedSet);
@@ -89,6 +94,7 @@ export const startProgramWorkoutPayloadSchema = z.strictObject({
       programExerciseId: programExerciseSchema.shape.id,
       numbersFrom: workoutExerciseSchema.shape.numbersFrom,
       sets: startSetsSchema,
+      warmUp: startWarmUpSchema,
     }),
   ),
 });
@@ -101,6 +107,7 @@ const newCardShape = {
   ...workoutExerciseSchema.pick({ id: true, workoutId: true, numbersFrom: true }).shape,
   ...namedExerciseShape,
   sets: startSetsSchema,
+  warmUp: startWarmUpSchema,
 };
 export const addWorkoutExercisePayloadSchema = z
   .strictObject(newCardShape)
@@ -160,6 +167,15 @@ export const changeWorkoutWeightStepPayloadSchema = z.strictObject({
 export const addWorkoutSetPayloadSchema = z.strictObject(
   workoutSetSchema.pick({ id: true, workoutExerciseId: true }).shape,
 );
+
+/** AddWarmUp: which card, and an id for each set there may be, in their order (WARM_UP_SETS). */
+export const addWarmUpPayloadSchema = z.strictObject({
+  ...whichCard,
+  setIds: z
+    .array(workoutSetSchema.shape.id)
+    .length(WARM_UP_SETS.length)
+    .refine(hasNoDuplicates, { error: WRONG_FORM_MESSAGE.RepeatedSet }),
+});
 
 const whichSet = workoutSetSchema.pick({ id: true }).shape;
 

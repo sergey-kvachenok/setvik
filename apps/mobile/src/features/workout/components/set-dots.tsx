@@ -1,5 +1,6 @@
 import { setsDoneMessage } from '@setvik/shared/i18n';
 import type { WorkoutSet } from '@setvik/shared/model';
+import { workingSetsOf } from '@setvik/shared/workout';
 import { View } from 'react-native';
 
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
@@ -13,7 +14,7 @@ type Props = {
   readonly isUnderName?: boolean;
 };
 
-/** A dot per set of an exercise, as many filled from the left as there are done sets (requirements 5.2). */
+/** A dot per working set of an exercise, as many filled from the left as there are done sets (requirements 5.2). */
 export const SetDots = ({ sets, isUnderName = false }: Props) => {
   const format = useFormatMessage();
   const { theme } = useTheme();
@@ -26,7 +27,7 @@ export const SetDots = ({ sets, isUnderName = false }: Props) => {
       accessibilityLabel={format(setsDoneMessage(progress))}
       style={{ flexDirection: 'row', flexWrap: 'wrap', gap, ...(!isUnderName && { maxWidth }) }}
     >
-      {sets.map((set, index) => (
+      {workingSetsOf(sets).map((set, index) => (
         <View
           key={set.id}
           style={{

@@ -9,9 +9,10 @@ import {
   SET_FIELDS,
   setFieldsOf,
 } from '../exercise/exercise-type';
-import { distanceIn, weightIn } from '../exercise/set-editor';
+import { distanceIn, isOnlySet, weightIn } from '../exercise/set-editor';
 import type { SetNumbers, SetValues } from '../model/exercise';
 import type { CardSettings, SetDone, WorkoutSet } from '../model/workout';
+import { workingSetsOf } from './set-kinds';
 import { laterOf } from './stored-times';
 
 // The sets of a card (requirements 5.2). The numbers of a set are in the units of its card.
@@ -80,12 +81,24 @@ export const editedNumbers = (
 
 export const isDone = ({ doneAt }: Pick<WorkoutSet, 'doneAt'>): boolean => doneAt !== null;
 
-export const doneCount = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): number =>
-  sets.filter(isDone).length;
+/** How many of the working sets are done. */
+export const doneCount = (sets: readonly Pick<WorkoutSet, 'doneAt' | 'isWarmUp'>[]): number =>
+  workingSetsOf(sets).filter(isDone).length;
 
-/** Whether a workout with the sets of all its cards can be finished; until then it can be cancelled. */
+/** Whether a workout with the sets of all its cards can be finished; until then it can be cancelled. A warm-up will do. */
 export const hasDoneSet = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean =>
   sets.some(isDone);
+
+/** Whether an exercise is begun: its warm-up says nothing of that. */
+export const hasDoneWorkingSet = (
+  sets: readonly Pick<WorkoutSet, 'doneAt' | 'isWarmUp'>[],
+): boolean => hasDoneSet(workingSetsOf(sets));
+
+/** Whether a set of the card may not be deleted: it is the only working one. */
+export const isOnlyWorkingSet = (
+  sets: readonly Pick<WorkoutSet, 'isWarmUp'>[],
+  { isWarmUp }: Pick<WorkoutSet, 'isWarmUp'>,
+): boolean => !isWarmUp && isOnlySet(workingSetsOf(sets));
 
 /** When the last of them was done; null: none is. */
 export const lastDoneAt = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): string | null =>
@@ -112,7 +125,8 @@ export const withChangedSets = (
 
 /**
  * The sets that change when `set` of the card is done (requirements 5.2): that one, and the later ones that
- * are not done and have nothing where it has a number. An added weight nobody entered passes on to none.
+ * are not done and have nothing where it has a number. An added weight nobody entered passes on to none, and neither does
+ * anything of a warm-up.
  * `sets` are those of the card in order; `done` is what the set keeps of being done, with the time it took
  * when it was timed: the planned one is what passes on.
  */
@@ -123,7 +137,7 @@ export const setsOnDone = (
   done: SetDone & { readonly timeSec?: number },
 ): readonly WorkoutSet[] => {
   const entered = SET_FIELDS.filter((field) => set[field] !== null);
-  const later = sets.slice(sets.findIndex(({ id }) => id === set.id) + 1);
+  const later = set.isWarmUp ? [] : sets.slice(sets.findIndex(({ id }) => id === set.id) + 1);
   return [
     { ...set, ...numbersDone(card, set), ...done },
     ...later.flatMap((one) => {

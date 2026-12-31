@@ -5,6 +5,7 @@ import { TABLE_NAME } from '../../model/row-change-tables';
 import type { WorkoutSet } from '../../model/workout';
 import { programRowOf } from '../../program/program-start';
 import { runningSetIdOf } from '../../workout/current-timer';
+import { workingSetsOf } from '../../workout/set-kinds';
 import { setsTaking } from '../../workout/taken-numbers';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
@@ -36,8 +37,8 @@ export const applyAddWorkoutExercise: Applier<typeof COMMAND_KIND.AddWorkoutExer
 };
 
 /**
- * «Как в прошлый раз», «Как в лучший раз», «Как в программе» (requirements 3.2): each set that is not done takes the
- * numbers of the set of the same place, read in the units of the card, and there are as many as are given. Those of the
+ * «Как в прошлый раз», «Как в лучший раз», «Как в программе» (requirements 3.2): each working set that is not done takes
+ * the numbers of the set of the same place, read in the units of the card, and there are as many as are given. Those of the
  * program are only of an exercise it still has.
  */
 export const applyTakeWorkoutNumbers: Applier<typeof COMMAND_KIND.TakeWorkoutNumbers> = (
@@ -55,7 +56,7 @@ export const applyTakeWorkoutNumbers: Applier<typeof COMMAND_KIND.TakeWorkoutNum
     );
     if (programRowOf(card, rows) === null) return refuse(REFUSAL_REASON.ProgramExerciseNotFound);
   }
-  const sets = model.getWorkoutSets([id]);
+  const sets = workingSetsOf(model.getWorkoutSets([id]));
   const runningId = runningSetIdOf(model.getCurrentTimer());
   if (sets.some((set) => set.id === runningId)) return refuse(REFUSAL_REASON.WorkoutSetRuns);
   if (!given.every((set) => isWithinBounds(card, set))) {

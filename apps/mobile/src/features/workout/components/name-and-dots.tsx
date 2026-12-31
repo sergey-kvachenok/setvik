@@ -3,10 +3,9 @@ import { isCardDone } from '@setvik/shared/workout';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { LabelBox, UiText } from '@/components/ui';
+import { LabelBox, nameLeast, UiText } from '@/components/ui';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { nameLeast } from '../lib/name-least';
 import { SetDots } from './set-dots';
 
 type Props = {

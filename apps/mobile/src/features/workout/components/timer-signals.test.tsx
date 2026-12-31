@@ -11,6 +11,7 @@ import {
   TEST_ID,
   TEST_NOW,
   testIsoAt,
+  testUuid,
 } from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -176,6 +177,17 @@ describe('the phone is told of the rest', () => {
     const leave = { kind: COMMAND_KIND.LeaveSuperset, payload: { id: ids[0] ?? '' } } as const;
     expect(toldBy(leave)).toMatchObject([
       { lines: [{ text: 'Отдых · Становая тяга', zeroAt: ms(100) }, { text: 'Отдых окончен' }] },
+    ]);
+  });
+
+  it('of a superset after a warm-up by the name of its own exercise (requirements «5.2а»)', () => {
+    const ids = app.rows(TABLE_NAME.WorkoutExercises).map(({ id }) => id);
+    seedSuperset(app, ids);
+    launch();
+    const setIds: [string, string] = [testUuid(900), testUuid(901)];
+    dispatch({ kind: COMMAND_KIND.AddWarmUp, payload: { id: ids[1] ?? '', setIds } });
+    expect(toldBy(complete(setIds[0], 0))).toMatchObject([
+      { lines: [{ text: 'Отдых · Становая тяга', zeroAt: ms(90) }, { text: 'Отдых окончен' }] },
     ]);
   });
 

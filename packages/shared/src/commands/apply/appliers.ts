@@ -79,6 +79,7 @@ import {
 } from './apply-workout-cards';
 import { applyCancelWorkout, applyFinishWorkout, applyRestoreWorkout } from './apply-workout-end';
 import {
+  applyAddWarmUp,
   applyAddWorkoutSet,
   applyCompleteWorkoutSet,
   applyDeleteWorkoutSet,
@@ -126,6 +127,7 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.ChangeWorkoutWeightStep]: applyChangeWorkoutWeightStep,
   [COMMAND_KIND.ChangeWorkoutTimerMode]: applyChangeWorkoutTimerMode,
   [COMMAND_KIND.AddWorkoutSet]: applyAddWorkoutSet,
+  [COMMAND_KIND.AddWarmUp]: applyAddWarmUp,
   [COMMAND_KIND.EditWorkoutSet]: applyEditWorkoutSet,
   [COMMAND_KIND.CompleteWorkoutSet]: applyCompleteWorkoutSet,
   [COMMAND_KIND.DeleteWorkoutSet]: applyDeleteWorkoutSet,

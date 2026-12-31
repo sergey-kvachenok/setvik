@@ -56,6 +56,7 @@ const add = (id: string, card: Partial<Added>) =>
     exerciseSlug: null,
     exerciseId: null,
     numbersFrom: null,
+    warmUp: [],
     sets: [startSet(300)],
     ...card,
   });

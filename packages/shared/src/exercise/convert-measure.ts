@@ -33,6 +33,14 @@ const TAIL_SCALE = 6;
 /** What sums and products of decimal steps come to, without the binary tail they get: a stored number has none. */
 export const withoutTail = (value: number): number => Number(value.toFixed(MEASURE_SCALE));
 
+/** How many whole steps a value of 0 or more has. */
+const wholeSteps = (value: number, step: number): number =>
+  Math.floor(Number((value / step).toFixed(TAIL_SCALE)));
+
+/** The most multiple of the step that is not over the value, of 0 or more. */
+export const downToStep = (value: number, step: number): number =>
+  withoutTail(wholeSteps(value, step) * step);
+
 /**
  * A planned number read in another unit: converted and rounded to the nearest multiple of the step
  * that is within the bound, so a number that fits its bound fits here too (requirements 2.3, 3.2
@@ -43,7 +51,7 @@ const converterOf =
   (value: number, from: U, { unit, step, most }: Reading<U>): number => {
     if (from === unit) return value;
     const steps = Math.round(exactOf(size)(value, from, unit) / step);
-    const mostSteps = Math.floor(Number((most / step).toFixed(TAIL_SCALE)));
+    const mostSteps = wholeSteps(most, step);
     const within = Math.min(Math.max(steps, -mostSteps), mostSteps);
     return withoutTail(within * step);
   };

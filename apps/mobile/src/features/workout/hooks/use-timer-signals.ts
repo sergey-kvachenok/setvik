@@ -15,7 +15,7 @@ import {
   readTimerPlan,
   selectCanFinish,
   selectCountOfTimed,
-  selectIsTimedInSuperset,
+  selectIsTimedInRound,
   selectIsZeroUnwritten,
   selectTimedId,
 } from '../lib/read-workout';
@@ -61,7 +61,7 @@ const useWords = () => {
   const format = useFormatMessage();
   const name = useCardName(useAppStore(selectTimedId) ?? '');
   const count = useAppStore(selectCountOfTimed);
-  const isAfterRound = useAppStore(selectIsTimedInSuperset);
+  const isAfterRound = useAppStore(selectIsTimedInRound);
   const withSound = isBySound(useAppStore(selectSettings)?.timerSignal);
   const channelName = t(MESSAGE_KEY.TimerChannel);
   return useMemo(

@@ -12,6 +12,7 @@ import {
 } from '../../model/workout';
 import { setNumbersOf } from '../../workout/card-sets';
 import { cardSettingsOf } from '../../workout/entry';
+import { mayWarmUp } from '../../workout/warm-up';
 import type { PayloadOf } from '../command';
 import { REFUSAL_REASON } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
@@ -23,14 +24,18 @@ import type { RowChange } from './row-change';
 import { refuse } from './row-change-builders';
 import { runningWorkoutOf } from './running-workout-of';
 
-/** The sets of a new card: the start values read in its units, none of them done. */
+type StartSet = SetValues & { readonly id: string };
+
+/** The sets of one kind of a new card: the start values read in its units, none of them done. */
 const cardSetsOf = (
   exercise: ExerciseFields,
-  sets: readonly (SetValues & { readonly id: string })[],
+  sets: readonly StartSet[],
   defaults: SettingDefaults,
+  isWarmUp: boolean,
 ): readonly Omit<WorkoutSet, 'workoutExerciseId'>[] =>
   setsAsRecorded(exercise, sets, defaults).map((set, position) => ({
     id: set.id,
+    isWarmUp,
     position,
     ...setNumbersOf(set),
     ...NOT_DONE,
@@ -42,7 +47,7 @@ type CardAt = { readonly card: StandingCard; readonly rows: readonly RowChange[]
 
 /**
  * A new card with its sets, at a place: what it is it takes from the library now, and the start values are read in
- * its units. Refused when they are none of the exercise.
+ * its units. Refused when they are none of the exercise, as a warm-up is of another type.
  */
 export const newCardRows = (
   named: Omit<StandingCard, keyof CardPlace | keyof CardSettings>,
@@ -50,21 +55,28 @@ export const newCardRows = (
     exercise,
     defaults,
     sets,
+    warmUp,
   }: {
     readonly exercise: ExerciseFields;
     readonly defaults: SettingDefaults;
-    readonly sets: readonly (SetValues & { readonly id: string })[];
+    readonly sets: readonly StartSet[];
+    readonly warmUp: readonly StartSet[];
   },
 ): Found<{ readonly at: (place: CardPlace) => CardAt }> => {
   // A number of a field the exercise does not record is left out; one out of its bounds is never lost.
-  if (!sets.every((set) => isWithinBounds(exercise, set))) {
+  const isOfExercise = [...warmUp, ...sets].every((set) => isWithinBounds(exercise, set));
+  if (!isOfExercise || (warmUp.length > 0 && !mayWarmUp(exercise))) {
     return refuse(REFUSAL_REASON.ValueNotRecorded);
   }
   return {
     ok: true,
     at: (place) => {
       const card = { ...named, ...cardSettingsOf(exercise, defaults), ...place };
-      return { card, rows: newCard(card, cardSetsOf(exercise, sets, defaults)) };
+      const both = [
+        ...cardSetsOf(exercise, warmUp, defaults, true),
+        ...cardSetsOf(exercise, sets, defaults, false),
+      ];
+      return { card, rows: newCard(card, both) };
     },
   };
 };
@@ -82,7 +94,7 @@ type NewCard = {
  */
 export const newCardOf = (
   model: ReadModel,
-  { sets, ...named }: PayloadOf<typeof COMMAND_KIND.AddWorkoutExercise>,
+  { sets, warmUp, ...named }: PayloadOf<typeof COMMAND_KIND.AddWorkoutExercise>,
   replacedProgramExerciseId: string | null = null,
 ): Found<NewCard> => {
   const running = runningWorkoutOf(model, named.workoutId);
@@ -94,7 +106,7 @@ export const newCardOf = (
   const found = openExerciseOf(model, named);
   if (!found.ok) return found;
   const card = { ...named, ...OF_NO_PROGRAM, replacedProgramExerciseId };
-  const next = newCardRows(card, { exercise: found.exercise, defaults, sets });
+  const next = newCardRows(card, { exercise: found.exercise, defaults, sets, warmUp });
   if (!next.ok) return next;
   return {
     ok: true,

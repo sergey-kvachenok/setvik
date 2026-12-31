@@ -4,6 +4,8 @@ import { useCallback } from 'react';
 import { View } from 'react-native';
 
 import { PART_TEST_ID, takeFocusedField, useIsReadOnly } from '@/components/ui';
+import { useSetTitle } from '../hooks/use-set-title';
+import { plannedPlace } from '../lib/planned-place';
 import type { SetFieldLook } from '../lib/set-fields';
 import { AddSetButton } from './add-set-button';
 import { OpenSet } from './open-set';
@@ -37,6 +39,7 @@ export const SetEditor = ({
   testID,
 }: Props) => {
   const isReadOnly = useIsReadOnly();
+  const titleOf = useSetTitle();
   const openRow = useCallback(
     (index: number) => {
       if (takeFocusedField()) onOpen(index);
@@ -51,7 +54,7 @@ export const SetEditor = ({
           <OpenSet
             testID={PART_TEST_ID.open(testID)}
             set={openSet}
-            index={open}
+            title={titleOf(plannedPlace(open), false)}
             looks={looks}
             onChange={(look, value) => {
               onChange(open, look.valuesOf(value));

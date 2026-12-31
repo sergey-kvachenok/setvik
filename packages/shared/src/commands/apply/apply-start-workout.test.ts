@@ -84,6 +84,7 @@ const startOf = (programWorkoutId: string, places = PLACES) =>
       id: cardId(at),
       programExerciseId: id,
       numbersFrom: null,
+      warmUp: [],
       sets: [
         {
           id: setId(at),

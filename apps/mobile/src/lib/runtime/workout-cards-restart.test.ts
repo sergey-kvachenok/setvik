@@ -23,6 +23,7 @@ const cardOf = (id: string, slug: string, setIds: readonly string[]) => ({
   workoutId: TEST_ID.Workout,
   ...namedExerciseOf(slug, false),
   numbersFrom: null,
+  warmUp: [],
   sets: setIds.map((setId) => ({ id: setId, ...numbersOf(80) })),
 });
 

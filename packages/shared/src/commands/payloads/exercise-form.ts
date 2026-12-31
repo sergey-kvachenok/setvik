@@ -13,7 +13,7 @@ import {
 import { EXERCISE_SETS_MAX } from '../../model/exercise-constants';
 import { keepsRowRules } from '../../model/table-shape/row-rules';
 
-const WRONG_FORM_MESSAGE = {
+export const WRONG_FORM_MESSAGE = {
   NothingRecorded: 'nothing_recorded',
   StepNotOffered: 'weight_step_not_offered',
   StepTooLarge: 'weight_step_too_large',

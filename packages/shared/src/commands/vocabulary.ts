@@ -41,6 +41,7 @@ export const COMMAND_KIND = {
   ChangeWorkoutWeightStep: 'ChangeWorkoutWeightStep',
   ChangeWorkoutTimerMode: 'ChangeWorkoutTimerMode',
   AddWorkoutSet: 'AddWorkoutSet',
+  AddWarmUp: 'AddWarmUp',
   EditWorkoutSet: 'EditWorkoutSet',
   CompleteWorkoutSet: 'CompleteWorkoutSet',
   DeleteWorkoutSet: 'DeleteWorkoutSet',
