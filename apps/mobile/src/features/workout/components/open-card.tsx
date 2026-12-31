@@ -6,6 +6,7 @@ import {
   type WorkoutExercise,
   type WorkoutSet,
 } from '@setvik/shared/model';
+import { hasMaximum } from '@setvik/shared/exercise';
 import { isDone, setPlaceOf, unitsOfCard } from '@setvik/shared/workout';
 import { type ComponentRef, type RefObject, useState } from 'react';
 import { View } from 'react-native';
@@ -18,6 +19,7 @@ import { readLastTime } from '@/lib/store/history-reader';
 import { useAppStore } from '@/lib/store/use-app-store';
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { useLooksOf } from '../hooks/use-looks-of';
 import { useOpenPage } from '../hooks/use-open-page';
 import { useStackGestures } from '../hooks/use-stack-gestures';
 import { useTimesInProgram } from '../hooks/use-times-in-program';
@@ -26,6 +28,7 @@ import { AddSets } from './add-sets';
 import type { Typing } from './current-set';
 import { FoldButton } from './fold-button';
 import { LastTime } from './last-time';
+import { MaximumLine } from './maximum-line';
 import { OpenCardTitle } from './open-card-title';
 import { OpenPage } from './open-page';
 import { StackedSets } from './stacked-sets';
@@ -67,8 +70,10 @@ export const OpenCard = ({
   frame,
 }: Props) => {
   const t = useMessages();
-  const { open, superset } = useTheme().theme.layout.workout;
+  const { setList, workout } = useTheme().theme.layout;
+  const { open, superset, dots, foot } = workout;
   const looks = useSetLooks(card, unitsOfCard(card));
+  const looksOf = useLooksOf(card);
   // As the card opens, so that spreading its sets out reads nothing; it is known when the exercise just entered.
   const last = readLastTime(exerciseKeyOf(card) ?? '', card, useTimesInProgram(card));
   const isOpen = member?.isOpen ?? true;
@@ -90,7 +95,7 @@ export const OpenCard = ({
         card={card}
         sets={sets}
         set={set}
-        looks={looks}
+        looks={looksOf(set)}
         typing={typing}
         onTyping={(now) => {
           setTyped(now === null ? null : { ...now, setId: set.id });
@@ -117,6 +122,19 @@ export const OpenCard = ({
   );
   const { top, right, bottom, left } =
     member === undefined ? { ...open, left: open.side, right: open.side } : superset.body;
+  const isFanned = isSpread || !isOpen;
+  const isFoldable = isFanned && (page !== null || !isOpen);
+  const isInFoot = !isFanned && sets.length > 1;
+  const maximum = hasMaximum(card) ? (
+    <MaximumLine
+      card={card}
+      looks={looks}
+      place={isInFoot ? 'foot' : 'line'}
+      over={isInFoot ? foot.top : isLocked ? 0 : setList.add.bottom}
+      under={isFoldable ? 0 : bottom}
+      testID={testIdOf(WORKOUT_TEST_ID.Maximum)}
+    />
+  ) : null;
   return (
     <View
       style={{
@@ -135,26 +153,36 @@ export const OpenCard = ({
             <DragHandle
               testID={EXERCISE_LIST_TEST_ID.handle(place)}
               label={t(MESSAGE_KEY.Drag)}
-              gap={open.title.gap}
+              // The first dot takes the rest of it.
+              gap={open.title.gap - dots.zone.first}
             />
           ) : (
             <LetterBox letter={member.letter} />
           )
         }
         name={name}
+        card={card}
         sets={sets}
         testIdOf={testIdOf}
+        onOpenSet={openAt}
         onMenu={() => {
           onMenu(card.id);
         }}
       />
-      {isSpread || !isOpen ? (
+      {isFanned ? (
         <>
-          {last === null ? null : <LastTime card={card} last={last} looks={looks} />}
+          {last === null ? null : (
+            <LastTime
+              card={card}
+              last={last}
+              looks={looks}
+              testID={testIdOf(WORKOUT_TEST_ID.LastTime)}
+            />
+          )}
           <SetList
             testID={rows}
             sets={sets}
-            looks={looks}
+            looksOf={looksOf}
             open={at}
             isDone={isDone}
             placeOf={({ id }) => setPlaceOf(sets, id)}
@@ -163,7 +191,8 @@ export const OpenCard = ({
             {page}
           </SetList>
           {adding}
-          {page === null && isOpen ? null : <FoldButton testID={rows} onPress={fold} />}
+          {maximum}
+          {isFoldable ? <FoldButton testID={rows} roomUnder={bottom} onPress={fold} /> : null}
         </>
       ) : (
         <>
@@ -171,9 +200,9 @@ export const OpenCard = ({
           <StackedSets
             sets={sets}
             at={at}
-            looks={looks}
             onSpread={spread}
             adding={adding}
+            maximum={maximum}
             roomUnder={bottom}
           >
             {page}

@@ -8,6 +8,7 @@ import {
   type WorkoutSet,
 } from '@setvik/shared/model';
 import {
+  DEADLIFT,
   makeCatalog,
   makeHistory,
   makeSettings,
@@ -29,9 +30,9 @@ import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
-import { seedCard, seedTimedCard } from '@/testing/workout-cards';
+import { seedCard, seedSuperset, seedTimedCard } from '@/testing/workout-cards';
 
-import { forgetWorkoutUi } from '../hooks/workout-ui-store';
+import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
 import { WorkoutScreen } from './workout-screen';
 
 // The sides apart on the screen of the workout (requirements 5.5, «5.2б»), over the real dispatcher and SQLite. What the
@@ -39,10 +40,10 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { Set: SET, Complete, Line, Rows, LastTime, Sides, numbers } = WORKOUT_TEST_ID;
-const { Menu, MenuSheet } = EXERCISE_LIST_TEST_ID;
+const { Set: SET, Complete, Foot, Rows, LastTime, Sides, Dots, numbers } = WORKOUT_TEST_ID;
+const { card: cardAt, Menu, MenuSheet } = EXERCISE_LIST_TEST_ID;
 const { WorkoutExercises, WorkoutSets, ExerciseEdits } = TABLE_NAME;
-const LINE = PART_TEST_ID.toggle(Line);
+const SPREAD = PART_TEST_ID.toggle(Foot);
 const [APART, TOGETHER] = [`${Sides}-${SIDES.Apart}`, `${Sides}-${SIDES.Together}`];
 const [WEIGHT, REPS, LEFT, RIGHT] = ['weight', 'reps', 'repsLeft', 'repsRight'].map(
   (field) => `${SET}-${field}-field`,
@@ -60,7 +61,6 @@ const tapSlowly = (id: string) => {
 const open = () => {
   m = mountWithToasts(<WorkoutScreen />);
 };
-const line = () => byTestId(Line).textContent;
 const message = () => find(TOAST_TEST_ID)?.textContent;
 const shown = (id: string) => (byTestId(id) as HTMLInputElement).value;
 const isInactive = (id: string) => byTestId(id).getAttribute('aria-disabled') === 'true';
@@ -85,7 +85,7 @@ const choose = (id: string) => {
 
 type SidesOfSet = readonly [left: number | null, right: number | null];
 /** A card of 20 kg with the sides apart; the sets at the places `done` are done. */
-const seedApart = (sets: readonly SidesOfSet[], done: readonly number[] = []) => {
+const seedApart = (sets: readonly SidesOfSet[], done: readonly number[] = []): string => {
   const id = seedCard(
     app,
     0,
@@ -103,6 +103,7 @@ const seedApart = (sets: readonly SidesOfSet[], done: readonly number[] = []) =>
       return { ...set, repsLeft, repsRight, doneAt };
     }),
   });
+  return id;
 };
 const seedPast = (sets: PastCard['sets'], settings: PastCard['settings'] = {}) => {
   app.seed(
@@ -119,7 +120,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: Date.parse(TEST_NOW) });
   restartIds();
   forgetWorkoutUi();
-  app = startAppHarness(makeCatalog(1, SQUAT, PLANK), openSettingsDb());
+  app = startAppHarness(makeCatalog(1, SQUAT, DEADLIFT, PLANK), openSettingsDb());
   app.seed({
     [TABLE_NAME.UserSettings]: [makeSettings()],
     [TABLE_NAME.Workouts]: [makeWorkout()],
@@ -132,7 +133,7 @@ afterEach(() => {
 });
 
 describe('«Стороны» in «⋯»', () => {
-  it('«Отдельно» gives every set both numbers at once, a done one too, and the library remembers it', () => {
+  it('«Отдельно» gives every set not done both numbers at once, and the library remembers it', () => {
     seedCard(
       app,
       0,
@@ -155,28 +156,30 @@ describe('«Стороны» in «⋯»', () => {
     // Nothing is lost, so there is no «Отменить».
     expect(message()).toBe('Стороны отдельно');
     expect(reps()).toEqual([
-      [null, 10, 10],
+      [10, null, null],
       [null, 10, 10],
     ]);
     expect(inLibrary()).toEqual(['apart']);
     expect([find(REPS), shown(LEFT), shown(RIGHT)]).toEqual([null, '10', '10']);
-    // Equal sides look as one number.
-    expect(line()).toBe('20×10 · 20×10');
     tapSlowly(Menu);
     expect(isChosen(APART)).toBe(true);
   });
 
-  it('«Вместе» leaves the weaker side, and «Отменить» brings back both numbers and the library', () => {
-    seedCard(app, 0, SQUAT.slug, [[20, 10]]);
+  it('«Вместе» leaves the weaker side of a set not done, and «Отменить» brings back both numbers and the library', () => {
+    seedCard(app, 0, SQUAT.slug, [
+      [20, 10],
+      [20, 10],
+    ]);
     open();
     choose(APART);
-    enter(RIGHT, '8');
     tapSlowly(Complete);
+    enter(RIGHT, '8');
     choose(TOGETHER);
     expect(message()).toBe('Стороны вместеОтменить');
-    expect([reps(), inLibrary()]).toEqual([[[8, null, null]], []]);
+    const doneSet = [null, 10, 10];
+    expect([reps(), inLibrary()]).toEqual([[doneSet, [8, null, null]], []]);
     tapSlowly(PART_TEST_ID.action(TOAST_TEST_ID));
-    expect([reps(), inLibrary()]).toEqual([[[null, 10, 8]], ['apart']]);
+    expect([reps(), inLibrary()]).toEqual([[doneSet, [null, 10, 8]], ['apart']]);
   });
 
   it('the choice that is there already closes the sheet and changes nothing', () => {
@@ -209,7 +212,6 @@ describe('a set with the sides apart', () => {
       [null, 10, 8],
       [null, 10, 10],
     ]);
-    expect(line()).toBe('20×10/8 · 20×10');
   });
 
   it('«Готово» is inactive while either side is empty, and passes each number on to its own side', () => {
@@ -221,7 +223,7 @@ describe('a set with the sides apart', () => {
     open();
     expect(isInactive(Complete)).toBe(true);
     enter(LEFT, '10');
-    expect([isInactive(Complete), line()]).toEqual([true, '20×10/— · 20×—/12 · 20×—']);
+    expect(isInactive(Complete)).toBe(true);
     // The one that is still being typed counts.
     typeIn(RIGHT, '8');
     expect(isInactive(Complete)).toBe(false);
@@ -242,11 +244,7 @@ describe('a set with the sides apart', () => {
       [0],
     );
     open();
-    expect(line()).toBe('20×10/8 · 20×10');
-    expect(labelOf(byTestId(LINE))).toBe(
-      'Все подходы: Подход 1, сделан: 20×левая 10, правая 8; Подход 2: 20×10',
-    );
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     expect(byTestId(Rows).textContent).toMatch(/^#кглевправ/);
     const row = byTestId(PART_TEST_ID.row(Rows, 0));
     expect(row.textContent).toBe('120108');
@@ -258,13 +256,126 @@ describe('a set with the sides apart', () => {
     [LOCALE.Pl, /Lewa.*Prawa/, 'lewa 10, prawa 8'],
   ])('speaks the language of the app: %s', (locale, names, said) => {
     app.seed({ [TABLE_NAME.UserSettings]: [makeSettings({ locale })] });
-    seedApart([
+    const apart = seedApart([
       [10, 8],
       [10, 10],
     ]);
     open();
     expect(byTestId(SET).textContent).toMatch(names);
-    expect(labelOf(byTestId(LINE))).toContain(`20×${said}`);
+    m.unmount();
+    // Beside the open exercise of a superset its sets are one line.
+    const other = seedCard(app, 1, DEADLIFT.slug, [[80, 8]]);
+    seedSuperset(app, [apart, other]);
+    openCard(other);
+    open();
+    expect(byTestId(cardAt(0)).textContent).toContain('20×10/8 · 20×10');
+    expect(labelOf(byTestId(cardAt(0)))).toMatch(new RegExp(`20×${said}.*20×10$`));
+  });
+});
+
+describe('a card with sets of both kinds', () => {
+  const ROW = (index: number) => PART_TEST_ID.row(Rows, index);
+  const DOT = (index: number) => PART_TEST_ID.row(Dots, index);
+
+  it('a done set with the sides apart is opened, corrected and saved by both rows, though the card has one number', () => {
+    seedApart(
+      [
+        [10, 8],
+        [10, 10],
+      ],
+      [0],
+    );
+    open();
+    choose(TOGETHER);
+    // The set to do is open, with its one number.
+    expect([shown(REPS), find(LEFT)]).toEqual(['10', null]);
+    tapSlowly(DOT(0));
+    expect([find(REPS), shown(LEFT), shown(RIGHT)]).toEqual([null, '10', '8']);
+    expect([byTestId(Complete).textContent, isInactive(Complete)]).toEqual(['Сохранить', false]);
+    // Emptied and typed anew it keeps both rows; without a number it is not saved.
+    typeIn(RIGHT, '');
+    expect([shown(LEFT), shown(RIGHT), isInactive(Complete)]).toEqual(['10', '', true]);
+    typeIn(RIGHT, '9');
+    expect([shown(LEFT), isInactive(Complete)]).toEqual(['10', false]);
+    tapSlowly(Complete);
+    expect(message()).toBe('Подход 1 сохранён');
+    expect(reps()).toEqual([
+      [null, 10, 9],
+      [10, null, null],
+    ]);
+  });
+
+  it('a done set with one number keeps its one row, though the card has the sides apart', () => {
+    seedCard(
+      app,
+      0,
+      SQUAT.slug,
+      [
+        [20, 10],
+        [20, 10],
+      ],
+      [0],
+    );
+    open();
+    choose(APART);
+    tapSlowly(DOT(0));
+    expect([shown(REPS), find(LEFT), isInactive(Complete)]).toEqual(['10', null, false]);
+    typeIn(REPS, '');
+    expect([shown(REPS), find(LEFT), isInactive(Complete)]).toEqual(['', null, true]);
+    enter(REPS, '9');
+    expect(reps()).toEqual([
+      [9, null, null],
+      [null, 10, 10],
+    ]);
+  });
+
+  it('is a list with one column «повт», where a set by the sides has both numbers, equal ones too', () => {
+    seedApart(
+      [
+        [5, 5],
+        [6, 4],
+        [5, 5],
+        [5, 5],
+      ],
+      [0, 1],
+    );
+    open();
+    choose(TOGETHER);
+    tapSlowly(SPREAD);
+    expect(byTestId(Rows).textContent).toMatch(/^#кгповт/);
+    expect([0, 1, 3].map((index) => byTestId(ROW(index)).textContent)).toEqual([
+      '1205/5',
+      '2206/4',
+      '4205',
+    ]);
+    expect([0, 3].map((index) => labelOf(byTestId(ROW(index))))).toEqual([
+      'Подход 1, сделан: Вес, кг 20; Левая 5; Правая 5',
+      'Подход 4: Вес, кг 20; Повторы 5',
+    ]);
+  });
+
+  it('a set to do by the sides stands there too, with the number that is there', () => {
+    seedCard(
+      app,
+      0,
+      SQUAT.slug,
+      [
+        [20, 5],
+        [20, 5],
+        [20, null],
+      ],
+      [0],
+    );
+    open();
+    choose(APART);
+    tapSlowly(SPREAD);
+    expect(byTestId(Rows).textContent).toMatch(/^#кгповт/);
+    expect([0, 2].map((index) => byTestId(ROW(index)).textContent)).toEqual(['1205', '320—/—']);
+    // Once no set has one number alone, each side has its column.
+    tapSlowly(ROW(0));
+    tapSlowly(PART_TEST_ID.delete(SET));
+    tapSlowly(SPREAD);
+    expect(byTestId(Rows).textContent).toMatch(/^#кглевправ/);
   });
 });
 
@@ -281,11 +392,12 @@ describe('a past time', () => {
       [20, 10],
     ]);
     open();
-    tapSlowly(LINE);
-    const last = byTestId(LastTime);
-    expect(last.textContent).toBe('Прошлый раз, 5 янв: 20×10/8 · 20×10');
+    tapSlowly(SPREAD);
+    tapSlowly(LastTime);
+    const last = byTestId(PART_TEST_ID.bubble(LastTime));
+    expect(last.textContent).toBe('20×10/8 · 20×10');
     expect(last.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe(
-      'Прошлый раз, 5 янв: 20×левая 10, правая 8 · 20×10',
+      '20×левая 10, правая 8 · 20×10',
     );
     tapSlowly(Menu);
     const row = byTestId(numbers('last'));

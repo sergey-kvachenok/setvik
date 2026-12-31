@@ -31,8 +31,9 @@ import {
 } from '../../testing';
 import { startSets } from '../../workout/entry';
 import { pastTimesOf } from '../../workout/past-times';
-import type { Command, PayloadOf } from '../command';
+import { type Command, parseCommand, type PayloadOf } from '../command';
 import { COMMAND_PAYLOADS } from '../payloads';
+import { storedCardOf } from '../payloads/workout';
 import { COMMAND_KIND } from '../vocabulary';
 
 // «Стороны» in «⋯» of the running workout (requirements 5.5, «5.2б»), and the gestures on a card with the sides apart.
@@ -100,16 +101,18 @@ const edit = (at: number, values: Omit<PayloadOf<typeof COMMAND_KIND.EditWorkout
   makeCommand(COMMAND_KIND.EditWorkoutSet, { id: setId(at), ...values });
 
 describe('the sides switched in the workout', () => {
-  it('apart: every set of the card has its number on both at once, the library follows, no other card does', () => {
+  it('apart: every set not done has its number on both at once, the library follows, no other card does', () => {
     const model = workoutOf([
       { isWarmUp: true, reps: 5, ...done },
-      { reps: 10, ...done },
-      { reps: 10 },
-      { reps: null },
+      { isWarmUp: true, position: 1, reps: 3 },
+      { position: 0, reps: 10, ...done },
+      { position: 1, reps: 10 },
+      { position: 2, reps: null },
     ]);
     const undo = run(model, switchTo('apart'));
-    expect([reps(model), reps(model, OTHER)]).toEqual([[[5, 5], [10, 10], [10, 10], null], [12]]);
-    expect(model.getWorkoutSet(setId(1))).toMatchObject({ reps: null, weight: 20, ...done });
+    // The done ones keep what was recorded.
+    expect([reps(model), reps(model, OTHER)]).toEqual([[5, [3, 3], 10, [10, 10], null], [12]]);
+    expect(model.getWorkoutSet(setId(3))).toMatchObject({ reps: null, weight: 20 });
     expect(model.getWorkoutExercise(CARD)?.sides).toBe('apart');
     expect(model.getWorkoutExercise(OTHER)?.sides).toBe('together');
     expect(model.getExercise(TEST_ID.Exercise)?.sides).toBe('apart');
@@ -117,17 +120,33 @@ describe('the sides switched in the workout', () => {
     expect(undo).toBeNull();
   });
 
-  it('together: the weaker side stays, or the only number, and «Отменить» brings back the numbers and the setting', () => {
-    const half = [sides(10, null), sides(null, 7), sides(null, null)];
-    const model = workoutOf([{ ...sides(10, 8), ...done }, sides(10, 10), ...half], {
-      sides: 'apart',
-    });
+  it('together: the weaker side stays of a set not done, or its only number, and «Отменить» brings back the numbers and the setting', () => {
+    const toDo = [sides(10, 8), sides(10, null), sides(null, 7), sides(null, null)];
+    const model = workoutOf(
+      [
+        { ...sides(6, 6), isWarmUp: true, ...done },
+        { ...sides(5, 4), isWarmUp: true },
+        ...toDo.map((set, position) => ({ ...set, position })),
+      ],
+      { sides: 'apart' },
+    );
     const before = besideLastAction(model.domainState());
     const undo = undoOf(model, switchTo('together'));
-    expect(reps(model)).toEqual([8, 10, 10, 7, null]);
+    expect(reps(model)).toEqual([[6, 6], 4, 8, 10, 7, null]);
     expect(model.getExercise(TEST_ID.Exercise)?.sides).toBeNull();
     run(model, undo);
     expect(besideLastAction(model.domainState())).toEqual(before);
+    expect(model.execute(undo)).toEqual(refused('edits_changed'));
+  });
+
+  it('5 and 5 are done and the sides are together again: the first stays 5/5, the next ones have one number', () => {
+    const model = workoutOf([{ ...sides(5, 5), ...done }, sides(5, 5)], { sides: 'apart' });
+    const undo = undoOf(model, switchTo('together'));
+    expect(reps(model)).toEqual([[5, 5], 5]);
+    // Back and forth, each done set stays in its own kind.
+    run(model, complete(1));
+    run(model, switchTo('apart'));
+    expect(reps(model)).toEqual([[5, 5], 5]);
     expect(model.execute(undo)).toEqual(refused('edits_changed'));
   });
 
@@ -144,9 +163,20 @@ describe('the sides switched in the workout', () => {
     expect(reps(model)).toEqual([
       [10, 8],
       [9, 9],
-      [8, 8],
+      // Done since: it keeps the one number it was recorded with.
+      8,
       [8, 8],
     ]);
+    expect(model.getWorkoutExercise(CARD)?.sides).toBe('apart');
+  });
+
+  it('is undone though every set of the card is done: the setting is as it was, and no set changes', () => {
+    const model = workoutOf([{ ...sides(10, 8), ...done }], { sides: 'apart' });
+    const before = besideLastAction(model.domainState());
+    const undo = undoOf(model, switchTo('together'));
+    expect(reps(model)).toEqual([[10, 8]]);
+    run(model, undo);
+    expect(besideLastAction(model.domainState())).toEqual(before);
   });
 
   it('works during the rest of another exercise, and leaves the rest alone', () => {
@@ -292,6 +322,130 @@ describe('the next workout', () => {
   });
 });
 
+describe('a done set keeps the kind it was recorded in', () => {
+  /** A done set and one to do, on a card that says the other sides by now. */
+  const APART_DONE = { ...sides(10, 8), ...done };
+  const together = () => workoutOf([APART_DONE, { reps: 8 }]);
+  const apart = () => workoutOf([{ reps: 10, ...done }, sides(10, 10)], { sides: 'apart' });
+  const remove = (at: number) => makeCommand(COMMAND_KIND.DeleteWorkoutSet, { id: setId(at) });
+
+  it('is corrected in it, though the card has one number now', () => {
+    const model = together();
+    run(model, edit(0, { repsRight: 9 }));
+    run(model, edit(0, { weight: 22.5 }));
+    expect(model.getWorkoutSet(setId(0))).toMatchObject({ weight: 22.5, ...sides(10, 9), ...done });
+    expect(model.execute(edit(0, { reps: 9 }))).toEqual(refused('value_not_recorded'));
+    // One to do is of the card.
+    expect(model.execute(edit(1, { repsLeft: 9 }))).toEqual(refused('value_not_recorded'));
+  });
+
+  it('is corrected in it, though the card has the sides apart now', () => {
+    const model = apart();
+    run(model, edit(0, { reps: 9 }));
+    expect(reps(model)).toEqual([9, [10, 10]]);
+    expect(model.execute(edit(0, { repsLeft: 9 }))).toEqual(refused('value_not_recorded'));
+    expect(model.execute(edit(1, { reps: 9 }))).toEqual(refused('value_not_recorded'));
+  });
+
+  it('loses no repetitions by an edit, nor comes to be of the other kind', () => {
+    const none = refused('workout_set_incomplete');
+    const model = together();
+    expect(model.execute(edit(0, sides(null, null)))).toEqual(none);
+    expect(model.execute(edit(0, { ...sides(null, null), reps: 8 }))).toEqual(none);
+    expect(reps(model)).toEqual([[10, 8], 8]);
+    const plain = apart();
+    expect(plain.execute(edit(0, { reps: null }))).toEqual(none);
+    expect(plain.execute(edit(0, { reps: null, ...sides(10, 10) }))).toEqual(none);
+    expect(reps(plain)).toEqual([10, [10, 10]]);
+  });
+
+  it('of the body weight has its added weight emptied to 0, and keeps its repetitions', () => {
+    const model = workoutOf([APART_DONE], { type: 'bodyweight' });
+    run(model, edit(0, { weight: null }));
+    expect(model.getWorkoutSet(setId(0))).toMatchObject({ weight: 0, ...sides(10, 8) });
+  });
+
+  it('is repeated by «+ Подход» in the sides the card has now, and stays as it is', () => {
+    const add = makeCommand(COMMAND_KIND.AddWorkoutSet, { id: setId(5), workoutExerciseId: CARD });
+    const model = workoutOf([APART_DONE]);
+    run(model, add);
+    expect(reps(model)).toEqual([[10, 8], 8]);
+    const plain = workoutOf([{ reps: 10, ...done }], { sides: 'apart' });
+    run(plain, add);
+    expect(reps(plain)).toEqual([10, [10, 10]]);
+  });
+
+  it.each([
+    ['together', 'apart', { reps: 10 }, 10],
+    ['apart', 'together', sides(10, 8), [10, 8]],
+  ] as const)(
+    'comes back exactly as it was when it was deleted %s and the sides are %s by then',
+    (was, now, numbers, kept) => {
+      const rowsThen = [
+        { ...numbers, isWarmUp: true, ...done },
+        { ...numbers, position: 0, ...done },
+        { reps: null, position: 1 },
+      ];
+      const model = workoutOf(rowsThen, { sides: was });
+      const doneRows = () => [setId(0), setId(1)].map((id) => model.getWorkoutSet(id));
+      const before = doneRows();
+      const backs = [undoOf(model, remove(0)), undoOf(model, remove(1))];
+      run(model, switchTo(now));
+      for (const back of backs) run(model, back);
+      expect(reps(model)).toEqual([kept, kept, null]);
+      expect(doneRows()).toEqual(before);
+    },
+  );
+
+  it('«Готово» fills the later sets to do in their own kind, and passes the done ones by', () => {
+    const model = workoutOf([{ reps: 6 }, APART_DONE, { reps: null }, { reps: 4 }]);
+    run(model, complete(0));
+    expect(reps(model)).toEqual([6, [10, 8], 6, 4]);
+    const other = workoutOf([sides(6, 5), { reps: 10, ...done }, sides(7, null)], {
+      sides: 'apart',
+    });
+    run(other, complete(0));
+    expect(reps(other)).toEqual([[6, 5], 10, [7, 5]]);
+  });
+
+  it('goes to the history as it is, and «Отменить» of the finish brings every row back', () => {
+    const model = together();
+    const before = model.domainState();
+    const finish = makeCommand(COMMAND_KIND.FinishWorkout, {
+      id: TEST_ID.Workout,
+      finishedAt: testIsoAt(60),
+      isLeft: false,
+      lineup: null,
+    });
+    const undo = parseCommand(undoOf(model, finish));
+    expect(reps(model)).toEqual([[10, 8], 8]);
+    if (!undo.ok) throw new Error('the «Отменить» is no command');
+    run(model, undo.command);
+    expect(model.domainState()).toEqual(before);
+  });
+
+  it('comes back by no restore without the repetitions that say its kind', () => {
+    const isTaken = (values: Row, card: Partial<WorkoutExercise> = {}) =>
+      COMMAND_PAYLOADS[COMMAND_KIND.RestoreWorkoutExercise].safeParse({
+        card: storedCardOf(makeWorkoutExercise(card), rows([values])),
+        timer: null,
+        replacedById: null,
+        superset: [],
+      }).success;
+    expect([isTaken(done), isTaken(done, { type: 'bodyweight' })]).toEqual([false, false]);
+    expect(isTaken({ ...done, reps: 8 })).toBe(true);
+    expect(isTaken({ ...done, ...sides(8, 8) })).toBe(true);
+    // One to do may have none yet, and one that is timed records none.
+    expect(isTaken({})).toBe(true);
+    expect(isTaken({ ...done, weight: null, timeSec: 20 }, { type: 'time' })).toBe(true);
+    const model = together();
+    const emptied = { ...makeWorkoutSet({ id: setId(5), ...done }), timer: null, endedRest: null };
+    expect(model.execute(makeCommand(COMMAND_KIND.RestoreWorkoutSet, emptied))).toEqual(
+      refused('workout_set_incomplete'),
+    );
+  });
+});
+
 describe('a card with the sides apart', () => {
   const apartOf = (sets: readonly Row[], more: MemorySeed = {}) =>
     workoutOf(sets, { sides: 'apart' }, more);
@@ -374,16 +528,12 @@ describe('a card with the sides apart', () => {
     ]);
   });
 
-  it('a set or the undone ones that come back after a switch are as the sides are then', () => {
+  it('a set not done or the undone ones that come back after a switch are as the sides are then', () => {
     const model = workoutOf([{ reps: 10, ...done }, { reps: 10 }, { reps: 9 }]);
     const setBack = undoOf(model, makeCommand(COMMAND_KIND.DeleteWorkoutSet, { id: setId(2) }));
     run(model, switchTo('apart'));
     run(model, setBack);
-    expect(reps(model)).toEqual([
-      [10, 10],
-      [10, 10],
-      [9, 9],
-    ]);
+    expect(reps(model)).toEqual([10, [10, 10], [9, 9]]);
     const replace = makeCommand(COMMAND_KIND.ReplaceWorkoutExercise, {
       id: testUuid(280),
       workoutId: TEST_ID.Workout,

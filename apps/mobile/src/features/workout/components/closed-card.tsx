@@ -1,5 +1,5 @@
 import { type MessageKey, setsDoneMessage } from '@setvik/shared/i18n';
-import { type ExerciseType, EXERCISE_LIST_TEST_ID, type WorkoutSet } from '@setvik/shared/model';
+import { EXERCISE_LIST_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
 import { isCardDone } from '@setvik/shared/workout';
 
 import { SignBox, TapArea } from '@/components/ui';
@@ -14,7 +14,7 @@ import { NameAndDots } from './name-and-dots';
 
 type Props = {
   readonly name: string;
-  readonly type: ExerciseType;
+  readonly card: WorkoutExercise;
   readonly sets: readonly WorkoutSet[];
   readonly isLifted: boolean;
   /** What TalkBack says of its timer; null: none runs. */
@@ -25,7 +25,7 @@ type Props = {
 };
 
 /** An exercise that is not open, as a row: its sign, its name and how far it is; one that is finished is muted. */
-export const ClosedCard = ({ name, type, sets, isLifted, timerKey, onPress, place }: Props) => {
+export const ClosedCard = ({ name, card, sets, isLifted, timerKey, onPress, place }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const { closed } = useTheme().theme.layout.workout;
@@ -48,8 +48,8 @@ export const ClosedCard = ({ name, type, sets, isLifted, timerKey, onPress, plac
           paddingRight: closed.side,
         }}
       >
-        <SignBox sign={isFinished ? 'done' : TYPE_ICON[type]} />
-        <NameAndDots name={name} sets={sets} />
+        <SignBox sign={isFinished ? 'done' : TYPE_ICON[card.type]} />
+        <NameAndDots name={name} card={card} sets={sets} />
       </TapArea>
     </RowFrame>
   );

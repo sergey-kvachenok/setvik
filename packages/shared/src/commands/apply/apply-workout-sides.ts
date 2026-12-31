@@ -7,6 +7,7 @@ import { NO_CATALOG_EDITS } from '../../model/exercise-edits';
 import type { NamedExercise } from '../../model/named-exercise';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import type { WorkoutSet } from '../../model/workout';
+import { isDone } from '../../workout/card-sets';
 import type { PayloadOf } from '../command';
 import { storedSetsOf } from '../payloads/stored-sets';
 import { REFUSAL_REASON } from '../refusal';
@@ -19,8 +20,8 @@ import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { applied, refuse, upsertRow } from './row-change-builders';
 
-// «Стороны» in «⋯» of the running workout (requirements 5.5, «5.2б»): the card with all its sets, and the exercise in the
-// library. It waits for no timer.
+// «Стороны» in «⋯» of the running workout (requirements 5.5, «5.2б»): the card with its sets that are not done, and the
+// exercise in the library. A done set keeps what was recorded, whatever is switched. It waits for no timer.
 
 type Undo = PayloadOf<typeof COMMAND_KIND.UndoChangeWorkoutSides>;
 
@@ -42,10 +43,14 @@ const sidesWritten = (
   return editsWritten(model, { ...row, sides, sets: storedSetsOf(sets) });
 };
 
+/** What the switch and its «Отменить» change of a card, a warm-up too. */
+const setsToDo = (model: ReadModel, cardId: string): readonly WorkoutSet[] =>
+  model.getWorkoutSets([cardId]).filter((set) => !isDone(set));
+
 /**
- * The switch: every set of this card at once, the done ones and the warm-up too. The library takes it for the next
- * workouts, in the archive too, unless it says so already or its exercise has no sides any more. «Вместе» leaves the weaker
- * side, so it alone has an inverse.
+ * The switch: every set of this card that is not done, at once. The library takes it for the next workouts, in the archive
+ * too, unless it says so already or its exercise has no sides any more. «Вместе» leaves the weaker side, so it alone has an
+ * inverse.
  */
 export const applyChangeWorkoutSides: Applier<typeof COMMAND_KIND.ChangeWorkoutSides> = (
   model,
@@ -58,7 +63,7 @@ export const applyChangeWorkoutSides: Applier<typeof COMMAND_KIND.ChangeWorkoutS
   const known = libraryExerciseOf(model, found.card);
   if (!known.ok) return known;
   const card = { ...found.card, sides };
-  const sets = model.getWorkoutSets([id]);
+  const sets = setsToDo(model, id);
   const isRemembered = !hasSides(known.exercise) || sidesOf(known.exercise) === sides;
   const chosen = { sides: chosenSides(known.catalog, sides), editsId };
   const changes = [
@@ -72,24 +77,20 @@ export const applyChangeWorkoutSides: Applier<typeof COMMAND_KIND.ChangeWorkoutS
     kind: COMMAND_KIND.UndoChangeWorkoutSides,
     payload: {
       id,
-      sets: sets.map(({ id: setId, repsLeft, repsRight, doneAt }) => ({
-        id: setId,
-        repsLeft,
-        repsRight,
-        doneAt,
-      })),
+      sets: sets.map(({ id: setId, repsLeft, repsRight }) => ({ id: setId, repsLeft, repsRight })),
       library: isRemembered ? null : library,
     },
   });
 };
 
-/** Whether the set still has what the switch left of `was`, and was not done since. */
+/** Whether the set still has what the switch left of `was`. */
 const isAsLeft = (set: WorkoutSet, was: Undo['sets'][number]): boolean =>
-  set.doneAt === was.doneAt && set.reps === repsTogether({ ...was, reps: null });
+  set.reps === repsTogether({ ...was, reps: null });
 
 /**
- * The «Отменить» of «Вместе»: the sides are apart again, each set with the two numbers it had. One that was changed, done or
- * added since has what it has now on both sides. The setting of the library is as it was, unless it was chosen anew since.
+ * The «Отменить» of «Вместе»: the sides are apart again, each set not done with the two numbers it had. One that was changed
+ * or added since has what it has now on both sides, and one that was done since keeps what was recorded. The setting of the
+ * library is as it was, unless it was chosen anew since.
  */
 export const applyUndoChangeWorkoutSides: Applier<typeof COMMAND_KIND.UndoChangeWorkoutSides> = (
   model,
@@ -105,7 +106,7 @@ export const applyUndoChangeWorkoutSides: Applier<typeof COMMAND_KIND.UndoChange
     hasSides(known.exercise) && storedSides(known) === chosenSides(known.catalog, SIDES.Together);
   return applied([
     upsertRow(TABLE_NAME.WorkoutExercises, card),
-    ...model.getWorkoutSets([id]).map((set) => {
+    ...setsToDo(model, id).map((set) => {
       const was = before.find((one) => one.id === set.id);
       const { repsLeft, repsRight } =
         was !== undefined && isAsLeft(set, was) ? was : inSidesOf(card, set);

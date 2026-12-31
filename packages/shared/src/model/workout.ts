@@ -188,7 +188,7 @@ export const workoutSetSchema = z.object({
 });
 export type WorkoutSet = z.infer<typeof workoutSetSchema>;
 
-/** A rest is recorded with the set that was done after it. Which kind of repetitions a set has is said by its card. */
+/** A rest is recorded with the set that was done after it. In which kind of repetitions a set is: cardOfSet. */
 export const WORKOUT_SET_RULES: readonly RowRule<keyof WorkoutSet>[] = [
   { when: 'restBeforeSec', field: 'doneAt', must: 'set' },
   { when: 'isRestApproximate', field: 'restBeforeSec', must: 'set' },

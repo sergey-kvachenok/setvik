@@ -3,6 +3,7 @@ import { EXERCISE_LIST_TEST_ID } from '@setvik/shared/model';
 import { type ComponentRef, memo, type RefObject } from 'react';
 import { View } from 'react-native';
 
+import { EdgeLine } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useRenderProbe } from '@/lib/perf/render-probe';
 
@@ -10,7 +11,6 @@ import { useCard, useCardName } from '../hooks/use-card';
 import { useCardTimer } from '../hooks/use-card-timer';
 import { useStackGestures } from '../hooks/use-stack-gestures';
 import { useIsSpread } from '../hooks/workout-ui-store';
-import { DashedLine } from './dashed-line';
 import { MemberLine } from './member-line';
 import { OpenCard } from './open-card';
 
@@ -81,7 +81,7 @@ export const SupersetMember = memo(function SupersetMember({
   return (
     <View testID={EXERCISE_LIST_TEST_ID.card(place)} importantForAccessibility="no">
       {/* A line over it says where the sets of the one before end. */}
-      {isUnderOpen || isUnderSpread ? <DashedLine /> : null}
+      {isUnderOpen || isUnderSpread ? <EdgeLine look="dashed" color="line" /> : null}
       <OpenCard
         place={place}
         name={name}

@@ -49,7 +49,7 @@ export const SetEditor = ({
   const openSet = sets[open];
   return (
     <View>
-      <SetList testID={testID} sets={sets} looks={looks} open={open} onOpen={openRow}>
+      <SetList testID={testID} sets={sets} looksOf={() => looks} open={open} onOpen={openRow}>
         {openSet === undefined ? null : (
           <OpenSet
             testID={PART_TEST_ID.open(testID)}

@@ -34,7 +34,7 @@ import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn } from '@/testing/screen-gestures';
-import { seedCard } from '@/testing/workout-cards';
+import { seedCard, setsStored } from '@/testing/workout-cards';
 import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi } from '../hooks/workout-ui-store';
@@ -47,7 +47,7 @@ vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
 const { Archive, Delete, Reset, Name, Note, Save, Sets, Screen } = EXERCISE_TEST_ID;
 const { Menu, MenuSheet, EditInLibrary, card } = EXERCISE_LIST_TEST_ID;
-const { MenuNote, Line } = WORKOUT_TEST_ID;
+const { MenuNote } = WORKOUT_TEST_ID;
 const WORKOUT = APP_ROUTES.workout();
 
 let app: AppHarness;
@@ -113,7 +113,7 @@ it('«Сохранить» goes back to the workout, where only the name and the
   m.unmount();
   show();
   expect(byTestId(card(0)).textContent).toContain('Присед в раме');
-  expect(byTestId(Line).textContent).toBe('80×8 · 80×8');
+  expect(setsStored(app)).toBe('80×8 · 80×8');
   tap(Menu);
   expect(byTestId(MenuNote).textContent).toBe('Колени наружу');
 });
@@ -151,7 +151,7 @@ it('another type leaves the workout as it is, and so does its «Отменить
   tap(PART_TEST_ID.action(TOAST_TEST_ID));
   expect([workout(), inProgram()]).toEqual(before);
   expect(app.rows(TABLE_NAME.ExerciseEdits)).toEqual([]);
-  expect(byTestId(Line).textContent).toBe('80×8 · 80×8');
+  expect(setsStored(app)).toBe('80×8 · 80×8');
   // Its row in the library is not marked: a marked one says the name twice.
   m.unmount();
   show(<GroupScreen groupKey={SQUAT.muscleGroup} />);

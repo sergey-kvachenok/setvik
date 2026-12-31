@@ -52,7 +52,7 @@ type Card = {
   readonly isOwn?: boolean;
   /** The weight and the repetitions of each set. */
   readonly sets: readonly (readonly [number | null, number | null])[];
-  /** The repetitions of each set for the left and the right side, in place of the one number of its `sets`. */
+  /** The repetitions of the first sets for the left and the right side, in place of the one number of its `sets`. */
   readonly sides?: readonly SideReps[];
   /** What it records, when the library says something else or it has a time. */
   readonly recording?: Partial<WorkoutExercise>;
@@ -170,6 +170,15 @@ const CARDS: Readonly<Record<PreviewWorkout, readonly Card[]>> = {
       ],
       done: 1,
     },
+  ],
+  [PREVIEW_WORKOUT.BothKinds]: [
+    {
+      exercise: SQUAT,
+      sets: [TWENTY, [20, 5], [20, 5], [20, 5]],
+      sides: [{ repsLeft: 5, repsRight: 5 }],
+      done: 2,
+    },
+    { ...SIDED, done: 0 },
   ],
   [PREVIEW_WORKOUT.Own]: [
     { exercise: PREVIEW_EXERCISE.InGroup, isOwn: true, sets: [EIGHT, EIGHT, EIGHT], done: 2 },

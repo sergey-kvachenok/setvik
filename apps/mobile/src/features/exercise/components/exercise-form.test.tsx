@@ -1851,6 +1851,7 @@ describe('an exercise of the catalog', () => {
             throw new Error('disk');
           },
           getPastSets: () => [],
+          getDifferentSets: () => [],
           getPastSetsOfProgramWorkout: () => [],
           getDaysOfProgramWorkouts: () => [],
         });

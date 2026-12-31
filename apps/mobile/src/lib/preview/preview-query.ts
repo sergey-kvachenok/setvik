@@ -89,6 +89,8 @@ export const PREVIEW_WORKOUT = {
   Past: 'past',
   /** Three sets with the sides apart, the first of them done with less on the right one, after a last time of the same. */
   Sides: 'sides',
+  /** Four sets with one number, but for the first, which was done by the sides; under it an exercise with them apart. */
+  BothKinds: 'both-kinds',
   Resting: 'resting',
   RestOver: 'rest-over',
   Timed: 'timed',

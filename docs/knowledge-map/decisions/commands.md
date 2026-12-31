@@ -221,14 +221,18 @@ adds its rules here.
 - **What the timer of a set does is of the card too** (requirements 5.4; owner, 27 Dec 2026):
   `ChangeWorkoutTimerMode` changes it for this workout only, and the library never follows.
 - **The sides are of the card and of the library in one command** (requirements 5.5, «5.2б»; owner, 31 Dec 2026).
-  `ChangeWorkoutSides` changes every set of this card, the done ones and the warm-ups too, and writes the choice to the own
+  `ChangeWorkoutSides` changes every set of this card that is not done, the warm-ups too, and writes the choice to the own
   exercise or to the edits of the catalog one, as a save of the form does: with an id for a row of edits there is not
   yet, and with no row left that says nothing. No other card changes, no timer holds it up, and the side the card has
-  already changes nothing. A save of the form changes no running workout.
+  already changes nothing. A save of the form changes no running workout. A done set keeps what was recorded, whichever way
+  the sides go (`data-model.md`, "A done set keeps the kind it was recorded in").
   - «Отдельно» loses nothing and has no inverse. That of «Вместе», `UndoChangeWorkoutSides`, carries the two numbers of
-    each set and what the library said. A set changed, done or added since has what it has now on both sides, and a
-    choice made in the library since stays. It is refused once the sides are apart again.
-  - Numbers and sets that come back or are taken after a switch enter in the sides the card has then (`inSidesOf`).
+    each set not done and what the library said. A set changed or added since has what it has now on both sides, one
+    done since keeps what was recorded, and a choice made in the library since stays. It is refused once the sides are apart again.
+  - Numbers that are taken after a switch, the set of «+ Подход» and a set not done that comes back enter in the sides the
+    card has then (`inSidesOf`); a done set comes back as it was.
+  - An edit of a done set is checked by the kind the stored set has, not by the card nor by what the edit makes of it. So it
+    neither clears its repetitions nor changes the kind.
 - **The numbers of a time are taken by one command** (requirements 3.2 «Откуда брать значения», 5.5; owner,
   27 Dec 2026). `TakeWorkoutNumbers` carries the source and its numbers, as `AddWorkoutExercise` does and for
   the same reason, with an id for each set that may be added. No source is «Как в программе», which is refused once the

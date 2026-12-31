@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { cardioFlagsOf } from '../model/cardio-fields';
 import type { SetValues } from '../model/exercise';
-import { mainMeasureOf, strongestOf } from './main-measure';
+import { hasMaximum, mainMeasureOf, maximumShown, strongestOf } from './main-measure';
 import { EMPTY_SET_VALUES } from './set-editor';
 
 const set = (values: Partial<SetValues>): SetValues => ({ ...EMPTY_SET_VALUES, ...values });
@@ -94,5 +94,48 @@ describe('the strongest of the sets', () => {
     const BODY = of('bodyweight');
     expect(strongestOf(BODY, [helped, alone, body(10, 4)])).toBe(alone);
     expect(strongestOf(BODY, [body(-10, 8), helped, body(0, null)])).toBe(helped);
+  });
+});
+
+// Requirements 3.2 «Единицы» and 7.3 «Как считается».
+describe('the estimated maximum on a screen', () => {
+  it('is a multiple of 0.5, and says when the number is another one', () => {
+    expect(maximumShown(kg(100, 5), 'kg')).toMatchObject({ maximum: 112.5, isRounded: false });
+    // 101.25 and 111.72…
+    expect(maximumShown(kg(90, 5), 'kg')).toMatchObject({ maximum: 101.5, isRounded: true });
+    expect(maximumShown(kg(90, 8), 'kg')).toMatchObject({ maximum: 111.5, isRounded: true });
+    // 21.6: a weight that is recorded to 0.1 is rounded too.
+    expect(maximumShown(kg(21.6, 1), 'kg')).toMatchObject({ maximum: 21.5, isRounded: true });
+  });
+
+  it('is in the unit that is asked for, and its set has the weight that was recorded or that one to 0.1', () => {
+    // 247.5 lb is 112.26 kg.
+    expect(maximumShown(lb(220, 5), 'lb')).toMatchObject({
+      maximum: 247.5,
+      isRounded: false,
+      weight: 220,
+    });
+    expect(maximumShown(lb(220, 5), 'kg')).toMatchObject({
+      maximum: 112.5,
+      isRounded: true,
+      weight: 99.8,
+    });
+    expect(maximumShown(kg(31.25, 1), 'kg')).toMatchObject({ weight: 31.25 });
+  });
+
+  it('counts at most 10 repetitions, of the weaker side', () => {
+    expect(maximumShown(kg(10, 15), 'kg')).toMatchObject({ reps: 10, isCut: true });
+    expect(maximumShown(kg(10, 10), 'kg')).toMatchObject({ reps: 10, isCut: false });
+    const sides = { ...kg(30, null), repsLeft: 12, repsRight: 8 };
+    expect(maximumShown(sides, 'kg')).toMatchObject({ reps: 8, isCut: false });
+  });
+
+  it('is of a weight with repetitions, and of an exercise that is measured by it', () => {
+    expect([maximumShown(kg(100, null), 'kg'), maximumShown(set({ reps: 5 }), 'kg')]).toEqual([
+      null,
+      null,
+    ]);
+    const types = ['weight_reps', 'bodyweight', 'time'] as const;
+    expect(types.map((type) => hasMaximum({ type }))).toEqual([true, false, false]);
   });
 });

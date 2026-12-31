@@ -10,15 +10,15 @@ import { useTheme } from '@/lib/theme/use-theme';
 
 const DoneSet = ({ text }: { readonly text: string }) => {
   const { theme } = useTheme();
-  const { chip } = theme.layout.workout.line;
+  const { doneSet } = theme.layout.workout;
   return (
     <View
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: chip.gap,
-        paddingHorizontal: chip.side,
-        borderRadius: chip.radius,
+        gap: doneSet.gap,
+        paddingHorizontal: doneSet.side,
+        borderRadius: doneSet.radius,
         backgroundColor: theme.colors.accentSecondary,
       }}
     >
@@ -33,18 +33,14 @@ const DoneSet = ({ text }: { readonly text: string }) => {
 type Props = {
   readonly sets: readonly WorkoutSet[];
   readonly looks: readonly SetFieldLook[];
-  readonly testID?: string;
 };
 
 /** All sets of an exercise one after another, a mark on the warm-ups and a check on the done ones. */
-export const SetsInLine = ({ sets, looks, testID }: Props) => {
+export const SetsInLine = ({ sets, looks }: Props) => {
   const locale = useLocale();
   const t = useMessages();
   return (
-    <View
-      testID={testID}
-      style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}
-    >
+    <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
       {sets.map((set, index) => {
         const numbers = setText(looks, set, locale);
         const text = set.isWarmUp ? `${t(MESSAGE_KEY.WarmUpMark)} ${numbers}` : numbers;

@@ -38,8 +38,8 @@ import { WorkoutScreen } from './workout-screen';
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
 const { card } = EXERCISE_LIST_TEST_ID;
-const { Set: SET, Complete, Begun, Line, Rows, WeightStep } = WORKOUT_TEST_ID;
-const LINE = PART_TEST_ID.toggle(Line);
+const { Set: SET, Complete, Begun, Foot, Rows, WeightStep } = WORKOUT_TEST_ID;
+const SPREAD = PART_TEST_ID.toggle(Foot);
 const FOLD = PART_TEST_ID.toggle(Rows);
 const ADD = PART_TEST_ID.add(Rows);
 const DELETE = PART_TEST_ID.delete(SET);
@@ -108,7 +108,7 @@ afterEach(() => {
 
 describe('a done set', () => {
   const openDone = (place = 0) => {
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     tapSlowly(row(place));
   };
 
@@ -128,7 +128,7 @@ describe('a done set', () => {
       [80, 2, null],
       [80, 3, null],
     ]);
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     tapSlowly(FOLD);
     expect([page(), button()]).toEqual([['2', 'stacked'], 'Готово']);
   });
@@ -164,7 +164,7 @@ describe('a done set', () => {
     expect(page()).toEqual([null, 'spread']);
     tapSlowly(row(1));
     expect(page()).toEqual(['2', 'stacked']);
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     tapSlowly(FOLD);
     expect(page()).toEqual(['2', 'stacked']);
   });
@@ -194,7 +194,7 @@ describe('«+ Подход»', () => {
     seedCard(app, 0, SQUAT.slug, counted(3), [0]);
     open();
     expect(find(ADD)).toBeNull();
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     tapTwice(ADD);
     later();
     expect(page()).toEqual(['2', 'spread']);
@@ -205,7 +205,7 @@ describe('«+ Подход»', () => {
   it('keeps a set that was passed by open, though the last one was done last', () => {
     seedCard(app, 0, SQUAT.slug, counted(3), [0, 2]);
     open();
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     tapSlowly(ADD);
     expect(page()).toEqual(['2', 'spread']);
   });
@@ -213,9 +213,9 @@ describe('«+ Подход»', () => {
   it('leaves a done set that is open for the one whose turn it is', () => {
     seedCard(app, 0, SQUAT.slug, counted(3), [0]);
     open();
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     tapSlowly(row(0));
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     tapSlowly(ADD);
     expect(page()).toEqual(['2', 'spread']);
   });
@@ -232,7 +232,7 @@ describe('«+ Подход»', () => {
   it('is inactive at the most sets', () => {
     seedCard(app, 0, SQUAT.slug, counted(EXERCISE_SETS_MAX));
     open();
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     expect(isInactive(ADD)).toBe(true);
     expect(labelOf(byTestId(ADD))).toContain('Не больше 50 подходов');
     tapSlowly(ADD);
@@ -244,7 +244,7 @@ describe('«Удалить»', () => {
   it('takes the open set away at once, and «Отменить» brings the same one back', () => {
     seedCard(app, 0, SQUAT.slug, counted(4), [0, 1]);
     open();
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     tapSlowly(row(1));
     const before = app.rows(TABLE_NAME.WorkoutSets);
     expect(labelOf(byTestId(DELETE))).toBe('Удалить: Подход 2');
@@ -262,9 +262,9 @@ describe('«Удалить»', () => {
   it('of the last one opens the one before it, among the spread sets too', () => {
     seedCard(app, 0, SQUAT.slug, counted(3));
     open();
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     tapSlowly(row(2));
-    tapSlowly(LINE);
+    tapSlowly(SPREAD);
     tapSlowly(DELETE);
     expect(page()).toEqual(['2', 'spread']);
   });
@@ -314,7 +314,7 @@ describe('«Удалить»', () => {
       seedCard(app, 0, SQUAT.slug, counted(2));
       seedCard(app, 1, DEADLIFT.slug, counted(2), [0]);
       open();
-      tapSlowly(LINE);
+      tapSlowly(SPREAD);
       tapSlowly(row(0));
       tapSlowly(DELETE);
       expect([isOpen(1), page()]).toEqual([true, ['1', 'stacked']]);

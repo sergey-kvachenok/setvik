@@ -1,4 +1,6 @@
+import type { SetField } from '@setvik/shared/exercise';
 import { MESSAGE_KEY } from '@setvik/shared/i18n';
+import { SIDE_FIELDS } from '@setvik/shared/model';
 import { memo } from 'react';
 
 import { FittedNumber, NO_NUMBER, TapArea, UiText } from '@/components/ui';
@@ -9,6 +11,7 @@ import { useTheme } from '@/lib/theme/use-theme';
 import { useNameInUnit } from '../hooks/use-name-in-unit';
 import { useSetTitle } from '../hooks/use-set-title';
 import type { ListedSet, SetFieldLook } from '../lib/set-fields';
+import { sidesInLine } from '../lib/set-text';
 import { SetCheck } from './set-check';
 import { SetColumns } from './set-columns';
 
@@ -20,9 +23,28 @@ type Props = {
   /** Among those of its kind. */
   readonly number: number;
   readonly looks: readonly SetFieldLook[];
+  /** Its sides stand in one column, as other sets of the list have one number. */
+  readonly areSidesJoined: boolean;
   readonly isDone: boolean;
   readonly onOpen: (index: number) => void;
   readonly testID: string;
+};
+
+type Cell = {
+  readonly field: SetField;
+  readonly name: string;
+  readonly text: string;
+  readonly isEmpty: boolean;
+};
+
+const [LEFT, RIGHT] = SIDE_FIELDS;
+
+/** The sides in one cell: «5/5», equal ones too (requirements «5.2б»). */
+const withSidesJoined = (cells: readonly Cell[]): readonly Cell[] => {
+  const right = cells.find(({ field }) => field === RIGHT)?.text ?? NO_NUMBER;
+  return cells
+    .filter(({ field }) => field !== RIGHT)
+    .map((cell) => (cell.field === LEFT ? { ...cell, text: sidesInLine(cell.text, right) } : cell));
 };
 
 /** A set of the list that is not open: its number, or the mark of a warm-up, and its numbers. A tap opens it. */
@@ -32,6 +54,7 @@ export const SetRow = memo(function SetRow({
   isWarmUp,
   number,
   looks,
+  areSidesJoined,
   isDone,
   onOpen,
   testID,
@@ -44,14 +67,17 @@ export const SetRow = memo(function SetRow({
   const { theme } = useTheme();
   const { setList, hairline } = theme.layout;
   const c = theme.colors;
-  const values = looks.map(({ field, label, unit, rules }) => {
+  const values = looks.map(({ field, label, unit, rules }): Cell => {
     const value = set[field] ?? null;
     return {
+      field,
       name: nameIn(label, unit),
-      text: value === null ? null : rules.kind.format(locale, value),
+      text: value === null ? NO_NUMBER : rules.kind.format(locale, value),
+      isEmpty: value === null,
     };
   });
-  const said = `${titleOf({ isWarmUp, number }, isDone)}: ${values.map(({ name, text }) => `${name} ${text ?? NO_NUMBER}`).join('; ')}`;
+  const cells = areSidesJoined ? withSidesJoined(values) : values;
+  const said = `${titleOf({ isWarmUp, number }, isDone)}: ${values.map(({ name, text }) => `${name} ${text}`).join('; ')}`;
   return (
     <TapArea
       testID={testID}
@@ -73,11 +99,11 @@ export const SetRow = memo(function SetRow({
             {isWarmUp ? t(MESSAGE_KEY.WarmUpMark) : String(number)}
           </UiText>
         }
-        cells={values.map(({ name, text }) => (
+        cells={cells.map(({ field, text, isEmpty }) => (
           <FittedNumber
-            key={name}
-            text={text ?? NO_NUMBER}
-            tone={isDone || isWarmUp || text === null ? 'textSecondary' : 'text'}
+            key={field}
+            text={text}
+            tone={isDone || isWarmUp || isEmpty ? 'textSecondary' : 'text'}
           />
         ))}
         end={isDone ? <SetCheck /> : null}

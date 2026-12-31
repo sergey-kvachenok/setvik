@@ -51,7 +51,7 @@ vi.mock('@/lib/errors/error-sink', async (original) => ({
 }));
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { LastTime, Line, Rows, Complete } = WORKOUT_TEST_ID;
+const { LastTime, Foot, Rows, Complete } = WORKOUT_TEST_ID;
 const { Exercises, UserSettings, WorkoutExercises, WorkoutSets, Workouts } = TABLE_NAME;
 const OWN = makeExercise({ weightUnit: WEIGHT_UNIT.Kg });
 const SECOND = testUuid(710);
@@ -62,8 +62,16 @@ let disk: ReturnType<typeof failingDb>;
 /** Every query of the history, in order. */
 let asked: string[];
 let m: Mounted | null;
-const { find, tap, enter } = gesturesOn(() => document.body);
+const { find, byTestId, tap, touch, enter } = gesturesOn(() => document.body);
+const WEIGHT = `${WORKOUT_TEST_ID.Set}-weight`;
+const BUBBLE = PART_TEST_ID.bubble(LastTime);
 const line = () => find(LastTime)?.textContent ?? null;
+const shown = () => find(BUBBLE)?.textContent ?? null;
+/** What the hint says, opened when it was not. */
+const lastTime = () => {
+  if (find(BUBBLE) === null) tapSlowly(LastTime);
+  return [line(), shown()];
+};
 
 const later = () => {
   act(() => {
@@ -79,7 +87,7 @@ const show = (screen = <WorkoutScreen />) => {
   m = mountWithToasts(screen);
 };
 const spread = () => {
-  tapSlowly(PART_TEST_ID.toggle(Line));
+  tapSlowly(PART_TEST_ID.toggle(Foot));
 };
 const past = (localDay: string, sets: PastCard['sets'], settings: PastCard['settings'] = {}) => ({
   workout: { localDay },
@@ -133,7 +141,7 @@ describe('what the line says', () => {
     show();
     expect(line()).toBeNull();
     spread();
-    expect(line()).toBe('Прошлый раз, 3 янв: 100×5 · 90×8');
+    expect(lastTime()).toEqual(['Прошлый раз, 3 янв', '100×5 · 90×8']);
   });
 
   it('is the last time of this workout of the program for an exercise it was made of', () => {
@@ -161,12 +169,12 @@ describe('what the line says', () => {
     });
     show();
     spread();
-    expect(line()).toBe('Прошлый раз, 2 янв: 100×5');
+    expect(lastTime()).toEqual(['Прошлый раз, 2 янв', '100×5']);
     // Put in by hand, it is an exercise of any workout.
     act(() => {
       app.seed({ [WorkoutExercises]: [CARD] });
     });
-    expect(line()).toBe('Прошлый раз, 4 янв: 140×5');
+    expect(lastTime()).toEqual(['Прошлый раз, 4 янв', '140×5']);
   });
 
   it('is in the units of the card, of another year with its year, and «—» for a set not done', () => {
@@ -189,11 +197,11 @@ describe('what the line says', () => {
     show();
     spread();
     // By the step of 2.5 kg.
-    expect(line()).toBe('Прошлый раз, 5 ноя 2025: — · 102,5×5 · — · 100×4');
+    expect(lastTime()).toEqual(['Прошлый раз, 5 ноя 2025', '— · 102,5×5 · — · 100×4']);
     act(() => {
       app.seed({ [UserSettings]: [makeSettings({ locale: LOCALE.En })] });
     });
-    expect(line()).toBe('Last time, Nov 5, 2025: — · 102.5×5 · — · 100×4');
+    expect(lastTime()).toEqual(['Last time, Nov 5, 2025', '— · 102.5×5 · — · 100×4']);
   });
 
   it('is not drawn again by a number that changes under it', () => {
@@ -201,9 +209,37 @@ describe('what the line says', () => {
     show();
     spread();
     m?.reset();
-    tapSlowly(PART_TEST_ID.more(`${WORKOUT_TEST_ID.Set}-weight`));
+    tapSlowly(PART_TEST_ID.more(WEIGHT));
     expect(m?.renders.get('WorkoutCard')).toBe(1);
     expect(m?.renders.get('LastTime')).toBeUndefined();
+  });
+
+  it('shows its sets by a tap; another tap, or a touch anywhere, closes them, and that touch does what it does', () => {
+    app.seed(makeHistory([past('2026-01-03', [{ weight: 100, reps: 5 }])]));
+    show();
+    spread();
+    /** With the finger, which the tap of `gesturesOn` leaves out. */
+    const press = (id: string) => {
+      touch(id, 'touchstart');
+      touch(id, 'touchend');
+      tapSlowly(id);
+    };
+    const isExpanded = () => byTestId(LastTime).getAttribute('aria-expanded');
+    expect([shown(), isExpanded()]).toEqual([null, 'false']);
+    m?.reset();
+    press(LastTime);
+    expect([shown(), isExpanded()]).toEqual(['100×5', 'true']);
+    expect(m?.renders.size).toBe(0);
+    press(LastTime);
+    expect([shown(), isExpanded()]).toEqual([null, 'false']);
+    press(LastTime);
+    touch(BUBBLE, 'touchstart');
+    expect(shown()).toBeNull();
+    press(LastTime);
+    expect(shown()).toBe('100×5');
+    press(PART_TEST_ID.more(WEIGHT));
+    expect(shown()).toBeNull();
+    expect(byTestId(`${WEIGHT}-field`).getAttribute('value')).toBe('62,5');
   });
 
   it('is not there without a finished workout, or with one of another type only', () => {
@@ -245,18 +281,20 @@ describe('the history', () => {
       ],
     });
     asked.length = 0;
+    // Its times and its strongest set: one statement each.
+    const [first, both] = [2, 4];
     const openBoth = () => {
       show();
-      expect(asked).toHaveLength(1);
+      expect(asked).toHaveLength(first);
       gestures();
-      expect(line()).toBe('Прошлый раз, 3 янв: 100×5');
-      expect(asked).toHaveLength(1);
+      expect(lastTime()).toEqual(['Прошлый раз, 3 янв', '100×5']);
+      expect(asked).toHaveLength(first);
       tapSlowly(EXERCISE_LIST_TEST_ID.card(1));
-      expect(asked).toHaveLength(2);
+      expect(asked).toHaveLength(both);
       tapSlowly(EXERCISE_LIST_TEST_ID.card(0));
       tapSlowly(EXERCISE_LIST_TEST_ID.card(1));
-      tapSlowly(PART_TEST_ID.more(`${WORKOUT_TEST_ID.Set}-weight`));
-      expect(asked).toHaveLength(2);
+      tapSlowly(PART_TEST_ID.more(WEIGHT));
+      expect(asked).toHaveLength(both);
     };
     openBoth();
     // The app was killed: nothing of it is left but the database.
@@ -272,7 +310,7 @@ describe('the history', () => {
     app.seed(makeHistory([past('2026-01-03', [{ weight: 100, reps: 5 }])]));
     show();
     spread();
-    expect(line()).toBe('Прошлый раз, 3 янв: 100×5');
+    expect(lastTime()).toEqual(['Прошлый раз, 3 янв', '100×5']);
     tapSlowly(Complete);
     tapSlowly(WORKOUT_TEST_ID.Finish);
     tapSlowly(PART_TEST_ID.action(WORKOUT_TEST_ID.FinishSheet));
@@ -284,14 +322,14 @@ describe('the history', () => {
     tapSlowly(EXERCISE_LIST_TEST_ID.offered(OWN.id));
     // It starts from the best time, one set, and the last one is what was just finished.
     tapSlowly(Complete);
-    expect(line()).toBe('Прошлый раз, 5 янв: 60×8');
+    expect(lastTime()).toEqual(['Прошлый раз, 5 янв', '60×8']);
     // Rows that come from no command: a restore from a file.
     act(() => {
       app.seed(makeHistory([past('2026-01-06', [{ weight: 70, reps: 5 }])], 5));
     });
     m?.unmount();
     show();
-    expect(line()).toBe('Прошлый раз, 6 янв: 70×5');
+    expect(lastTime()).toEqual(['Прошлый раз, 6 янв', '70×5']);
   });
 
   it('that cannot be read is said once, and the workout goes on without the line', () => {

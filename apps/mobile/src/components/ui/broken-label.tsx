@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { FIXED_SPACE } from './fixed-space';
 import { UiText } from './ui-text';
 
 type Props = {
@@ -10,9 +11,6 @@ type Props = {
   readonly first: string;
   readonly rest: string;
 };
-
-/** Counted as a letter at the end of a line too, so the words stand as far apart as in one text. */
-const FIXED_SPACE = '\u00A0';
 
 /**
  * A label that is broken into lines at its own width. A phone breaks a text inside a word that is too
@@ -27,6 +25,7 @@ export const BrokenLabel = ({ label, first, rest }: Props) => {
       accessibilityLabel={label}
       style={{ flexDirection: 'row', flexWrap: 'wrap', marginRight: -labelOver }}
     >
+      {/* Counted as a letter at the end of a line too, so the words stand as far apart as in one text. */}
       <UiText weight="semiBold">{first + FIXED_SPACE}</UiText>
       {/* Its margin takes the room to run over back: a line of several words ends at the label's edge. */}
       <UiText weight="semiBold" style={{ marginRight: labelOver }}>

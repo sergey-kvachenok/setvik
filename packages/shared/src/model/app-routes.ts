@@ -265,8 +265,10 @@ export const WORKOUT_TEST_ID = {
   Locked: 'workout-locked',
   TakeExercise: 'workout-take-exercise',
   ToTimer: 'workout-to-timer',
-  /** The line of all sets under the open one, and the edges of the sets before it and after it. */
-  Line: 'workout-sets',
+  /** The dots of the open exercise, each with the place of its set among all of them. */
+  Dots: 'workout-dots',
+  /** The foot of the open card, whose toggle spreads its sets, and the edges of the sets before the open one and after it. */
+  Foot: 'workout-foot',
   PagesBefore: 'workout-pages-before',
   PagesAfter: 'workout-pages-after',
   /** «+ Разминка» beside «+ Подход». */
@@ -275,6 +277,9 @@ export const WORKOUT_TEST_ID = {
   WeightHint: 'workout-weight-hint',
   TakeWeight: 'workout-weight-hint-take',
   HideWeightHint: 'workout-weight-hint-hide',
+  /** «Расч. максимум», whose action is ⓘ, and the sheet of it. */
+  Maximum: 'workout-maximum',
+  MaximumSheet: 'workout-maximum-sheet',
   /** «Прошлый раз» over the spread sets. */
   LastTime: 'workout-last-time',
   /** The sets of the open exercise spread out, a row each. */

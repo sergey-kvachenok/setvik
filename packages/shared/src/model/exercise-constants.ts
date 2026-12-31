@@ -91,6 +91,10 @@ export const DISTANCE_STEP = 0.5;
 /** A distance read in another unit is a multiple of this (requirements 3.2 «Единицы»). */
 export const DISTANCE_PRECISION = 0.1;
 
+/** The weight of a set that a statistic shows in another unit is a multiple of this, and the estimated maximum of that. */
+export const SHOWN_WEIGHT_PRECISION = 0.1;
+export const MAXIMUM_PRECISION = 0.5;
+
 /** The decimals of a stored number that has a unit: a weight, a weight step, a distance. */
 export const MEASURE_SCALE = 2;
 

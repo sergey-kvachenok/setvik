@@ -23,6 +23,7 @@ import {
   workoutSchema,
   workoutSetSchema,
 } from '../../model/workout';
+import { isDoneWithoutReps } from '../../workout/card-sets';
 import { WARM_UP_SETS } from '../../workout/warm-up';
 import { formSetsSchema, hasNoRepeatedSet, WRONG_FORM_MESSAGE } from './exercise-form';
 import { patchPayload } from './fields';
@@ -180,15 +181,13 @@ export const changeWorkoutSidesPayloadSchema = z.strictObject({
 });
 
 /**
- * The «Отменить» of «Вместе»: which card, the sides of each of its sets as they were, with when it was done, and what the
- * library said of the exercise in which row of edits; null: nothing was written there.
+ * The «Отменить» of «Вместе»: which card, the sides of each of its sets not done as they were, and what the library said of
+ * the exercise in which row of edits; null: nothing was written there.
  */
 export const undoChangeWorkoutSidesPayloadSchema = z.strictObject({
   ...whichCard,
   sets: z.array(
-    z.strictObject(
-      workoutSetSchema.pick({ id: true, repsLeft: true, repsRight: true, doneAt: true }).shape,
-    ),
+    z.strictObject(workoutSetSchema.pick({ id: true, repsLeft: true, repsRight: true }).shape),
   ),
   library: z
     .strictObject({ sides: exerciseSettingsShape.sides, editsId: exerciseEditsSchema.shape.id })
@@ -231,7 +230,9 @@ export const restoreWorkoutSetPayloadSchema = z
 
 const storedCardSetSchema = workoutSetSchema.omit({ workoutExerciseId: true });
 
-/** A card as it is stored with its sets. */
+const DONE_WITHOUT_REPS_MESSAGE = 'done_without_reps';
+
+/** A card as it is stored with its sets, each done one with the repetitions that say its kind. */
 const storedCardSchema = z
   .strictObject({
     ...workoutExerciseSchema.shape,
@@ -239,7 +240,10 @@ const storedCardSchema = z
       z.strictObject(storedCardSetSchema.shape).superRefine(keepsRowRules(WORKOUT_SET_RULES)),
     ),
   })
-  .superRefine(keepsRowRules(WORKOUT_EXERCISE_RULES));
+  .superRefine(keepsRowRules(WORKOUT_EXERCISE_RULES))
+  .refine((card) => !card.sets.some((set) => isDoneWithoutReps(card, set)), {
+    error: DONE_WITHOUT_REPS_MESSAGE,
+  });
 export const storedCardsSchema = z.array(storedCardSchema);
 export type StoredCard = z.infer<typeof storedCardsSchema>[number];
 

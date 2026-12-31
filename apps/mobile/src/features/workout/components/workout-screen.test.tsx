@@ -32,7 +32,7 @@ import { restartIds } from '@/testing/counted-ids';
 import { mountWithToasts } from '@/testing/mount-with-toasts';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
-import { seedCard as seedCardIn, type SetRow } from '@/testing/workout-cards';
+import { seedCard as seedCardIn, type SetRow, setsStored } from '@/testing/workout-cards';
 import { stopPhoneTime } from '@/testing/phone-time';
 
 import { forgetWorkoutUi, openCard } from '../hooks/workout-ui-store';
@@ -47,7 +47,7 @@ const {
   Complete,
   Begun,
   OpenBegun,
-  Line,
+  Foot,
   PagesBefore,
   PagesAfter,
   Rows,
@@ -112,7 +112,7 @@ describe('the open exercise', () => {
     expect(find(card(0))).toBeNull();
   });
 
-  it('shows the set whose turn it is, the edges of the others and all of them in a line', () => {
+  it('shows the set whose turn it is and the edges of the others, without their numbers', () => {
     seedCard(
       0,
       SQUAT.slug,
@@ -127,7 +127,7 @@ describe('the open exercise', () => {
     expect(byTestId(SET).textContent).toContain('Подход 2');
     expect(byTestId(PagesBefore).children).toHaveLength(1);
     expect(byTestId(PagesAfter).children).toHaveLength(1);
-    expect(byTestId(Line).textContent).toBe('80×8 · 80×7 · —×6');
+    expect(byTestId(card(0)).textContent).not.toContain('80×8');
   });
 
   it('the edges are at most three a side', () => {
@@ -142,10 +142,11 @@ describe('the open exercise', () => {
     expect(byTestId(PagesAfter).children).toHaveLength(3);
   });
 
-  it('a set alone has no line and no edges', () => {
+  it('a set alone has nothing to spread, and no edges', () => {
     seedCard(0, SQUAT.slug, [[80, 8]]);
     open();
-    for (const id of [Line, PagesBefore, PagesAfter]) expect(find(id)).toBeNull();
+    for (const id of [PART_TEST_ID.toggle(Foot), PagesBefore, PagesAfter])
+      expect(find(id)).toBeNull();
   });
 });
 
@@ -200,10 +201,10 @@ describe('«Готово»', () => {
     expect(isInactive()).toBe(true);
     typeIn(`${WEIGHT}-field`, '82,5');
     // Until «Готово» the sets after it are empty.
-    expect(byTestId(Line).textContent).toBe('—×8 · —×8');
+    expect(setsStored(app)).toBe('—×8 · —×8');
     complete();
     expect(doneSets()).toEqual([testUuid(701)]);
-    expect(byTestId(Line).textContent).toBe('82,5×8 · 82,5×8');
+    expect(setsStored(app)).toBe('82.5×8 · 82.5×8');
   });
 
   it('fills the sets after it with the number it was done with, however many taps made it', () => {
@@ -289,7 +290,7 @@ describe('«Готово»', () => {
         [0, 10],
         [null, 8],
       ]);
-      expect(byTestId(Line).textContent).toBe('0×10 · —×8');
+      expect(setsStored(app)).toBe('0×10 · —×8');
     });
 
     it('is done without the weight that was cleared, and not with a text that is no number', () => {

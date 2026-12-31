@@ -6,12 +6,14 @@ import type { EndedRest } from '../../model/ended-rest';
 import type { Exercise, ExerciseSet } from '../../model/exercise';
 import type { ExerciseEdits, ExerciseEditSet } from '../../model/exercise-edits';
 import type { ProgramExercise, ProgramExerciseSet, ProgramWorkout } from '../../model/program';
+import type { ExerciseType } from '../../model/exercise-constants';
 import type { TableName } from '../../model/row-change-tables';
 import type { CatalogEntry } from '../../model/table-shape/catalog-tables';
 import type { ROW_SCHEMAS } from '../../model/table-shape/row-schemas';
 import type { UserSettings } from '../../model/user';
 import type { RunningWorkout, Workout, WorkoutExercise, WorkoutSet } from '../../model/workout';
 import type { DayInProgram, PastSet } from '../../workout/past-times';
+import type { DatedSet } from '../../workout/strongest-set';
 
 /**
  * The synchronous lookups a pure applier needs. The phone implements it over SQLite, tests
@@ -48,6 +50,11 @@ export type ReadModel = {
   countFinishedWorkouts(key: string): number;
   /** Every set the exercise of a key has in the history, in no order: what pastTimesOf is made of. */
   getPastSets(key: string): readonly PastSet[];
+  /**
+   * The done working sets the exercise of a key has in the history under this type, each that is different (DIFFERENT_SET)
+   * once with the last day it was done, in no order: what strongestDated is made of.
+   */
+  getDifferentSets(key: string, type: ExerciseType): readonly DatedSet[];
   /**
    * Every set of the workouts of the history that were started from this one of a program, in no order: what
    * pastTimesInProgram is made of.

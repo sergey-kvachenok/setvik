@@ -195,7 +195,7 @@ describe('the hint of more weight', () => {
   it('is not there once the sets are spread out, and comes back with the stack', () => {
     seedPast(5, 5, 5);
     open();
-    tapSlowly(PART_TEST_ID.toggle(WORKOUT_TEST_ID.Line));
+    tapSlowly(PART_TEST_ID.toggle(WORKOUT_TEST_ID.Foot));
     expect(find(WORKOUT_TEST_ID.Rows)).not.toBeNull();
     expect(find(WeightHint)).toBeNull();
     tapSlowly(PART_TEST_ID.toggle(WORKOUT_TEST_ID.Rows));

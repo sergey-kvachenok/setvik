@@ -1,3 +1,4 @@
+import { inPlaceOrder } from '@setvik/shared/exercise';
 import {
   EXERCISE_TYPE,
   type SetNumbers,
@@ -85,6 +86,15 @@ export const seedTimedCard = (
   });
   return id;
 };
+
+/** The weight and the repetitions of each set of a card (the first one) as they are stored, in their order: «80×8 · —×6». */
+export const setsStored = (app: AppHarness, id = cardId(0)): string =>
+  app
+    .rows(TABLE_NAME.WorkoutSets)
+    .filter(({ workoutExerciseId }) => workoutExerciseId === id)
+    .toSorted(inPlaceOrder)
+    .map(({ weight, reps }) => `${String(weight ?? '—')}×${String(reps ?? '—')}`)
+    .join(' · ');
 
 /** Makes one superset of neighbours, given in their order. */
 export const seedSuperset = (app: AppHarness, ids: readonly string[]): void => {

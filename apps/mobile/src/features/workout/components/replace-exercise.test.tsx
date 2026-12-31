@@ -49,7 +49,7 @@ vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
 const { Menu, MenuSheet, Replace, AddSheet, AddSearch, Create, offered, card } =
   EXERCISE_LIST_TEST_ID;
-const { Complete, Line } = WORKOUT_TEST_ID;
+const { Complete } = WORKOUT_TEST_ID;
 const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
 const FIVE = Array.from({ length: 5 }, () => [100, 5] as const);
 const FRONT = {
@@ -184,7 +184,6 @@ describe('one of the library', () => {
       [null, 5],
       [null, 5],
     ]);
-    expect(byTestId(Line).textContent).toBe('—×5 · —×5 · —×5');
     expect(app.rows(TABLE_NAME.CurrentTimer)).toEqual([]);
     tapSlowly(UNDO);
     expect(stored()).toEqual(before);

@@ -3,6 +3,7 @@
 
 export * from './entry';
 export * from './past-times';
+export * from './strongest-set';
 export * from './card-sets';
 export * from './set-kinds';
 export * from './warm-up';

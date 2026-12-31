@@ -3,7 +3,9 @@ import { inPlaceOrder } from '@setvik/shared/exercise';
 import {
   catalogExerciseRowShape,
   columnNamesOf,
+  type ExerciseType,
   FINISHED,
+  type GivenValues,
   NAMED_EXERCISE_FIELDS,
   ROW_SCHEMAS,
   RUNNING,
@@ -14,12 +16,20 @@ import {
   type RunningWorkout,
   type TableName,
 } from '@setvik/shared/model';
-import { type DayInProgram, PAST_SET, type PastSet } from '@setvik/shared/workout';
+import {
+  type DatedSet,
+  type DayInProgram,
+  DIFFERENT_SET,
+  DONE_SET_HAS,
+  PAST_SET,
+  type PastSet,
+  WORKING_SET,
+} from '@setvik/shared/workout';
 import { z } from 'zod';
 
 import { readCatalogEntries } from './catalog-store';
 import type { LocalDb, SqlRow, SqlValue } from './local-db';
-import { fromSqlRow, withBooleans } from './row-mapper';
+import { fromSqlRow, toSqlValue, withBooleans } from './row-mapper';
 import { whereSql } from './schema/ddl';
 import { chunked, sqlList } from './sql-list';
 import { primaryKeyOf } from './table-schemas';
@@ -62,7 +72,7 @@ const { editsId: EDITS_ID } = columnNamesOf(ROW_SCHEMAS.exercise_edit_sets);
 const { programId: PROGRAM_ID } = columnNamesOf(ROW_SCHEMAS.program_workouts);
 const { programWorkoutId: PROGRAM_WORKOUT_ID } = columnNamesOf(ROW_SCHEMAS.program_exercises);
 const { programExerciseId: PROGRAM_EXERCISE_ID } = columnNamesOf(ROW_SCHEMAS.program_exercise_sets);
-const { workoutId: WORKOUT_ID } = columnNamesOf(ROW_SCHEMAS.workout_exercises);
+const { workoutId: WORKOUT_ID, type: CARD_TYPE } = columnNamesOf(ROW_SCHEMAS.workout_exercises);
 const { workoutExerciseId: WORKOUT_EXERCISE_ID } = columnNamesOf(ROW_SCHEMAS.workout_sets);
 const {
   [RUNNING.field]: STATE,
@@ -161,6 +171,32 @@ const pastSetsWhere = (
     .map(pastSetOf);
 };
 
+const DIFFERENT_COLUMNS = Object.entries(DIFFERENT_SET).flatMap(([part, { fields }]) =>
+  fields.map((field) => ({ field, column: `"${part}".${snakeOf(field)}` })),
+);
+
+/**
+ * Each different done working set of an exercise, with the last day of it: a long history is a few hundred of them. Which is
+ * the strongest is not asked here, it has one owner (strongestDated).
+ */
+const differentSets = (db: LocalDb, key: string, type: ExerciseType): readonly DatedSet[] => {
+  const { workout } = PAST_SET;
+  const { card, set } = DIFFERENT_SET;
+  const { where, values } = whereOneHolds(NAMED_EXERCISE_COLUMNS, key);
+  return db
+    .all(
+      `SELECT ${DIFFERENT_COLUMNS.map(({ field, column }) => `${column} AS "${field}"`).join(', ')},
+        MAX("workout".${LOCAL_DAY}) AS day FROM ${card.table} AS "card"
+        JOIN ${workout.table} AS "workout" ON "workout".${primaryKeyOf(workout.table)} = "card".${WORKOUT_ID}
+        JOIN ${set.table} AS "set" ON "set".${WORKOUT_EXERCISE_ID} = "card".${primaryKeyOf(card.table)}
+        WHERE (${where}) AND "card".${CARD_TYPE} = ? AND "workout".${STATE} = ?
+          AND "set".${snakeOf(WORKING_SET.field)} = ? AND "set".${snakeOf(DONE_SET_HAS)} IS NOT NULL
+        GROUP BY ${DIFFERENT_COLUMNS.map(({ column }) => column).join(', ')}`,
+      [...values, type, FINISHED.is, toSqlValue(WORKING_SET.is)],
+    )
+    .map(({ day, ...set }) => ({ localDay: String(day), set: set as unknown as GivenValues }));
+};
+
 /** The days of the finished workouts that were started from these; which is the last is said by lastDaysOf. */
 const daysInProgram = (
   db: LocalDb,
@@ -199,6 +235,7 @@ export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
   countFinishedWorkouts: (key) => countFinishedWorkouts(db, key),
   // The cards of the exercise are found first, then the workout and the sets of each.
   getPastSets: (key) => pastSetsWhere(db, whereOneHolds(NAMED_EXERCISE_COLUMNS, key)),
+  getDifferentSets: (key, type) => differentSets(db, key, type),
   // The workouts first, then the cards of each and their sets.
   getPastSetsOfProgramWorkout: (id) => pastSetsWhere(db, whereOneHolds([STARTED_FROM], id)),
   getDaysOfProgramWorkouts: (ids) => daysInProgram(db, ids),

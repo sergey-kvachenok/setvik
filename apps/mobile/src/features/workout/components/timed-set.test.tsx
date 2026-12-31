@@ -36,7 +36,7 @@ import { WorkoutScreen } from './workout-screen';
 
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { Set: SET, Complete, Line, Rows, TimerMode, Locked } = WORKOUT_TEST_ID;
+const { Set: SET, Complete, Foot, Rows, TimerMode, Locked } = WORKOUT_TEST_ID;
 const DELETE = PART_TEST_ID.delete(SET);
 const TIME = `${SET}-timeSec`;
 const DISTANCE = `${SET}-distance`;
@@ -147,7 +147,7 @@ describe('a set to be timed', () => {
 
 describe('a timed set that is done', () => {
   const openFirst = () => {
-    for (const id of [PART_TEST_ID.toggle(Line), PART_TEST_ID.row(Rows, 0)]) {
+    for (const id of [PART_TEST_ID.toggle(Foot), PART_TEST_ID.row(Rows, 0)]) {
       tap(id);
       act(() => {
         vi.advanceTimersByTime(DOUBLE_TAP_MS);

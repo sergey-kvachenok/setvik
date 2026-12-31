@@ -9,11 +9,13 @@ import { FoldArrow } from './fold-arrow';
 type Props = {
   /** Of the spread sets. */
   readonly testID: string;
+  /** The empty end of what they are in, under it. */
+  readonly roomUnder: number;
   readonly onPress: () => void;
 };
 
 /** «Свернуть» under the spread sets. */
-export const FoldButton = ({ testID, onPress }: Props) => {
+export const FoldButton = ({ testID, roomUnder, onPress }: Props) => {
   const t = useMessages();
   const { fold } = useTheme().theme.layout.workout;
   const label = t(MESSAGE_KEY.Fold);
@@ -24,6 +26,8 @@ export const FoldButton = ({ testID, onPress }: Props) => {
       accessibilityState={{ expanded: true }}
       onPress={onPress}
       drawnHeight={fold.height}
+      // Over it ends the zone of ⓘ of the maximum.
+      room={{ top: 0, bottom: fold.bottom + roomUnder }}
       style={{
         alignSelf: 'center',
         flexDirection: 'row',

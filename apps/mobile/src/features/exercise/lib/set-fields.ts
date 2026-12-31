@@ -174,6 +174,17 @@ export const setFieldLooks = (card: CardRecording, units: ShownIn): readonly Set
   return setFieldsOf(card).map((field) => looks[field]);
 };
 
+/** Whether the numbers are of a set with the sides apart. */
+export const haveSides = (looks: readonly SetFieldLook[]): boolean =>
+  looks.some(({ field }) => field in SIDE_LOOKS);
+
+/**
+ * The columns of a list, by the numbers of each of its sets (requirements «5.2б»): «лев · прав» only when every set has the
+ * sides apart; otherwise a set with them stands in the one column of the others.
+ */
+export const columnsOf = (sets: readonly (readonly SetFieldLook[])[]): readonly SetFieldLook[] =>
+  sets.find((looks) => !haveSides(looks)) ?? sets[0] ?? [];
+
 /** An own weight step in `unit`, which is only typed. */
 export const ownStepRules = (unit: WeightUnit): Omit<NumberRules, 'step'> => ({
   kind: NUMBER_KIND.Decimal,

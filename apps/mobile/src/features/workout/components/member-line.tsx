@@ -69,7 +69,7 @@ export const MemberLine = ({
       }}
     >
       <LetterBox letter={letter} />
-      <NameAndDots name={name} sets={sets}>
+      <NameAndDots name={name} card={card} sets={sets}>
         {isSpreadable ? (
           <View style={{ flexDirection: 'row' }}>
             <SetsInLine sets={sets} looks={looks} />

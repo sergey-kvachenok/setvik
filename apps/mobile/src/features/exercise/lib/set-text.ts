@@ -11,7 +11,7 @@ const [LEFT, RIGHT] = SIDE_FIELDS;
 
 /** The two numbers of a set in one text, the left first. */
 export type SidesText = (left: string, right: string) => string;
-const inLine: SidesText = (left, right) => `${left}/${right}`;
+export const sidesInLine: SidesText = (left, right) => `${left}/${right}`;
 
 /**
  * The repetitions as the set itself has them: a past one keeps its own, whatever its exercise has now. With the sides
@@ -32,7 +32,7 @@ export const setText = (
   looks: readonly SetFieldLook[],
   set: ShownNumbers,
   locale: Locale,
-  sides: SidesText = inLine,
+  sides: SidesText = sidesInLine,
 ): string =>
   looks
     // It is written with the left one.

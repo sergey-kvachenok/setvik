@@ -93,6 +93,9 @@ export const TYPE_SCALE = {
   /** The question of a sheet, and what it says under it. */
   sheetTitle: { size: 18, line: 1.25, tracking: 0 },
   sheetLine: { size: 15, line: 1.35, tracking: 0 },
+  /** A paragraph of a sheet that explains something, and the small text in it. */
+  explained: { size: 15, line: 1.4, tracking: 0 },
+  explainedSmall: { size: 13, line: 1.4, tracking: 0 },
   /** The title of a screen opened from another one. */
   innerTitle: { size: 21, line: 1.15, tracking: 0 },
   /** The name over a form that does not change it. */
@@ -123,6 +126,8 @@ export const TYPE_SCALE = {
   /** What the user noted down, where it is only read. */
   note: { size: 14, line: 1.35, tracking: 0 },
   caption: { size: 13, line: 1.3, tracking: 0 },
+  /** What a hint shows by a tap. */
+  bubble: { size: 14, line: 1.7, tracking: 0 },
   /** The text of a notice and of its small buttons. */
   notice: { size: 13, line: 1.35, tracking: 0 },
   /** The upper-case name of a section. */
@@ -222,6 +227,8 @@ export const LAYOUT = {
   },
   /** A round button that is an icon alone, on a screen and inside a field, where it is its whole touch zone. */
   iconButton: { alone: 44, inField: TOUCH.minDp, inNote: 34 },
+  /** ⓘ after a small text: how wide it takes a finger, and the margins that bring the sign to the text and into its line. */
+  infoButton: { width: 44, left: -7, right: -13, vertical: -1 },
   /** The field a search is typed into; `text` is where the text begins, after the icon. */
   search: {
     room: {
@@ -311,6 +318,16 @@ export const LAYOUT = {
   pill: { height: 40, side: 12, gap: 6, filledSide: 18 },
   /** «Старт» and «Стоп» of a set that is timed. */
   actionPill: { height: TOUCH.actionDp, minWidth: 150, side: 20, gap: 8 },
+  /**
+   * A text shown by a tap on its title. `vertical` is around the title, `underline` its dots under its text; `top` is between
+   * the row of the title and the frame.
+   */
+  tapHint: {
+    vertical: 2,
+    height: 28,
+    underline: 0,
+    bubble: { top: 2, maxWidth: 290, vertical: 10, side: 12, radius: 12 },
+  },
   /** The line under a header that says what to do on the screen. */
   screenHint: { side: 20, bottom: 10 },
   /** Why a screen is not as usual; `bottom` is under one between the parts
@@ -375,6 +392,8 @@ export const LAYOUT = {
     bottom: 20,
     grip: { width: 40, height: 4, radius: 2, bottom: 12 },
     lines: { top: 12, gap: 12, bottom: 18, iconGap: 10, iconTop: 1 },
+    /** One that explains a number: over each paragraph and over its button, and the box of the calculation. */
+    explained: { gap: 10, buttonTop: 16, box: { gap: 4, padding: 12 } },
     /** A sheet with a field: over its title, and between its parts. */
     form: { top: 12, titleGap: 16, gap: 12 },
     buttons: { gap: 8, side: 8, cancel: { share: 1, least: 92 }, action: { share: 2, least: 120 } },
@@ -437,24 +456,34 @@ export const LAYOUT = {
     },
     /** «Прошлый раз» between the title and the spread sets. */
     lastTime: { side: 2, bottom: 8 },
-    /** A dot per set; `maxWidth` is of those beside the name, in a closed exercise. */
-    dots: { size: 9, gap: 3, maxWidth: 80 },
+    /**
+     * A dot per set; `maxWidth` is of those beside the name, in a closed exercise. `diamond`: how much smaller the square
+     * of a set with the sides apart is, so that on its corner it looks as large as a dot. `zone`: how far a finger is
+     * taken around those of the open exercise: up over the name and down to the edges of the stack; before the first one
+     * of a line, where ⠿ takes the other half of the gap, and after the last one.
+     */
+    dots: {
+      size: 9,
+      gap: 5,
+      maxWidth: 80,
+      diamond: 0.86,
+      zone: { top: 29, bottom: 6, first: 4, last: 14 },
+    },
     /**
      * The sets before the open one and after it, as sheets of paper under it: of each `seen` is seen,
      * and it is narrower by `step` a side than the one over it.
      */
     pages: { most: 3, height: 17, seen: 3, step: 4 },
-    /** All sets in one line under them. */
-    line: {
-      top: 10,
-      right: 4,
-      bottom: 6,
-      left: 6,
-      gap: 8,
-      minHeight: 34,
-      chip: { side: 5, radius: 6, gap: 2 },
-    },
-    /** The round arrow at the end of that line and of «Свернуть». */
+    /**
+     * Under them the estimated maximum and the arrow that spreads them. `arrow`: how wide it takes a finger, and the margin
+     * that brings the circle in it to the edge.
+     */
+    foot: { top: 6, side: 2, minHeight: 32, gap: 8, arrow: { width: 44, right: -10 } },
+    /** The estimated maximum in a line of its own, under what adds a set. */
+    maximum: { top: 6, side: 2, bottom: 4 },
+    /** A done set among all the sets of an exercise in one line. */
+    doneSet: { side: 5, radius: 6, gap: 2 },
+    /** The round arrow of the foot, of a line that spreads and of «Свернуть». */
     arrow: 24,
     /** «Свернуть» under the spread sets. */
     fold: { bottom: 8, height: 32, left: 12, right: 6, gap: 4 },
@@ -499,12 +528,12 @@ export const LAYOUT = {
     /**
      * Exercises done in turns, in one card. `line`: one that is not open, as a row; `body`: one
      * with its sets.
-     * The prototype has 6 under a body: with 8 the line of its sets has the least touch zone.
+     * The prototype has 6 under a body: with 10 the arrow and ⓘ at its foot have the least touch zone.
      */
     superset: {
       head: { top: 8, right: 12, bottom: 2, left: 16, gap: 8 },
       line: { minHeight: 50, vertical: 4, right: 14, left: 18, gap: 10 },
-      body: { top: 0, right: 14, bottom: 8, left: 20 },
+      body: { top: 0, right: 14, bottom: 10, left: 20 },
       letter: { side: 26, radius: 8 },
       /** «Суперсет с…»: under its hint, and over «+ Из библиотеки». */
       sheet: { hintBottom: 14, libraryTop: 6 },

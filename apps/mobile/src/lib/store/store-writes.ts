@@ -5,7 +5,7 @@ import type { AppStore } from './app-store';
 import { applyTouched } from './apply-touched';
 import { forgetPastTimes } from './history-reader';
 import { projectModel } from './project-model';
-import { touchedRowsOf, touchesWorkout } from './touched-rows';
+import { touchedRowsOf, touchesHistory } from './touched-rows';
 
 // The only writers of the app store; called by dispatch and the runtime, never by screens.
 
@@ -23,7 +23,7 @@ export const applyTouchedRows = (
 ): void => {
   const rows = touchedRowsOf(changes);
   if (rows.length === 0) return;
-  if (touchesWorkout(rows)) forgetPastTimes();
+  if (touchesHistory(changes)) forgetPastTimes();
   setChanged(store, applyTouched(model, store.getState(), rows));
 };
 

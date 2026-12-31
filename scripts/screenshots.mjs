@@ -80,6 +80,8 @@ const byTestId = (testId) => `[data-testid="${testId}"]`;
 const tap = (testId) => (page) => page.click(byTestId(testId));
 const fill = (testId, text) => (page) => page.fill(byTestId(testId), text);
 const type = (text) => fill(LIBRARY_TEST_ID.Search, text);
+/** A search that finds no exercise, neither of the catalog nor of the preview's user. */
+const FINDS_NOTHING = 'йога';
 /** Several gestures, one after another. */
 const inOrder =
   (...acts) =>
@@ -335,7 +337,7 @@ const libraryStates = (
   },
   {
     state: 'nothing-found',
-    act: type('йога'),
+    act: type(FINDS_NOTHING),
     shows: [LIBRARY_TEST_ID.NothingFound, LIBRARY_TEST_ID.Create],
     hides: [Type, Group, Exercise],
   },
@@ -624,8 +626,13 @@ const ONE_NUMBER = `${WORKOUT_TEST_ID.Set}-reps-field`;
 const [LEFT_FIELD, RIGHT_FIELD] = ['repsLeft', 'repsRight'].map(
   (field) => `${WORKOUT_TEST_ID.Set}-${field}-field`,
 );
+/** The dot of the first set of the open exercise. */
+const FIRST_DOT = PART_TEST_ID.row(WORKOUT_TEST_ID.Dots, 0);
 /** What only an open set of several, the first, a middle or the last, has around it. */
-const { PagesBefore, PagesAfter, Line, Rows, Complete, Begun, TimerMode } = WORKOUT_TEST_ID;
+const { PagesBefore, PagesAfter, Foot, Maximum, MaximumSheet, Rows, Complete, Begun, TimerMode } =
+  WORKOUT_TEST_ID;
+/** The arrow ▾ at the foot of the stack. */
+const SPREAD = PART_TEST_ID.toggle(Foot);
 /** Of a set that is timed. */
 const { StartTimer, StopTimer, RunningTime } = WORKOUT_TEST_ID;
 /** Of the bar of the rest, and of what waits for a timer. */
@@ -1495,14 +1502,15 @@ const workoutStates = (words) => [
     workout: PREVIEW_WORKOUT.First,
     shows: [EXERCISE_LIST_TEST_ID.card(0)],
     text: words.squat,
-    exists: [PagesAfter],
-    hides: [PagesBefore, Begun, EXERCISE_LIST_TEST_ID.Empty],
+    exists: [PagesAfter, SPREAD],
+    // It was never done, so it has no maximum yet.
+    hides: [PagesBefore, Begun, Maximum, EXERCISE_LIST_TEST_ID.Empty],
   },
   {
     state: 'workout-middle',
     workout: PREVIEW_WORKOUT.Middle,
-    shows: [WORKOUT_TEST_ID.Set, Line],
-    exists: [PagesBefore, PagesAfter],
+    shows: [WORKOUT_TEST_ID.Set],
+    exists: [SPREAD, PagesBefore, PagesAfter],
     hides: [Begun],
   },
   {
@@ -1512,30 +1520,24 @@ const workoutStates = (words) => [
     act: tap(PART_TEST_ID.toggle(PagesBefore)),
     shows: [PART_TEST_ID.row(Rows, 0), PART_TEST_ID.row(Rows, 4), PART_TEST_ID.toggle(Rows)],
     inside: [Rows, WORKOUT_TEST_ID.Set],
-    hides: [Line, PagesBefore, PagesAfter],
+    hides: [SPREAD, PagesBefore, PagesAfter],
   },
   {
     // The last set chosen there is the top page, though it is not its turn.
     state: 'workout-chosen',
     workout: PREVIEW_WORKOUT.Middle,
-    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(PART_TEST_ID.row(Rows, 4))),
-    shows: [WORKOUT_TEST_ID.Set, Line],
-    exists: [PagesBefore],
+    act: inOrder(tap(SPREAD), apart, tap(PART_TEST_ID.row(Rows, 4))),
+    shows: [WORKOUT_TEST_ID.Set],
+    exists: [SPREAD, PagesBefore],
     hides: [PagesAfter, Rows],
   },
   {
     // A done set is corrected: it stays on top after «Сохранить», and the message has no «Отменить».
     state: 'workout-corrected',
     workout: PREVIEW_WORKOUT.Middle,
-    act: inOrder(
-      tap(PART_TEST_ID.toggle(Line)),
-      apart,
-      tap(PART_TEST_ID.row(Rows, 0)),
-      apart,
-      tap(Complete),
-    ),
-    shows: [WORKOUT_TEST_ID.Set, Line, TOAST_TEST_ID],
-    exists: [PagesAfter],
+    act: inOrder(tap(SPREAD), apart, tap(PART_TEST_ID.row(Rows, 0)), apart, tap(Complete)),
+    shows: [WORKOUT_TEST_ID.Set, TOAST_TEST_ID],
+    exists: [SPREAD, PagesAfter],
     hides: [PagesBefore, Rows, PART_TEST_ID.action(TOAST_TEST_ID)],
   },
   {
@@ -1545,19 +1547,15 @@ const workoutStates = (words) => [
     act: inOrder(tap(Complete), apart, tap(PART_TEST_ID.add(Rows))),
     shows: [PART_TEST_ID.row(Rows, 4), PART_TEST_ID.toggle(Rows)],
     inside: [Rows, WORKOUT_TEST_ID.Set],
-    hides: [Line, PART_TEST_ID.row(Rows, 5)],
+    hides: [SPREAD, PART_TEST_ID.row(Rows, 5)],
     scrollTo: PART_TEST_ID.toggle(Rows),
   },
   {
     state: 'workout-set-deleted',
     workout: PREVIEW_WORKOUT.Middle,
-    act: inOrder(
-      tap(PART_TEST_ID.toggle(Line)),
-      apart,
-      tap(PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)),
-    ),
+    act: inOrder(tap(SPREAD), apart, tap(PART_TEST_ID.delete(WORKOUT_TEST_ID.Set))),
     shows: [PART_TEST_ID.row(Rows, 0), PART_TEST_ID.action(TOAST_TEST_ID)],
-    hides: [Line, PART_TEST_ID.row(Rows, 4)],
+    hides: [SPREAD, PART_TEST_ID.row(Rows, 4)],
   },
   {
     // The weight step shows its choices in the open set.
@@ -1575,22 +1573,22 @@ const workoutStates = (words) => [
     workout: PREVIEW_WORKOUT.Last,
     act: tap(Complete),
     shows: [0, 1, 2, 3, 4].map((index) => PART_TEST_ID.row(Rows, index)),
-    hides: [WORKOUT_TEST_ID.Set, PART_TEST_ID.toggle(Rows), Line],
+    hides: [WORKOUT_TEST_ID.Set, PART_TEST_ID.toggle(Rows), SPREAD],
   },
   {
     state: 'workout-last',
     workout: PREVIEW_WORKOUT.Last,
-    shows: [WORKOUT_TEST_ID.Set, Line],
-    exists: [PagesBefore],
+    shows: [WORKOUT_TEST_ID.Set],
+    exists: [SPREAD, PagesBefore],
     hides: [PagesAfter, Begun],
   },
   {
-    // One set with nothing in it: no line of sets, and «Готово» takes no tap.
+    // One set with nothing in it: nothing to spread, and «Готово» takes no tap.
     state: 'workout-unfilled',
     workout: PREVIEW_WORKOUT.Unfilled,
     shows: [WORKOUT_TEST_ID.Set, Complete],
     inactive: Complete,
-    hides: [Line, PagesBefore, PagesAfter],
+    hides: [SPREAD, PagesBefore, PagesAfter],
   },
   {
     // Under the only set, without the weight it is counted from.
@@ -1598,36 +1596,36 @@ const workoutStates = (words) => [
     workout: PREVIEW_WORKOUT.Unfilled,
     shows: [PART_TEST_ID.add(Rows), AddWarmUp],
     inactive: AddWarmUp,
-    hides: [Line],
+    hides: [SPREAD],
     scrollTo: AddWarmUp,
   },
   {
     state: 'workout-warm-up-offer',
     workout: PREVIEW_WORKOUT.First,
     isNarrowToo: true,
-    act: tap(PART_TEST_ID.toggle(Line)),
+    act: tap(SPREAD),
     shows: [PART_TEST_ID.add(Rows), AddWarmUp],
     active: AddWarmUp,
-    hides: [Line],
+    hides: [SPREAD],
     scrollTo: AddWarmUp,
   },
   {
     // Its first set is open, among the rows as they were.
     state: 'workout-warm-up-spread',
     workout: PREVIEW_WORKOUT.First,
-    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(AddWarmUp)),
+    act: inOrder(tap(SPREAD), apart, tap(AddWarmUp)),
     shows: [PART_TEST_ID.row(Rows, 1), PART_TEST_ID.row(Rows, 6)],
     inside: [Rows, WORKOUT_TEST_ID.Set],
     hides: [AddWarmUp, PART_TEST_ID.row(Rows, 0)],
   },
   {
-    // One is done: a page before the open one, and a check in the line.
+    // One is done: a page before the open one.
     state: 'workout-warm-up-stack',
     workout: PREVIEW_WORKOUT.First,
     isNarrowToo: true,
-    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(AddWarmUp), apart, tap(Complete)),
-    shows: [WORKOUT_TEST_ID.Set, Line, RestOpen],
-    exists: [PagesBefore, PagesAfter],
+    act: inOrder(tap(SPREAD), apart, tap(AddWarmUp), apart, tap(Complete)),
+    shows: [WORKOUT_TEST_ID.Set, RestOpen],
+    exists: [SPREAD, PagesBefore, PagesAfter],
     hides: [Rows],
   },
   {
@@ -1705,7 +1703,7 @@ const workoutStates = (words) => [
     // Between two warm-ups the rest is of their own exercise, on its bar and for the one that waits.
     state: 'workout-superset-warm-up',
     workout: PREVIEW_WORKOUT.SupersetToBegin,
-    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(AddWarmUp), apart, tap(Complete)),
+    act: inOrder(tap(SPREAD), apart, tap(AddWarmUp), apart, tap(Complete)),
     shows: [SupersetHead, RestOpen],
     labels: { [SupersetHead]: /3/ },
     inside: [card(0), WORKOUT_TEST_ID.Set],
@@ -1714,15 +1712,7 @@ const workoutStates = (words) => [
   {
     state: 'workout-superset-warm-up-locked',
     workout: PREVIEW_WORKOUT.SupersetToBegin,
-    act: inOrder(
-      tap(PART_TEST_ID.toggle(Line)),
-      apart,
-      tap(AddWarmUp),
-      apart,
-      tap(Complete),
-      apart,
-      tap(card(2)),
-    ),
+    act: inOrder(tap(SPREAD), apart, tap(AddWarmUp), apart, tap(Complete), apart, tap(card(2))),
     shows: [Locked, TakeExercise, ToTimer, RestOpen],
     inside: [card(2), WORKOUT_TEST_ID.Set],
     hides: [Complete],
@@ -1807,8 +1797,8 @@ const workoutStates = (words) => [
     state: 'workout-limits',
     workout: PREVIEW_WORKOUT.Limits,
     act: tap(card(0)),
-    shows: [Line],
-    text: /1000×9999$/,
+    shows: [WORKOUT_TEST_ID.Set],
+    exists: [SPREAD],
     inside: [card(0), WORKOUT_TEST_ID.Set],
     hides: [Rows],
   },
@@ -1822,7 +1812,7 @@ const workoutStates = (words) => [
     ),
     shows: [Complete],
     active: Complete,
-    hides: [Line],
+    hides: [SPREAD],
   },
   {
     // The bar is under the exercises, and the one that rests is open.
@@ -1854,7 +1844,7 @@ const workoutStates = (words) => [
     // Its sets are spread out without «+ Подход».
     state: 'workout-rest-locked-spread',
     workout: PREVIEW_WORKOUT.Resting,
-    act: inOrder(tap(EXERCISE_LIST_TEST_ID.card(1)), apart, tap(PART_TEST_ID.toggle(Line))),
+    act: inOrder(tap(EXERCISE_LIST_TEST_ID.card(1)), apart, tap(SPREAD)),
     shows: [PART_TEST_ID.row(Rows, 2), PART_TEST_ID.toggle(Rows)],
     inside: [Rows, Locked],
     hides: [PART_TEST_ID.add(Rows)],
@@ -1871,9 +1861,9 @@ const workoutStates = (words) => [
     // The second of three sets, with its time, «Старт» and what its timer does.
     state: 'workout-timed',
     workout: PREVIEW_WORKOUT.Timed,
-    shows: [StartTimer, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set), TimerMode, Line],
+    shows: [StartTimer, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set), TimerMode],
     chosen: `${TimerMode}-${SET_TIMER_MODE.Planned}`,
-    exists: [PagesBefore, PagesAfter],
+    exists: [SPREAD, PagesBefore, PagesAfter],
     hides: [Complete, `${TIME_FIELD}-field`, StopTimer],
   },
   {
@@ -1917,7 +1907,7 @@ const workoutStates = (words) => [
     // So does another set of its exercise.
     state: 'workout-timed-locked-set',
     workout: PREVIEW_WORKOUT.TimedOver,
-    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(PART_TEST_ID.row(Rows, 2))),
+    act: inOrder(tap(SPREAD), apart, tap(PART_TEST_ID.row(Rows, 2))),
     shows: [Locked, ToTimer],
     inside: [EXERCISE_LIST_TEST_ID.card(0), Locked],
     hides: [StartTimer, StopTimer, TimerMode, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)],
@@ -1944,7 +1934,7 @@ const workoutStates = (words) => [
     // A done one is corrected in an ordinary row.
     state: 'workout-timed-done',
     workout: PREVIEW_WORKOUT.Timed,
-    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(PART_TEST_ID.row(Rows, 0))),
+    act: inOrder(tap(SPREAD), apart, tap(PART_TEST_ID.row(Rows, 0))),
     shows: [WORKOUT_TEST_ID.Set, Complete, PART_TEST_ID.delete(WORKOUT_TEST_ID.Set)],
     exists: [`${TIME_FIELD}-field`],
     hides: [TimerMode],
@@ -1953,7 +1943,7 @@ const workoutStates = (words) => [
     // Its distance was not entered yet: «Сохранить» waits for it.
     state: 'workout-timed-cardio-done',
     workout: PREVIEW_WORKOUT.TimedCardio,
-    act: inOrder(tap(PART_TEST_ID.toggle(Line)), apart, tap(PART_TEST_ID.row(Rows, 0))),
+    act: inOrder(tap(SPREAD), apart, tap(PART_TEST_ID.row(Rows, 0))),
     shows: [Complete],
     inactive: Complete,
     hides: [TimerMode],
@@ -1982,14 +1972,15 @@ const workoutStates = (words) => [
     hides: [TOAST_TEST_ID],
   },
   {
-    // Over the spread sets, of the last workout with it, though an earlier one was stronger.
+    // By a tap over the spread sets, of the last workout with it, though an earlier one was stronger.
     state: 'workout-last-time',
     workout: PREVIEW_WORKOUT.Past,
-    act: tap(PART_TEST_ID.toggle(Line)),
-    shows: [WORKOUT_TEST_ID.LastTime],
-    text: /102.5×5 · 102.5×5 · 100×5$/,
-    exists: [Rows],
-    hides: [Line],
+    act: inOrder(tap(SPREAD), apart, tap(WORKOUT_TEST_ID.LastTime)),
+    isNarrowToo: true,
+    shows: [PART_TEST_ID.bubble(WORKOUT_TEST_ID.LastTime)],
+    text: /^102.5×5 · 102.5×5 · 100×5$/,
+    exists: [Rows, WORKOUT_TEST_ID.LastTime],
+    hides: [SPREAD],
   },
   {
     // It starts from its best time, 100×5, and not from the last, 90×8.
@@ -1997,13 +1988,46 @@ const workoutStates = (words) => [
     workout: PREVIEW_WORKOUT.Past,
     act: inOrder(
       openSheet,
-      tap(EXERCISE_LIST_TEST_ID.FoldAll),
+      fill(EXERCISE_LIST_TEST_ID.AddSearch, words.untouched),
       tap(EXERCISE_LIST_TEST_ID.offered(PREVIEW_CATALOG.Untouched)),
+      apart,
+      tap(SPREAD),
     ),
-    shows: [Line],
-    text: /^95×5\s*·\s*100×5$/,
+    shows: [PART_TEST_ID.row(Rows, 1)],
+    text: /100\s*5$/,
     inside: [EXERCISE_LIST_TEST_ID.card(1), WORKOUT_TEST_ID.Set],
-    hides: [WORKOUT_TEST_ID.LastTime, EXERCISE_LIST_TEST_ID.AddSheet],
+    hides: [PART_TEST_ID.row(Rows, 2), EXERCISE_LIST_TEST_ID.AddSheet],
+  },
+  {
+    // Of the best set of all time, 102.5×5, at the foot of the stack.
+    state: 'workout-maximum',
+    workout: PREVIEW_WORKOUT.Past,
+    isNarrowToo: true,
+    shows: [Maximum],
+    text: /115[.,]5/,
+    exists: [PART_TEST_ID.action(Maximum), SPREAD],
+    hides: [Rows, MaximumSheet],
+  },
+  {
+    // Under the spread sets and over «Свернуть».
+    state: 'workout-maximum-spread',
+    workout: PREVIEW_WORKOUT.Past,
+    act: tap(SPREAD),
+    shows: [Maximum, PART_TEST_ID.toggle(Rows)],
+    exists: [PART_TEST_ID.action(Maximum)],
+    hides: [SPREAD],
+    scrollTo: PART_TEST_ID.toggle(Rows),
+  },
+  {
+    // «Как считается», with the set and the calculation.
+    state: 'workout-maximum-sheet',
+    workout: PREVIEW_WORKOUT.Past,
+    act: tap(PART_TEST_ID.action(Maximum)),
+    isNarrowToo: true,
+    shows: [MaximumSheet],
+    text: /102[.,]5 × 36 \/ \(37 − 5\) ≈ 115[.,]5/,
+    exists: [PART_TEST_ID.action(MaximumSheet)],
+    hides: [TOAST_TEST_ID],
   },
   {
     // Both times with their sets: the last one is not the strongest.
@@ -2026,22 +2050,21 @@ const workoutStates = (words) => [
     hides: [MenuLocked],
   },
   {
-    // A row for each side in the open set, and 20×10/8 in the line.
+    // A row for each side in the open set.
     state: 'workout-sides',
     workout: PREVIEW_WORKOUT.Sides,
     isNarrowToo: true,
-    shows: [Line],
-    text: /20×10\/8/,
-    exists: [LEFT_FIELD, RIGHT_FIELD],
+    shows: [WORKOUT_TEST_ID.Set],
+    exists: [SPREAD, LEFT_FIELD, RIGHT_FIELD],
     hides: [Rows, ONE_NUMBER],
   },
   {
     state: 'workout-sides-spread',
     workout: PREVIEW_WORKOUT.Sides,
-    act: tap(PART_TEST_ID.toggle(Line)),
+    act: tap(SPREAD),
     isNarrowToo: true,
     shows: [Rows, WORKOUT_TEST_ID.LastTime, PART_TEST_ID.row(Rows, 0), PART_TEST_ID.row(Rows, 2)],
-    hides: [Line, ONE_NUMBER],
+    hides: [SPREAD, ONE_NUMBER],
   },
   {
     state: 'workout-sides-menu',
@@ -2053,14 +2076,41 @@ const workoutStates = (words) => [
     hides: [MenuLocked, MenuNote],
   },
   {
-    // The weaker side stays, and «Отменить» brings the other back.
+    // The weaker side stays of the sets not done, and «Отменить» brings the other back; the done set keeps both.
     state: 'workout-sides-together',
     workout: PREVIEW_WORKOUT.Sides,
     act: inOrder(openMenu, apart, tap(`${WORKOUT_TEST_ID.Sides}-${SIDES.Together}`)),
-    shows: [Line],
-    text: /20×8/,
-    exists: [ONE_NUMBER, UNDO],
+    shows: [WORKOUT_TEST_ID.Set],
+    exists: [SPREAD, ONE_NUMBER, UNDO],
     hides: [MenuSheet, LEFT_FIELD],
+  },
+  {
+    // A diamond for the done set by the sides, dots for the others; in the closed row under them diamonds alone.
+    state: 'workout-both-kinds',
+    workout: PREVIEW_WORKOUT.BothKinds,
+    shows: [EXERCISE_LIST_TEST_ID.card(1)],
+    exists: [SPREAD, ONE_NUMBER, FIRST_DOT],
+    hides: [Rows, LEFT_FIELD],
+  },
+  {
+    // A tap on its diamond opens the done set, in the two rows it was recorded with.
+    state: 'workout-both-kinds-done',
+    workout: PREVIEW_WORKOUT.BothKinds,
+    act: tap(FIRST_DOT),
+    shows: [WORKOUT_TEST_ID.Set],
+    exists: [SPREAD, LEFT_FIELD, RIGHT_FIELD],
+    hides: [Rows, ONE_NUMBER],
+  },
+  {
+    // One column «повт», with both numbers of that set in it.
+    state: 'workout-both-kinds-spread',
+    workout: PREVIEW_WORKOUT.BothKinds,
+    act: tap(SPREAD),
+    isNarrowToo: true,
+    shows: [PART_TEST_ID.row(Rows, 0)],
+    text: /5\/5/,
+    exists: [ONE_NUMBER],
+    hides: [SPREAD, LEFT_FIELD],
   },
   {
     // An exercise that was never done, with a note.
@@ -2108,7 +2158,7 @@ const workoutStates = (words) => [
       apart,
       tap(Replace),
       apart,
-      tap(EXERCISE_LIST_TEST_ID.FoldAll),
+      fill(EXERCISE_LIST_TEST_ID.AddSearch, words.squat),
       tap(EXERCISE_LIST_TEST_ID.offered(PREVIEW_CATALOG.Squat)),
     ),
     shows: [EXERCISE_LIST_TEST_ID.card(2), PART_TEST_ID.action(TOAST_TEST_ID)],
@@ -2240,7 +2290,7 @@ const workoutStates = (words) => [
   {
     state: 'workout-add-nothing-found',
     workout: PREVIEW_WORKOUT.Empty,
-    act: inOrder(openSheet, fill(EXERCISE_LIST_TEST_ID.AddSearch, NEW_NAME)),
+    act: inOrder(openSheet, fill(EXERCISE_LIST_TEST_ID.AddSearch, FINDS_NOTHING)),
     shows: [EXERCISE_LIST_TEST_ID.NothingFound, EXERCISE_LIST_TEST_ID.Create],
     hides: [EXERCISE_LIST_TEST_ID.FoldAll, EXERCISE_LIST_TEST_ID.offered('')],
   },

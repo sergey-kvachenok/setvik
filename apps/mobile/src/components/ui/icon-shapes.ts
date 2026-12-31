@@ -23,6 +23,7 @@ export const ICON = {
   Stopwatch: 'stopwatch',
   Heartbeat: 'heartbeat',
   Bolt: 'bolt',
+  Info: 'info',
   Restore: 'restore',
   Trash: 'trash',
   Box: 'box',
@@ -159,6 +160,10 @@ export const ICON_SHAPE: Readonly<Record<IconName, IconShape>> = {
       'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7',
       'M4 4l16 16',
     ],
+  },
+  [ICON.Info]: {
+    circle: { x: 12, y: 12, radius: 8.5 },
+    paths: ['M12 11.2v5M12 7.8v.1'],
   },
   [ICON.Bolt]: { paths: ['M13 3L5 13h6l-1 8 8-10h-6z'] },
   [ICON.Heartbeat]: {
