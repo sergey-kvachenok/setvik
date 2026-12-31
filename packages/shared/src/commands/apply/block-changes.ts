@@ -1,5 +1,11 @@
 import { inPlaceOrder } from '../../exercise/place-order';
-import { type Block, blockWith, isSuperset, supersetWith } from '../../workout/superset';
+import {
+  type Block,
+  blockWith,
+  isSuperset,
+  markedAsBlocks,
+  supersetWith,
+} from '../../workout/superset';
 
 // The gestures move the exercises of a workout, and those of a workout of a program, as blocks
 // (workout/superset.ts), and rowsInBlocks alone says where they stand. So the places are 0..n-1, a superset is
@@ -15,13 +21,9 @@ type PlacedOrNot = Omit<PlacedRow, 'position'> & { readonly position: number | n
 
 /** Every row, at the place the blocks give it; one that stands there already is the same object. */
 export const rowsAtPlaces = <C extends PlacedOrNot>(blocks: Blocks<C>): readonly C[] =>
-  blocks
-    .flatMap((block) => block.map((row, at) => ({ row, isWithPrevious: at > 0 })))
-    .map(({ row, isWithPrevious }, position) =>
-      row.position === position && row.isWithPrevious === isWithPrevious
-        ? row
-        : { ...row, position, isWithPrevious },
-    );
+  markedAsBlocks(blocks).map((row, position) =>
+    row.position === position ? row : { ...row, position },
+  );
 
 /** Those of them that stood elsewhere. */
 export const rowsInBlocks = <C extends PlacedOrNot>(blocks: Blocks<C>): readonly C[] => {

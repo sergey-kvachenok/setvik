@@ -33,8 +33,8 @@ it('a set of 20×10/8 is as strong as one of 20×8, whatever the exercise is by 
   const bench = makeWorkoutExercise();
   const pullUps = makeWorkoutExercise({ type: 'bodyweight' });
   const set = { ...kg, ...apart(10, 8) };
-  // 20 × (1 + 8 / 30).
-  expect(mainMeasureOf(bench, set)).toBeCloseTo(25.333, 3);
+  // 20 × 36 / (37 − 8).
+  expect(mainMeasureOf(bench, set)).toBeCloseTo(24.828, 3);
   expect(mainMeasureOf(bench, set)).toBe(mainMeasureOf(bench, { ...kg, reps: 8 }));
   expect(mainMeasureOf(pullUps, set)).toBe(8);
   expect(mainMeasureOf(bench, { ...kg, ...apart(10, null) })).toBeNull();

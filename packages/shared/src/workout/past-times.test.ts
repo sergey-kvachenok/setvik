@@ -78,7 +78,7 @@ it('the last day of each workout of a program is the latest one, however they ar
 
 describe('the best time', () => {
   it('has the strongest set by the estimated maximum, whatever is done after it', () => {
-    // 116.7 against 114: the heavier set of fewer repetitions.
+    // 112.5 against 111.7: the heavier set of fewer repetitions.
     const times = timesOf(
       BENCH,
       time('2026-01-01', kg([80, 5], [100, 5], [60, 10])),
@@ -103,10 +103,16 @@ describe('the best time', () => {
 
   it('is the later one of two that are as strong, also on one day', () => {
     const day = '2026-01-01';
-    const later = { ...time(day, kg([90, 10])), workout: { startedAt: testIsoAt(60) } };
-    expect(said(timesOf(BENCH, later, time(day, kg([100, 6]))).best)).toEqual([day, '90×10']);
+    const later = { ...time(day, kg([100, 6], [60, 5])), workout: { startedAt: testIsoAt(60) } };
+    const best = [day, '100×6', '60×5'];
+    expect(said(timesOf(BENCH, later, time(day, kg([100, 6]))).best)).toEqual(best);
     const days = [time('2026-01-02', kg([100, 6])), time('2026-01-01', kg([100, 6], [60, 5]))];
     expect(said(timesOf(BENCH, ...days).best)).toEqual(['2026-01-02', '100×6']);
+  });
+
+  it('is the earlier one of two with the same maximum when it has more repetitions', () => {
+    const days = [time('2026-01-01', kg([70, 15])), time('2026-01-02', kg([70, 12]))];
+    expect(said(timesOf(BENCH, ...days).best)).toEqual(['2026-01-01', '70×15']);
   });
 
   it('compares pounds and kilograms with nothing rounded', () => {
@@ -140,6 +146,14 @@ describe('the best time', () => {
       time('2026-01-02', kg([20, 11], [0, 9])),
     );
     expect(said(times.best)).toEqual(['2026-01-01', 'null×12']);
+  });
+
+  it('of the body is one without help, though in another workout there were more with it', () => {
+    const body: Recording = { ...BENCH, type: 'bodyweight' };
+    const helped = [time('2026-01-01', kg([-20, 12])), time('2026-01-03', kg([-20, 10]))];
+    const alone = time('2026-01-02', kg([0, 5]));
+    expect(said(timesOf(body, ...helped).best)).toEqual(['2026-01-01', '-20×12']);
+    expect(said(timesOf(body, ...helped, alone).best)).toEqual(['2026-01-02', '0×5']);
   });
 });
 
@@ -210,15 +224,18 @@ describe('the times of an exercise of a program', () => {
     })),
   });
   type Day = ReturnType<typeof day>;
-  const timesIn = (from: string, rowId: string, ...past: readonly Day[]) => {
-    const { best, last } = pastTimesInProgram(
-      KEY,
-      BENCH,
-      { rowId, rowIds: [ROW, TWIN] },
-      createMemoryModel(makeHistory(past)).getPastSetsOfProgramWorkout(from),
-    );
-    return [said(last), said(best)];
-  };
+  const timesAs =
+    (exercise: Recording) =>
+    (from: string, rowId: string, ...past: readonly Day[]) => {
+      const { best, last } = pastTimesInProgram(
+        KEY,
+        exercise,
+        { rowId, rowIds: [ROW, TWIN] },
+        createMemoryModel(makeHistory(past)).getPastSetsOfProgramWorkout(from),
+      );
+      return [said(last), said(best)];
+    };
+  const timesIn = timesAs(BENCH);
 
   it('are only those of this workout of the program, by its id', () => {
     const past = [
@@ -273,6 +290,18 @@ describe('the times of an exercise of a program', () => {
     expect(timesIn(LEGS, ROW, body)).toEqual([null, null]);
     const before = day('2026-12-01', LEGS, [ROW, kg([100, 5])]);
     expect(timesIn(LEGS, ROW, before, body)[0]).toEqual(['2026-12-01', '100×5']);
+  });
+
+  it('of the body with help count where all are with it, though another workout has some without', () => {
+    const body: Recording = { ...BENCH, type: 'bodyweight' };
+    const PULL = testUuid(720);
+    const past = [
+      day('2026-12-01', LEGS, [ROW, kg([-20, 12]), KEY, body]),
+      day('2026-12-02', UPPER, [PULL, kg([0, 5]), KEY, body]),
+      day('2026-12-03', LEGS, [ROW, kg([-20, 15]), KEY, body]),
+    ];
+    expect(timesAs(body)(LEGS, ROW, ...past)[1]).toEqual(['2026-12-03', '-20×15']);
+    expect(timesAs(body)(UPPER, PULL, ...past)[1]).toEqual(['2026-12-02', '0×5']);
   });
 });
 
