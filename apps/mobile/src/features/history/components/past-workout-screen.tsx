@@ -128,7 +128,7 @@ export const PastWorkoutScreen = ({ id }: { readonly id: string }) => {
   const leave = useLeavePast(id, goBack);
   const oneAtATime = useOneAtATime();
   const { past, isGone } = usePastWorkout(id);
-  if (isGone && past === null) return <LeaveScreen onLeave={leave} />;
+  if (isGone && past === null) return <LeaveScreen onLeave={goBack} />;
   return (
     <OneAtATimeContext value={oneAtATime}>
       <Screen

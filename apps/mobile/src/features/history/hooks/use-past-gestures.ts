@@ -4,7 +4,7 @@ import type { WorkoutSet } from '@setvik/shared/model';
 import { useState } from 'react';
 
 import { useSettledTap } from '@/components/ui';
-import { goToWorkout } from '@/features/workout';
+import { goToRestored, goToWorkout } from '@/features/workout';
 import { useGesture } from '@/lib/store/use-gesture';
 
 import { useRepeatWorkout } from './use-repeat-workout';
@@ -86,14 +86,15 @@ export const usePastGestures = (workoutId: string, isGone: boolean) => {
         if (begin()) goToWorkout();
       });
     },
-    /** «Продолжить тренировку», while `mayGoOn` says so: the screen leaves by itself and opens the running one (useLeavePast). */
+    /** «Продолжить тренировку», while `mayGoOn` says so: the running workout opens in place of this screen. */
     goOn: (mayGoOn: () => boolean) => {
       tap(() => {
         if (!mayGoOn()) return;
-        gesture({
+        const goesOn = gesture({
           kind: COMMAND_KIND.ReopenWorkout,
           payload: ({ now }) => ({ id: workoutId, reopenedAt: now }),
         });
+        if (goesOn) goToRestored(workoutId);
       });
     },
     /** «Удалить тренировку»: the screen leaves by itself, for the workout is gone then. */

@@ -7,6 +7,7 @@ export { TimerSignals } from './components/timer-signals';
 export { TimerZero } from './components/timer-zero';
 export { WorkoutScreen } from './components/workout-screen';
 export { goToRestored, goToWorkout } from './hooks/go-to-workout';
+export { usePastInFront } from './hooks/past-in-front';
 export { registerAnswer } from './hooks/register-answer';
 export { usePausedSince } from './hooks/use-paused-since';
 export { useRunningWorkout } from './hooks/use-running-workout';

@@ -136,8 +136,9 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   chosen from it, so that «Назад» and a delete lead back to it, and shows what the day has by then; a day with nothing left
   is forgotten, and an «Отменить» does not open it (`useDaySheet`). What an «Отменить» brings back stands in «История», and
   no screen opens for it. One that runs again, by «Продолжить тренировку» or by «Отменить» of its finish, is no past workout any
-  more: its screen leaves first and the running one opens then, for what leaves closes every screen over «История»
-  (`useLeavePast`). Neither «Продолжить тренировку» nor «Повторить тренировку» is there when it cannot be used (`usePastOffers`).
+  more: who opens the running one closes that screen first (`goToRestored`), and it does not leave by itself then, for its
+  way back closes every screen over «История», the running workout too. Neither
+  «Продолжить тренировку» nor «Повторить тренировку» is there when it cannot be used (`usePastOffers`).
 - **A past exercise is shown from its card, with the name and the sign it has now** (requirements 3.2): its sets are written
   by the one writer of a set (`useSetInLine`, `apps/mobile/src/features/exercise`) in the type and the units of the card,
   and what the exercise has otherwise now is only named beside them (`usePastExercise`).
@@ -418,8 +419,8 @@ The question of requirements 5.8 and the pause in its stead are one Android noti
   called, as requirements 5.8 write it. The name is no secret of that screen: the live card of requirements 5.7 is to
   show it there with the exercise and its numbers.
 - **What a workout is called one hook says** (`useWorkoutName`,
-  `apps/mobile/src/features/workout/hooks/use-workout-name.ts`): the name the workout of a program had when it was
-  started, which its row keeps (`data-model.md`), and without one «Тренировка». The notifications have a text of their
+  `apps/mobile/src/lib/i18n/use-workout-name.ts`): its own name (`data-model.md`, "A workout is a row", «What it is called
+  and what it was started from»), and without one «Тренировка». The notifications have a text of their
   own for each (`stillOnMessage`, `isPausedMessage`).
 - **Its texts are made when it is told.** The clock and the zone they were made for stay in them until the app is
   opened again, and the pause names no day.

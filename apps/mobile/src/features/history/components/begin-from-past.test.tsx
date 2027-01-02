@@ -1,4 +1,3 @@
-import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
   APP_ROUTES,
   EXERCISE_LIST_TEST_ID,
@@ -209,27 +208,18 @@ describe('«Продолжить тренировку»', () => {
   });
 });
 
-it('«Отменить» of a finish, tapped in that workout, opens it over «История» too', () => {
+it('«Отменить» of a finish, tapped in that workout, opens it over «История» too, and once', () => {
   app.seed(makeHistory([workoutOf(TODAY, [BENCH])]));
-  app.dispatch({
-    kind: COMMAND_KIND.ReopenWorkout,
-    payload: ({ now }) => ({ id: pastWorkoutId(0), reopenedAt: now }),
-  });
-  m = mountHistory();
-  act(() => {
-    app.dispatch({
-      kind: COMMAND_KIND.FinishWorkout,
-      payload: ({ now }) => ({
-        id: pastWorkoutId(0),
-        finishedAt: now,
-        isLeft: false,
-        lineup: null,
-      }),
-    });
-  });
-  tapEach(T.All, T.workout(pastWorkoutId(0)), PART_TEST_ID.action(TOAST_TEST_ID));
+  openWorkout(0);
+  tapEach(T.GoOn, WORKOUT_TEST_ID.Finish, PART_TEST_ID.action(WORKOUT_TEST_ID.FinishSheet));
+  expect([running(), screensOver()]).toEqual([undefined, []]);
+  tapEach(T.All, T.workout(pastWorkoutId(0)));
+  const opened = vi.spyOn(router, 'push');
+  tapEach(PART_TEST_ID.action(TOAST_TEST_ID));
   expect(running()?.id).toBe(pastWorkoutId(0));
   expect(screensOver()).toEqual([WORKOUT]);
+  expect(opened).toHaveBeenCalledExactlyOnceWith(WORKOUT);
+  opened.mockRestore();
 });
 
 describe('«Повторить тренировку»', () => {
