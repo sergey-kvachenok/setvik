@@ -24,7 +24,7 @@ export const useWorkoutEnd = (workoutId: string) => {
     const ui = readWorkoutUi();
     const onUndone = () => {
       restoreWorkoutUi(ui);
-      goToRestored(workoutId);
+      goToRestored();
     };
     if (gesture(input, { onUndone })) forgetWorkoutUi();
   };

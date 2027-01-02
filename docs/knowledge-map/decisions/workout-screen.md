@@ -136,8 +136,9 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   chosen from it, so that «Назад» and a delete lead back to it, and shows what the day has by then; a day with nothing left
   is forgotten, and an «Отменить» does not open it (`useDaySheet`). What an «Отменить» brings back stands in «История», and
   no screen opens for it. One that runs again, by «Продолжить тренировку» or by «Отменить» of its finish, is no past workout any
-  more: who opens the running one closes that screen first (`goToRestored`), and it does not leave by itself then, for its
-  way back closes every screen over «История», the running workout too. Neither
+  more. It opens over «Сегодня», where ‹ leads, and not over the tab it was brought back from (`goToRestored`): that tab is
+  left, and with it go the screen of the past workout and the sheet of its day. So that screen does not leave by itself then, for
+  its way back would close the running workout too (`useLeavePast`). Neither
   «Продолжить тренировку» nor «Повторить тренировку» is there when it cannot be used (`usePastOffers`).
 - **A past exercise is shown from its card, with the name and the sign it has now** (requirements 3.2): its sets are written
   by the one writer of a set (`useSetInLine`, `apps/mobile/src/features/exercise`) in the type and the units of the card,

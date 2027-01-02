@@ -94,7 +94,7 @@ export const usePastGestures = (workoutId: string, isGone: boolean) => {
           kind: COMMAND_KIND.ReopenWorkout,
           payload: ({ now }) => ({ id: workoutId, reopenedAt: now }),
         });
-        if (goesOn) goToRestored(workoutId);
+        if (goesOn) goToRestored();
       });
     },
     /** «Удалить тренировку»: the screen leaves by itself, for the workout is gone then. */

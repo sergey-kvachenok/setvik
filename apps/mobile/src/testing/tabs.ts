@@ -16,10 +16,14 @@ const tabs = {
 const navigation = { getParent: () => tabs };
 export const useNavigation = () => navigation;
 
+/** Tells which tab is in front now. */
+export const tellTab = (tab: Tab): void => {
+  for (const tell of [...listeners])
+    tell({ data: { state: { index: 0, routes: [{ name: tab }] } } });
+};
 const show = (tab: Tab): void => {
   act(() => {
-    for (const tell of [...listeners])
-      tell({ data: { state: { index: 0, routes: [{ name: tab }] } } });
+    tellTab(tab);
   });
 };
 

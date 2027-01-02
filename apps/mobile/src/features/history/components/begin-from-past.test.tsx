@@ -63,12 +63,15 @@ let disk: ReturnType<typeof failingDb>;
 let app: AppHarness;
 let m: Mounted;
 const { find, byTestId, tap, tapTwice, typeIn } = gesturesOn(() => document.body);
+const waitForTap = () => {
+  act(() => {
+    vi.advanceTimersByTime(DOUBLE_TAP_MS);
+  });
+};
 const tapEach = (...ids: readonly string[]) => {
   for (const id of ids) {
     tap(id);
-    act(() => {
-      vi.advanceTimersByTime(DOUBLE_TAP_MS);
-    });
+    waitForTap();
   }
 };
 const offered = () => [T.GoOn, T.Repeat].map((id) => find(id) !== null);
@@ -159,7 +162,7 @@ describe('«Продолжить тренировку»', () => {
     app.seed(makeHistory([workoutOf(TODAY, [BENCH, ROW])]));
   });
 
-  it('opens the same workout over «История», at the exercise whose turn it is, and ‹ leads to «Сегодня»', () => {
+  it('opens the same workout over «Сегодня», at the exercise whose turn it is, and ‹ leads to «Сегодня»', () => {
     openWorkout(0);
     tapEach(T.GoOn);
     expect(running()).toMatchObject({ id: pastWorkoutId(0), finishedAt: null });
@@ -208,18 +211,35 @@ describe('«Продолжить тренировку»', () => {
   });
 });
 
-it('«Отменить» of a finish, tapped in that workout, opens it over «История» too, and once', () => {
-  app.seed(makeHistory([workoutOf(TODAY, [BENCH])]));
-  openWorkout(0);
-  tapEach(T.GoOn, WORKOUT_TEST_ID.Finish, PART_TEST_ID.action(WORKOUT_TEST_ID.FinishSheet));
-  expect([running(), screensOver()]).toEqual([undefined, []]);
-  tapEach(T.All, T.workout(pastWorkoutId(0)));
-  const opened = vi.spyOn(router, 'push');
-  tapEach(PART_TEST_ID.action(TOAST_TEST_ID));
-  expect(running()?.id).toBe(pastWorkoutId(0));
-  expect(screensOver()).toEqual([WORKOUT]);
-  expect(opened).toHaveBeenCalledExactlyOnceWith(WORKOUT);
-  opened.mockRestore();
+describe('«Отменить» of a finish', () => {
+  beforeEach(() => {
+    const EARLIER = { startedAt: `${TODAY}T07:00:00.000Z`, finishedAt: `${TODAY}T07:30:00.000Z` };
+    app.seed(makeHistory([workoutOf(TODAY, [BENCH], EARLIER), workoutOf(TODAY, [BENCH])]));
+    openWorkout(1);
+    tapEach(T.GoOn, WORKOUT_TEST_ID.Finish, PART_TEST_ID.action(WORKOUT_TEST_ID.FinishSheet));
+    popToFirst();
+    waitForTap();
+    expect(running()).toBeUndefined();
+  });
+  const undo = () => {
+    tapEach(PART_TEST_ID.action(TOAST_TEST_ID));
+    expect(running()?.id).toBe(pastWorkoutId(1));
+    expect(screensOver()).toEqual([WORKOUT]);
+  };
+
+  it('tapped in that workout of the history opens the running one and leaves no past one', () => {
+    tapEach(T.workout(pastWorkoutId(1)));
+    expect(find(T.PastScreen)).not.toBeNull();
+    undo();
+    expect(find(T.PastScreen)).toBeNull();
+  });
+
+  it('tapped over the sheet of the day leaves no sheet over the running workout', () => {
+    tapEach(T.day(TODAY));
+    expect(find(T.DaySheet)).not.toBeNull();
+    undo();
+    expect(find(T.DaySheet)).toBeNull();
+  });
 });
 
 describe('«Повторить тренировку»', () => {

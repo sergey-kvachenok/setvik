@@ -1,3 +1,4 @@
+import { APP_ROUTES, TAB } from '@setvik/shared/model';
 import {
   act,
   createContext,
@@ -7,25 +8,42 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-// For `vi.mock('expo-router')`: a stack of a first screen and those that addresses open over it. Each stays mounted under the next,
-// as on the phone, and only the one in front is focused.
+import { tellTab } from './tabs';
 
-let over: readonly string[] = [];
+// For `vi.mock('expo-router')`: «История» and the screens that addresses open over it. Each stays mounted under the next,
+// as on the phone, and only the one in front is focused. Of the other tabs there is only that one of them may be in front.
+
+type Shown = {
+  readonly over: readonly string[];
+  readonly isOnOtherTab: boolean;
+  /** What was asked of the router and is not done yet: it is done once what the same gesture changed is drawn, all of it in its order. */
+  readonly asked: readonly ((was: readonly string[]) => readonly string[])[];
+};
+const ALONE: Shown = { over: [], isOnOtherTab: false, asked: [] };
+let shown = ALONE;
 const listeners = new Set<() => void>();
-const showOver = (paths: readonly string[]): void => {
-  over = paths;
+const show = (next: Partial<Shown>): void => {
+  shown = { ...shown, ...next };
   for (const listener of [...listeners]) listener();
+};
+const ask = (change: Shown['asked'][number]): void => {
+  show({ asked: [...shown.asked, change] });
 };
 
 type Router = Readonly<Record<'push' | 'dismissTo', (path: string) => void>>;
 
 export const router: Router = {
   push: (path) => {
-    showOver([...over, path]);
+    ask((over) => [...over, path]);
   },
-  /** Back to the first one, which is what it is used for here. */
-  dismissTo: () => {
-    showOver([]);
+  /** To a tab, which is what it is used for here: it closes all that is over the tabs, and one that is left closes its own too (`popToTopOnBlur`). */
+  dismissTo: (path) => {
+    ask(() => {
+      const isOnOtherTab = path !== APP_ROUTES.tab(TAB.Progress);
+      show({ isOnOtherTab });
+      tellTab(isOnOtherTab ? TAB.Today : TAB.Progress);
+      return [];
+    });
   },
 };
 
@@ -44,18 +62,24 @@ type Props = {
 };
 
 export const ScreenStack = ({ first, next }: Props) => {
-  const paths = useSyncExternalStore(
+  const { over, isOnOtherTab, asked } = useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    () => over,
+    () => shown,
   );
+  // After the effects of the screens: what one of them asks for as it is drawn comes after this.
+  useEffect(() => {
+    if (asked.length === 0) return;
+    show({ asked: shown.asked.slice(asked.length) });
+    show({ over: asked.reduce((was, change) => change(was), shown.over) });
+  }, [asked]);
   return (
     <>
-      <IsInFront value={paths.length === 0}>{first}</IsInFront>
-      {paths.map((path, at) => (
-        <IsInFront key={`${String(at)} ${path}`} value={at === paths.length - 1}>
+      <IsInFront value={over.length === 0 && !isOnOtherTab}>{first}</IsInFront>
+      {over.map((path, at) => (
+        <IsInFront key={`${String(at)} ${path}`} value={at === over.length - 1}>
           {next(path)}
         </IsInFront>
       ))}
@@ -64,11 +88,11 @@ export const ScreenStack = ({ first, next }: Props) => {
 };
 
 /** The addresses of the screens over the first one, the one in front last. */
-export const screensOver = (): readonly string[] => over;
+export const screensOver = (): readonly string[] => shown.over;
 
-/** As another tab does with a stack it takes the place of (`popToTopOnBlur`); and before each test. */
+/** «История» alone and in front, as it is when its tab is opened again (`popToTopOnBlur`); and before each test. */
 export const popToFirst = (): void => {
   act(() => {
-    showOver([]);
+    show(ALONE);
   });
 };
