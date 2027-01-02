@@ -5,7 +5,7 @@ import { exerciseKeyOf } from '../model/named-exercise';
 import { TABLE_NAME } from '../model/row-change-tables';
 import type { Workout, WorkoutExercise, WorkoutSet } from '../model/workout';
 import { isDone, withUnits } from './card-sets';
-import { laterDayFirst } from './past-times';
+import { laterDayFirst } from './history-order';
 import { workingSetsOf } from './set-kinds';
 
 // The strongest set of an exercise over all time, of any workout, the running one too: what its estimated maximum is of

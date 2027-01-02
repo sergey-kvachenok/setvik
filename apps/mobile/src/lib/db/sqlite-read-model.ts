@@ -20,16 +20,21 @@ import {
   type DatedSet,
   type DayInProgram,
   DIFFERENT_SET,
-  DONE_SET_HAS,
   PAST_SET,
   type PastSet,
-  WORKING_SET,
 } from '@setvik/shared/workout';
 import { z } from 'zod';
 
 import { readCatalogEntries } from './catalog-store';
 import type { LocalDb, SqlRow, SqlValue } from './local-db';
-import { fromSqlRow, toSqlValue, withBooleans } from './row-mapper';
+import {
+  historySpan,
+  IS_DONE_WORKING_SET,
+  WORKING_VALUE,
+  workoutsAfter,
+  workoutsOfDays,
+} from './read-history';
+import { fromSqlRow, withBooleans } from './row-mapper';
 import { whereSql } from './schema/ddl';
 import { chunked, sqlList } from './sql-list';
 import { primaryKeyOf } from './table-schemas';
@@ -190,9 +195,9 @@ const differentSets = (db: LocalDb, key: string, type: ExerciseType): readonly D
         JOIN ${workout.table} AS "workout" ON "workout".${primaryKeyOf(workout.table)} = "card".${WORKOUT_ID}
         JOIN ${set.table} AS "set" ON "set".${WORKOUT_EXERCISE_ID} = "card".${primaryKeyOf(card.table)}
         WHERE (${where}) AND "card".${CARD_TYPE} = ? AND "workout".${STATE} = ?
-          AND "set".${snakeOf(WORKING_SET.field)} = ? AND "set".${snakeOf(DONE_SET_HAS)} IS NOT NULL
+          AND ${IS_DONE_WORKING_SET}
         GROUP BY ${DIFFERENT_COLUMNS.map(({ column }) => column).join(', ')}`,
-      [...values, type, FINISHED.is, toSqlValue(WORKING_SET.is)],
+      [...values, type, FINISHED.is, WORKING_VALUE],
     )
     .map(({ day, ...set }) => ({ localDay: String(day), set: set as unknown as GivenValues }));
 };
@@ -239,6 +244,9 @@ export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
   // The workouts first, then the cards of each and their sets.
   getPastSetsOfProgramWorkout: (id) => pastSetsWhere(db, whereOneHolds([STARTED_FROM], id)),
   getDaysOfProgramWorkouts: (ids) => daysInProgram(db, ids),
+  getHistorySpan: () => historySpan(db),
+  getWorkoutsOfDays: (first, last) => workoutsOfDays(db, first, last),
+  getWorkoutsAfter: (place, limit) => workoutsAfter(db, place, limit),
   getWorkoutExercise: (id) => oneOf(db, TABLE_NAME.WorkoutExercises, id),
   getWorkoutExercises: (workoutId) =>
     placedOf(db, TABLE_NAME.WorkoutExercises, WORKOUT_ID, workoutId),

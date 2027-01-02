@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import type { Catalog } from '../db/catalog-view';
 import type { AppState } from './app-state';
 import { appStore } from './app-store';
+import { historyVersionStore } from './history-version';
 import { shownCatalogStore } from './shown-catalog-store';
 import {
   selectIsToastInSheet,
@@ -60,3 +61,7 @@ export const useIsToastInSheet = (): boolean => useStore(toastStore, selectIsToa
 /** Something of the exercise catalog, by a selector as `useAppStore` takes; the catalog is null until it is read. */
 export const useShownCatalog = <T>(selector: (catalog: Catalog | null) => T): T =>
   useStore(shownCatalogStore, ({ catalog }) => selector(catalog));
+
+/** Another number whenever the history may be another one: what a screen has read of it (past-workouts.ts) is then old. */
+export const useHistoryVersion = (): number =>
+  useStore(historyVersionStore, ({ version }) => version);

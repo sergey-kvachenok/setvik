@@ -139,3 +139,29 @@ it('every row is found by an index', () => {
   ]);
   expect(ofCatalog).toEqual(ofOwn);
 });
+
+it('the workouts of «История» are looked through by themselves, and only what they show is read of the rest', () => {
+  const db = openWithHistory();
+  const plans = plansOf(db, (watched) => {
+    const model = createSqliteReadModel(watched);
+    const page = model.getWorkoutsAfter(null, 30);
+    expect(page).toHaveLength(30);
+    expect(model.getWorkoutsAfter(page.at(-1) ?? null, 30)).toHaveLength(30);
+    expect(model.getWorkoutsOfDays('2026-01-01', '2026-01-31')).toHaveLength(WORKOUTS);
+  });
+  const ofWorkouts = ['SCAN workouts'];
+  const ofCards = [
+    'card: INDEX workout_exercises_workout_id_idx',
+    'set: INDEX workout_sets_workout_exercise_id_idx',
+  ];
+  // The days take two: a thousand workouts are two lists of ids.
+  expect(plans.map(indexes)).toEqual([
+    ofWorkouts,
+    ofCards,
+    ofWorkouts,
+    ofCards,
+    ofWorkouts,
+    ofCards,
+    ofCards,
+  ]);
+});

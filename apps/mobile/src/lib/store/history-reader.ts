@@ -15,11 +15,13 @@ import {
 
 import { reportUnlessRefused } from '../db/report-unless-refused';
 import { ERROR_KIND } from '../errors/constants';
+import { noteHistoryChanged } from './history-version';
 
 // What the app asks of the history. The store holds none of it (state-model.md): the answer is read from the
 // database, registered with the dispatcher once the runtime has one. What a workout asks, running or of a program, is
 // kept here until the history changes, so an exercise, a workout of a program and the days of a program are each read
-// once; a workout that begins changes none of it, and its first screen has what its start has read.
+// once; a workout that begins changes none of it, and its first screen has what its start has read. The screens of the
+// history itself keep nothing here (past-workouts.ts).
 
 export type HistoryReader = Pick<
   ReadModel,
@@ -28,6 +30,12 @@ export type HistoryReader = Pick<
   | 'getDifferentSets'
   | 'getPastSetsOfProgramWorkout'
   | 'getDaysOfProgramWorkouts'
+  | 'getHistorySpan'
+  | 'getWorkoutsOfDays'
+  | 'getWorkoutsAfter'
+  | 'getWorkout'
+  | 'getWorkoutExercises'
+  | 'getWorkoutSets'
 >;
 
 /** An exercise of a workout of a program, whose times are those of that workout (requirements 3.2). */
@@ -46,27 +54,35 @@ const lastDays = new Map<string, ReadonlyMap<string, string> | null>();
 
 /**
  * Called when a workout ends, comes back into the running one or goes (touchesHistory), when a gesture is rolled back, and
- * when rows come from no command: what was read may be old. There is no more of it than exercises asked of since.
+ * when rows come from no command: what was read may be old, here and on an open screen of the history. There is no more of
+ * it here than exercises asked of since.
  */
-export const forgetPastTimes = (): void => {
+export const forgetHistory = (): void => {
   pastTimes.clear();
   pastOfProgram.clear();
   strongest.clear();
   lastDays.clear();
+  noteHistoryChanged();
 };
 
 export const registerHistory = (reader: HistoryReader | null): void => {
   registered = reader;
-  forgetPastTimes();
+  forgetHistory();
 };
 
-const readerNow = (): HistoryReader => {
+/** The reader the runtime gave; without one it throws. */
+export const historyNow = (): HistoryReader => {
   if (registered === null) throw new Error('no database yet');
   return registered;
 };
 
+/** Reports that `what` could not be read. */
+export const toldOfHistory = (what: string, error: unknown): void => {
+  reportUnlessRefused(ERROR_KIND.HistoryRead, what, error);
+};
+
 const told = (error: unknown): null => {
-  reportUnlessRefused(ERROR_KIND.HistoryRead, 'the history of an exercise', error);
+  toldOfHistory('the history of an exercise', error);
   return null;
 };
 
@@ -76,7 +92,7 @@ const told = (error: unknown): null => {
  */
 export const readWorkoutCount = (key: string): number | null => {
   try {
-    return readerNow().countFinishedWorkouts(key);
+    return historyNow().countFinishedWorkouts(key);
   } catch (error) {
     return told(error);
   }
@@ -92,7 +108,7 @@ const slotOf = (key: string, exercise: Recording, place?: TimesInProgram): strin
 const readOfProgram = (programWorkoutId: string): readonly PastSet[] => {
   const known = pastOfProgram.get(programWorkoutId);
   if (known !== undefined) return known;
-  const rows = readerNow().getPastSetsOfProgramWorkout(programWorkoutId);
+  const rows = historyNow().getPastSetsOfProgramWorkout(programWorkoutId);
   pastOfProgram.set(programWorkoutId, rows);
   return rows;
 };
@@ -113,7 +129,7 @@ export const readPastTimes = (
   if (known !== undefined && known !== null) return known;
   const times =
     place === undefined
-      ? pastTimesOf(exercise, readerNow().getPastSets(key))
+      ? pastTimesOf(exercise, historyNow().getPastSets(key))
       : pastTimesInProgram(key, exercise, place, readOfProgram(place.programWorkoutId));
   pastTimes.set(slot, times);
   return times;
@@ -164,7 +180,7 @@ export const readLastTime = (
  */
 export const readStrongest = (key: string, exercise: Recording): readonly DatedSet[] | null =>
   shownOnce(strongest, slotOf(key, exercise), () => {
-    const set = strongestDated(exercise, readerNow().getDifferentSets(key, exercise.type));
+    const set = strongestDated(exercise, historyNow().getDifferentSets(key, exercise.type));
     return set === null ? [] : [set];
   });
 
@@ -176,5 +192,5 @@ export const readLastDays = (
   programWorkoutIds: readonly string[],
 ): ReadonlyMap<string, string> | null =>
   shownOnce(lastDays, programWorkoutIds.join(' '), () =>
-    lastDaysOf(readerNow().getDaysOfProgramWorkouts(programWorkoutIds)),
+    lastDaysOf(historyNow().getDaysOfProgramWorkouts(programWorkoutIds)),
   );

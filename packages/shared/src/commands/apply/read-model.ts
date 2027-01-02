@@ -12,6 +12,8 @@ import type { CatalogEntry } from '../../model/table-shape/catalog-tables';
 import type { ROW_SCHEMAS } from '../../model/table-shape/row-schemas';
 import type { UserSettings } from '../../model/user';
 import type { RunningWorkout, Workout, WorkoutExercise, WorkoutSet } from '../../model/workout';
+import type { HistorySpan, WorkoutSummary } from '../../workout/history';
+import type { HistoryPlace } from '../../workout/history-order';
 import type { DayInProgram, PastSet } from '../../workout/past-times';
 import type { DatedSet } from '../../workout/strongest-set';
 
@@ -65,6 +67,12 @@ export type ReadModel = {
    * order: what lastDaysOf is made of.
    */
   getDaysOfProgramWorkouts(programWorkoutIds: readonly string[]): readonly DayInProgram[];
+  /** How many workouts of the history there are, and the day of the earliest. */
+  getHistorySpan(): HistorySpan;
+  /** The workouts of the history of the days from `first` to `last`, the later first (laterInHistoryFirst). */
+  getWorkoutsOfDays(first: string, last: string): readonly WorkoutSummary[];
+  /** At most `limit` workouts of the history in the same order: the ones after `place`, or the first ones. */
+  getWorkoutsAfter(place: HistoryPlace | null, limit: number): readonly WorkoutSummary[];
   /** The card of an exercise in a workout. */
   getWorkoutExercise(id: string): WorkoutExercise | null;
   /** The cards of a workout, in their order (inPlaceOrder). */

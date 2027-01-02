@@ -8,6 +8,7 @@ import { exerciseKeyOf, NAMED_EXERCISE_FIELDS } from '../model/named-exercise';
 import { TABLE_NAME } from '../model/row-change-tables';
 import type { Workout, WorkoutExercise, WorkoutSet } from '../model/workout';
 import { hasDoneWorkingSet, isDone, withUnits } from './card-sets';
+import { laterDayFirst, laterWorkoutFirst } from './history-order';
 import { warmUpsOf, workingSetsOf } from './set-kinds';
 
 // «Прошлый раз» and «Лучший раз» (requirements 3.2, 7.3): which times an exercise was done count, and
@@ -75,19 +76,9 @@ type DoneCard = Card & { readonly sets: readonly PastSet['set'][] };
 /** A day one of the workouts of a program was done, by the id of that one there. */
 export type DayInProgram = Pick<Workout, 'localDay'> & { readonly programWorkoutId: string };
 
-/** Days and instants compare as their texts do. */
-const compare = (a: string, b: string): number => (a === b ? 0 : a < b ? -1 : 1);
-
-/** The order of the days things were done on. */
-export const laterDayFirst = (a: Pick<Workout, 'localDay'>, b: Pick<Workout, 'localDay'>): number =>
-  compare(b.localDay, a.localDay);
-
-const laterWorkoutFirst = (a: Card, b: Card): number =>
-  laterDayFirst(a.workout, b.workout) || compare(b.workout.startedAt, a.workout.startedAt);
-
 /** A later workout goes first, and in one workout the card that stands first. */
 const latestFirst = (a: Card, b: Card): number =>
-  laterWorkoutFirst(a, b) || inPlaceOrder(a.card, b.card);
+  laterWorkoutFirst(a.workout, b.workout) || inPlaceOrder(a.card, b.card);
 
 /** The cards of the exercise under the type it has now, each with its done sets; the later first. */
 const doneCardsOf = (exercise: Recording, rows: readonly PastSet[]): readonly DoneCard[] => {
@@ -193,7 +184,7 @@ export const pastTimesInProgram = (
   const times = oneOfEachWorkout(rowId, cards.filter(hasWorkingSet)).map(timeOf);
   const [first, ...others] = rows;
   const last = others.reduce(
-    (latest, row) => (laterWorkoutFirst(row, latest ?? row) < 0 ? row : latest),
+    (latest, row) => (laterWorkoutFirst(row.workout, (latest ?? row).workout) < 0 ? row : latest),
     first,
   );
   const ofLast = cards.filter(({ card }) => card.workoutId === last?.card.workoutId);

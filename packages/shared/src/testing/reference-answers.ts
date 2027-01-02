@@ -272,3 +272,70 @@ export const REFERENCE_ANSWERS: Readonly<Record<ReferenceExercise, ExerciseAnswe
     mostAdded: null,
   },
 };
+
+type WorkoutAnswer = {
+  readonly day: string;
+  /** The workout of the program it was started from; null: of none. */
+  readonly name: string | null;
+  /** Every one began at ten and ended at eleven, without a pause. */
+  readonly minutes: 60;
+  /** Its done working sets: neither a warm-up nor a set that was not done. */
+  readonly sets: number;
+  readonly exercises: readonly ReferenceExercise[];
+};
+
+/** What «История» says of each workout (requirements 7.1), the latest first. */
+export const REFERENCE_WORKOUTS: readonly WorkoutAnswer[] = [
+  // 2 + 1 + 1 + 1.
+  {
+    day: '2026-01-04',
+    name: 'Низ',
+    minutes: 60,
+    sets: 5,
+    exercises: ['PullUp', 'Dips', 'Bench', 'Run'],
+  },
+  // 2 + 1 + 1.
+  {
+    day: '2026-01-01',
+    name: null,
+    minutes: 60,
+    sets: 4,
+    exercises: ['Bench', 'Run', 'AssistedDip'],
+  },
+  // 1 + 1 + 1 + 1.
+  {
+    day: '2025-12-27',
+    name: null,
+    minutes: 60,
+    sets: 4,
+    exercises: ['Run', 'AssistedPullUp', 'AssistedDip', 'PullUp'],
+  },
+  // The bench press has 95×3 alone: 110×3 was a warm-up, and 120×5 was not done. 1 + 2.
+  { day: '2025-12-22', name: 'Верх', minutes: 60, sets: 3, exercises: ['Bench', 'Row'] },
+  // 2 + 2 + 3 + 1.
+  {
+    day: '2025-12-17',
+    name: 'Низ',
+    minutes: 60,
+    sets: 8,
+    exercises: ['LegPress', 'PullUp', 'Plank', 'Dips'],
+  },
+  // 2 + 1 + 1.
+  {
+    day: '2025-12-15',
+    name: null,
+    minutes: 60,
+    sets: 4,
+    exercises: ['Bench', 'AssistedPullUp', 'AssistedDip'],
+  },
+  // 2 + 2 + 3 + 1.
+  {
+    day: '2025-12-10',
+    name: 'Низ',
+    minutes: 60,
+    sets: 8,
+    exercises: ['LegPress', 'PullUp', 'Plank', 'Dips'],
+  },
+  // 2 + 2, each of the second in two numbers.
+  { day: '2025-12-08', name: 'Верх', minutes: 60, sets: 4, exercises: ['Bench', 'Row'] },
+];
