@@ -38,7 +38,7 @@ import { mountWithToasts } from '@/testing/mount-with-toasts';
 import { stopPhoneTime } from '@/testing/phone-time';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf, withPrefix } from '@/testing/screen-gestures';
-import { popToFirst, ScreenStack } from '@/testing/screen-stack';
+import { popToFirst, router, ScreenStack } from '@/testing/screen-stack';
 import { goToOtherTab } from '@/testing/tabs';
 
 import { HistoryScreen } from './history-screen';
@@ -407,6 +407,30 @@ describe('«Удалить тренировку»', () => {
     expect(labelOf(byTestId(T.All))).toBe('Все тренировки, 8');
     expect(listed().at(1)).toMatch(/^4всНиз/);
     expect(textOf(T.Count)).toBe('2 тренировки за месяц');
+  });
+
+  it('leaves the workout as it was until «История» is there, and deletes nothing more meanwhile', () => {
+    app.seed(REFERENCE_HISTORY);
+    open();
+    tapEach(T.All, T.workout(pastWorkoutId(7)));
+    const asItWas = textOf(T.PastScreen);
+    const button = byTestId(T.Delete);
+    // The phone takes a moment to go back.
+    const back = vi.spyOn(router, 'dismissTo').mockImplementation(() => undefined);
+    const applied = app.applied();
+    tapEach(T.Delete, T.Delete);
+    expect(back).toHaveBeenCalledOnce();
+    expect(textOf(T.PastScreen)).toBe(asItWas);
+    // Not drawn anew, which would lose how far it was scrolled.
+    expect(byTestId(T.Delete)).toBe(button);
+    expect(app.applied()).toBe(applied + 1);
+    expect(textOf(TOAST_TEST_ID)).toBe('Тренировка удаленаОтменить');
+    back.mockRestore();
+    popToFirst();
+    expect(find(T.PastScreen)).toBeNull();
+    expect(labelOf(byTestId(T.All))).toBe('Все тренировки, 7');
+    tapEach(UNDO);
+    expect(labelOf(byTestId(T.All))).toBe('Все тренировки, 8');
   });
 
   it('of the only one leaves «Пока нет тренировок», and «Отменить» brings the calendar back', () => {

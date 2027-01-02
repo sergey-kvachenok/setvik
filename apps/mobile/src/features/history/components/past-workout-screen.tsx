@@ -23,11 +23,11 @@ import { useMessages } from '@/lib/i18n/use-messages';
 import { useToday } from '@/lib/i18n/use-today';
 import { useWorkoutName } from '@/lib/i18n/use-workout-name';
 import { useBackTo } from '@/lib/navigation/use-back-to';
-import { type PastWorkout, readPastWorkout } from '@/lib/store/past-workouts';
+import type { PastWorkout } from '@/lib/store/past-workouts';
 import { useGesture } from '@/lib/store/use-gesture';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { useHistoryRead } from '../hooks/use-history-read';
+import { usePastWorkout } from '../hooks/use-past-workout';
 import { NotRead } from './not-read';
 import { PastExercise } from './past-exercise';
 
@@ -56,7 +56,12 @@ const When = ({ workout }: { readonly workout: Workout }) => {
   );
 };
 
-const Opened = ({ workout, cards }: PastWorkout) => {
+type OpenedProps = PastWorkout & {
+  /** It is deleted, and the screen is leaving. */
+  readonly isGone: boolean;
+};
+
+const Opened = ({ workout, cards, isGone }: OpenedProps) => {
   const t = useMessages();
   const gesture = useGesture();
   const oneAtATime = useOneAtATime();
@@ -72,6 +77,7 @@ const Opened = ({ workout, cards }: PastWorkout) => {
         tone="warning"
         label={t(MESSAGE_KEY.ProgramWorkoutDelete)}
         onPress={() => {
+          if (isGone) return;
           // The screen leaves by itself, for the workout is gone then.
           oneAtATime(() => {
             gesture({ kind: COMMAND_KIND.DeleteWorkout, payload: { id: workout.id } });
@@ -91,9 +97,8 @@ export const PastWorkoutScreen = ({ id }: { readonly id: string }) => {
   const nameOf = useWorkoutName();
   const { content, history } = useTheme().theme.layout;
   const goBack = useBackTo(HISTORY);
-  const read = useHistoryRead(() => readPastWorkout(id));
-  const past = read.ok ? read.value : null;
-  if (read.ok && past === null) return <LeaveScreen onLeave={goBack} />;
+  const { past, isGone } = usePastWorkout(id);
+  if (isGone && past === null) return <LeaveScreen onLeave={goBack} />;
   return (
     <Screen
       testID={HISTORY_TEST_ID.PastScreen}
@@ -108,8 +113,9 @@ export const PastWorkoutScreen = ({ id }: { readonly id: string }) => {
           paddingBottom: content.bottom,
         }}
       >
-        {past === null ? <NotRead /> : <Opened {...past} />}
+        {past === null ? <NotRead /> : <Opened {...past} isGone={isGone} />}
       </FormScroll>
+      {isGone ? <LeaveScreen onLeave={goBack} isInside /> : null}
     </Screen>
   );
 };

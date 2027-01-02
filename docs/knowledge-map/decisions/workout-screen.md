@@ -130,7 +130,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   for (`useListSheets`), and once the workout is gone the screen leaves by itself (`LeaveScreen`).
 - **A past workout is a screen in the tab «Прогресс»**, over «История» (requirements 7.1;
   `apps/mobile/src/features/history`), and another tab closes it the same way. «Удалить тренировку» only sends its command:
-  the screen leaves because there is no such workout then. The sheet of a day with several workouts stays open under the one
+  the screen leaves because there is no such workout then, and shows the deleted one as it was until it has left, so nothing
+  blinks (`usePastWorkout`). The sheet of a day with several workouts stays open under the one
   chosen from it, so that «Назад» and a delete lead back to it, and shows what the day has by then; a day with nothing left
   is forgotten, and an «Отменить» does not open it (`useDaySheet`). What an «Отменить» brings back stands in «История», and
   no screen opens for it.

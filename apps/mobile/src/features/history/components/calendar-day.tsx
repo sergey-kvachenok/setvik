@@ -41,10 +41,9 @@ const Many = ({ count }: { readonly count: number }) => {
         position: 'absolute',
         top: -many.over,
         right: -many.over,
-        // As wide as high, besides the room at its sides.
+        // As wide as high, and the room at the sides of its number.
         minWidth: many.height + 2 * many.side,
         height: many.height,
-        paddingHorizontal: many.side,
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: many.radius,
