@@ -72,8 +72,9 @@ export const finishWorkoutPayloadSchema = z.strictObject({
   lineup: newInProgramSchema.nullable(),
 });
 
-/** CancelWorkout: which one. */
+/** CancelWorkout, and DeleteWorkout of a finished one: which one. */
 export const cancelWorkoutPayloadSchema = z.strictObject(whichWorkout);
+export const deleteWorkoutPayloadSchema = z.strictObject(whichWorkout);
 
 const startSetSchema = z
   .strictObject({ id: workoutSetSchema.shape.id, ...givenValuesShape })
@@ -273,6 +274,15 @@ export const restoreWorkoutExercisePayloadSchema = z
 
 const WRONG_CARD_WORKOUT_MESSAGE = 'wrong_card_workout';
 
+/** Whether every card of a workout is of it. */
+const hasOwnCards = ({
+  id,
+  cards,
+}: {
+  readonly id: string;
+  readonly cards: readonly StoredCard[];
+}): boolean => cards.every(({ workoutId }) => workoutId === id);
+
 /**
  * The circle of a program before a finish: where «Следующая» was, where the finish put it, and which workouts were
  * done in the round; null: it moved nothing.
@@ -316,9 +326,7 @@ export const restoreWorkoutPayloadSchema = z
     lineup: lineupBeforeSchema,
   })
   .superRefine(keepsRowRules(WORKOUT_RULES))
-  .refine(({ id, cards }) => cards.every(({ workoutId }) => workoutId === id), {
-    error: WRONG_CARD_WORKOUT_MESSAGE,
-  })
+  .refine(hasOwnCards, { error: WRONG_CARD_WORKOUT_MESSAGE })
   .refine(
     (payload) =>
       isOfSets(
@@ -327,3 +335,13 @@ export const restoreWorkoutPayloadSchema = z
       ),
     { error: WRONG_TIMER_MESSAGE },
   );
+
+/** RestoreDeletedWorkout: a finished workout with its cards and their sets, as they were stored. */
+export const restoreDeletedWorkoutPayloadSchema = z
+  .strictObject({
+    ...workoutSchema.shape,
+    state: z.literal(WORKOUT_STATE.Finished),
+    cards: storedCardsSchema,
+  })
+  .superRefine(keepsRowRules(WORKOUT_RULES))
+  .refine(hasOwnCards, { error: WRONG_CARD_WORKOUT_MESSAGE });

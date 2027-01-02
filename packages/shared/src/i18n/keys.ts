@@ -531,6 +531,7 @@ export const MESSAGE_KEY = {
   ToastSidesApart: 'toast.sidesApart',
   ToastSidesTogether: 'toast.sidesTogether',
   ToastWorkoutCancelled: 'toast.workoutCancelled',
+  ToastWorkoutDeleted: 'toast.workoutDeleted',
   ToastProgramActive: 'toast.programActive',
   /** A ready program became the user's. */
   ToastProgramTaken: 'toast.programTaken',

@@ -518,6 +518,7 @@ export const en: Messages = {
   [MESSAGE_KEY.ToastSidesApart]: 'Sides apart',
   [MESSAGE_KEY.ToastSidesTogether]: 'Sides together',
   [MESSAGE_KEY.ToastWorkoutCancelled]: 'Workout cancelled',
+  [MESSAGE_KEY.ToastWorkoutDeleted]: 'Workout deleted',
   [MESSAGE_KEY.ToastProgramActive]: 'Active: {name}',
   [MESSAGE_KEY.ToastProgramTaken]: 'Program “{name}” is active',
   [MESSAGE_KEY.ToastProgramWorkoutNext]: 'Next: {name}',

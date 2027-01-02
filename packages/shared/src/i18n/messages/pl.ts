@@ -514,6 +514,7 @@ export const pl: Messages = {
   [MESSAGE_KEY.ToastSidesApart]: 'Strony osobno',
   [MESSAGE_KEY.ToastSidesTogether]: 'Strony razem',
   [MESSAGE_KEY.ToastWorkoutCancelled]: 'Trening anulowany',
+  [MESSAGE_KEY.ToastWorkoutDeleted]: 'Trening usunięty',
   [MESSAGE_KEY.ToastProgramActive]: 'Aktywny: {name}',
   [MESSAGE_KEY.ToastProgramTaken]: 'Program „{name}” jest aktywny',
   [MESSAGE_KEY.ToastProgramWorkoutNext]: 'Następny: {name}',

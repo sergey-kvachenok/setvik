@@ -512,6 +512,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.ToastSidesApart]: 'Стороны отдельно',
   [MESSAGE_KEY.ToastSidesTogether]: 'Стороны вместе',
   [MESSAGE_KEY.ToastWorkoutCancelled]: 'Тренировка отменена',
+  [MESSAGE_KEY.ToastWorkoutDeleted]: 'Тренировка удалена',
   [MESSAGE_KEY.ToastProgramActive]: 'Активная: {name}',
   [MESSAGE_KEY.ToastProgramTaken]: 'Программа «{name}» — активная',
   [MESSAGE_KEY.ToastProgramWorkoutNext]: 'Следующая: {name}',

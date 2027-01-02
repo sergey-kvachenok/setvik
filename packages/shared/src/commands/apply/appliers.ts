@@ -11,6 +11,7 @@ import {
   applySaveCatalogExercise,
 } from './apply-catalog-edits';
 import { applyDeleteExercise, applyRestoreExercise } from './apply-delete-exercise';
+import { applyDeleteWorkout, applyRestoreDeletedWorkout } from './apply-delete-workout';
 import {
   applyCreateExercise,
   applySaveExercise,
@@ -116,6 +117,8 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.FinishWorkout]: applyFinishWorkout,
   [COMMAND_KIND.CancelWorkout]: applyCancelWorkout,
   [COMMAND_KIND.RestoreWorkout]: applyRestoreWorkout,
+  [COMMAND_KIND.DeleteWorkout]: applyDeleteWorkout,
+  [COMMAND_KIND.RestoreDeletedWorkout]: applyRestoreDeletedWorkout,
   [COMMAND_KIND.AddWorkoutExercise]: applyAddWorkoutExercise,
   [COMMAND_KIND.RemoveWorkoutExercise]: applyRemoveWorkoutExercise,
   [COMMAND_KIND.ReplaceWorkoutExercise]: applyReplaceWorkoutExercise,

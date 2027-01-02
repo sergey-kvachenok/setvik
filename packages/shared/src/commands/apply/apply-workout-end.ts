@@ -14,29 +14,21 @@ import type { CircleBefore, LineupBefore, StoredCard } from '../payloads/workout
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import { type Applier, APPLY_PROBLEM } from './apply-result';
-import { cardsRemoved, movedSets, newCard, warmUpsSkipped } from './card-changes';
+import { cardsRemoved, movedSets, warmUpsSkipped } from './card-changes';
 import { lineupAfter, lineupBefore } from './program-lineup';
 import { circleAfter, circleBefore } from './program-circle';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
-import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
+import { applied, refuse, upsertRow } from './row-change-builders';
 import { runningSetOf, whatRunsIn } from './running-set-of';
 import { runningWorkoutOf } from './running-workout-of';
 import { rowsDone } from './set-done';
 import { setsOfWorkout } from './sets-of-workout';
 import { allTimers, timersOfSets, timersRemoved, timersRestored } from './timer-changes';
+import { hasOwnExercises, wholeWorkout, workoutBack } from './whole-workout';
 
 // How a running workout ends (requirements 5.2, 5.5): with a done set it goes to the history, without one
 // nothing is left of it (decisions/commands.md, "A workout ends in one of two ways").
-
-/** Everything of a workout: what takes it away, and its cards with their sets as they are stored. */
-const wholeWorkout = (
-  model: ReadModel,
-  id: string,
-): { readonly gone: readonly RowChange[]; readonly cards: readonly StoredCard[] } => {
-  const { changes, removed } = cardsRemoved(model, id, () => true);
-  return { gone: [...changes, deleteRow(TABLE_NAME.Workouts, id)], cards: removed };
-};
 
 /** What a finish made of the program. */
 type ProgramBefore = { readonly circle: CircleBefore; readonly lineup: LineupBefore };
@@ -180,23 +172,14 @@ export const applyRestoreWorkout: Applier<typeof COMMAND_KIND.RestoreWorkout> = 
   const finished = model.getWorkout(workout.id);
   if (finished !== null && isRunning(finished)) return refuse(REFUSAL_REASON.WorkoutExists);
   if (model.getRunningWorkout() !== null) return refuse(REFUSAL_REASON.ActiveWorkoutExists);
-  const own = [...new Set(cards.flatMap(({ exerciseId }) => exerciseId ?? []))];
-  // One of the archive comes back as it stood; of a deleted one there is nothing to come back to.
-  if (own.length > 0 && model.rows(TABLE_NAME.Exercises, own).length < own.length) {
-    return refuse(REFUSAL_REASON.ExerciseNotFound);
-  }
+  if (!hasOwnExercises(model, cards)) return refuse(REFUSAL_REASON.ExerciseNotFound);
   const timed = cards.find(({ sets }) => sets.some(({ id }) => id === timer?.setId));
   const runs = whatRunsOf(timer, timed && { card: timed, sets: timed.sets });
   const isAsItWas = finished !== null || activityOf(workout, runs, at).state === ACTIVITY.Paused;
   return applied([
     // The changes of a row are merged before they are written, so one that goes and comes back is written over.
     ...(finished === null ? [] : wholeWorkout(model, workout.id).gone),
-    insertRow(TABLE_NAME.Workouts, {
-      ...workout,
-      lastActionAt: isAsItWas ? workout.lastActionAt : at,
-    }),
-    // All of them, as they stood: nothing else is in it.
-    ...cards.flatMap(({ sets, ...card }) => newCard(card, sets)),
+    ...workoutBack({ ...workout, lastActionAt: isAsItWas ? workout.lastActionAt : at }, cards),
     ...timersRestored(
       model,
       { timer, endedRest },

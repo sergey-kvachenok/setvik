@@ -22,7 +22,8 @@ export type ApplySuccess = {
   readonly problem?: ApplyProblem;
   /**
    * Of a command that changes the running workout: when it was done, if a timer did it and it is written late. Null:
-   * it is no action of the workout, though it writes a row of it. Without it the action is the command's own.
+   * it is no action of the workout, though it writes a row of it, or of a finished one. Without it the action is the
+   * command's own.
    */
   readonly actionAt?: string | null;
 };
