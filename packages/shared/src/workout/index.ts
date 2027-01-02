@@ -22,3 +22,4 @@ export * from './local-day';
 export * from './activity';
 export * from './forgotten';
 export * from './running-time';
+export * from './reopened';

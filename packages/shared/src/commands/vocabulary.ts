@@ -23,6 +23,7 @@ export const COMMAND_KIND = {
   StartWorkout: 'StartWorkout',
   StartProgramWorkout: 'StartProgramWorkout',
   RepeatWorkout: 'RepeatWorkout',
+  ReopenWorkout: 'ReopenWorkout',
   ResumeWorkout: 'ResumeWorkout',
   FinishWorkout: 'FinishWorkout',
   CancelWorkout: 'CancelWorkout',

@@ -47,6 +47,12 @@ export const resumeWorkoutPayloadSchema = z.strictObject({
   resumedAt: lastActionSchema,
 });
 
+/** ReopenWorkout: a workout of the history runs again, and when the user said so. */
+export const reopenWorkoutPayloadSchema = z.strictObject({
+  ...whichWorkout,
+  reopenedAt: lastActionSchema,
+});
+
 /**
  * What the exercises of the workout would be in its program if they are new there: the id of the row of each, and the
  * sets of its own (setsOfCardInProgram). Which of them are new only the applier says (lineupOf).

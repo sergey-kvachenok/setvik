@@ -24,7 +24,7 @@ export const createPreviewDispatcher =
       return { ok: false, reason: DISPATCH_FAILURE.Refused, refusal: result.refusal };
     }
     applyTouchedRows(store, model, result.changes);
-    dropStaleUndo(toasts, result.changes);
+    dropStaleUndo(toasts, result.changes, store.getState());
     showUndo(toasts, {
       inverse: result.inverse,
       message,
