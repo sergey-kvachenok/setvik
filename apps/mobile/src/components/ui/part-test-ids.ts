@@ -24,6 +24,11 @@ export const PART_TEST_ID = {
   open: (testID: string): string => `${testID}-open`,
   delete: (testID: string): string => `${testID}-delete`,
   add: (testID: string): string => `${testID}-add`,
-  /** What a hint shows by a tap. */
+  /** What a hint shows by a tap, and a graph of the point that is chosen. */
   bubble: (testID: string): string => `${testID}-bubble`,
+  /** Of a graph: the place of its line, the values beside it, the greatest of them, and its ends. */
+  line: (testID: string): string => `${testID}-line`,
+  values: (testID: string): string => `${testID}-values`,
+  greatest: (testID: string): string => `${testID}-greatest`,
+  ends: (testID: string): string => `${testID}-ends`,
 } as const;

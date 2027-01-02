@@ -46,6 +46,7 @@ export { InfoBox } from './info-box';
 export { PillButton } from './pill-button';
 export { ReadOnly, useIsReadOnly } from './read-only';
 export { RowGroup } from './row-group';
+export { type GraphPoint, LineGraph } from './line-graph';
 export { ListFold } from './list-fold';
 export { ListRow } from './list-row';
 export { LinkButton } from './link-button';
