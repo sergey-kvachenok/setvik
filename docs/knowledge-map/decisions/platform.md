@@ -103,6 +103,7 @@
   Near the top or the bottom edge the list (`use-drag-scroller.ts`) scrolls by itself; the place of the
   element is the way of the finger plus the way of the list. Every list the user orders has this drag; the
   order it ends in is one command.
+  The graph (`use-graph-touch.ts`) takes the finger the same way: a sideways one is its own, a vertical one is the page's.
 - **One drag, two ways to lay the elements out** (`components/ui/use-sorting.ts` is the drag of both).
   `SortableList` measures each element once and puts it at its place itself: tiles beside one another that
   keep their size, each lifted by the whole of it. `SortableColumn` leaves the elements where the layout

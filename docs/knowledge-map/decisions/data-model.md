@@ -437,8 +437,9 @@ database is opened, checked and migrated: `local-data.md`.
     `apps/mobile/src/features/history/lib/places-by-day.ts`). The scale of the values at its side never goes below the least
     difference that is written, so equal workouts have a line and no value is there twice (`graphPlaces`,
     `apps/mobile/src/components/ui/graph-places.ts`).
-- **A period is days of the phone, and ends today** (requirements 7.1; `packages/shared/src/workout/period.ts`): the one before it
-  is as long and ends the day before it begins, and before a calendar year it is the whole year before. «Всё время» has none.
+- **A period is days of the phone** (requirements 7.1; `packages/shared/src/workout/period.ts`). «Месяц» and «Год» end today, and
+  the one before is as long and ends the day before it begins. A calendar year ends on 31 December, the one it is now too, and the
+  one before is the whole year before. «Всё время» is every day, and has none before it.
   The chosen calendar year is kept as «the one it is now» until ‹ is tapped, so at New Year the screen goes on with the new one.
 - **Numbers are exact until they are shown.** What is converted, compared and rounded, and when:
   requirements 3.2 «Единицы». An empty value is not counted (requirements 7.3).

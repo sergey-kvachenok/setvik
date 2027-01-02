@@ -40,9 +40,10 @@ describe('what stands under the average', () => {
     ['ru', YEAR, 'в среднем за год', 'год до этого было 40 мин'],
     ['ru', THIS_YEAR, 'в среднем за 2026 год', 'в 2025 году было 40 мин'],
     ['ru', IN_2025, 'в среднем за 2025 год', 'в 2024 году было 40 мин'],
-    ['en', YEAR, 'on average over the year', 'the year before it was 40 min'],
+    ['en', YEAR, 'on average over the year', 'the year before, it was 40 min'],
     ['en', THIS_YEAR, 'on average in 2026', 'in 2025 it was 40 min'],
-    ['pl', MONTH, 'średnio w miesiącu', 'miesiąc wcześniej było 40 min'],
+    ['pl', MONTH, 'średnia za miesiąc', 'miesiąc wcześniej było 40 min'],
+    ['pl', THIS_YEAR, 'średnia za 2026 rok', 'w 2025 roku było 40 min'],
   ])('%s: %j', (locale, period, over, before) => {
     expect(said(locale, period, 48, 40)).toEqual([over, before]);
   });
@@ -50,6 +51,7 @@ describe('what stands under the average', () => {
   it('two averages that are shown alike are the same, and two that are not are not', () => {
     expect(said('ru', YEAR, 47.5, 48.4).at(1)).toBe('год до этого было столько же');
     expect(said('ru', THIS_YEAR, 47.5, 48.4).at(1)).toBe('в 2025 году было столько же');
+    expect(said('en', YEAR, 47.5, 48.4).at(1)).toBe('the year before, it was the same');
     expect(said('ru', YEAR, 47.5, 47.4).at(1)).toBe('год до этого было 47 мин');
   });
 

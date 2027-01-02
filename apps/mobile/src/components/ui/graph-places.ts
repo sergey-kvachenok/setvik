@@ -11,9 +11,10 @@ export type GraphValue = {
 
 /** Kept over the greatest value and under the least one, as a share of what is between them. */
 const AROUND = 0.15;
-/** The height of each line of the grid as a share of the whole, from the top. */
-const GRID = [0.15, 0.5, 0.85] as const;
+/** From a line of the grid to the next one, as a share of the whole height. */
 export const GRID_STEP = 0.35;
+/** The height of each line of the grid as a share of the whole, from the top: one in the middle and one on each side of it. */
+const GRID = [0.5 - GRID_STEP, 0.5, 0.5 + GRID_STEP] as const;
 
 export type GridLine = { readonly share: number; readonly value: number };
 

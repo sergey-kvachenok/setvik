@@ -3,6 +3,8 @@ import { expect, it } from 'vitest';
 import { graphPlaces, nearestPlace } from './graph-places';
 
 const SIZE = { width: 100, height: 130 };
+/** Of the lines of the grid, from the top. */
+const SHARES = [0.15, 0.5, 0.85] as const;
 const of = (...values: readonly number[]) => values.map((value, at) => ({ at, value }));
 
 it('the points stand by their time and their value, with room over the greatest and under the least', () => {
@@ -43,8 +45,9 @@ it.each([
   'the lines of the grid have values that are written differently: %s',
   (_name, points, values) => {
     const { grid } = graphPlaces(points, SIZE, 1);
-    expect(grid.map(({ share }) => share)).toEqual([0.15, 0.5, 0.85]);
-    grid.forEach(({ value }, index) => {
+    expect(grid).toHaveLength(SHARES.length);
+    grid.forEach(({ share, value }, index) => {
+      expect(share).toBeCloseTo(SHARES[index] ?? NaN, 9);
       expect(value).toBeCloseTo(values[index] ?? NaN, 9);
     });
   },

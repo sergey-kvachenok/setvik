@@ -14,7 +14,8 @@ type Finger = { readonly x: number };
  */
 export const useGraphTouch = (onFinger: (x: number) => void) => {
   const { drag } = useTheme().theme.layout.graph;
-  // The same objects between renders: new ones would configure the native gestures anew during a drag.
+  // The same objects between renders: new ones would configure the native gestures anew during a drag. Only what joins the two
+  // is new at each render (useCompetingGestures): the native side is then told again who gives way to whom, the same each time.
   const config = useMemo(() => {
     const show = ({ x }: Finger) => {
       onFinger(x);
