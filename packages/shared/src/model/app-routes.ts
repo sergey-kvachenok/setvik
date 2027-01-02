@@ -375,6 +375,18 @@ export const HISTORY_TEST_ID = {
   /** The sheet of a day with several workouts, and one of them. */
   DaySheet: 'history-day-sheet',
   ofDay: (id: string): string => `history-of-day-${id}`,
+  /** The period, each of its choices by its kind (Switch), and ‹ 2026 › under it. */
+  Period: 'history-period',
+  Year: 'history-year',
+  YearBefore: 'history-year-before',
+  YearAfter: 'history-year-after',
+  /** «Длительность»: of how many workouts it is, the average and what is said under it, the graph (PART_TEST_ID) or why there is none. */
+  Duration: 'history-duration',
+  DurationCount: 'history-duration-count',
+  DurationAverage: 'history-duration-average',
+  DurationBefore: 'history-duration-before',
+  DurationGraph: 'history-duration-graph',
+  DurationNoGraph: 'history-duration-no-graph',
   /** «Все тренировки», a month in the list under it, and a workout there. */
   All: 'history-all',
   List: 'history-list',

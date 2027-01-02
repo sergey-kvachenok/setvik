@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { PERIOD } from '../model/constants';
 import {
   calendarYearOf,
   daysBeforePeriod,
   daysOfPeriod,
   DEFAULT_PERIOD,
   type Period,
-  PERIOD,
 } from './period';
 
 const TODAY = '2026-12-08';

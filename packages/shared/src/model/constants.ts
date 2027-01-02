@@ -56,3 +56,12 @@ export const MS_PER_SECOND = 1_000;
 
 /** Undo toast lifetime: every destructive action is reversible for this long (UI principles). */
 export const UNDO_WINDOW_MS = 5_000;
+
+/** The periods of «Прогресс» (requirements 7.1), in the order they are offered. */
+export const PERIOD = {
+  Month: 'month',
+  Year: 'year',
+  CalendarYear: 'calendar_year',
+  AllTime: 'all_time',
+} as const;
+export type PeriodKind = (typeof PERIOD)[keyof typeof PERIOD];

@@ -39,13 +39,14 @@ const unread = (): never => {
   throw new Error('the history of this preview cannot be read');
 };
 
-/** What of the history cannot be read: not even how many workouts it has, or each month before this one. */
+/** What of the history cannot be read: not even how many workouts it has, or each month before this one and how long any workout took. */
 const readerOf = (model: HistoryReader, { history }: PreviewParams): HistoryReader => {
   if (history === PREVIEW_HISTORY.Unreadable) return { ...model, getHistorySpan: unread };
   if (history !== PREVIEW_HISTORY.UnreadableMonths) return model;
   const thisMonth = firstDayOf(monthOf(localDayOf(systemClock(), systemZone)));
   return {
     ...model,
+    getTimedWorkouts: unread,
     getWorkoutsOfDays: (first, last) =>
       first < thisMonth ? unread() : model.getWorkoutsOfDays(first, last),
   };

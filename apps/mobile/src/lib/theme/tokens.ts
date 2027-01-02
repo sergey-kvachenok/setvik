@@ -162,6 +162,8 @@ export const TYPE_SCALE = {
   /** A workout of the history: the number of its day, and what it was in small text. */
   historyDay: { size: 20, line: 1, tracking: 0 },
   historyLine: { size: 12, line: 1.3, tracking: 0 },
+  /** The one number a card is about. */
+  mainNumber: { size: 32, line: 1.05, tracking: 0 },
   /** A graph: what its lines and its ends stand for, its greatest value, and what it says of a point. */
   graphAxis: { size: 10, line: 1.3, tracking: 0 },
   graphGreatest: { size: 11, line: 1.3, tracking: 0 },
@@ -613,6 +615,8 @@ export const LAYOUT = {
     month: { top: 8, side: 4 },
     /** When a past workout was, under its name. */
     when: { side: 4 },
+    /** The number a card is about: between it and the lines under it, and under them. */
+    number: { gap: 2, bottom: 8 },
     /** Under the day of a sheet with its workouts. */
     sheetTitleBottom: 4,
   },

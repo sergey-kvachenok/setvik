@@ -1,17 +1,9 @@
+import { PERIOD, type PeriodKind } from '../model/constants';
 import { dayAfter } from './calendar';
 import { yearOf } from './history';
 
 // The period of «Прогресс» (requirements 7.1): which days it has on a day, and which the same period just before it. A day is
 // YYYY-MM-DD, as in the calendar, so no clock and no zone is asked.
-
-/** In the order they are offered. */
-export const PERIOD = {
-  Month: 'month',
-  Year: 'year',
-  CalendarYear: 'calendar_year',
-  AllTime: 'all_time',
-} as const;
-export type PeriodKind = (typeof PERIOD)[keyof typeof PERIOD];
 
 /** `year` of a calendar year: null is the one it is now, in the next year too. */
 export type Period =

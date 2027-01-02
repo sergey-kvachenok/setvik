@@ -51,7 +51,13 @@ import {
   SIDES,
 } from '../packages/shared/src/model/exercise-constants.ts';
 // eslint-disable-next-line no-restricted-imports -- see above
-import { LOCALE, LOCALES, THEME_MODE, THEME_NAME } from '../packages/shared/src/model/constants.ts';
+import {
+  LOCALE,
+  LOCALES,
+  PERIOD,
+  THEME_MODE,
+  THEME_NAME,
+} from '../packages/shared/src/model/constants.ts';
 // eslint-disable-next-line no-restricted-imports -- see above
 import { ALL_LEVELS, PROGRAM_LEVEL } from '../packages/shared/src/model/program-level.ts';
 import { RUNTIME_FAILED_TEST_ID } from '../apps/mobile/src/components/failure-test-ids.ts';
@@ -2368,6 +2374,11 @@ const WORKOUT_IN_LIST = HISTORY_TEST_ID.workout('');
 /** The open set of an exercise that is corrected. */
 const PAST_SET = PART_TEST_ID.open(HISTORY_TEST_ID.Sets);
 
+const { Duration, DurationGraph, DurationNoGraph, Year, YearBefore, YearAfter } = HISTORY_TEST_ID;
+const period = (kind) => tap(`${HISTORY_TEST_ID.Period}-${kind}`);
+/** A tap in the middle of the graph. */
+const midGraph = tap(PART_TEST_ID.line(DurationGraph));
+
 /** «Прогресс»: the history in each of its states. */
 const progressStates = [
   {
@@ -2378,6 +2389,37 @@ const progressStates = [
     inactive: MonthAfter,
     labels: { [All]: /38$/ },
     hides: [WORKOUT_IN_LIST, DaySheet, NotRead],
+  },
+  {
+    state: 'duration',
+    history: PREVIEW_HISTORY.Several,
+    isNarrowToo: true,
+    chosen: `${HISTORY_TEST_ID.Period}-${PERIOD.Year}`,
+    shows: [Duration, PART_TEST_ID.greatest(DurationGraph), PART_TEST_ID.ends(DurationGraph)],
+    hides: [NotRead, DurationNoGraph, Year, PART_TEST_ID.bubble(DurationGraph)],
+    scrollTo: All,
+  },
+  {
+    // What the workout in the middle was.
+    state: 'duration-point',
+    history: PREVIEW_HISTORY.Several,
+    act: midGraph,
+    isNarrowToo: true,
+    shows: [PART_TEST_ID.bubble(DurationGraph)],
+    hides: [NotRead],
+    scrollTo: All,
+  },
+  {
+    // The first year with a workout, which has one.
+    state: 'duration-year',
+    history: PREVIEW_HISTORY.Several,
+    act: inOrder(period(PERIOD.CalendarYear), tap(YearBefore)),
+    isNarrowToo: true,
+    shows: [Year, DurationNoGraph],
+    inactive: YearBefore,
+    active: YearAfter,
+    hides: [NotRead, DurationGraph],
+    scrollTo: All,
   },
   {
     // Two workouts on two of its days, and a way on in both directions.

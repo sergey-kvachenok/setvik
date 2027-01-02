@@ -2,16 +2,20 @@ import { APP_ROUTES } from '@setvik/shared/model';
 import { monthOf, workoutsOfDay } from '@setvik/shared/workout';
 import { router } from 'expo-router';
 import { useCallback, useContext, useState } from 'react';
+import { View } from 'react-native';
 
 import { OneAtATimeContext } from '@/components/ui';
 import { useToday } from '@/lib/i18n/use-today';
 import { readHistoryMonth } from '@/lib/store/past-workouts';
+import { useTheme } from '@/lib/theme/use-theme';
 
 import { useDaySheet } from '../hooks/use-day-sheet';
 import { useHistoryRead } from '../hooks/use-history-read';
 import { CalendarCard } from './calendar-card';
 import { DaySheet } from './day-sheet';
+import { DurationCard } from './duration-card';
 import { HistoryList } from './history-list';
+import { PeriodBar } from './period-bar';
 
 const NOTHING = [] as const;
 
@@ -25,9 +29,10 @@ const openWorkout = (id: string): void => {
   router.push(APP_ROUTES.pastWorkout(id));
 };
 
-/** The calendar and the list of a history that has a workout. */
+/** The calendar, the period with what it is of, and the list of a history that has a workout. */
 export const HistoryBody = ({ count, firstDay }: Props) => {
   const { today } = useToday();
+  const { layout } = useTheme().theme;
   const oneAtATime = useContext(OneAtATimeContext);
   // Null: the one it is now, in the next month too.
   const [chosen, setChosen] = useState<string | null>(null);
@@ -55,16 +60,20 @@ export const HistoryBody = ({ count, firstDay }: Props) => {
     <>
       <HistoryList
         header={
-          <CalendarCard
-            month={month}
-            today={today}
-            firstDay={firstDay}
-            workouts={read.ok ? read.value : null}
-            onMonth={(next) => {
-              setChosen(next === monthOf(today) ? null : next);
-            }}
-            onDay={onDay}
-          />
+          <View style={{ gap: layout.history.gap }}>
+            <CalendarCard
+              month={month}
+              today={today}
+              firstDay={firstDay}
+              workouts={read.ok ? read.value : null}
+              onMonth={(next) => {
+                setChosen(next === monthOf(today) ? null : next);
+              }}
+              onDay={onDay}
+            />
+            <PeriodBar today={today} firstDay={firstDay} />
+            <DurationCard today={today} />
+          </View>
         }
         count={count}
         today={today}

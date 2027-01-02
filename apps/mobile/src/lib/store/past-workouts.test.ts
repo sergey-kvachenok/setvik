@@ -1,5 +1,5 @@
 import { COMMAND_KIND } from '@setvik/shared/commands';
-import { TABLE_NAME } from '@setvik/shared/model';
+import { PERIOD, TABLE_NAME } from '@setvik/shared/model';
 import {
   createMemoryModel,
   makeFinishedWorkout,
@@ -20,7 +20,6 @@ import {
   monthOf,
   MS_PER_MINUTE,
   type Period,
-  PERIOD,
   type WorkoutSummary,
   workoutsOfDay,
 } from '@setvik/shared/workout';
