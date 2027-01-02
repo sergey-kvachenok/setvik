@@ -137,10 +137,12 @@ database is opened, checked and migrated: `local-data.md`.
     of it is resolved then (`cardSettingsOf`, `packages/shared/src/workout/entry.ts`), so none of it
     follows a later change of the library or of the app's settings. The name and the note are not kept
     on a card: they are the library's (requirements 5.5).
-  - A set has its place, its numbers and, in a workout recorded live, the time of its «Готово»,
-    which a later edit never moves; without it the set is not done. That a set is done and when stay this
-    one fact until step 12b-2, which adds the first set done at an unknown time (requirements 7.1): a second
-    column before it would repeat the first. The numbers of a set are in the units of its card, so the set
+  - **That a set is done and when are two facts** (`isDone`, `doneAt`; requirements 7.1; owner, 2 Jan 2027): one that was
+    added in the history is done at an unknown time, which no rest before it and no time of today is invented for. `isDone`
+    alone says that it is done, for the code and the queries (`DONE_SET`, `packages/shared/src/workout/card-sets.ts`); only
+    what needs the moment asks `doneAt`. «Готово» and the timer write both, and no later edit moves the time. The table
+    refuses a time of a set that is not done (`WORKOUT_SET_RULES`).
+  - A set has its place and its numbers. They are in the units of its card, so the set
     names none and every value is converted before it enters a card.
   - **A warm-up is a set with a mark** (`isWarmUp`; requirements «5.2а»; owner, 31 Dec 2026), in the table of the sets:
     it has the numbers, the «Готово», the rest and the timer of any other. That it stands on a card of «Вес × повторы»

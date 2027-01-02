@@ -120,20 +120,20 @@ describe('«По таймеру»', () => {
 
 describe('in a superset', () => {
   /** The other exercise, with a set to do or without. */
-  const other = (doneAt: string | null) => [
+  const other = (isDone: boolean) => [
     {
       ...makeWorkoutExercise({ id: testUuid(299), restSec: 60 }),
-      sets: [{ doneAt, isWarmUp: false }],
+      sets: [{ isDone, isWarmUp: false }],
     },
   ];
   it('the end of a set leads to no rest while the round is not over', () => {
-    const given = { others: other(null), hasOtherToDo: true };
+    const given = { others: other(false), hasOtherToDo: true };
     expect(signalsOf(STARTED, given)).toEqual(CHAIN.slice(0, 5));
     expect(phasesOf(STARTED, given).at(-1)).toEqual([25, null]);
   });
 
   it('nothing begins by itself after a round, though a chain ran before it became one', () => {
-    const given = { others: other(TEST_NOW) };
+    const given = { others: other(true) };
     expect(signalsOf(STARTED, given)).toEqual([...CHAIN.slice(0, 5), 'end 40']);
     const rest = makeRestTimer({ setId: FIRST, restEndsAt: testIsoAt(40), goesOn: true });
     expect(signalsOf(rest, { ...given, done: 1 })).toEqual(['end 40']);

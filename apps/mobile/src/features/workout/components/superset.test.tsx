@@ -235,7 +235,7 @@ describe('a superset of two with three sets, before another exercise', () => {
       [TABLE_NAME.WorkoutSets]: app
         .rows(TABLE_NAME.WorkoutSets)
         .filter(({ workoutExerciseId }) => workoutExerciseId === plank)
-        .map((set) => ({ ...set, doneAt: TEST_NOW })),
+        .map((set) => ({ ...set, isDone: true, doneAt: TEST_NOW })),
       [TABLE_NAME.CurrentTimer]: [makeRestTimer({ setId: setId(2, 0), restEndsAt: testIsoAt(90) })],
     });
     tapSlowly(card(0));
@@ -290,7 +290,7 @@ describe('a superset of two with three sets, before another exercise', () => {
       [TABLE_NAME.WorkoutSets]: app
         .rows(TABLE_NAME.WorkoutSets)
         .filter(({ workoutExerciseId }) => workoutExerciseId === squat)
-        .map((set) => ({ ...set, doneAt: TEST_NOW })),
+        .map((set) => ({ ...set, isDone: true, doneAt: TEST_NOW })),
     });
     open();
     expect(openSet()).toBe('Становая: Подход 1 из 3');

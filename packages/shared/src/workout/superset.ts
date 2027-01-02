@@ -8,7 +8,7 @@ import { warmUpsOf, workingSetsOf } from './set-kinds';
 
 type Marked = Pick<WorkoutExercise, 'isWithPrevious'>;
 type WithId = { readonly id: string };
-type WithSets = { readonly sets: readonly Pick<WorkoutSet, 'doneAt' | 'isWarmUp'>[] };
+type WithSets = { readonly sets: readonly Pick<WorkoutSet, 'isDone' | 'isWarmUp'>[] };
 
 /** The exercises done in turns, in the order of a round; one that stands alone is a block of its own. */
 export type Block<C> = readonly C[];

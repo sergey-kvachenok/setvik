@@ -15,6 +15,7 @@ const cardsOf = (...sets: (string | null)[][]): TurnCard[] =>
     isWithPrevious: false,
     sets: doneAt.map((done, at) => ({
       id: `${String(card)}.${String(at)}`,
+      isDone: done !== null,
       doneAt: done,
       isWarmUp: false,
       hadRestAfter: false,
@@ -115,13 +116,13 @@ describe('the sets of a card', () => {
   it('done by the timer without a distance keep it empty until it is entered, and then for good', () => {
     const run = { ...card, type: 'cardio', recordsDistance: true, recordsTime: true } as const;
     const none = { weight: null, distance: null, reps: null, ...sides };
-    const ended = { ...none, timeSec: 600, doneAt: D };
+    const ended = { ...none, timeSec: 600, isDone: true };
     expect(editedNumbers(run, ended, { timeSec: 540 })).toEqual({ ...none, timeSec: 540 });
     expect(editedNumbers(run, ended, { timeSec: null })).toBeNull();
     expect(editedNumbers(run, ended, { distance: 2 })).toMatchObject({ distance: 2, timeSec: 600 });
     expect(editedNumbers(run, { ...ended, distance: 2 }, { distance: null })).toBeNull();
     // A set that is not done may lose any.
-    expect(editedNumbers(run, { ...ended, doneAt: null }, { timeSec: null })).not.toBeNull();
+    expect(editedNumbers(run, { ...ended, isDone: false }, { timeSec: null })).not.toBeNull();
   });
 
   it('are in the units of the card', () => {
@@ -137,8 +138,8 @@ describe('the sets of a card', () => {
   });
 
   it('are all done, and there is one', () => {
-    expect(isCardDone([{ doneAt: D }])).toBe(true);
-    expect(isCardDone([{ doneAt: D }, { doneAt: null }])).toBe(false);
+    expect(isCardDone([{ isDone: true }])).toBe(true);
+    expect(isCardDone([{ isDone: true }, { isDone: false }])).toBe(false);
     expect(isCardDone([])).toBe(false);
   });
 });
@@ -203,13 +204,13 @@ describe('what a card starts with', () => {
     const own = [{ ...newSet(testUuid(70)), reps: 12 }];
     expect(said(start(left, own))).toEqual([[null, 12]]);
     // Done ones stay with the replaced; an exercise without repetitions takes how many are left.
-    const begun = sets.map((set, at) => (at < 3 ? { ...set, doneAt: D } : set));
+    const begun = sets.map((set, at) => (at < 3 ? { ...set, isDone: true, doneAt: D } : set));
     const plank = { ...squat, type: 'time' } as const;
     expect(said(start(setsLeftOf({ card: squat, sets: begun }, plank)))).toEqual([
       [null, null],
       [null, null],
     ]);
-    const done = sets.map((set) => ({ ...set, doneAt: D }));
+    const done = sets.map((set) => ({ ...set, isDone: true, doneAt: D }));
     expect(said(start(setsLeftOf({ card: squat, sets: done }, squat)))).toEqual([[null, null]]);
   });
 });

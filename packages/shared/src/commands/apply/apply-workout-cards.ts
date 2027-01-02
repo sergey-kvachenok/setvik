@@ -141,7 +141,7 @@ const setsToGiveUp = (
 type Back = {
   readonly card: WorkoutExercise;
   /** Its sets as they are then. */
-  readonly sets: readonly Pick<WorkoutSet, 'id' | 'doneAt'>[];
+  readonly sets: readonly Pick<WorkoutSet, 'id' | 'isDone' | 'doneAt'>[];
   readonly rows: readonly RowChange[];
 };
 

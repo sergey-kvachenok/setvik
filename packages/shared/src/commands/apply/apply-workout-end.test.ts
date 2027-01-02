@@ -256,7 +256,12 @@ describe('the «Отменить» of a finished workout', () => {
         id: cardId(1),
         row: { ...second, isWithPrevious: true },
       },
-      { table: WorkoutSets, op: Upsert, id: first.id, row: { ...first, doneAt: minute(15) } },
+      {
+        table: WorkoutSets,
+        op: Upsert,
+        id: first.id,
+        row: { ...first, isDone: true, doneAt: minute(15) },
+      },
       { table: TABLE_NAME.CurrentTimer, op: Insert, id: timer.id, row: timer },
     ]);
     return model;

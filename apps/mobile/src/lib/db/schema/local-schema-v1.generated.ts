@@ -301,14 +301,16 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   reps_left INTEGER CHECK (reps_left IS NULL OR (typeof(reps_left) = 'integer' AND reps_left BETWEEN -2147483648 AND 2147483647 AND reps_left BETWEEN 1 AND 9999)),
   reps_right INTEGER CHECK (reps_right IS NULL OR (typeof(reps_right) = 'integer' AND reps_right BETWEEN -2147483648 AND 2147483647 AND reps_right BETWEEN 1 AND 9999)),
   time_sec INTEGER CHECK (time_sec IS NULL OR (typeof(time_sec) = 'integer' AND time_sec BETWEEN -2147483648 AND 2147483647 AND time_sec BETWEEN 5 AND 86400)),
+  is_done INTEGER NOT NULL CHECK (is_done IN (0, 1)),
   done_at TEXT CHECK (done_at IS NULL OR (typeof(done_at) = 'text' AND done_at GLOB '[0-9][0-9][0-9][0-9]-*' AND done_at >= '0001-01-01T00:00:00.000Z' AND done_at IS strftime('%Y-%m-%dT%H:%M:%fZ', done_at, '+0 seconds'))),
   rest_before_sec INTEGER CHECK (rest_before_sec IS NULL OR (typeof(rest_before_sec) = 'integer' AND rest_before_sec BETWEEN -2147483648 AND 2147483647 AND rest_before_sec BETWEEN 0 AND 2147483647)),
   is_rest_approximate INTEGER NOT NULL CHECK (is_rest_approximate IN (0, 1)),
+  CHECK (NOT (done_at IS NOT NULL) OR (is_done IS 1)),
   CHECK (NOT (rest_before_sec IS NOT NULL) OR (done_at IS NOT NULL)),
   CHECK (NOT (is_rest_approximate IS 1) OR (rest_before_sec IS NOT NULL)),
   CHECK (NOT (reps IS NOT NULL) OR NOT (reps_left IS NOT NULL)),
   CHECK (NOT (reps IS NOT NULL) OR NOT (reps_right IS NOT NULL)),
-  CHECK (NOT (done_at IS NOT NULL) OR ((reps_left IS NOT NULL) + (reps_right IS NOT NULL)) IN (0, 2)),
+  CHECK (NOT (is_done IS 1) OR ((reps_left IS NOT NULL) + (reps_right IS NOT NULL)) IN (0, 2)),
   FOREIGN KEY (workout_exercise_id) REFERENCES workout_exercises (id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
 );`,
   `CREATE TABLE IF NOT EXISTS current_timer (

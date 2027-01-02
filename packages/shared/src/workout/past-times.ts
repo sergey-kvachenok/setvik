@@ -30,7 +30,7 @@ const DONE_SET_FIELDS = [
   'isWarmUp',
   'position',
   ...SET_FIELDS,
-  'doneAt',
+  'isDone',
 ] as const satisfies readonly (keyof WorkoutSet)[];
 
 /** What is read of the history, a row for each set: the tables and their fields. */

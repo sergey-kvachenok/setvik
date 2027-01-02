@@ -142,7 +142,7 @@ export const makeWorkoutExercise = (overrides: Partial<WorkoutExercise> = {}): W
   ...overrides,
 });
 
-/** The first set of that card, with nothing entered and not done. */
+/** The first set of that card, with nothing entered and not done; one that is given the time of its «Готово» is done. */
 export const makeWorkoutSet = (overrides: Partial<WorkoutSet> = {}): WorkoutSet => ({
   id: TEST_ID.WorkoutSet,
   workoutExerciseId: TEST_ID.WorkoutExercise,
@@ -150,6 +150,7 @@ export const makeWorkoutSet = (overrides: Partial<WorkoutSet> = {}): WorkoutSet 
   position: 0,
   ...setNumbersOf(withCountedReps(EMPTY_SET_VALUES)),
   ...NOT_DONE,
+  isDone: typeof overrides.doneAt === 'string',
   ...overrides,
 });
 

@@ -17,7 +17,7 @@ import { openingSet } from './turns';
 
 /** What the end of a round asks of an exercise in it. */
 export type RoundCard = Pick<WorkoutExercise, 'id' | 'restSec'> & {
-  readonly sets: readonly Pick<WorkoutSet, 'doneAt' | 'isWarmUp'>[];
+  readonly sets: readonly Pick<WorkoutSet, 'isDone' | 'isWarmUp'>[];
 };
 
 /** A card with its sets in their order. */

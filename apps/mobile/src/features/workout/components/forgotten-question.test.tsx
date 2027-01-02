@@ -101,7 +101,7 @@ const forget = (isAnyDone = true) => {
   seedCard(app, 0, SQUAT.slug, [EIGHT, EIGHT], isAnyDone ? [0] : []);
   if (!isAnyDone) return;
   const set = app.rows(WorkoutSets).find(({ id }) => id === setId(0, 0));
-  if (set) app.seed({ [WorkoutSets]: [{ ...set, doneAt: at('19:42:00') }] });
+  if (set) app.seed({ [WorkoutSets]: [{ ...set, isDone: true, doneAt: at('19:42:00') }] });
   app.seed({
     [CurrentTimer]: [makeRestTimer({ setId: setId(0, 0), restEndsAt: at('19:45:00') })],
   });
