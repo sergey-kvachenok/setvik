@@ -1,0 +1,85 @@
+import { APP_ROUTES } from '@setvik/shared/model';
+import { monthOf, workoutsOfDay } from '@setvik/shared/workout';
+import { router } from 'expo-router';
+import { useCallback, useContext, useState } from 'react';
+
+import { OneAtATimeContext } from '@/components/ui';
+import { useToday } from '@/lib/i18n/use-today';
+import { readHistoryMonth } from '@/lib/store/past-workouts';
+
+import { useDaySheet } from '../hooks/use-day-sheet';
+import { useHistoryRead } from '../hooks/use-history-read';
+import { CalendarCard } from './calendar-card';
+import { DaySheet } from './day-sheet';
+import { HistoryList } from './history-list';
+import { NotRead } from './not-read';
+
+const NOTHING = [] as const;
+
+type Props = {
+  /** How many workouts there are, and the day of the earliest one. */
+  readonly count: number;
+  readonly firstDay: string;
+};
+
+/** The calendar and the list of a history that has a workout. */
+export const HistoryBody = ({ count, firstDay }: Props) => {
+  const { today } = useToday();
+  const oneAtATime = useContext(OneAtATimeContext);
+  // Null: the one it is now, in the next month too.
+  const [chosen, setChosen] = useState<string | null>(null);
+  const month = chosen ?? monthOf(today);
+  const read = useHistoryRead(() => readHistoryMonth(month), month);
+  const workouts = read.ok ? read.value : NOTHING;
+  const { sheet, show, leave, close } = useDaySheet(workouts);
+  const open = useCallback(
+    (id: string) => {
+      oneAtATime(() => {
+        router.push(APP_ROUTES.pastWorkout(id));
+      });
+    },
+    [oneAtATime],
+  );
+  const onDay = (day: string) => {
+    const [first, ...others] = workoutsOfDay(workouts, day);
+    if (others.length > 0) show(day);
+    else if (first !== undefined) open(first.id);
+  };
+  return (
+    <>
+      <HistoryList
+        header={
+          read.ok ? (
+            <CalendarCard
+              month={month}
+              today={today}
+              firstDay={firstDay}
+              workouts={workouts}
+              onMonth={(next) => {
+                setChosen(next === monthOf(today) ? null : next);
+              }}
+              onDay={onDay}
+            />
+          ) : (
+            <NotRead />
+          )
+        }
+        count={count}
+        today={today}
+        onOpen={open}
+      />
+      {sheet === null ? null : (
+        <DaySheet
+          day={sheet.day}
+          today={today}
+          workouts={sheet.workouts}
+          onOpen={(id) => {
+            leave();
+            open(id);
+          }}
+          onClose={close}
+        />
+      )}
+    </>
+  );
+};

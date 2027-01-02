@@ -15,6 +15,8 @@ type Props = {
   readonly tone?: 'text' | 'textSecondary' | 'onAccentSecondary';
   /** The main action of its place: on a filled circle. */
   readonly isFilled?: boolean;
+  /** An arrow that leads no further from here: it is pale and takes no tap. */
+  readonly disabled?: boolean;
   /** Where another control is near (TapArea). */
   readonly room?: TouchRoom;
 };
@@ -28,6 +30,7 @@ export const IconButton = ({
   size = 'alone',
   tone = 'text',
   isFilled = false,
+  disabled = false,
   room = {},
 }: Props) => {
   const { theme } = useTheme();
@@ -40,11 +43,13 @@ export const IconButton = ({
       onPress={onPress}
       drawnHeight={side}
       room={room}
+      disabled={disabled}
       style={{
         width: side,
         alignItems: 'center',
         borderRadius: side / 2,
         backgroundColor: isFilled ? c.accent : undefined,
+        opacity: disabled ? theme.opacity.noFurther : 1,
       }}
       // On a ground of its own the pressed look is the common one.
       {...(isFilled || tone === 'onAccentSecondary'

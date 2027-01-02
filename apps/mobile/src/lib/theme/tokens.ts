@@ -156,6 +156,12 @@ export const TYPE_SCALE = {
   supersetName: { size: 12, line: 1.3, tracking: 0.08 },
   /** Of an exercise in it. */
   supersetLetter: { size: 13, line: 1.25, tracking: 0 },
+  /** The calendar: a day, the names over and beside them, and how many workouts a day has. */
+  calendar: { size: 11, line: 1.3, tracking: 0 },
+  calendarMany: { size: 9, line: 14 / 9, tracking: 0 },
+  /** A workout of the history: the number of its day, and what it was in small text. */
+  historyDay: { size: 20, line: 1, tracking: 0 },
+  historyLine: { size: 12, line: 1.3, tracking: 0 },
 } as const satisfies Readonly<Record<string, TextStyleToken>>;
 /** Fixed sizes of layout pieces (dp), measured on the prototype. */
 export const LAYOUT = {
@@ -577,6 +583,34 @@ export const LAYOUT = {
     /** «Готовые программы»: under the levels. */
     ready: { chipsBottom: 8 },
   },
+  /** «История»: its parts one under another, each in a card. */
+  history: {
+    gap: 12,
+    /** `card`: around what is in the calendar and in the card that stands in its place. */
+    card: { padding: 14, headBottom: 10, headGap: 8 },
+    /** ‹ month ›: the arrows begin before what stands under them. */
+    months: { top: -4, side: -8, bottom: 4 },
+    /**
+     * The days: the name of the week, then seven squares, as wide as there is room for and `most` at the most. `ring`: around
+     * today, `away` from its square. `many`: the number of its workouts, over the corner of it.
+     */
+    days: {
+      week: 52,
+      most: 30,
+      gap: 5,
+      radius: 6,
+      ring: { away: 1, width: 2 },
+      many: { over: 5, height: 14, side: 3, radius: 7 },
+    },
+    /** A workout of the list: its day, what it was, an arrow. */
+    row: { gap: 12, vertical: 12, right: 10, left: 14, day: 38, textGap: 3 },
+    /** Over the name of a month in the list, besides the gap; and beside it. */
+    month: { top: 8, side: 4 },
+    /** When a past workout was, under its name. */
+    when: { side: 4 },
+    /** Under the day of a sheet with its workouts. */
+    sheetTitleBottom: 4,
+  },
   /** What a screen's «⋯» opens, under the header's buttons. */
   menu: { right: 14, minWidth: 210, padding: 6, item: { gap: 10, side: 12, radius: 12 } },
   tabBar: { minHeight: 70, bottom: 4, gap: 4, pill: { width: 52, height: 30 } },
@@ -598,12 +632,14 @@ export const LAYOUT = {
 } as const;
 /**
  * How far the system font size may grow a label whose place cannot grow with it: the longest tab
- * name still fits a fifth of a 360 dp wide phone. Letters that are a picture do not grow at all.
+ * name still fits a fifth of a 360 dp wide phone, and a day of the week the square of a day there. Letters that are a
+ * picture do not grow at all.
  */
-export const MAX_FONT_SCALE = { tab: 1.08, picture: 1 } as const;
+export const MAX_FONT_SCALE = { tab: 1.08, calendar: 1.15, picture: 1 } as const;
 /**
  * Opacity of pressed and inactive controls, of a form that is only looked at, of numbers that wait for a timer
- * (they are read, so they keep MIN_TEXT_CONTRAST in every palette), and of a muted row's sign.
+ * (they are read, so they keep MIN_TEXT_CONTRAST in every palette), of a muted row's sign, of an arrow that leads no
+ * further, and of a day that has not come yet.
  */
 export const OPACITY = {
   pressed: 0.85,
@@ -612,6 +648,8 @@ export const OPACITY = {
   notChosen: 0.35,
   locked: 0.62,
   mutedSign: 0.6,
+  noFurther: 0.25,
+  notYet: 0.55,
 } as const;
 /** How long a thing that is new on the screen is marked. */
 export const MARK_MS = 1_800;

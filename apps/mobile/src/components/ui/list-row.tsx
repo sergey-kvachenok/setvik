@@ -12,7 +12,7 @@ import { UiText } from './ui-text';
 
 type ContentProps = {
   /** In the box at the start of the row: an icon, or a small picture. */
-  readonly sign: IconName | ReactElement;
+  readonly sign?: IconName | ReactElement;
   readonly title: string;
   /** Small, under the title; of several, each begins its own line. */
   readonly note?: string | readonly string[] | undefined;
@@ -41,7 +41,9 @@ const Content = ({ sign, title, note, isLast, tone, isMuted, end }: ContentProps
         borderBottomColor: c.line,
       }}
     >
-      <SignBox sign={sign} color={isMuted ? c.text : c[tone]} isMuted={isMuted} />
+      {sign === undefined ? null : (
+        <SignBox sign={sign} color={isMuted ? c.text : c[tone]} isMuted={isMuted} />
+      )}
       <View style={{ flex: 1 }}>
         <UiText size="item" weight="semiBold" tone={tone}>
           {title}
@@ -73,7 +75,7 @@ type Props = Omit<ContentProps, 'tone' | 'end' | 'isMuted'> & {
   readonly testID: string;
 };
 
-/** A row of a list: a sign in a box, then a name on as many lines as it needs. */
+/** A row of a list: a sign in a box, if it has one, then a name on as many lines as it needs. */
 export const ListRow = ({
   accessibilityLabel,
   onPress,

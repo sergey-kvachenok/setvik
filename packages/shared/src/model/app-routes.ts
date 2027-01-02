@@ -84,6 +84,8 @@ export const APP_ROUTES = {
   /** A workout of a program, in its tab; a new one opens with its name to type. */
   programWorkout: (id: string, { isNew = false }: { readonly isNew?: boolean } = {}): string =>
     `${tabPath(TAB.Program)}/${id}${queryOf({ [IS_NEW]: isNew ? IS_NEW : null })}`,
+  /** A workout of the history, in the tab «Прогресс». */
+  pastWorkout: (id: string): string => `${tabPath(TAB.Progress)}/${id}`,
   archive: (): string => `${tabPath(TAB.Library)}/archive`,
   /** The form of an exercise, over the tabs: of a new one, and of one in the library: by the id
    * of an own one, the slug of a catalog one. */
@@ -356,4 +358,31 @@ export const PROGRAM_TEST_ID = {
   MakeNext: 'program-one-make-next',
   DeleteWorkout: 'program-one-delete',
   Start: 'program-one-start',
+} as const;
+
+/** The testIDs of «История» in the tab «Прогресс» (the screenshot script taps and reads them). */
+export const HISTORY_TEST_ID = {
+  /** «Пока нет тренировок», and in its place, or in that of the list, that the history could not be read. */
+  None: 'history-none',
+  NotRead: 'history-not-read',
+  /** The calendar: how many workouts the month has, its name between ‹ and ›, and a day of it (YYYY-MM-DD). */
+  Count: 'history-month-count',
+  Month: 'history-month',
+  MonthBefore: 'history-month-before',
+  MonthAfter: 'history-month-after',
+  ThisWeek: 'history-this-week',
+  day: (localDay: string): string => `history-day-${localDay}`,
+  /** The sheet of a day with several workouts, and one of them. */
+  DaySheet: 'history-day-sheet',
+  ofDay: (id: string): string => `history-of-day-${id}`,
+  /** «Все тренировки», a month in the list under it, and a workout there. */
+  All: 'history-all',
+  List: 'history-list',
+  monthOfList: (month: string): string => `history-list-month-${month}`,
+  workout: (id: string): string => `history-workout-${id}`,
+  /** One workout: when it was, an exercise by its place, and «Удалить тренировку». */
+  PastScreen: 'screen-past-workout',
+  When: 'past-workout-when',
+  exercise: (place: number): string => `past-workout-exercise-${place}`,
+  Delete: 'past-workout-delete',
 } as const;

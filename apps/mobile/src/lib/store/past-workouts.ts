@@ -1,5 +1,6 @@
 import type { Workout, WorkoutExercise, WorkoutSet } from '@setvik/shared/model';
 import { isFinished } from '@setvik/shared/model';
+import { firstDayOf } from '@setvik/shared/workout';
 import type { HistoryPlace, HistorySpan, WorkoutSummary } from '@setvik/shared/workout';
 
 import { historyNow, toldOfHistory } from './history-reader';
@@ -39,7 +40,7 @@ export const readHistorySpan = (): HistoryAnswer<HistorySpan> =>
 /** The workouts of a month (YYYY-MM), the later first; those of one day of it: workoutsOfDay. */
 export const readHistoryMonth = (month: string): HistoryAnswer<readonly WorkoutSummary[]> =>
   // Days compare as texts, and none of a shorter month is after its 31st.
-  answer(() => historyNow().getWorkoutsOfDays(`${month}-01`, `${month}-31`));
+  answer(() => historyNow().getWorkoutsOfDays(firstDayOf(month), `${month}-31`));
 
 /** The next workouts of the list, the later first: after the last one that is shown, or the first ones; fewer: no more. */
 export const readHistoryPage = (

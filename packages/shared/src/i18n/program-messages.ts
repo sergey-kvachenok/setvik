@@ -20,7 +20,7 @@ export const programWorkoutNumberMessage = (number: number): MessageRef => ({
 });
 
 /** «4 тренировки». */
-const workoutCountMessage = (count: number): MessageRef => ({
+export const workoutCountMessage = (count: number): MessageRef => ({
   key: MESSAGE_KEY.ProgramWorkoutCount,
   params: { count, workouts: { count, word: WORKOUTS } },
 });
@@ -43,6 +43,12 @@ export const programRowMessage = (workouts: number, isActive: boolean): MessageR
   const count = workoutCountMessage(workouts);
   return isActive ? { key: MESSAGE_KEY.ProgramRowActive, params: { workouts: count } } : count;
 };
+
+/** «Мой сплит» in quotes. */
+export const programQuotedMessage = (program: string): MessageRef => ({
+  key: MESSAGE_KEY.ProgramQuoted,
+  params: { program },
+});
 
 /** Things in one line: «Жим ногами · Планка». */
 export const listed = (these: readonly string[]): string => these.join(' · ');
@@ -74,6 +80,12 @@ export const programWorkoutMessage = (names: readonly string[]): MessageRef => {
   };
 };
 
+/** «14 подходов». */
+export const setCountMessage = (count: number): MessageRef => ({
+  key: MESSAGE_KEY.SetsCount,
+  params: { count, sets: { count, word: SETS } },
+});
+
 /**
  * The sets that are planned of an exercise: how many, and what each of them is, as in «5 × 100×5»; sets that are not all
  * the same are only counted. Each of `sets` is written already.
@@ -83,7 +95,7 @@ export const plannedSetsMessage = (sets: readonly string[]): MessageRef => {
   const [set = ''] = sets;
   return sets.every((one) => one === set)
     ? { key: MESSAGE_KEY.ProgramPlanSame, params: { count, set } }
-    : { key: MESSAGE_KEY.ProgramPlanSets, params: { count, sets: { count, word: SETS } } };
+    : setCountMessage(count);
 };
 
 /** The same and the rest after each: «5 × 100×5 · отдых 2:00»; `rest` is written already. */
@@ -133,10 +145,7 @@ export const exerciseArchivedMessage = (
 ): MessageRef => {
   const archived = { key: MESSAGE_KEY.ToastArchived, params: { name } };
   if (programs.length === 0) return archived;
-  const named = programs.map((one) => ({
-    key: MESSAGE_KEY.ProgramQuoted,
-    params: { program: one.name },
-  }));
+  const named = programs.map((one) => programQuotedMessage(one.name));
   const isOne = programs.length === 1;
   return {
     key: isOne ? MESSAGE_KEY.ToastArchivedInProgram : MESSAGE_KEY.ToastArchivedInPrograms,

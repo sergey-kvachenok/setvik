@@ -4,11 +4,11 @@ import { useContext } from 'react';
 
 import { OneAtATimeContext, TapCard, UiText } from '@/components/ui';
 import { useMessages } from '@/lib/i18n/use-messages';
+import { useWorkoutName } from '@/lib/i18n/use-workout-name';
 import { useRenderProbe } from '@/lib/perf/render-probe';
 
 import { useContinueWorkout } from '../hooks/use-continue-workout';
 import type { ShownWorkout } from '../hooks/use-running-workout';
-import { useWorkoutName } from '../hooks/use-workout-name';
 import { WorkoutClock } from './workout-clock';
 
 type Props = { readonly workout: ShownWorkout };
@@ -19,7 +19,7 @@ export const RunningCard = ({ workout }: Props) => {
   useRenderProbe('RunningCard');
   const t = useMessages();
   const running = t(MESSAGE_KEY.WorkoutRunning);
-  const name = useWorkoutName(workout);
+  const name = useWorkoutName()(workout.programWorkoutName);
   const label = t(MESSAGE_KEY.Continue);
   const oneAtATime = useContext(OneAtATimeContext);
   const goOn = useContinueWorkout(id);

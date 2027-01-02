@@ -4,6 +4,7 @@
 export * from './entry';
 export * from './history-order';
 export * from './history';
+export * from './calendar';
 export * from './past-times';
 export * from './strongest-set';
 export * from './card-sets';
