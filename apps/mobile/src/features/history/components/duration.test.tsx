@@ -43,8 +43,9 @@ const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
 const LINE = PART_TEST_ID.line(T.DurationGraph);
 const BUBBLE = PART_TEST_ID.bubble(T.DurationGraph);
 const choice = (kind: PeriodKind) => `${T.Period}-${kind}`;
-const [MONTH, THIS_YEAR, ALL] = [
+const [MONTH, YEAR, THIS_YEAR, ALL] = [
   choice(PERIOD.Month),
+  choice(PERIOD.Year),
   choice(PERIOD.CalendarYear),
   choice(PERIOD.AllTime),
 ];
@@ -298,6 +299,8 @@ describe('the graph', () => {
     open();
     tapAt(195);
     tapEach(MONTH);
+    expect(said()).toBeNull();
+    tapEach(YEAR);
     expect(said()).toBeNull();
     tapAt(195);
     expect(said()).toBe('60 мин4 янв');

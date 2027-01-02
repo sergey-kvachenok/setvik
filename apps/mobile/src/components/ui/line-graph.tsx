@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { type AccessibilityActionEvent, type LayoutRectangle, View } from 'react-native';
+import { type AccessibilityActionEvent, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 
 import { useTheme } from '@/lib/theme/use-theme';
@@ -11,12 +11,15 @@ import { graphPlaces, type GraphValue, nearestPlace } from './graph-places';
 import { PART_TEST_ID } from './part-test-ids';
 import { useFontGrowth } from './use-font-growth';
 import { useGraphTouch } from './use-graph-touch';
+import { useMeasuredPlace } from './use-measured-place';
 
 export type GraphPoint = GraphValue & { readonly id: string };
 
 type Props = {
   /** Two or more, the earliest first; the same array while they are the same. */
   readonly points: readonly GraphPoint[];
+  /** Another text when it is another graph: no point of that one is chosen. */
+  readonly of: string;
   /** The least difference between two values that is written. */
   readonly unit: number;
   /** A value at the side, and over the greatest point. */
@@ -34,8 +37,13 @@ const MORE = 'increment';
 const LESS = 'decrement';
 
 /** The chosen point of a graph: by a finger, and one after another by TalkBack, which begins at the last one. */
-const useChosen = (points: readonly GraphPoint[]) => {
+const useChosen = (points: readonly GraphPoint[], of: string) => {
   const [id, setId] = useState<string | null>(null);
+  const [known, setKnown] = useState(of);
+  if (known !== of) {
+    setKnown(of);
+    setId(null);
+  }
   const index = points.findIndex((point) => point.id === id);
   const choose = (next: number) => {
     setId(points[Math.min(Math.max(next, 0), points.length - 1)]?.id ?? null);
@@ -51,17 +59,17 @@ const useChosen = (points: readonly GraphPoint[]) => {
  * Values over time in one line (requirements 7.3 «График»): three of them at the side, the first and the last day under it, the
  * greatest and the last point marked. A tap or a finger along it says what the nearest point is, and it stays when the finger goes.
  */
-export const LineGraph = ({ points, unit, write, tell, ends, label, testID }: Props) => {
+export const LineGraph = ({ points, of, unit, write, tell, ends, label, testID }: Props) => {
   const { graph } = useTheme().theme.layout;
   const top = graph.top * useFontGrowth();
-  const [place, setPlace] = useState<LayoutRectangle | null>(null);
+  const { ref, place, onLayout } = useMeasuredPlace(points);
   const width = Math.max((place?.width ?? 0) - graph.right, 0);
   const size = { width, height: graph.height };
   const drawn = useMemo(
     () => graphPlaces(points, { width, height: graph.height }, unit),
     [points, width, graph.height, unit],
   );
-  const { index, setId, onAction } = useChosen(points);
+  const { index, setId, onAction } = useChosen(points, of);
   const onFinger = useCallback(
     (x: number) => {
       setId(points[nearestPlace(drawn.places, x)]?.id ?? null);
@@ -75,12 +83,7 @@ export const LineGraph = ({ points, unit, write, tell, ends, label, testID }: Pr
   return (
     <View testID={testID} style={{ flexDirection: 'row' }}>
       <GraphValues grid={drawn.grid} write={write} top={top} testID={testID} />
-      <View
-        style={{ flex: 1 }}
-        onLayout={({ nativeEvent }) => {
-          setPlace(nativeEvent.layout);
-        }}
-      >
+      <View ref={ref} style={{ flex: 1 }} onLayout={onLayout}>
         <GestureDetector gesture={touch}>
           <View
             testID={PART_TEST_ID.line(testID)}

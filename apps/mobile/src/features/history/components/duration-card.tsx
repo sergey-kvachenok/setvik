@@ -78,8 +78,7 @@ export const DurationCard = ({ today }: { readonly today: string }) => {
     >
       {read.ok ? <Average {...read.value} period={period} today={today} /> : <NotRead />}
       {!read.ok ? null : noGraph === null ? (
-        // Another period is another graph: no point of it is chosen.
-        <DurationGraph key={of} workouts={workouts} today={today} />
+        <DurationGraph of={of} workouts={workouts} today={today} />
       ) : (
         <UiText testID={HISTORY_TEST_ID.DurationNoGraph} size="caption" tone="textSecondary">
           {format(noGraph)}

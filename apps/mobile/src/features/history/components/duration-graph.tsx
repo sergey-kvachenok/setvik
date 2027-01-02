@@ -12,11 +12,13 @@ import { placesByDay } from '../lib/places-by-day';
 type Props = {
   /** Two or more, the earliest first. */
   readonly workouts: readonly WorkoutDuration[];
+  /** Another text for another period. */
+  readonly of: string;
   readonly today: string;
 };
 
 /** How long each workout took, over its days (requirements 7.1). */
-export const DurationGraph = ({ workouts, today }: Props) => {
+export const DurationGraph = ({ workouts, of, today }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const locale = useLocale();
@@ -35,6 +37,7 @@ export const DurationGraph = ({ workouts, today }: Props) => {
       testID={HISTORY_TEST_ID.DurationGraph}
       label={t(MESSAGE_KEY.DurationByWorkouts)}
       points={points}
+      of={of}
       unit={1}
       write={(minutes) => formatNumber(locale, wholeMinutes(minutes))}
       tell={(index) => ({
