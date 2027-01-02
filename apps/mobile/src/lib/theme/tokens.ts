@@ -588,8 +588,8 @@ export const LAYOUT = {
     gap: 12,
     /** `card`: around what is in the calendar and in the card that stands in its place. */
     card: { padding: 14, headBottom: 10, headGap: 8 },
-    /** ‹ month ›: the arrows begin before what stands under them. */
-    months: { top: -4, side: -8, bottom: 4 },
+    /** ‹ month › and ‹ year ›: the arrows begin before what stands under them. */
+    turned: { top: -4, side: -8, bottom: 4 },
     /**
      * The days: the name of the week, then seven squares, as wide as there is room for and `most` at the most. `ring`: around
      * today, `away` from its square. `many`: the number of its workouts, over the corner of it.

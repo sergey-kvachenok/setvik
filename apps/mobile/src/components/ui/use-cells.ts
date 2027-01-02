@@ -1,6 +1,7 @@
 import { useWindowDimensions, type ViewStyle } from 'react-native';
 
 import { cellsInLine } from './cells-in-line';
+import { useFontGrowth } from './use-font-growth';
 
 type Cells = {
   /** What the screen keeps on both sides of the line together. */
@@ -21,11 +22,12 @@ const SHARE_SLACK = 0.01;
  * stand in a line. `line` is the style of their parent, `cell` of the view around each.
  */
 export const useCells = ({ outside, gap, least, most, lastLine }: Cells) => {
-  const { width, fontScale } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const growth = useFontGrowth();
   const fitting = cellsInLine({
     width: width - outside,
     gap,
-    least: least * Math.max(fontScale, 1),
+    least: least * growth,
     most,
   });
   // A bar that no longer fits one line is divided evenly: 3 and 2 cells, not 4 and 1.

@@ -1,4 +1,4 @@
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme } from '@/lib/theme/use-theme';
 
@@ -8,6 +8,7 @@ import { inactiveLabel } from './inactive-label';
 import { nameLeast } from './name-least';
 import { TapArea } from './tap-area';
 import { UiText } from './ui-text';
+import { useFontGrowth } from './use-font-growth';
 
 export type AddAction = {
   readonly label: string;
@@ -72,13 +73,11 @@ type Props = { readonly place: AddPlace; readonly actions: readonly AddAction[] 
  * otherwise one under another. Why some are inactive is said under all of them.
  */
 export const AddButtons = ({ place, actions }: Props) => {
-  const { fontScale } = useWindowDimensions();
+  const growth = useFontGrowth();
   const { addButton } = useTheme().theme.layout;
   const { gap, around, word, reasonTop } = addButton.beside;
   const isAlone = actions.length === 1;
-  const least =
-    around +
-    Math.max(...actions.map(({ label }) => nameLeast(label, word))) * Math.max(fontScale, 1);
+  const least = around + Math.max(...actions.map(({ label }) => nameLeast(label, word))) * growth;
   return (
     <View>
       <View style={isAlone ? null : { flexDirection: 'row', flexWrap: 'wrap', gap }}>
