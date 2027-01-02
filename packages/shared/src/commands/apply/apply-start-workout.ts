@@ -4,7 +4,6 @@ import type { NamedExercise } from '../../model/named-exercise';
 import { type StartedFrom, STARTED_FROM_NONE } from '../../model/program';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import {
-  isStanding,
   OF_NO_PROGRAM,
   type StandingCard,
   type Workout,
@@ -16,6 +15,7 @@ import { exerciseInProgram } from '../../program/program-exercise';
 import { REFUSAL_REASON, type RefusalReason } from '../refusal';
 import type { COMMAND_KIND } from '../vocabulary';
 import type { Applier, Found } from './apply-result';
+import { standingIn } from './cards-of-workout';
 import { openProgramWorkout } from './known-programs';
 import { libraryFieldsOf } from './library-exercise-of';
 import { newCardRows } from './new-card-of';
@@ -160,7 +160,7 @@ export const applyRepeatWorkout: Applier<typeof COMMAND_KIND.RepeatWorkout> = (
   const begun = begunWorkout(model, payload, { ...STARTED_FROM_NONE, name });
   if (!begun.ok) return begun;
   const cards = cardsFrom(model, payload.id, {
-    rows: model.getWorkoutExercises(id).filter(isStanding),
+    rows: standingIn(model, id),
     given: payload.cards.map((card) => ({ ...card, forId: card.pastCardId })),
     notThere: REFUSAL_REASON.WorkoutCardNotFound,
     of: (_row, exercise) => ({ ofProgram: OF_NO_PROGRAM, exercise }),

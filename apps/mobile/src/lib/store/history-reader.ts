@@ -117,20 +117,25 @@ const readOfProgram = (programWorkoutId: string): readonly PastSet[] => {
 /** What is asked of: the key of an exercise, and what it records now. */
 type Asked = { readonly key: string; readonly exercise: Recording };
 
-/**
- * The same times, of any workout, of several exercises that enter a workout together: one statement for all that are not
- * known yet. It throws as readPastTimes does.
- */
-export const readPastTimesOf = (asked: readonly Asked[]): readonly PastTimes[] => {
+/** Gives the times, of any workout, of each of the exercises: one statement for all that are not known yet. */
+const timesAmong = (asked: readonly Asked[]): ((one: Asked) => PastTimes) => {
   const unknown = asked.filter(({ key, exercise }) => !pastTimes.get(slotOf(key, exercise)));
   const keys = [...new Set(unknown.map(({ key }) => key))];
   const rows = keys.length === 0 ? [] : historyNow().getPastSets(keys);
-  for (const { key, exercise } of unknown) {
+  return ({ key, exercise }) => {
+    const slot = slotOf(key, exercise);
+    const known = pastTimes.get(slot);
+    if (known) return known;
     const own = rows.filter(({ card }) => exerciseKeyOf(card) === key);
-    pastTimes.set(slotOf(key, exercise), pastTimesOf(exercise, own));
-  }
-  return asked.map(({ key, exercise }) => readPastTimes(key, exercise));
+    const times = pastTimesOf(exercise, own);
+    pastTimes.set(slot, times);
+    return times;
+  };
 };
+
+/** The same as readPastTimes, of any workout, for exercises that enter a workout together. */
+export const readPastTimesOf = (asked: readonly Asked[]): readonly PastTimes[] =>
+  asked.map(timesAmong(asked));
 
 /**
  * The best and the last time of an exercise under what it records now, both in one statement and once in a
@@ -143,13 +148,12 @@ export const readPastTimes = (
   exercise: Recording,
   place?: TimesInProgram,
 ): PastTimes => {
+  const one = { key, exercise };
+  if (place === undefined) return timesAmong([one])(one);
   const slot = slotOf(key, exercise, place);
   const known = pastTimes.get(slot);
-  if (known !== undefined && known !== null) return known;
-  const times =
-    place === undefined
-      ? pastTimesOf(exercise, historyNow().getPastSets([key]))
-      : pastTimesInProgram(key, exercise, place, readOfProgram(place.programWorkoutId));
+  if (known) return known;
+  const times = pastTimesInProgram(key, exercise, place, readOfProgram(place.programWorkoutId));
   pastTimes.set(slot, times);
   return times;
 };
