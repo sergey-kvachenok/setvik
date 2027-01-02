@@ -2,12 +2,13 @@
 // imports: scripts/screenshots.mjs reads this file directly, so it builds its URLs and checks
 // its pages with the same keys the preview parses and writes.
 
-/** Query keys of a preview URL: the theme, the mode, the workout and the programs it opens with, and whether its database opens. */
+/** Query keys of a preview URL: the theme, the mode, the workout, the programs and the finished workouts it opens with, and whether its database opens. */
 export const PREVIEW_QUERY = {
   Theme: 'theme',
   Mode: 'mode',
   Workout: 'workout',
   Programs: 'programs',
+  History: 'history',
   Database: 'database',
 } as const;
 type PreviewQueryKey = (typeof PREVIEW_QUERY)[keyof typeof PREVIEW_QUERY];
@@ -31,7 +32,7 @@ export const PREVIEW_EXERCISE = {
   InArchivedGroup: '00000000-0000-4000-8000-000000000105',
 } as const;
 
-/** Two more, of the longest names there may be: of words, and of one word. Only PREVIEW_WORKOUT.LongestNames and PREVIEW_PROGRAMS.LongestNames have them. */
+/** Two more, of the longest names there may be: of words, and of one word. Only what is named LongestNames here has them. */
 export const PREVIEW_LONGEST_NAMED = {
   Words: '00000000-0000-4000-8000-000000000106',
   OneWord: '00000000-0000-4000-8000-000000000107',
@@ -143,6 +144,19 @@ export const PREVIEW_PROGRAM_WORKOUT = {
   Empty: '00000000-0000-4000-8000-000000000134',
 } as const;
 
+/**
+ * The finished workouts of a preview, besides those its workout or its programs bring: none; many, the last of them on the day
+ * before, and among them two on one day, one with each thing that is said of a past exercise, and one of the year before; two
+ * of one day with the longest names; and a history that cannot be read.
+ */
+export const PREVIEW_HISTORY = {
+  None: 'none',
+  Several: 'several',
+  LongestNames: 'longest-names',
+  Unreadable: 'unreadable',
+} as const;
+export type PreviewHistory = (typeof PREVIEW_HISTORY)[keyof typeof PREVIEW_HISTORY];
+
 /** The database of a preview opens; the other values are the reasons it is refused (DATABASE_REFUSAL). */
 export const PREVIEW_DATABASE_OPENS = 'opens';
 
@@ -153,11 +167,13 @@ export const previewSelection = (
   workout: PreviewWorkout = PREVIEW_WORKOUT.None,
   database: string = PREVIEW_DATABASE_OPENS,
   programs: PreviewPrograms = PREVIEW_PROGRAMS.Several,
+  history: PreviewHistory = PREVIEW_HISTORY.None,
 ): PreviewSelection => ({
   [PREVIEW_QUERY.Theme]: theme,
   [PREVIEW_QUERY.Mode]: mode,
   [PREVIEW_QUERY.Workout]: workout,
   [PREVIEW_QUERY.Programs]: programs,
+  [PREVIEW_QUERY.History]: history,
   [PREVIEW_QUERY.Database]: database,
 });
 
