@@ -1,4 +1,3 @@
-import { hasRoomForSet } from '@setvik/shared/exercise';
 import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { EXERCISE_SETS_MAX } from '@setvik/shared/model';
 import { View } from 'react-native';
@@ -8,12 +7,11 @@ import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import type { ListedSet } from '../lib/set-fields';
-
 type Props = {
-  /** The sets over it, and the place of the open one. */
-  readonly sets: readonly ListedSet[];
-  readonly open: number;
+  /** Whether the list may have one more. */
+  readonly hasRoom: boolean;
+  /** The last set of the list is the open one. */
+  readonly isUnderOpen: boolean;
   /** What else may be added, by a button beside it; null: nothing. */
   readonly beside?: AddAction | null;
   readonly onPress: () => void;
@@ -22,15 +20,14 @@ type Props = {
 };
 
 /** «+ Подход» under the list of the sets, inactive once there are as many as there may be, and what stands beside it. */
-export const AddSetButton = ({ sets, open, beside = null, onPress, testID }: Props) => {
+export const AddSetButton = ({ hasRoom, isUnderOpen, beside = null, onPress, testID }: Props) => {
   const t = useMessages();
   const format = useFormatMessage();
   const isReadOnly = useIsReadOnly();
   const { add: around, open: openSet } = useTheme().theme.layout.setList;
   if (isReadOnly) return null;
-  const hasRoom = hasRoomForSet(sets);
   // The margin under the open set is part of the space over the button, but not over two of them.
-  const isInMargin = beside === null && open === sets.length - 1;
+  const isInMargin = beside === null && isUnderOpen;
   const add: AddAction = {
     testID: PART_TEST_ID.add(testID),
     label: t(MESSAGE_KEY.SetAdd),

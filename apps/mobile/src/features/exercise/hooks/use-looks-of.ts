@@ -2,7 +2,8 @@ import { areSidesApart } from '@setvik/shared/exercise';
 import { SIDES, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
 import { cardOfSet, unitsOfCard } from '@setvik/shared/workout';
 
-import { type SetFieldLook, useSetLooks } from '@/features/exercise';
+import type { SetFieldLook } from '../lib/set-fields';
+import { useSetLooks } from './use-set-field-looks';
 
 /**
  * The numbers of each set of a card in the kind it is recorded in (requirements «5.2б»): a card may have done sets of the

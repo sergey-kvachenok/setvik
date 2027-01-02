@@ -12,7 +12,7 @@ import { type ComponentRef, type RefObject, useState } from 'react';
 import { View } from 'react-native';
 
 import { DragHandle } from '@/components/ui';
-import { SetList, useSetLooks } from '@/features/exercise';
+import { SetList, useLooksOf, useSetLooks } from '@/features/exercise';
 import { LetterBox } from '@/features/exercise-list';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { readLastTime } from '@/lib/store/history-reader';
@@ -20,7 +20,6 @@ import { useAppStore } from '@/lib/store/use-app-store';
 import { useShownHistory } from '@/lib/store/use-shown-history';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { useLooksOf } from '../hooks/use-looks-of';
 import { useOpenPage } from '../hooks/use-open-page';
 import { useStackGestures } from '../hooks/use-stack-gestures';
 import { useTimesInProgram } from '../hooks/use-times-in-program';

@@ -6,11 +6,10 @@ import {
   type WorkoutSet,
 } from '@setvik/shared/model';
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
 
-import { ICON, IconButton, UiText } from '@/components/ui';
+import { ICON, IconButton } from '@/components/ui';
+import { CardTop } from '@/features/exercise-list';
 import { useMessages } from '@/lib/i18n/use-messages';
-import { useTheme } from '@/lib/theme/use-theme';
 
 import { OpenSetDots } from './open-set-dots';
 
@@ -29,38 +28,26 @@ type Props = {
 /** The first line of an exercise whose sets are shown: what leads it, its name with how far it is under it, and «⋯». */
 export const OpenCardTitle = ({ lead, name, card, sets, testIdOf, onOpenSet, onMenu }: Props) => {
   const t = useMessages();
-  const { title } = useTheme().theme.layout.workout.open;
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: title.gap,
-        minHeight: title.top + title.minHeight + title.bottom,
-        paddingTop: title.top,
-        paddingBottom: title.bottom,
-        paddingLeft: title.left,
-      }}
-    >
-      {lead}
-      {/* The dots under the name leave it the room for whole words. */}
-      <View style={{ flex: 1, minWidth: 0, gap: title.dotsTop }}>
-        <UiText size="openCard" weight="heading" heading>
-          {name}
-        </UiText>
+    <CardTop
+      lead={lead}
+      name={name}
+      under={
         <OpenSetDots
           testID={testIdOf(WORKOUT_TEST_ID.Dots)}
           card={card}
           sets={sets}
           onOpen={onOpenSet}
         />
-      </View>
-      <IconButton
-        testID={testIdOf(EXERCISE_LIST_TEST_ID.Menu)}
-        icon={ICON.More}
-        label={t(MESSAGE_KEY.MenuOpen)}
-        onPress={onMenu}
-      />
-    </View>
+      }
+      end={
+        <IconButton
+          testID={testIdOf(EXERCISE_LIST_TEST_ID.Menu)}
+          icon={ICON.More}
+          label={t(MESSAGE_KEY.MenuOpen)}
+          onPress={onMenu}
+        />
+      }
+    />
   );
 };

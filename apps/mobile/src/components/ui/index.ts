@@ -60,6 +60,7 @@ export { tileLook } from './tile-look';
 export { NoteBox } from './note-box';
 export { useCloseThen } from './use-close-then';
 export { OneAtATimeContext, useOneAtATime } from './use-one-at-a-time';
+export { useSettledTap } from './use-settled-tap';
 export { useReveal } from './use-reveal';
 export { useIsMotionReduced } from './reduced-motion';
 export type { ShownView } from './mark';

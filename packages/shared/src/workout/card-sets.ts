@@ -13,7 +13,7 @@ import {
 } from '../exercise/exercise-type';
 import { allowedSets } from '../exercise/recorded-form';
 import { countedReps, inSidesOf } from '../exercise/sides';
-import { distanceIn, isOnlySet, weightIn } from '../exercise/set-editor';
+import { distanceIn, hasRoomForSet, isOnlySet, weightIn } from '../exercise/set-editor';
 import type { GivenValues, SetNumbers, SetValues, SideReps } from '../model/exercise';
 import { SIDES } from '../model/exercise-constants';
 import type { CardSettings, SetDone, WorkoutSet } from '../model/workout';
@@ -121,6 +121,10 @@ export const editedNumbers = (
   return setFieldsOf(card).some(isLost) ? null : done;
 };
 
+/** Whether the field of the set may not be emptied: a done one loses no number it has (editedNumbers). */
+export const isNumberKept = (card: CardRecording, set: WorkoutSet, field: SetField): boolean =>
+  editedNumbers(cardOfSet(card, set), set, { [field]: null }) === null;
+
 /** What says that a set is done: the one rule of the code and the queries. */
 export const DONE_SET = { field: 'isDone', is: true } as const satisfies {
   readonly field: keyof WorkoutSet;
@@ -148,6 +152,10 @@ export const isOnlyWorkingSet = (
   sets: readonly Pick<WorkoutSet, 'isWarmUp'>[],
   { isWarmUp }: Pick<WorkoutSet, 'isWarmUp'>,
 ): boolean => !isWarmUp && isOnlySet(workingSetsOf(sets));
+
+/** Whether one more done set may join a card of the history: one that was not done gives its place up to it. */
+export const hasRoomForDoneSet = (sets: readonly WorkoutSet[]): boolean =>
+  hasRoomForSet(workingSetsOf(sets).filter(isDone));
 
 /** When the last of them was done; null: none is, or it is not known of any. */
 export const lastDoneAt = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): string | null =>

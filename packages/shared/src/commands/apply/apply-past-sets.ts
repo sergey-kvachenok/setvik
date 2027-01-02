@@ -1,22 +1,14 @@
 import { setToRepeat } from '../../exercise/set-editor';
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { DONE_SOMETIME, type WorkoutSet } from '../../model/workout';
-import { DONE_SET, isDone } from '../../workout/card-sets';
+import { DONE_SET, hasRoomForDoneSet, isDone } from '../../workout/card-sets';
 import { workingSetsOf } from '../../workout/set-kinds';
 import { storedCardOf } from '../payloads/workout';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { cardsRemoved, cardsRestored } from './card-changes';
-import {
-  cardOfNewSet,
-  refusedIfFull,
-  setBack,
-  setEdited,
-  setGone,
-  setLike,
-  setsToJoin,
-} from './card-set-changes';
+import { cardOfNewSet, setBack, setEdited, setGone, setLike, setsToJoin } from './card-set-changes';
 import {
   appliedInPast,
   donePastSetOf,
@@ -62,10 +54,9 @@ export const applyAddPastSet: Applier<typeof COMMAND_KIND.AddPastSet> = (model, 
   // The warm-ups stand first, so it is one of them only while no working set is done.
   const last = setToRepeat(found.sets.filter(isDone));
   if (last === undefined) return refuse(REFUSAL_REASON.WorkoutSetNotFound);
+  if (!hasRoomForDoneSet(found.sets)) return refuse(REFUSAL_REASON.WorkoutSetsFull);
   const { position, instead } = placeOfDone(workingSetsOf(found.sets));
   const left = found.sets.filter((set) => set !== instead);
-  const full = refusedIfFull(left, { isWarmUp: false });
-  if (full !== null) return full;
   const row = { id, isWarmUp: false, position, ...DONE_SOMETIME };
   return appliedInPast([
     ...(instead === null ? [] : [deleteRow(TABLE_NAME.WorkoutSets, instead.id)]),

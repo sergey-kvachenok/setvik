@@ -1,9 +1,9 @@
 import { COMMAND_KIND } from '@setvik/shared/commands';
 import type { WorkoutExercise } from '@setvik/shared/model';
 import { WARM_UP_SETS } from '@setvik/shared/workout';
-import { useCallback, useContext } from 'react';
+import { useCallback } from 'react';
 
-import { OneAtATimeContext, takeFocusedField } from '@/components/ui';
+import { useSettledTap } from '@/components/ui';
 import { readAppState } from '@/lib/store/use-app-store';
 
 import { readSets } from '../lib/read-workout';
@@ -12,24 +12,15 @@ import { useCardGesture } from './use-card-gesture';
 import { openSet, spreadCard } from './workout-ui-store';
 
 /**
- * What the user does to the pages of an open card. What is being typed is taken first, and a refused
- * text keeps the page; other things come under the finger, so a second fast tap is not for them. A set that
- * is opened or added opens its exercise too: in a superset the spread one is not always the open one.
+ * What the user does to the pages of an open card; a refused text keeps the page. A set that is opened or added opens
+ * its exercise too: in a superset the spread one is not always the open one.
  */
 export const useStackGestures = ({
   id: cardId,
   workoutId,
 }: Pick<WorkoutExercise, 'id' | 'workoutId'>) => {
   const gesture = useCardGesture(cardId);
-  const oneAtATime = useContext(OneAtATimeContext);
-  const turnPage = useCallback(
-    (turn: () => void) => {
-      oneAtATime(() => {
-        if (takeFocusedField()) turn();
-      });
-    },
-    [oneAtATime],
-  );
+  const turnPage = useSettledTap();
   const spread = useCallback(() => {
     turnPage(() => {
       spreadCard(cardId, true);

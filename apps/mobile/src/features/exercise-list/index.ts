@@ -1,5 +1,6 @@
 export { AddExerciseSheet } from './components/add-exercise-sheet';
 export { CardFrame } from './components/card-frame';
+export { CardTop } from './components/card-top';
 export { ExerciseFeed } from './components/exercise-feed';
 export { ExerciseMenuSheet } from './components/exercise-menu-sheet';
 export { LetterBox } from './components/letter-box';
