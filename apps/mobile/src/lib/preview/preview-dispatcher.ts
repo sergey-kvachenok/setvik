@@ -5,6 +5,7 @@ import type { AppStore } from '../store/app-store';
 import { buildCommand } from '../store/build-command';
 import { type Dispatch, DISPATCH_FAILURE } from '../store/dispatch-types';
 import { newUuid } from '../store/new-uuid';
+import { dropStaleUndo } from '../store/stale-undo';
 import { applyTouchedRows } from '../store/store-writes';
 import { toastMessageOf } from '../store/toast-message';
 import { showUndo, type ToastStore } from '../store/toast-store';
@@ -23,6 +24,7 @@ export const createPreviewDispatcher =
       return { ok: false, reason: DISPATCH_FAILURE.Refused, refusal: result.refusal };
     }
     applyTouchedRows(store, model, result.changes);
+    dropStaleUndo(toasts, result.changes);
     showUndo(toasts, {
       inverse: result.inverse,
       message,

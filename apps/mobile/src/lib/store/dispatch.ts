@@ -13,6 +13,7 @@ import {
   type DispatchOptions,
   type DispatchResult,
 } from './dispatch-types';
+import { dropStaleUndo } from './stale-undo';
 import { applyTouchedRows, projectInto } from './store-writes';
 import { toastMessageOf } from './toast-message';
 import { showUndo } from './toast-store';
@@ -89,6 +90,7 @@ const run = (deps: DispatchDeps, { command, at, options, onBehind }: Run): Dispa
   // Applied from here on: a failure to show it is reported and does not change the answer.
   if (isShown(deps, model, changes, command)) {
     try {
+      dropStaleUndo(deps.toasts, changes);
       showUndo(deps.toasts, { inverse, message, onUndone: options.onUndone });
     } catch (error) {
       deps.report(ERROR_KIND.LocalApply, `${command.kind} applied, its toast not shown`, error);

@@ -143,6 +143,9 @@ adds its rules here.
   - What goes along with the last done set is decided once, for the applier and for what the toast says
     (`goesWithPastSet`, `packages/shared/src/commands/apply/past-of.ts`). «Отменить» is `RestorePastSet`,
     `RestorePastExercise`, or for the whole workout the one of «Удалить тренировку».
+  - «Отменить» of a finish writes every set back as it was then, so the message of it goes once a set of that workout is
+    corrected (`dropStaleUndo`, `apps/mobile/src/lib/store/stale-undo.ts`). A delete
+    shows its own message in that place.
 - **A workout of a program begins by one command** (`StartProgramWorkout`; requirements 3.2, 6.2). It carries a card
   for each exercise of the program workout with the numbers its sets start with and where they are from (`programStart`,
   `packages/shared/src/program/program-start.ts`): as many sets as the program has, each with what was done in its place

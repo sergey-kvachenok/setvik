@@ -55,10 +55,10 @@ paths:
   for each exercise, as its card first opens; the strongest set of all time is one more statement then (`readStrongest`).
   What was read is kept by exercise, or by program workout for all the
   exercises of a start, as are the days of «Сегодня» (`readPastTimes`, `src/lib/store/history-reader.ts`), until the
-  history changes: a workout that ended, went, or is back from the history forgets it, and one that only begins, or comes
+  history changes: a workout that ended, went, or is back from the history forgets it, and so does an exercise or a set written in one that
+  is finished, which is one the store does not hold; a workout that only begins, or comes
   back from a cancel, does not, for it changes none that is finished (`touchesHistory`, `touched-rows.ts`). A write that
-  comes from no command forgets it (`store-writes.ts`), so does a gesture that rolls back (`gesture.ts`), and so must a
-  command that edits a finished workout (step 12). The last action that a gesture writes into the running workout forgets
+  comes from no command forgets it (`store-writes.ts`), and so does a gesture that rolls back (`gesture.ts`). The last action that a gesture writes into the running workout forgets
   nothing. An exercise that is only being created is not asked about. Caches and queues are bounded.
 - **One gesture = one transaction**, one store notification, one toast (`GestureRunner`). All or
   nothing, and the outcomes stay apart. A throw rolls SQLite back and brings the store and the toast

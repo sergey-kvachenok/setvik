@@ -21,16 +21,20 @@ export const readWhole = <T extends { readonly id: string }>(
   rows: readonly T[],
 ): RowsById<T> => patchRows(known, [...Object.keys(known), ...rows.map(({ id }) => id)], rows);
 
-/** `known` once the touched rows of the table, or all of them, were read again in one statement. */
+/**
+ * `known` once the touched rows of the table, or all of them, were read again in one statement; of those read again only
+ * the ones the slice `holds`.
+ */
 export const readAgain = <T extends ListedTable>(
   model: ReadModel,
   table: T,
   known: RowsById<TableRow[T]>,
   touched: readonly TouchedRow[] | undefined,
+  holds: (row: TableRow[T]) => boolean = () => true,
 ): RowsById<TableRow[T]> => {
   if (touched === undefined) return readWhole(known, model.rows(table));
   const ids = touched.filter((row) => row.table === table).map(({ id }) => id);
-  return ids.length === 0 ? known : patchRows(known, ids, model.rows(table, ids));
+  return ids.length === 0 ? known : patchRows(known, ids, model.rows(table, ids).filter(holds));
 };
 
 type AnyPlaced = { readonly id: string; readonly position: number | null };
