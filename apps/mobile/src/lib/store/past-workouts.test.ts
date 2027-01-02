@@ -10,12 +10,20 @@ import {
   REFERENCE_EXERCISE,
   REFERENCE_HISTORY,
   SQUAT,
+  TEST_DAY,
   TEST_ID,
   TEST_NOW,
   testIsoAt,
   testUuid,
 } from '@setvik/shared/testing';
-import { monthOf, type WorkoutSummary, workoutsOfDay } from '@setvik/shared/workout';
+import {
+  monthOf,
+  MS_PER_MINUTE,
+  type Period,
+  PERIOD,
+  type WorkoutSummary,
+  workoutsOfDay,
+} from '@setvik/shared/workout';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { storeShippedCatalog } from '../db/catalog-store';
@@ -30,6 +38,7 @@ import { historyVersionStore } from './history-version';
 import {
   HISTORY_PAGE,
   type HistoryAnswer,
+  readDurations,
   readHistoryMonth,
   readHistoryPage,
   readHistorySpan,
@@ -175,13 +184,79 @@ describe('the workouts of the history', () => {
         span: asked(readHistorySpan),
         month: asked(() => readHistoryMonth('2026-01')),
         page: asked(() => readHistoryPage(null)),
+        durations: asked(() => readDurations({ kind: PERIOD.Year }, TEST_DAY)),
         whole: asked(() => readPastWorkout(pastWorkoutId(0))),
       };
     };
     const few = read(1, 1);
-    expect(few).toEqual({ span: 1, month: 2, page: 2, whole: 3 });
+    expect(few).toEqual({ span: 1, month: 2, page: 2, durations: 2, whole: 3 });
     expect(read(200, 8)).toEqual(few);
     expect(valueOf(readHistoryPage(null))).toHaveLength(HISTORY_PAGE);
+  });
+});
+
+describe('how long the workouts of a period took', () => {
+  const TODAY = '2026-12-08';
+  const lasted = (localDay: string, minutes: number | null, pausedSec = 0) => ({
+    workout: {
+      localDay,
+      startedAt: `${localDay}T10:00:00.000Z`,
+      finishedAt:
+        minutes === null
+          ? null
+          : new Date(
+              Date.parse(`${localDay}T10:00:00.000Z`) + minutes * MS_PER_MINUTE,
+            ).toISOString(),
+      pausedSec,
+    },
+    cards: [],
+  });
+  const PAST: MemorySeed = makeHistory([
+    lasted(TODAY, 50),
+    // An hour and ten minutes, and a pause of ten.
+    lasted('2026-12-01', 70, 600),
+    lasted('2026-11-20', null),
+    // The first of the last 30 days, and the day before it.
+    lasted('2026-11-09', 40),
+    lasted('2026-11-08', 44),
+    // The first of the last 365, and the day before it.
+    lasted('2025-12-09', 30),
+    lasted('2025-12-08', 20),
+    lasted('2025-01-01', 90),
+    lasted('2024-12-31', 100),
+  ]);
+  const PERIODS: readonly [string, Period, [number, number], [number, number] | null][] = [
+    // (50 + 60 + 40) / 3, and 44 alone.
+    ['a month', { kind: PERIOD.Month }, [3, 50], [1, 44]],
+    // (50 + 60 + 40 + 44 + 30) / 5 = 224 / 5, and (20 + 90 + 100) / 3.
+    ['a year', { kind: PERIOD.Year }, [5, 44.8], [3, 70]],
+    // (50 + 60 + 40 + 44) / 4 = 194 / 4, and (30 + 20 + 90) / 3 = 140 / 3.
+    ['2026', { kind: PERIOD.CalendarYear, year: null }, [4, 48.5], [3, 140 / 3]],
+    ['2025', { kind: PERIOD.CalendarYear, year: 2025 }, [3, 140 / 3], [1, 100]],
+    // (224 + 210) / 8 = 434 / 8.
+    ['all time', { kind: PERIOD.AllTime }, [8, 54.25], null],
+  ];
+
+  it.each([
+    ['the database', () => createSqliteReadModel(open(PAST))],
+    ['the rows', () => createMemoryModel(PAST)],
+  ])('is their average and how many there are, by %s', (_from, model) => {
+    registerHistory(model());
+    for (const [name, period, now, before] of PERIODS) {
+      const read = valueOf(readDurations(period, TODAY));
+      const [count, average] = now;
+      expect(read.now.workouts, name).toHaveLength(count);
+      expect(read.now.average, name).toBeCloseTo(average, 9);
+      expect(read.before?.workouts.length, name).toBe(before?.[0]);
+      if (before !== null) expect(read.before?.average, name).toBeCloseTo(before[1], 9);
+    }
+    const quiet = valueOf(readDurations({ kind: PERIOD.CalendarYear, year: 2023 }, TODAY));
+    expect(quiet.now).toEqual({ workouts: [], average: null });
+  });
+
+  it('is of finished workouts alone', () => {
+    open({ [Workouts]: [makeWorkout()] });
+    expect(valueOf(readDurations({ kind: PERIOD.AllTime }, TEST_DAY)).now.workouts).toEqual([]);
   });
 });
 
@@ -235,6 +310,7 @@ describe('a screen of the history', () => {
       readHistorySpan,
       () => readHistoryMonth('2026-01'),
       () => readHistoryPage(null),
+      () => readDurations({ kind: PERIOD.AllTime }, TEST_DAY),
       () => readPastWorkout(pastWorkoutId(0)),
     ];
     for (const read of reads) expect(read()).toEqual({ ok: false });

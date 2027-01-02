@@ -20,19 +20,24 @@ export const runningSecondsOf = (
 export const pauseBetween = (from: string, to: string): number =>
   Math.max(0, Math.floor(secondsBetween(from, to)));
 
-/**
- * The minutes a finished workout took, as every screen shows them: to the nearest one, and never none. Null: its end is not
- * known, and then no minutes are written (requirements 7.1).
- */
-export const durationMinutesOf = ({
+/** How long a finished workout took, in whole seconds without its pauses; null: its end is not known. */
+export const durationSecondsOf = ({
   finishedAt,
   ...workout
 }: Pick<Workout, 'startedAt' | 'finishedAt' | 'pausedSec'>): number | null =>
-  finishedAt === null
-    ? null
-    : Math.max(
-        1,
-        Math.round(
-          (runningSecondsOf(workout, Date.parse(finishedAt)) * MS_PER_SECOND) / MS_PER_MINUTE,
-        ),
-      );
+  finishedAt === null ? null : runningSecondsOf(workout, Date.parse(finishedAt));
+
+/** Those seconds in minutes, exact; less than one counts as one, for no workout took none. */
+export const minutesIn = (seconds: number): number =>
+  Math.max(1, (seconds * MS_PER_SECOND) / MS_PER_MINUTE);
+
+/** Minutes as every screen shows them, of one workout and of an average alike: to the nearest one. */
+export const wholeMinutes = (minutes: number): number => Math.round(minutes);
+
+/** The minutes a finished workout took, as they are shown; null: not known, and then none are written (requirements 7.1). */
+export const durationMinutesOf = (
+  workout: Pick<Workout, 'startedAt' | 'finishedAt' | 'pausedSec'>,
+): number | null => {
+  const seconds = durationSecondsOf(workout);
+  return seconds === null ? null : wholeMinutes(minutesIn(seconds));
+};

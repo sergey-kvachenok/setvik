@@ -1,7 +1,13 @@
 import type { StandingCard, Workout, WorkoutExercise, WorkoutSet } from '@setvik/shared/model';
 import { isFinished, isStanding } from '@setvik/shared/model';
-import { firstDayOf } from '@setvik/shared/workout';
-import type { HistoryPlace, HistorySpan, WorkoutSummary } from '@setvik/shared/workout';
+import { daysBeforePeriod, daysOfPeriod, durationsOf, firstDayOf } from '@setvik/shared/workout';
+import type {
+  Durations,
+  HistoryPlace,
+  HistorySpan,
+  Period,
+  WorkoutSummary,
+} from '@setvik/shared/workout';
 
 import { historyNow, toldOfHistory } from './history-reader';
 
@@ -48,6 +54,19 @@ export const readHistoryPage = (
   count: number = HISTORY_PAGE,
 ): HistoryAnswer<readonly WorkoutSummary[]> =>
   answer(() => historyNow().getWorkoutsAfter(after, count));
+
+/** How long the workouts of a period took, and those of the same period just before it; null: there is none before. */
+export type PeriodDurations = { readonly now: Durations; readonly before: Durations | null };
+
+export const readDurations = (period: Period, today: string): HistoryAnswer<PeriodDurations> =>
+  answer(() => {
+    const reader = historyNow();
+    const before = daysBeforePeriod(period, today);
+    return {
+      now: durationsOf(reader.getTimedWorkouts(daysOfPeriod(period, today))),
+      before: before === null ? null : durationsOf(reader.getTimedWorkouts(before)),
+    };
+  });
 
 /** The exercises of one, in their order; it throws when they cannot be read, for a gesture that must not begin without them. */
 export const readPastCards = (id: string): readonly StandingCard[] =>

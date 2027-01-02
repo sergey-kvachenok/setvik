@@ -31,6 +31,7 @@ import {
   DONE_WORKING_VALUES,
   historySpan,
   IS_DONE_WORKING_SET,
+  timedWorkouts,
   workoutsAfter,
   workoutsOfDays,
 } from './read-history';
@@ -249,6 +250,7 @@ export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
   getDaysOfProgramWorkouts: (ids) => daysInProgram(db, ids),
   getHistorySpan: () => historySpan(db),
   getWorkoutsOfDays: (first, last) => workoutsOfDays(db, first, last),
+  getTimedWorkouts: (days) => timedWorkouts(db, days),
   getWorkoutsAfter: (place, limit) => workoutsAfter(db, place, limit),
   getWorkoutExercise: (id) => oneOf(db, TABLE_NAME.WorkoutExercises, id),
   getWorkoutExercises: (workoutId) =>

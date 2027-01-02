@@ -33,6 +33,7 @@ export type HistoryReader = Pick<
   | 'getDaysOfProgramWorkouts'
   | 'getHistorySpan'
   | 'getWorkoutsOfDays'
+  | 'getTimedWorkouts'
   | 'getWorkoutsAfter'
   | 'getWorkout'
   | 'getWorkoutExercises'

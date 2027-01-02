@@ -158,6 +158,11 @@ export const createMemoryModel = (
     },
     getWorkoutsOfDays: (first, last) =>
       summaries(store).filter(({ localDay }) => localDay >= first && localDay <= last),
+    getTimedWorkouts: (days) =>
+      store
+        .rows(TABLE_NAME.Workouts)
+        .filter(isFinished)
+        .filter(({ localDay }) => !days || (localDay >= days.first && localDay <= days.last)),
     getWorkoutsAfter: (place, limit) =>
       summaries(store)
         .filter((one) => place === null || laterInHistoryFirst(place, one) < 0)

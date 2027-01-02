@@ -12,9 +12,11 @@ import type { CatalogEntry } from '../../model/table-shape/catalog-tables';
 import type { ROW_SCHEMAS } from '../../model/table-shape/row-schemas';
 import type { UserSettings } from '../../model/user';
 import type { RunningWorkout, Workout, WorkoutExercise, WorkoutSet } from '../../model/workout';
+import type { TimedWorkout } from '../../workout/duration';
 import type { HistorySpan, WorkoutSummary } from '../../workout/history';
 import type { HistoryPlace } from '../../workout/history-order';
 import type { DayInProgram, PastSet } from '../../workout/past-times';
+import type { Days } from '../../workout/period';
 import type { DatedSet } from '../../workout/strongest-set';
 
 /**
@@ -71,6 +73,8 @@ export type ReadModel = {
   getHistorySpan(): HistorySpan;
   /** The workouts of the history of the days from `first` to `last`, the later first (laterInHistoryFirst). */
   getWorkoutsOfDays(first: string, last: string): readonly WorkoutSummary[];
+  /** The workouts of the history of these days, or of every day, in no order: what durationsOf is made of. */
+  getTimedWorkouts(days: Days | null): readonly TimedWorkout[];
   /** At most `limit` workouts of the history in the same order: the ones after `place`, or the first ones. */
   getWorkoutsAfter(place: HistoryPlace | null, limit: number): readonly WorkoutSummary[];
   /** The card of an exercise in a workout. */
