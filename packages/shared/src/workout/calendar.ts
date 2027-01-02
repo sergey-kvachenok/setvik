@@ -6,7 +6,7 @@ import { DAYS_PER_WEEK, MS_PER_DAY } from './local-day';
 // no clock and no zone is asked; a week begins on Monday.
 
 /** The day of the calendar that is `days` after another; before it with a negative number. */
-const dayAfter = (localDay: string, days: number): string =>
+export const dayAfter = (localDay: string, days: number): string =>
   isoDayOf(new Date(Date.parse(localDay) + days * MS_PER_DAY).toISOString());
 
 /** The first day of a month. */

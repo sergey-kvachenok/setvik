@@ -1,7 +1,8 @@
-import { type KeyboardTypeOptions, TextInput, useWindowDimensions } from 'react-native';
+import { type KeyboardTypeOptions, TextInput } from 'react-native';
 
 import { useTheme } from '@/lib/theme/use-theme';
 
+import { useFontGrowth } from './use-font-growth';
 import { useTypedOnce } from './use-typed-once';
 
 type Props = {
@@ -31,10 +32,9 @@ export const ChipField = ({
   testID,
 }: Props) => {
   const { theme } = useTheme();
-  const { fontScale } = useWindowDimensions();
   const { text, setText, input, onFocus, onBlur } = useTypedOnce(initial, onTyped);
   const { chip, chipField, border } = theme.layout;
-  const scale = Math.max(fontScale, 1);
+  const scale = useFontGrowth();
   // As high as its touch zone; the margins give back what the chips beside it do not take.
   const extra = Math.min(chip.row.gap / 2, (theme.touch.minDp - chip.row.height) / 2);
   return (

@@ -1,4 +1,4 @@
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/lib/theme/use-theme';
 
@@ -10,6 +10,7 @@ import { PrimaryButton } from './primary-button';
 import { Sheet } from './sheet';
 import { ToggleRow } from './toggle-row';
 import { UiText } from './ui-text';
+import { useFontGrowth } from './use-font-growth';
 
 type Props = {
   /** The question. */
@@ -46,13 +47,13 @@ export const ConfirmSheet = ({
   testID,
 }: Props) => {
   const { theme } = useTheme();
-  const fontScale = Math.max(useWindowDimensions().fontScale, 1);
+  const growth = useFontGrowth();
   const { sheet, outlinedButton } = theme.layout;
   const { label, isWarning = false, reason } = action;
   const place = ({ share, least }: { readonly share: number; readonly least: number }) => ({
     flexGrow: share,
     flexBasis: 0,
-    minWidth: least * fontScale,
+    minWidth: least * growth,
   });
   return (
     <Sheet testID={testID} closeLabel={cancelLabel} onClose={onCancel}>

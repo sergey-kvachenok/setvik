@@ -71,6 +71,9 @@ export type HistorySpan = {
   readonly firstDay: string | null;
 };
 
+/** The year of a day (YYYY-MM-DD) or of a month (YYYY-MM). */
+export const yearOf = (date: string): number => Number(date.slice(0, 'YYYY'.length));
+
 /** The month of a day (YYYY-MM-DD): YYYY-MM. */
 export const monthOf = (localDay: string): string => localDay.slice(0, 'YYYY-MM'.length);
 

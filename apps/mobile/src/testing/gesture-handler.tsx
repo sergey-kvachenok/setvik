@@ -3,36 +3,40 @@ import type {
   GestureTouchEvent,
   PanGestureConfig,
   PanGestureEvent,
+  TapGestureConfig,
 } from 'react-native-gesture-handler';
 
 /**
- * Tests only: the pan of react-native-gesture-handler over the touches of the page, one finger and no least
- * distance, told in the order Android's PanGestureHandler tells it. Who gets a touch that a list would
- * scroll by is decided on the phone: only a device shows it.
+ * Tests only: the pan and the tap of react-native-gesture-handler over the touches of the page, one finger and no least
+ * distance, told in the order Android's PanGestureHandler tells it. Nothing is laid out here, so the place of a finger in the view
+ * is that on the page. Who gets a touch that a list would scroll by is decided on the phone: only a device shows it.
  */
 
-type Pan = { readonly config: PanGestureConfig };
+type Gesture = { readonly pan?: PanGestureConfig; readonly tap?: TapGestureConfig };
 type Phase = 'idle' | 'began' | 'active';
 
 const eventOf = ({ changedTouches }: TouchEvent): PanGestureEvent => {
   const { pageX = 0, pageY = 0 } = changedTouches[0] ?? {};
-  return { absoluteX: pageX, absoluteY: pageY } as PanGestureEvent;
+  return { x: pageX, y: pageY, absoluteX: pageX, absoluteY: pageY } as PanGestureEvent;
 };
 
-export const usePanGesture = (config: PanGestureConfig): Pan => ({ config });
+export const usePanGesture = (pan: PanGestureConfig): Gesture => ({ pan });
+export const useTapGesture = (tap: TapGestureConfig): Gesture => ({ tap });
+export const useCompetingGestures = (...gestures: readonly Gesture[]): Gesture =>
+  Object.assign({}, ...gestures) as Gesture;
 
 export const GestureDetector = ({
-  gesture: { config },
+  gesture: { pan, tap },
   children,
 }: {
-  readonly gesture: Pan;
+  readonly gesture: Gesture;
   readonly children: ReactNode;
 }) => {
   const phase = useRef<Phase>('idle');
   const finish = (event: TouchEvent, canceled: boolean) => {
     if (phase.current === 'idle') return;
     phase.current = 'idle';
-    config.onFinalize?.({ ...eventOf(event), canceled });
+    pan?.onFinalize?.({ ...eventOf(event), canceled });
   };
   return (
     <div
@@ -43,20 +47,22 @@ export const GestureDetector = ({
           return;
         }
         phase.current = 'began';
-        config.onBegin?.(eventOf(event));
+        pan?.onBegin?.(eventOf(event));
       }}
       onTouchMove={(event) => {
         if (phase.current === 'idle') return;
         phase.current = 'active';
-        if (typeof config.onUpdate === 'function') config.onUpdate(eventOf(event) as never);
+        if (typeof pan?.onUpdate === 'function') pan.onUpdate(eventOf(event) as never);
       }}
       onTouchEnd={(event) => {
         if (phase.current === 'idle') return;
         const { absoluteX, absoluteY } = eventOf(event);
         const changedTouches = [{ id: 0, x: absoluteX, y: absoluteY, absoluteX, absoluteY }];
-        config.onTouchesUp?.({ changedTouches } as unknown as GestureTouchEvent);
-        // A finger that never moved is no pan: it fails.
-        finish(event, phase.current !== 'active');
+        pan?.onTouchesUp?.({ changedTouches } as unknown as GestureTouchEvent);
+        // A finger that never moved is no pan: it fails, and is a tap.
+        const isTap = phase.current !== 'active';
+        finish(event, isTap);
+        if (isTap) tap?.onActivate?.(eventOf(event));
       }}
       onTouchCancel={(event) => {
         finish(event, true);

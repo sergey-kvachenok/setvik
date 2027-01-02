@@ -428,6 +428,19 @@ database is opened, checked and migrated: `local-data.md`.
     `apps/mobile/src/features/history/hooks/use-history-pages.ts`).
   - The workouts are looked through without an index of the day: over ten years of them, 1972 rows, a page takes about 1.5 ms on a
     computer. An index would be a change of the tables, and comes only when a phone needs it.
+- **The duration over a period** (requirements 7.1; `durationsOf`, `packages/shared/src/workout/duration.ts`) is of the finished
+  workouts that have one: a workout without an end is in no average, no count and no graph. The average is of the exact seconds
+  and is rounded once, when it is shown, by the same rounding as one workout (`wholeMinutes`, `running-time.ts` beside it), so it
+  may differ from the average of the minutes that are seen. Two averages are «столько же» when they are shown alike. The database
+  gives the rows of the days and nothing counted.
+  - Two workouts of one day stand apart in the graph, in their order and before the next day (`placesByDay`,
+    `apps/mobile/src/features/history/lib/places-by-day.ts`). The scale of the values at its side never goes below the least
+    difference that is written, so equal workouts have a line and no value is there twice (`graphPlaces`,
+    `apps/mobile/src/components/ui/graph-places.ts`).
+- **A period is days of the phone** (requirements 7.1; `packages/shared/src/workout/period.ts`). «Месяц» and «Год» end today, and
+  the one before is as long and ends the day before it begins. A calendar year ends on 31 December, the one it is now too, and the
+  one before is the whole year before. «Всё время» is every day, and has none before it.
+  The chosen calendar year is kept as «the one it is now» until ‹ is tapped, so at New Year the screen goes on with the new one.
 - **Numbers are exact until they are shown.** What is converted, compared and rounded, and when:
   requirements 3.2 «Единицы». An empty value is not counted (requirements 7.3).
 - **A workout belongs to the day it was done**, not to the day it was recorded (requirements 7.1); it is

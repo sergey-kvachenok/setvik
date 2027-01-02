@@ -1,4 +1,5 @@
 import { weekdayOf } from '../workout/calendar';
+import { yearOf } from '../workout/history';
 import type { MessageRef } from './format';
 import { MESSAGE_KEY, type MessageKey } from './keys';
 
@@ -31,15 +32,15 @@ export const WEEKDAYS: readonly MessageKey[] = [
 
 /** The year and the month of a day (YYYY-MM-DD) or of a month (YYYY-MM). */
 const inYear = (date: string) => {
-  const [year, month] = date.split('-').map(Number);
+  const [, month] = date.split('-').map(Number);
   const names = month === undefined ? undefined : MONTHS[month - 1];
   // A stored day always is one (`localDaySchema`).
-  if (year === undefined || names === undefined) throw new Error(`not a day: ${date}`);
-  return { year, names };
+  if (names === undefined) throw new Error(`not a day: ${date}`);
+  return { year: yearOf(date), names };
 };
 
 /** Whether two of them are in one year: then the year is not written (requirements 7 «Год»). */
-const isSameYear = (one: string, other: string): boolean => inYear(one).year === inYear(other).year;
+const isSameYear = (one: string, other: string): boolean => yearOf(one) === yearOf(other);
 
 /** The number of a day in its month. */
 export const dayOfMonth = (localDay: string): number => Number(localDay.slice('YYYY-MM-'.length));

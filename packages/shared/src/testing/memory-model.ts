@@ -13,6 +13,7 @@ import { doneCount } from '../workout/card-sets';
 import { type WorkoutSummary, workoutSummaryOf } from '../workout/history';
 import { laterInHistoryFirst } from '../workout/history-order';
 import type { DayInProgram } from '../workout/past-times';
+import type { Days } from '../workout/period';
 import { datedDoneSets, type DatedSet } from '../workout/strongest-set';
 import { TEST_NOW } from './clock';
 import { createMemoryStore, type MemorySeed, type MemoryStore } from './memory-store';
@@ -49,6 +50,11 @@ const withSets = (store: MemoryStore, past: readonly Past[]) =>
       .filter((set) => set.workoutExerciseId === card.id)
       .map((set) => ({ workout, card, set })),
   );
+
+const isOfDays =
+  ({ first, last }: Days) =>
+  ({ localDay }: Pick<Workout, 'localDay'>): boolean =>
+    localDay >= first && localDay <= last;
 
 /** What «История» says of every workout that is over, the later first. */
 const summaries = (store: MemoryStore): readonly WorkoutSummary[] =>
@@ -156,8 +162,12 @@ export const createMemoryModel = (
       const past = summaries(store);
       return { count: past.length, firstDay: past.at(-1)?.localDay ?? null };
     },
-    getWorkoutsOfDays: (first, last) =>
-      summaries(store).filter(({ localDay }) => localDay >= first && localDay <= last),
+    getWorkoutsOfDays: (first, last) => summaries(store).filter(isOfDays({ first, last })),
+    getTimedWorkouts: (days) =>
+      store
+        .rows(TABLE_NAME.Workouts)
+        .filter(isFinished)
+        .filter(days === null ? () => true : isOfDays(days)),
     getWorkoutsAfter: (place, limit) =>
       summaries(store)
         .filter((one) => place === null || laterInHistoryFirst(place, one) < 0)

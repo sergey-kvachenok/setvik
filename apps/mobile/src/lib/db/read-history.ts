@@ -1,5 +1,6 @@
 import { columnNamesOf, FINISHED, ROW_SCHEMAS, snakeOf, TABLE_NAME } from '@setvik/shared/model';
 import {
+  type Days,
   DONE_SET,
   HISTORY_ORDER,
   type HistoryPlace,
@@ -7,6 +8,8 @@ import {
   WORKOUT_SUMMARY,
   type SummaryCard,
   type SummaryWorkout,
+  TIMED_WORKOUT,
+  type TimedWorkout,
   WORKING_SET,
   type WorkoutSummary,
   workoutSummaryOf,
@@ -62,6 +65,9 @@ const cardsOf = (
   return cards;
 };
 
+/** That a workout is of the days from one to another, both included. */
+const OF_DAYS = `AND ${LOCAL_DAY} BETWEEN ? AND ?`;
+
 /** The finished workouts that `rest` of a query leaves, the later first. */
 const summariesOf = (
   db: LocalDb,
@@ -86,8 +92,17 @@ export const workoutsOfDays = (
   db: LocalDb,
   first: string,
   last: string,
-): readonly WorkoutSummary[] =>
-  summariesOf(db, { and: `AND ${LOCAL_DAY} BETWEEN ? AND ?` }, [first, last]);
+): readonly WorkoutSummary[] => summariesOf(db, { and: OF_DAYS }, [first, last]);
+
+/** Of each only what its duration is made of: that and the average have one owner (durationsOf). */
+export const timedWorkouts = (db: LocalDb, days: Days | null): readonly TimedWorkout[] =>
+  db
+    .all(
+      `SELECT ${columnsOf(TIMED_WORKOUT.fields)} FROM ${TIMED_WORKOUT.table}
+        WHERE ${STATE} = ? ${days === null ? '' : OF_DAYS}`,
+      [FINISHED.is, ...(days === null ? [] : [days.first, days.last])],
+    )
+    .map((row) => fromSqlRow(TIMED_WORKOUT.table, row) as unknown as TimedWorkout);
 
 /** By the place of the last one that was read and not by a number, so one that went since leaves no other out. */
 export const workoutsAfter = (

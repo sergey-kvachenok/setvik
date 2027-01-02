@@ -162,6 +162,13 @@ export const TYPE_SCALE = {
   /** A workout of the history: the number of its day, and what it was in small text. */
   historyDay: { size: 20, line: 1, tracking: 0 },
   historyLine: { size: 12, line: 1.3, tracking: 0 },
+  /** The one number a card is about. */
+  mainNumber: { size: 32, line: 1.05, tracking: 0 },
+  /** A graph: what its lines and its ends stand for, its greatest value, and what it says of a point. */
+  graphAxis: { size: 10, line: 1.3, tracking: 0 },
+  graphGreatest: { size: 11, line: 1.3, tracking: 0 },
+  graphPoint: { size: 15, line: 1.3, tracking: 0 },
+  graphNote: { size: 11, line: 1.3, tracking: 0 },
 } as const satisfies Readonly<Record<string, TextStyleToken>>;
 /** Fixed sizes of layout pieces (dp), measured on the prototype. */
 export const LAYOUT = {
@@ -588,8 +595,8 @@ export const LAYOUT = {
     gap: 12,
     /** `card`: around what is in the calendar and in the card that stands in its place. */
     card: { padding: 14, headBottom: 10, headGap: 8 },
-    /** ‹ month ›: the arrows begin before what stands under them. */
-    months: { top: -4, side: -8, bottom: 4 },
+    /** ‹ month › and ‹ year ›: the arrows begin before what stands under them. */
+    turned: { top: -4, side: -8, bottom: 4 },
     /**
      * The days: the name of the week, then seven squares, as wide as there is room for and `most` at the most. `ring`: around
      * today, `away` from its square. `many`: the number of its workouts, over the corner of it.
@@ -608,8 +615,31 @@ export const LAYOUT = {
     month: { top: 8, side: 4 },
     /** When a past workout was, under its name. */
     when: { side: 4 },
+    /** The number a card is about: between it and the lines under it, and under them. */
+    number: { gap: 2, bottom: 8 },
     /** Under the day of a sheet with its workouts. */
     sheetTitleBottom: 4,
+  },
+  /**
+   * A line of values over time. `values`: the least width of those at the left, so that graphs under each other begin in one
+   * line, and what is kept between them and the line; `right` is after the last point and `outside` the room a point takes over
+   * the edge. `greatest`: its value over the point, `away` from the middle of it, which ends at the point when it is nearer than
+   * `edge` to the right side. `bubble`: what is said of the chosen point. `drag`: how far a finger goes along the line to lead the
+   * bubble, and up or down for the page to have it.
+   */
+  graph: {
+    values: { least: 41, right: 6 },
+    top: 11,
+    height: 122,
+    right: 9,
+    outside: 8,
+    stroke: 2,
+    dash: 3,
+    point: { radius: 4.5, chosenRadius: 5, stroke: 1.5 },
+    greatest: { away: 7, width: 120, edge: 55, halo: 3 },
+    ends: { top: 9, gap: 8 },
+    bubble: { width: 140, vertical: 6, side: 10, radius: 10 },
+    drag: 10,
   },
   /** What a screen's «⋯» opens, under the header's buttons. */
   menu: { right: 14, minWidth: 210, padding: 6, item: { gap: 10, side: 12, radius: 12 } },

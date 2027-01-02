@@ -1,11 +1,4 @@
-import {
-  type KeyboardTypeOptions,
-  StyleSheet,
-  Text,
-  TextInput,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { type KeyboardTypeOptions, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useTheme } from '@/lib/theme/use-theme';
 
@@ -13,6 +6,7 @@ import { useFocusedField } from './focused-field';
 import { OneLine } from './one-line';
 import { useIsReadOnly } from './read-only';
 import { useFittedSize } from './use-fitted-size';
+import { useFontGrowth } from './use-font-growth';
 import { useIndent } from './use-indent';
 
 type Props = {
@@ -41,10 +35,9 @@ export const NumberField = ({
   testID,
 }: Props) => {
   const { theme } = useTheme();
-  const { fontScale } = useWindowDimensions();
   const isReadOnly = useIsReadOnly();
   const { input, isFocused, onFocus, onBlur } = useFocusedField(onLeave);
-  const scale = Math.max(fontScale, 1);
+  const scale = useFontGrowth();
   const { size: full } = theme.type.number;
   const shown = value === '' ? placeholder : value;
   const { size, place, line, onLayout, onLineLayout, of } = useFittedSize(shown, full);
