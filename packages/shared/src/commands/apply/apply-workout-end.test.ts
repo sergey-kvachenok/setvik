@@ -97,7 +97,7 @@ describe('FinishWorkout', () => {
         pausedSec: 0,
         lastActionAt: null,
         programWorkoutId: null,
-        programWorkoutName: null,
+        name: null,
         programName: null,
       },
     ]);

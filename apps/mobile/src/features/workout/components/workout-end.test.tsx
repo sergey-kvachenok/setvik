@@ -108,7 +108,7 @@ describe('«Завершить тренировку»', () => {
       [Workouts]: [
         makeWorkout({
           programWorkoutId: TEST_ID.ProgramWorkout,
-          programWorkoutName: 'Ноги А',
+          name: 'Ноги А',
           programName: 'Мой сплит',
         }),
       ],

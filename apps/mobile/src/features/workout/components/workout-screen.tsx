@@ -32,7 +32,7 @@ export const WorkoutScreen = () => {
   const { content } = useTheme().theme.layout;
   const goBack = useBackTo(TODAY);
   const workout = useRunningWorkout();
-  const name = useWorkoutName()(workout?.programWorkoutName ?? null);
+  const name = useWorkoutName()(workout?.name ?? null);
   const isRead = useAppStore(selectIsRead);
   const isPaused = usePausedSince() !== null;
   const oneAtATime = useOneAtATime();

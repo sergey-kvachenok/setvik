@@ -111,7 +111,7 @@ export const applyStartProgramWorkout: Applier<typeof COMMAND_KIND.StartProgramW
   const { workout, program } = found;
   const begun = begunWorkout(model, payload, {
     programWorkoutId: workout.id,
-    programWorkoutName: workout.name,
+    name: workout.name,
     programName: program.name,
   });
   if (!begun.ok) return begun;

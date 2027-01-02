@@ -19,7 +19,7 @@ export const RunningCard = ({ workout }: Props) => {
   useRenderProbe('RunningCard');
   const t = useMessages();
   const running = t(MESSAGE_KEY.WorkoutRunning);
-  const name = useWorkoutName()(workout.programWorkoutName);
+  const name = useWorkoutName()(workout.name);
   const label = t(MESSAGE_KEY.Continue);
   const oneAtATime = useContext(OneAtATimeContext);
   const goOn = useContinueWorkout(id);

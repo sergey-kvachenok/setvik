@@ -214,7 +214,7 @@ describe('the times of an exercise of a program', () => {
     workout: {
       localDay,
       programWorkoutId: from,
-      programWorkoutName: from && 'Ноги А',
+      name: from && 'Ноги А',
       programName: from && 'Мой сплит',
     },
     cards: cards.map(([programExerciseId, sets, key = KEY, more = {}]) => ({
@@ -351,7 +351,7 @@ describe('the warm-up of today', () => {
         workout: {
           localDay,
           programWorkoutId: FROM,
-          programWorkoutName: 'Ноги А',
+          name: 'Ноги А',
           programName: 'Мой сплит',
         },
         cards: cards.map(([programExerciseId, sets, key = KEY]) => ({

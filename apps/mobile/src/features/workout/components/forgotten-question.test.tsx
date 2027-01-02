@@ -180,7 +180,7 @@ describe('what the phone is told', () => {
         {
           ...WORKOUT,
           programWorkoutId: testUuid(50),
-          programWorkoutName: 'Ноги А',
+          name: 'Ноги А',
           programName: 'Мой сплит',
         },
       ],

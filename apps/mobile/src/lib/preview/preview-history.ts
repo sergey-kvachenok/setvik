@@ -101,11 +101,11 @@ const REMARKS: readonly Card[] = [
   run(3.5, 32, DISTANCE_UNIT.Mi),
 ];
 
-type Started = Pick<Workout, 'programWorkoutId' | 'programWorkoutName' | 'programName'>;
+type Started = Pick<Workout, 'programWorkoutId' | 'name' | 'programName'>;
 /** Of a program that is there no more, so that nothing of a preview's programs is moved by it. */
-const of = (programName: string, programWorkoutName = ''): Started => ({
+const of = (programName: string, name = ''): Started => ({
   programWorkoutId: testUuid(0x1f0),
-  programWorkoutName,
+  name,
   programName,
 });
 

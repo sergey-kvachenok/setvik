@@ -71,7 +71,7 @@ describe('a past workout', () => {
     open(REFERENCE_HISTORY);
     const whole = (at: number) => valueOf(readPastWorkout(pastWorkoutId(at)));
     const upper = whole(4);
-    expect(upper?.workout).toMatchObject({ localDay: '2025-12-22', programWorkoutName: 'Верх' });
+    expect(upper?.workout).toMatchObject({ localDay: '2025-12-22', name: 'Верх' });
     expect(upper?.cards.map(({ card }) => card.exerciseSlug)).toEqual([Bench.key, Row.key]);
     expect(upper?.cards.map(({ sets }) => sets)).toMatchObject([
       [

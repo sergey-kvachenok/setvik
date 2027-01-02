@@ -14,7 +14,7 @@ const WORKOUT_FIELDS = [
   'startedAt',
   'finishedAt',
   'pausedSec',
-  'programWorkoutName',
+  'name',
   'programName',
 ] as const satisfies readonly (keyof Workout)[];
 const CARD_FIELDS = [
@@ -37,7 +37,7 @@ export type SummaryCard = Pick<WorkoutExercise, (typeof CARD_FIELDS)[number]> & 
 };
 
 export type WorkoutSummary = HistoryPlace & {
-  /** The name of the workout of the program it was started from; null: of none. */
+  /** Null: it has none. */
   readonly name: string | null;
   readonly programName: string | null;
   /** Null: it is not known how long it took. */
@@ -55,7 +55,7 @@ export const workoutSummaryOf = (
   id: workout.id,
   localDay: workout.localDay,
   startedAt: workout.startedAt,
-  name: workout.programWorkoutName,
+  name: workout.name,
   programName: workout.programName,
   minutes: durationMinutesOf(workout),
   sets: cards.reduce((sum, { doneSets }) => sum + doneSets, 0),

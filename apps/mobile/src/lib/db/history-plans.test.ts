@@ -62,7 +62,7 @@ it('the past of a workout of a program is found by an index too, and only that',
   const [A, B] = [testUuid(900), testUuid(901)];
   const from = (programWorkoutId: string) => ({
     programWorkoutId,
-    programWorkoutName: 'Ноги А',
+    name: 'Ноги А',
     programName: 'Мой сплит',
   });
   const past = [A, B, A].map((id) => ({

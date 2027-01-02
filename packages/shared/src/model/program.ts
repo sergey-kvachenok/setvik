@@ -118,26 +118,27 @@ export const programExerciseSetSchema = setRowSchemaOf({ programExerciseId: uuid
 export type ProgramExerciseSet = z.infer<typeof programExerciseSetSchema>;
 
 /**
- * What a workout keeps of the workout of a program it was started from (requirements 3.2): its id, which is no
- * reference, and both names as they were that day. All of it outlives the program.
+ * What a workout keeps of its start (requirements 3.2): its own name, and of the workout of a program it was started from
+ * the id, which is no reference, and the name of the program as it was that day. All of it outlives the program.
  */
 export const startedFromShape = {
   programWorkoutId: uuidSchema.nullable(),
-  programWorkoutName: nameSchema.nullable(),
+  /** That of the workout of the program, or of the past workout that was repeated; null: it has none. */
+  name: nameSchema.nullable(),
   programName: nameSchema.nullable(),
 };
 export type StartedFrom = z.infer<z.ZodObject<typeof startedFromShape>>;
 
-/** Of a workout that was started without one. */
+/** Of a workout that was started empty. */
 export const STARTED_FROM_NONE = {
   programWorkoutId: null,
-  programWorkoutName: null,
+  name: null,
   programName: null,
 } as const satisfies StartedFrom;
 
-/** All of it is there, or nothing: each field asks for the next one. */
+/** The workout of a program is there with both names, and no program without it; the name of the workout may stand alone. */
 export const STARTED_FROM_RULES: readonly RowRule<keyof StartedFrom>[] = [
-  { when: 'programWorkoutId', field: 'programWorkoutName', must: 'set' },
-  { when: 'programWorkoutName', field: 'programName', must: 'set' },
+  { when: 'programWorkoutId', field: 'name', must: 'set' },
+  { when: 'programWorkoutId', field: 'programName', must: 'set' },
   { when: 'programName', field: 'programWorkoutId', must: 'set' },
 ];

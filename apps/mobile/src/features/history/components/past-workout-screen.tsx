@@ -111,7 +111,7 @@ export const PastWorkoutScreen = ({ id }: { readonly id: string }) => {
     <OneAtATimeContext value={oneAtATime}>
       <Screen
         testID={HISTORY_TEST_ID.PastScreen}
-        title={nameOf(past?.workout.programWorkoutName ?? null)}
+        title={nameOf(past?.workout.name ?? null)}
         back={{ label: t(MESSAGE_KEY.Back), onPress: goBack }}
       >
         <FormScroll

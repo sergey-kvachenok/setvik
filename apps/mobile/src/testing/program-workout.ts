@@ -15,7 +15,7 @@ import type { AppHarness } from './app-harness';
 /** What a workout begun from «Ноги А» says of the program. */
 export const FROM_LEGS = {
   programWorkoutId: TEST_ID.ProgramWorkout,
-  programWorkoutName: 'Ноги А',
+  name: 'Ноги А',
   programName: 'Мой сплит',
 } as const satisfies Partial<Workout>;
 

@@ -54,8 +54,7 @@ const ENDED = 'UPDATE ended_rest SET';
 const PROGRAM = 'UPDATE programs SET';
 const PROGRAM_WORKOUT = 'UPDATE program_workouts SET';
 const PROGRAM_EXERCISE = 'UPDATE program_exercises SET';
-const STARTED_FROM =
-  'UPDATE workouts SET program_workout_id = ?, program_workout_name = ?, program_name = ?';
+const STARTED_FROM = 'UPDATE workouts SET program_workout_id = ?, name = ?, program_name = ?';
 const PLANNED_REST = 'UPDATE workout_exercises SET rest_sec = ?';
 const TAKEN_REST = `${SET} rest_before_sec = ?`;
 const CARD_PLACE = 'UPDATE workout_exercises SET position = ?';
@@ -217,6 +216,7 @@ describe('a value outside its domain is refused', () => {
       `${PROGRAM_EXERCISE} position = 1, is_with_previous = 1`,
     ],
     ['the workout of a program there is not, with both names', STARTED_FROM, NONE, 'А', 'Б'],
+    ['a name of a workout of no program', STARTED_FROM, null, 'А', null],
     ['an exercise of a program there is not', OF_PROGRAM, NONE],
     ['one it stands in place of that there is not', IN_PLACE_OF, NONE],
     [
@@ -297,8 +297,9 @@ describe('columns that contradict each other are refused', () => {
     ],
     ['a weight of a program without its unit', 'UPDATE program_exercise_sets SET weight = 0'],
     ['the workout of a program without its name', STARTED_FROM, NONE, null, 'Б'],
-    ['its name without that of the program', STARTED_FROM, NONE, 'А', null],
+    ['the workout of a program without the name of that program', STARTED_FROM, NONE, 'А', null],
     ['both names without the workout of a program', STARTED_FROM, null, 'А', 'Б'],
+    ['the name of a program alone', STARTED_FROM, null, null, 'Б'],
     [
       'a row of the archive of two exercises',
       'UPDATE archived_exercises SET exercise_id = ?',

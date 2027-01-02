@@ -126,7 +126,7 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
       pausedSec: 0,
       lastActionAt: testIsoAt(5),
       programWorkoutId: null,
-      programWorkoutName: null,
+      name: null,
       programName: null,
     },
   ]);

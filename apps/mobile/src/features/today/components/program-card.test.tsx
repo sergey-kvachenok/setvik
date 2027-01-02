@@ -112,7 +112,7 @@ const past = (
   workout: {
     localDay,
     programWorkoutId,
-    programWorkoutName: 'Верх А',
+    name: 'Верх А',
     programName: 'Мой сплит',
   },
   cards: [{ key: SQUAT.slug, sets, settings: { programExerciseId } }],
@@ -301,7 +301,7 @@ describe('another workout of the program for today', () => {
     tapTwice(Start);
     pass();
     expect(app.rows(TABLE_NAME.Workouts)).toMatchObject([
-      { state: 'running', programWorkoutId: LEGS_B, programWorkoutName: 'Ноги Б' },
+      { state: 'running', programWorkoutId: LEGS_B, name: 'Ноги Б' },
     ]);
     expect(vi.mocked(router.push).mock.calls).toEqual([[APP_ROUTES.workout()]]);
     const [workout] = app.rows(TABLE_NAME.Workouts);

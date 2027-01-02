@@ -94,7 +94,7 @@ describe('the SQLite read model', () => {
     const from = (programWorkoutId: string, localDay: string) => ({
       localDay,
       programWorkoutId,
-      programWorkoutName: 'Ноги А',
+      name: 'Ноги А',
       programName: 'Мой сплит',
     });
     const cards = [

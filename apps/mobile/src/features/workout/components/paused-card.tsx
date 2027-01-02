@@ -26,7 +26,7 @@ export const PausedCard = ({ workout, since }: Props) => {
   const format = useFormatMessage();
   const oneAtATime = useContext(OneAtATimeContext);
   const paused = t(MESSAGE_KEY.WorkoutPaused);
-  const name = useWorkoutName()(workout.programWorkoutName);
+  const name = useWorkoutName()(workout.name);
   const time = formatRunningTime(runningSecondsOf(workout, Date.parse(since)));
   const sinceText = format(pausedSinceMessage(useWallTime(since)));
   const goOn = useContinueWorkout(workout.id);

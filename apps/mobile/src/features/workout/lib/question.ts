@@ -29,7 +29,7 @@ const END_LABEL = {
 export const readQuestion = (state: AppState): WorkoutQuestion | null => {
   const forgotten = readForgotten(state);
   if (state.runningWorkout === null || forgotten === null) return null;
-  const { programWorkoutName: name } = state.runningWorkout;
+  const { name } = state.runningWorkout;
   const { asksAt, pausesAt, standsAt, lastActionAt, sets, end } = forgotten;
   const locale = localeOf(state);
   const timeOf = (at: string) => timeOfDay(locale, at);

@@ -152,7 +152,7 @@ describe('StartProgramWorkout', () => {
         startedAt: testIsoAt(0),
         lastActionAt: testIsoAt(0),
         programWorkoutId: UPPER,
-        programWorkoutName: 'Верх А',
+        name: 'Верх А',
         programName: 'Мой сплит',
       }),
     );
@@ -326,7 +326,7 @@ describe('the circle of a program', () => {
       expect(model.getWorkout(TEST_ID.Workout)).toMatchObject({
         state: 'finished',
         programWorkoutId: UPPER,
-        programWorkoutName: 'Верх А',
+        name: 'Верх А',
         programName: 'Мой сплит',
       });
     },
@@ -386,7 +386,7 @@ describe('the round of a program', () => {
       [TABLE_NAME.Workouts]: [
         makeWorkout({
           programWorkoutId: IDS[NAMES.indexOf(name)]!,
-          programWorkoutName: name,
+          name,
           programName: 'Мой сплит',
         }),
       ],
@@ -468,7 +468,7 @@ describe('a finished workout of a program', () => {
     run(model, makeCommand(COMMAND_KIND.DeleteProgram, { id: TEST_ID.Program }));
     expect(past()).toEqual(before);
     expect(before[0]).toMatchObject([
-      { programWorkoutId: UPPER, programWorkoutName: 'Верх А', programName: 'Мой сплит' },
+      { programWorkoutId: UPPER, name: 'Верх А', programName: 'Мой сплит' },
     ]);
   });
 });
