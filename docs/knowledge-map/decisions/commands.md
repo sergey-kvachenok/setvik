@@ -149,10 +149,11 @@ adds its rules here.
     very «Отменить» takes from its field is such a correction too: it is saved, and nothing is undone.
 - **The last workout of the history runs again by a command of its own** (`ReopenWorkout`,
   `packages/shared/src/commands/apply/apply-reopen-workout.ts`; requirements 7.1 «Продолжить тренировку»; owner, 2 Jan 2027), not by
-  `RestoreWorkout`, which brings every set back as it was at the finish: here what was corrected since stays. Which workout it may
-  be has one owner (`canRunAgain`, `packages/shared/src/workout/reopened.ts`). The applier asks of it all but the day, which only the
-  phone knows; one whose end is not known cannot go on, for its pause could not be counted. The time since the end is added to its
-  pause. No rest and no timer comes back with it.
+  `RestoreWorkout`, which brings every set back as it was at the finish: here what was corrected since stays. That it is the
+  last one and its end is known, without which its pause could not be counted, the gesture and the applier ask of one function
+  (`endOfLast`, `packages/shared/src/workout/reopened.ts`). The gesture alone asks whether it ended today (`canRunAgain`, the same
+  file), for only the phone knows the day. While another workout runs it is refused, as every start is. The time
+  since the end is added to its pause. No rest and no timer comes back with it.
   - Its round goes back only while «Следующая» is where that finish brought it (`circleOnceReopened`,
     `packages/shared/src/program/programs.ts`), since the finish leaves no trace of what it changed: after the last workout of a
     round its marks are gone and stay so (owner, 2 Jan 2027). What the finish wrote into the program stays there.

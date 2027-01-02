@@ -244,8 +244,8 @@ database is opened, checked and migrated: `local-data.md`.
     «Следующая» and is not done (`roundPlacesOf`, `packages/shared/src/program/programs.ts`). When a mark is written
     and when all go: `commands.md`, "A workout ends in one of two ways".
   - **History does not hang on a program.** The id a workout keeps of its program workout ("A workout is a row",
-    «What it was started from») is no reference: a delete of the program is neither refused by a workout, running
-    or finished, nor changes it.
+    «What it is called and what it was started from») is no reference: a delete of the program is neither refused by a
+    workout, running or finished, nor changes it.
 - **Programs store differences only.** An exercise of a program workout is a row (`program_exercises`) that names
   the exercise as "A catalog exercise is referred to directly" says, its place and the mark of a superset, the same
   one as on a card (`packages/shared/src/model/superset-mark.ts`), and stores only what differs from the library
