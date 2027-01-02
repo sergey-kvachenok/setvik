@@ -384,5 +384,7 @@ export const HISTORY_TEST_ID = {
   PastScreen: 'screen-past-workout',
   When: 'past-workout-when',
   exercise: (place: number): string => `past-workout-exercise-${place}`,
+  /** The sets of the open one (PART_TEST_ID). */
+  Sets: 'past-workout-sets',
   Delete: 'past-workout-delete',
 } as const;

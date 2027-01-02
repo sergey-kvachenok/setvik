@@ -394,6 +394,7 @@ export const en: Messages = {
   [MESSAGE_KEY.HistoryOfProgram]: 'program {program}',
   [MESSAGE_KEY.HistoryNotDone]: 'not done: {count}',
   [MESSAGE_KEY.HistoryTypeBefore]: 'before the type changed',
+  [MESSAGE_KEY.HistoryCorrect]: 'Tap an exercise to correct its sets. Changes are saved at once.',
   [MESSAGE_KEY.SettingsApp]: 'App',
   [MESSAGE_KEY.SettingsWorkout]: 'Workout',
   [MESSAGE_KEY.SettingLanguage]: 'Language',

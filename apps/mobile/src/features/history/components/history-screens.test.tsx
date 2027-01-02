@@ -1,6 +1,5 @@
 import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
-  APP_ROUTES,
   type CatalogSeed,
   catalogSeedSchema,
   HISTORY_TEST_ID,
@@ -41,7 +40,7 @@ import { gesturesOn, labelOf, withPrefix } from '@/testing/screen-gestures';
 import { popToFirst, router, ScreenStack } from '@/testing/screen-stack';
 import { goToOtherTab } from '@/testing/tabs';
 
-import { HistoryScreen } from './history-screen';
+import { mountHistory } from '../testing/mount-history';
 import { PastWorkoutScreen } from './past-workout-screen';
 
 // «История» (requirements 7.1) over the real dispatcher and SQLite. Today is 5 January 2026, a Monday.
@@ -63,6 +62,7 @@ const { Bench, Row, LegPress } = REFERENCE_EXERCISE;
 const BACK = PART_TEST_ID.back(T.PastScreen);
 const OUTSIDE = PART_TEST_ID.outside(T.DaySheet);
 const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
+const CORRECT = 'Нажмите на упражнение, чтобы исправить подходы. Правки сохраняются сразу.';
 
 /** Two workouts of 3 January, after those of the reference history: one of a program, and before it one of none. */
 const [EVENING, MORNING] = [pastWorkoutId(20), pastWorkoutId(21)];
@@ -113,18 +113,8 @@ const tapEach = (...ids: readonly string[]) => {
     pass();
   }
 };
-const idIn = (path: string): string => {
-  const id = path.split('/').at(-1) ?? '';
-  expect(path).toBe(APP_ROUTES.pastWorkout(id));
-  return id;
-};
 const open = () => {
-  m = mountWithToasts(
-    <ScreenStack
-      first={<HistoryScreen />}
-      second={(path) => <PastWorkoutScreen key={path} id={idIn(path)} />}
-    />,
-  );
+  m = mountHistory();
 };
 /** The list of all workouts as it stands: the months and the workouts. */
 const listed = () =>
@@ -271,7 +261,7 @@ describe('a past workout', () => {
   it('keeps the units it was recorded in, and names one the exercise has no more', () => {
     app.seed(REFERENCE_HISTORY);
     openFromList(6);
-    expect(textOf(T.When)).toBe('1 янв, чт · 60 мин');
+    expect(textOf(T.When)).toBe(`1 янв, чт · 60 мин. ${CORRECT}`);
     expect(exercises()).toEqual([
       'Жим штанги лёжа225×5 · 245×1 · lb',
       'Бег3,5×31:40 · ми',
@@ -333,7 +323,7 @@ describe('a day with two workouts', () => {
     tapEach(T.ofDay(MORNING));
     expect(find(T.DaySheet)).toBeNull();
     // How long it took is not known, so nothing is said of it.
-    expect(textOf(T.When)).toBe('3 янв, сб');
+    expect(textOf(T.When)).toBe(`3 янв, сб. ${CORRECT}`);
     tapEach(BACK);
     expect(sheetRows()).toEqual(both);
   });

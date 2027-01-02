@@ -404,6 +404,7 @@ export const MESSAGE_KEY = {
   HistoryOfProgram: 'history.ofProgram',
   HistoryNotDone: 'history.notDone',
   HistoryTypeBefore: 'history.typeBefore',
+  HistoryCorrect: 'history.correct',
   // Settings (requirements 8): the sections, each setting with its hint and its choices.
   SettingsApp: 'settings.app',
   SettingsWorkout: 'settings.workout',

@@ -389,6 +389,8 @@ export const ru: Messages = {
   [MESSAGE_KEY.HistoryOfProgram]: 'программа {program}',
   [MESSAGE_KEY.HistoryNotDone]: 'не сделано: {count}',
   [MESSAGE_KEY.HistoryTypeBefore]: 'до смены типа',
+  [MESSAGE_KEY.HistoryCorrect]:
+    'Нажмите на упражнение, чтобы исправить подходы. Правки сохраняются сразу.',
   [MESSAGE_KEY.SettingsApp]: 'Приложение',
   [MESSAGE_KEY.SettingsWorkout]: 'Тренировка',
   [MESSAGE_KEY.SettingLanguage]: 'Язык',
