@@ -75,7 +75,7 @@ type ProgramWorkout = {
   readonly rows: Readonly<Partial<Record<ReferenceExercise, string>>>;
 };
 
-type Numbers = Partial<SetNumbers> & Partial<Pick<WorkoutSet, 'isWarmUp' | 'doneAt'>>;
+type Numbers = Partial<SetNumbers> & Partial<Pick<WorkoutSet, 'isWarmUp' | 'isDone' | 'doneAt'>>;
 const lifted = (weight: number, reps: number): Numbers => ({ weight, reps });
 const apart = (weight: number, repsLeft: number, repsRight: number): Numbers => ({
   weight,
@@ -86,6 +86,8 @@ const held = (timeSec: number): Numbers => ({ timeSec });
 const ran = (distance: number | null, timeSec: number): Numbers => ({ distance, timeSec });
 const warmUp = (set: Numbers): Numbers => ({ ...set, isWarmUp: true });
 const notDone = (set: Numbers): Numbers => ({ ...set, doneAt: null });
+/** Done, and nobody knows when: added to the workout in the history. */
+const doneSometime = (set: Numbers): Numbers => ({ ...set, isDone: true, doneAt: null });
 
 type Done = {
   readonly exercise: ReferenceExercise;
@@ -150,7 +152,7 @@ const PAST: readonly PastWorkout[] = [
   workoutOn(
     '2025-12-10',
     Lower,
-    did('LegPress', [lifted(67.5, 12), lifted(60, 10)]),
+    did('LegPress', [doneSometime(lifted(67.5, 12)), lifted(60, 10)]),
     did('PullUp', [lifted(-20, 12), lifted(0, 8)]),
     did('Plank', [held(60), held(90), held(45)]),
     did('Dips', [lifted(60, 20)], { type: EXERCISE_TYPE.WeightReps }),
@@ -179,7 +181,7 @@ const PAST: readonly PastWorkout[] = [
   workoutOn(
     '2025-12-27',
     null,
-    did('Run', [ran(5, 1500)]),
+    did('Run', [doneSometime(ran(5, 1500))]),
     did('AssistedPullUp', [lifted(-15, 10)]),
     did('AssistedDip', [lifted(-15, 10)]),
     did('PullUp', [lifted(-20, 12)]),

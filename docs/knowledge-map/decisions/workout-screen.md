@@ -53,7 +53,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
 - **The sides apart are two fields of the open set, never a screen of their own** (requirements «5.2б»): what a set
   records names its rows and columns (`setFieldLooks`, `apps/mobile/src/features/exercise/lib/set-fields.ts`), and a
   plan has its own list, always with one number (`plannedFieldLooks`, the same file).
-  - **The kind is of each set and not of its card** (`useLooksOf`, `apps/mobile/src/features/workout/hooks/use-looks-of.ts`,
+  - **The kind is of each set and not of its card** (`useLooksOf`, `apps/mobile/src/features/exercise/hooks/use-looks-of.ts`,
     which asks `cardOfSet`: `data-model.md`, "A done set keeps the kind it was recorded in"). A done set is opened, checked
     and saved in the rows it was recorded with, and it is the stored set that says which those are, so a field that is
     emptied or typed in changes no row.
@@ -114,7 +114,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
 - **The screen scrolls only when the open set changes, or moves as the sets are spread out or stacked,
   and is not wholly visible then**, and at once when the phone asks for less motion; a changed number, or
   the screen being opened, moves nothing. While an exercise is dragged only the drag scrolls: a set that
-  opens meanwhile is shown once the finger is up.
+  opens meanwhile is shown once the finger is up. In a past workout it scrolls for the same reason and in the same way
+  (`useReveal`; owner, 2 Jan 2027).
 - **What a list of exercises is does not know whose it is**: a workout of a program shows the same list as the running
   one (requirements 6.2). The feed with its drag, the frame of a superset, the sheets that add an exercise and join one
   to a superset, the lines of «⋯» and how an exercise enters are in `apps/mobile/src/features/exercise-list`, which reads
@@ -138,6 +139,11 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
 - **A past exercise is shown from its card, with the name and the sign it has now** (requirements 3.2): its sets are written
   by the one writer of a set (`useSetInLine`, `apps/mobile/src/features/exercise`) in the type and the units of the card,
   and what the exercise has otherwise now is only named beside them (`usePastExercise`).
+  - **A tap opens it in place, in the one editor of sets** (requirements 7.1; `OpenPastExercise`, `usePastGestures`). Only
+    its done sets stand there, so none is marked as done, as a row of the workout is; what was not done and the units are
+    said in the closed line alone. What is open is remembered by the screen and by nothing else.
+  - The screen of a deleted workout that is still drawn takes no gesture, for a refused command would put its own message in
+    the place of «Отменить».
 - **The exercises are put in another order by ⠿** (requirements 5.2; `useOrderCards`,
   `apps/mobile/src/features/workout/hooks/use-order-cards.ts`; the command: `commands.md`, "A new order is one
   command per completed drag"; the drag itself: `platform.md`, "One drag, two ways to lay the elements out").

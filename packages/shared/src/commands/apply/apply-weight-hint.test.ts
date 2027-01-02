@@ -101,7 +101,7 @@ describe('«Взять 105 кг»', () => {
         table: WorkoutSets,
         op: 'upsert' as const,
         id: setId(at),
-        row: { ...set(at, weight), doneAt: isDone ? testIsoAt(0) : null },
+        row: { ...set(at, weight), isDone, doneAt: isDone ? testIsoAt(0) : null },
       })),
     );
     const before = model.domainState();

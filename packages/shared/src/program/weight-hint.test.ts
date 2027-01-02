@@ -79,7 +79,11 @@ describe('more weight is offered', () => {
     ['the first set has no weight', { sets: setsOf(null, 100, 100) }],
     [
       'a set is done',
-      { sets: setsOf(100, 100).map((set, at) => (at === 1 ? { ...set, doneAt: TEST_NOW } : set)) },
+      {
+        sets: setsOf(100, 100).map((set, at) =>
+          at === 1 ? { ...set, isDone: true, doneAt: TEST_NOW } : set,
+        ),
+      },
     ],
     ['one of the sets would pass the most there is', { sets: setsOf(100, 999) }],
   ])('not when %s', (_name, given) => {

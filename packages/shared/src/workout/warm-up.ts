@@ -57,6 +57,6 @@ export const warmUpOffer = (card: CardSettings, sets: readonly WorkoutSet[]): Wa
 };
 
 /** The sets of a card without the warm-ups that are not done: they are passed over once a working set is done. */
-export const withoutSkippedWarmUps = <S extends Pick<WorkoutSet, 'isWarmUp' | 'doneAt'>>(
+export const withoutSkippedWarmUps = <S extends Pick<WorkoutSet, 'isWarmUp' | 'isDone'>>(
   sets: readonly S[],
 ): readonly S[] => sets.filter((set) => !set.isWarmUp || isDone(set));

@@ -39,6 +39,8 @@ export const ShownToast = () => {
         // stays.
         takeFocusedField();
         const { current } = toastStore.getState();
+        // What was typed corrected the workout this «Отменить» would write over, so its message went (dropStaleUndo).
+        if (current === null) return;
         if (!undoToast(toast)) {
           // One that failed left what it says in its place, or this toast is there to try again.
           if (toastStore.getState().current === current) showToast(toastStore, toast);

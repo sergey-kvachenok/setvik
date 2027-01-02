@@ -147,7 +147,8 @@ describe('the finish of a workout that is not as in its program', () => {
     ofProgram(id, { replacedProgramExerciseId: legsRow(1), sides: SIDES.Apart });
     const set = app.rows(WorkoutSets).find((row) => row.workoutExerciseId === id);
     if (set === undefined) throw new Error('no set');
-    app.seed({ [WorkoutSets]: [{ ...set, repsLeft: 10, repsRight: 8, doneAt: TEST_NOW }] });
+    const done = { isDone: true, doneAt: TEST_NOW };
+    app.seed({ [WorkoutSets]: [{ ...set, repsLeft: 10, repsRight: 8, ...done }] });
     open();
     tapSlowly(Finish);
     tapSlowly(SWITCH);

@@ -1,6 +1,6 @@
 import { columnNamesOf, FINISHED, ROW_SCHEMAS, snakeOf, TABLE_NAME } from '@setvik/shared/model';
 import {
-  DONE_SET_HAS,
+  DONE_SET,
   HISTORY_ORDER,
   type HistoryPlace,
   type HistorySpan,
@@ -25,9 +25,12 @@ const { [FINISHED.field]: STATE, localDay: LOCAL_DAY } = columnNamesOf(ROW_SCHEM
 const { workoutId: WORKOUT_ID } = columnNamesOf(ROW_SCHEMAS.workout_exercises);
 const { workoutExerciseId: CARD_ID } = columnNamesOf(ROW_SCHEMAS.workout_sets);
 
-/** Of a row called "set": that it is a working set and done; its value is WORKING_VALUE. */
-export const IS_DONE_WORKING_SET = `"set".${snakeOf(WORKING_SET.field)} = ? AND "set".${snakeOf(DONE_SET_HAS)} IS NOT NULL`;
-export const WORKING_VALUE = toSqlValue(WORKING_SET.is);
+const DONE_WORKING_SET = [WORKING_SET, DONE_SET];
+/** Of a row called "set": that it is a working set and done; its values are DONE_WORKING_VALUES. */
+export const IS_DONE_WORKING_SET = DONE_WORKING_SET.map(
+  ({ field }) => `"set".${snakeOf(field)} = ?`,
+).join(' AND ');
+export const DONE_WORKING_VALUES = DONE_WORKING_SET.map(({ is }) => toSqlValue(is));
 
 const columnsOf = (fields: readonly string[]): string => fields.map(snakeOf).join(', ');
 const PLACE = columnsOf(HISTORY_ORDER);
@@ -47,7 +50,7 @@ const cardsOf = (
         (SELECT COUNT(*) FROM ${WorkoutSets} AS "set"
           WHERE "set".${CARD_ID} = "card".${primaryKeyOf(WorkoutExercises)} AND ${IS_DONE_WORKING_SET}) AS ${snakeOf(DONE_SETS)}
         FROM ${WorkoutExercises} AS "card" WHERE ${WORKOUT_ID} IN (${sqlList(ids)})`,
-      [WORKING_VALUE, ...ids],
+      [...DONE_WORKING_VALUES, ...ids],
     );
     for (const row of rows) {
       const card = fromSqlRow(WorkoutExercises, row) as unknown as SummaryCard;

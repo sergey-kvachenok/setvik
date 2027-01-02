@@ -46,7 +46,7 @@ const takes = (sql: string, values: readonly SqlValue[]): void => {
 
 const SET = 'UPDATE workout_sets SET';
 const LEFT_AND_RIGHT = `${SET} reps = NULL, reps_left = ?, reps_right = ?`;
-const NOT_DONE = 'done_at = NULL, reps = NULL';
+const NOT_DONE = 'is_done = 0, done_at = NULL, reps = NULL';
 const EXERCISE = 'UPDATE exercises SET';
 /** The rest that runs after the one set there is; the row of the one that ended follows the same set. */
 const TIMER = 'UPDATE current_timer SET';
@@ -89,6 +89,8 @@ describe('a value outside its domain is refused', () => {
     ['a rest that took less than nothing', TAKEN_REST, -1],
     ['a rest that took a part of a second', TAKEN_REST, 90.5],
     ['a flag of the rest that is neither', `${SET} is_rest_approximate = 2`],
+    ['a set that is neither done nor not', `${SET} is_done = 2`],
+    ['no word of whether it is done', `${SET} is_done = ?`, null],
     ['a warm-up that is neither one nor not', `${SET} is_warm_up = 2`],
     ['no word of whether it is one', `${SET} is_warm_up = ?`, null],
     ['an end of the rest that is a word', `${TIMER} rest_ends_at = 'soon'`],
@@ -190,6 +192,7 @@ describe('a value outside its domain is refused', () => {
     ['no place of a card', CARD_PLACE, null],
     ['a done set of 10 and 8', LEFT_AND_RIGHT, 10, 8],
     ['a done set without repetitions of any kind', LEFT_AND_RIGHT, null, null],
+    ['a set done at an unknown time', `${SET} done_at = NULL`],
     ['one side alone before «Готово», the left', `${SET} ${NOT_DONE}, reps_left = 10`],
     ['and the right', `${SET} ${NOT_DONE}, reps_right = 8`],
     ['a card with the sides apart', "UPDATE workout_exercises SET sides = 'apart'"],
@@ -246,7 +249,18 @@ describe('columns that contradict each other are refused', () => {
     ['a done set with the left alone', LEFT_AND_RIGHT, 10, null],
     ['a done set with the right alone', LEFT_AND_RIGHT, null, 8],
     ['a rest of about nothing', `${SET} is_rest_approximate = 1`],
-    ['a rest before a set that is not done', `${SET} done_at = NULL, rest_before_sec = 130`],
+    ['a time of a set that is not done', `${SET} is_done = 0`],
+    [
+      'a rest before a set that is not done',
+      `${SET} is_done = 0, done_at = NULL, rest_before_sec = 130`,
+    ],
+    ['a rest before a set done at an unknown time', `${SET} done_at = NULL, rest_before_sec = 130`],
+    [
+      'one side alone of a set done at an unknown time',
+      `${LEFT_AND_RIGHT}, done_at = NULL`,
+      10,
+      null,
+    ],
     ['a weight without its unit', 'UPDATE exercise_sets SET weight = 0'],
     ['an edited group that is not said to be', "UPDATE exercise_edits SET muscle_group = 'chest'"],
     ['a card of two exercises', "UPDATE workout_exercises SET exercise_slug = 'squat'"],

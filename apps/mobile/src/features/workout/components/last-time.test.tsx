@@ -334,6 +334,34 @@ describe('the history', () => {
     expect(lastTime()).toEqual(['Прошлый раз, 6 янв', '70×5']);
   });
 
+  it('follows a correction of a past set on the open card, and one that is added and deleted there', () => {
+    app.seed(makeHistory([past('2026-01-03', [{ weight: 100, reps: 5 }])]));
+    // The ids makeHistory gives them.
+    const [cardId, setId] = [testUuid(8_000_100), testUuid(8_000_101)];
+    const shownNow = () => [find(Maximum)?.textContent, lastTime()];
+    show();
+    spread();
+    expect(shownNow()).toEqual(['Расч. максимум 112,5 кг', ['Прошлый раз, 3 янв', '100×5']]);
+    act(() => {
+      app.dispatch({
+        kind: COMMAND_KIND.EditPastSet,
+        payload: { id: setId, weight: 104 },
+      });
+      app.dispatch({
+        kind: COMMAND_KIND.AddPastSet,
+        payload: ({ newId }) => ({ id: newId(), workoutExerciseId: cardId }),
+      });
+    });
+    expect(shownNow()).toEqual(['Расч. максимум 117 кг', ['Прошлый раз, 3 янв', '104×5 · 104×5']]);
+    act(() => {
+      app.dispatch({
+        kind: COMMAND_KIND.DeletePastSet,
+        payload: { id: setId },
+      });
+    });
+    expect(shownNow()).toEqual(['Расч. максимум 117 кг', ['Прошлый раз, 3 янв', '104×5']]);
+  });
+
   it('follows a delete of a past workout on the open card, and its «Отменить»', () => {
     app.seed(
       makeHistory([

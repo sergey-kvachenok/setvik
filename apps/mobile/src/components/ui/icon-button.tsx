@@ -15,6 +15,8 @@ type Props = {
   readonly tone?: 'text' | 'textSecondary' | 'onAccentSecondary';
   /** The main action of its place: on a filled circle. */
   readonly isFilled?: boolean;
+  /** Whether what it folds is open. Left out: it folds nothing. */
+  readonly isOpen?: boolean;
   /** An arrow that leads no further from here: it is pale and takes no tap. */
   readonly disabled?: boolean;
   /** Where another control is near (TapArea). */
@@ -30,6 +32,7 @@ export const IconButton = ({
   size = 'alone',
   tone = 'text',
   isFilled = false,
+  isOpen,
   disabled = false,
   room = {},
 }: Props) => {
@@ -40,6 +43,7 @@ export const IconButton = ({
     <TapArea
       testID={testID}
       accessibilityLabel={label}
+      {...(isOpen === undefined ? {} : { accessibilityState: { expanded: isOpen } })}
       onPress={onPress}
       drawnHeight={side}
       room={room}

@@ -38,7 +38,7 @@ export type ForgottenEnd = (typeof FORGOTTEN_END)[keyof typeof FORGOTTEN_END];
  */
 export const canFinishLeft = (
   runs: WhatRuns,
-  sets: readonly Pick<WorkoutSet, 'doneAt'>[],
+  sets: readonly Pick<WorkoutSet, 'isDone'>[],
 ): boolean => hasDoneSet(sets) || recordedIfLeft(runs) !== null;
 
 export type Forgotten = {

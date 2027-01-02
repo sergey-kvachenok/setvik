@@ -90,7 +90,9 @@ const played = (given: readonly Given[]): string => {
     said.push(nameOf(cards, setId));
     cards = cards.map((card) => ({
       ...card,
-      sets: card.sets.map((set) => (set.id === setId ? { ...set, doneAt, restBeforeSec } : set)),
+      sets: card.sets.map((set) =>
+        set.id === setId ? { ...set, isDone: true, doneAt, restBeforeSec } : set,
+      ),
     }));
     const card = cards.find(({ id }) => id === cardId);
     if (card === undefined) throw new Error('the turn is of a card there is not');

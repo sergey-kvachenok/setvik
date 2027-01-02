@@ -155,6 +155,7 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
       workoutExerciseId: OWN_CARD,
       weight: 62.5,
       reps: 8,
+      isDone: true,
       doneAt: testIsoAt(4),
     },
     {
@@ -163,6 +164,7 @@ it('started, two exercises added, a number changed, a set done: exactly these ro
       workoutExerciseId: CARD,
       weight: null,
       reps: null,
+      isDone: false,
       doneAt: null,
     },
   ]);

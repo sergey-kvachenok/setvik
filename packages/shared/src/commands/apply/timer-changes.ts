@@ -84,7 +84,7 @@ export const timersOfSets = (
   return { timer: ofSets(timer), endedRest: ofSets(endedRest) };
 };
 
-type SetBack = Pick<WorkoutSet, 'id' | 'doneAt'>;
+type SetBack = Pick<WorkoutSet, 'id' | 'isDone' | 'doneAt'>;
 
 /** Whether no set was done since the rest began: the next one still records it. */
 const isRestNext = (

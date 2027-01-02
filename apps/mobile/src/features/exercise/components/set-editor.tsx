@@ -1,4 +1,4 @@
-import { isOnlySet } from '@setvik/shared/exercise';
+import { hasRoomForSet, isOnlySet } from '@setvik/shared/exercise';
 import type { PlannedSet, SetValues } from '@setvik/shared/model';
 import { useCallback } from 'react';
 import { View } from 'react-native';
@@ -72,8 +72,8 @@ export const SetEditor = ({
       </SetList>
       <AddSetButton
         testID={testID}
-        sets={sets}
-        open={open}
+        hasRoom={hasRoomForSet(sets)}
+        isUnderOpen={open === sets.length - 1}
         onPress={() => {
           if (takeFocusedField()) onAdd();
         }}

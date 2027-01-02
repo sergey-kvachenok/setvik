@@ -2365,6 +2365,8 @@ const { All, DaySheet, Delete, Month, MonthBefore, MonthAfter, NotRead, PastScre
 const openDay = (day) => tap(HISTORY_TEST_ID.day(day));
 const openTwo = inOrder(tap(MonthBefore), openDay(HISTORY_DAY.two));
 const WORKOUT_IN_LIST = HISTORY_TEST_ID.workout('');
+/** The open set of an exercise that is corrected. */
+const PAST_SET = PART_TEST_ID.open(HISTORY_TEST_ID.Sets);
 
 /** «Прогресс»: the history in each of its states. */
 const progressStates = [
@@ -2439,6 +2441,48 @@ const progressStates = [
     text: /40×10 · 80×5 · 80×5 · .*: 3$/,
     exists: [HISTORY_TEST_ID.exercise(4)],
     hides: [Month, NotRead],
+  },
+  {
+    // The warm-up first and open; of what was not done, of its units and of its type an open one says nothing.
+    state: 'workout-open',
+    history: PREVIEW_HISTORY.Several,
+    act: inOrder(openDay(HISTORY_DAY.remarks), apart, tap(HISTORY_TEST_ID.exercise(0))),
+    isNarrowToo: true,
+    shows: [HISTORY_TEST_ID.exercise(0), PAST_SET],
+    exists: [PART_TEST_ID.row(HISTORY_TEST_ID.Sets, 2)],
+    hides: [PART_TEST_ID.row(HISTORY_TEST_ID.Sets, 3)],
+  },
+  {
+    state: 'workout-open-sides',
+    history: PREVIEW_HISTORY.Several,
+    act: inOrder(openDay(HISTORY_DAY.remarks), apart, tap(HISTORY_TEST_ID.exercise(1))),
+    isNarrowToo: true,
+    shows: [HISTORY_TEST_ID.exercise(1), `${PAST_SET}-repsLeft`, `${PAST_SET}-repsRight`],
+    hides: [`${PAST_SET}-reps-`],
+  },
+  {
+    // The only set, which may be deleted here, in the units it was recorded in.
+    state: 'workout-open-only',
+    history: PREVIEW_HISTORY.Several,
+    act: inOrder(openDay(HISTORY_DAY.remarks), apart, tap(HISTORY_TEST_ID.exercise(4))),
+    isNarrowToo: true,
+    shows: [PAST_SET, PART_TEST_ID.delete(PAST_SET)],
+    hides: [PART_TEST_ID.row(HISTORY_TEST_ID.Sets, 0)],
+    scrollTo: HISTORY_TEST_ID.Delete,
+  },
+  {
+    // The last done set took the exercise along, and nothing opens.
+    state: 'workout-set-deleted',
+    history: PREVIEW_HISTORY.Several,
+    act: inOrder(
+      openDay(HISTORY_DAY.remarks),
+      apart,
+      tap(HISTORY_TEST_ID.exercise(4)),
+      apart,
+      tap(PART_TEST_ID.delete(PAST_SET)),
+    ),
+    shows: [HISTORY_TEST_ID.exercise(3), TOAST_TEST_ID, UNDO],
+    hides: [HISTORY_TEST_ID.exercise(4), PAST_SET],
   },
   {
     // «История» again at once, and the message with its «Отменить».

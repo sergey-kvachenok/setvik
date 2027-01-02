@@ -1,3 +1,4 @@
+import { hasRoomForSet } from '@setvik/shared/exercise';
 import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
 import { WARM_UP_OFFER, warmUpOffer, workingSetsOf } from '@setvik/shared/workout';
@@ -28,14 +29,13 @@ type Props = {
  */
 export const AddSets = ({ card, sets, open, onAdd, onWarmUp, testIdOf }: Props) => {
   const t = useMessages();
-  const working = workingSetsOf(sets);
   const { kind } = warmUpOffer(card, sets);
   const reason = kind === WARM_UP_OFFER.None ? null : REASON[kind];
   return (
     <AddSetButton
       testID={testIdOf(WORKOUT_TEST_ID.Rows)}
-      sets={working}
-      open={open - (sets.length - working.length)}
+      hasRoom={hasRoomForSet(workingSetsOf(sets))}
+      isUnderOpen={open === sets.length - 1}
       beside={
         kind === WARM_UP_OFFER.None
           ? null

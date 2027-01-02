@@ -6,7 +6,7 @@ import { type Block, blocksOf, blockWith, roundAfter } from './superset';
 // Whose turn it is in a workout (requirements 5.2, «5.2а», 5.6). The cards and their sets are in their order. In a block the
 // warm-ups come first, exercise by exercise, and only the working sets go in rounds.
 
-type DoneSet = Pick<WorkoutSet, 'id' | 'doneAt' | 'isWarmUp'>;
+type DoneSet = Pick<WorkoutSet, 'id' | 'isDone' | 'doneAt' | 'isWarmUp'>;
 /** A card, as the order in which its sets were done is asked of it. */
 type DoneCard = { readonly id: string; readonly sets: readonly DoneSet[] };
 type CardOfWorkout = Pick<WorkoutExercise, 'id' | 'isWithPrevious'>;
@@ -48,6 +48,7 @@ export const turnCardsOf = (
     isWithPrevious,
     sets: sets.map((set) => ({
       id: set.id,
+      isDone: set.isDone,
       doneAt: set.doneAt,
       isWarmUp: set.isWarmUp,
       hadRestAfter: rested.has(set.id),

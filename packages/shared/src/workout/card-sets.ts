@@ -13,7 +13,7 @@ import {
 } from '../exercise/exercise-type';
 import { allowedSets } from '../exercise/recorded-form';
 import { countedReps, inSidesOf } from '../exercise/sides';
-import { distanceIn, isOnlySet, weightIn } from '../exercise/set-editor';
+import { distanceIn, hasRoomForSet, isOnlySet, weightIn } from '../exercise/set-editor';
 import type { GivenValues, SetNumbers, SetValues, SideReps } from '../model/exercise';
 import { SIDES } from '../model/exercise-constants';
 import type { CardSettings, SetDone, WorkoutSet } from '../model/workout';
@@ -76,7 +76,7 @@ export const takenInCard = <S extends GivenValues>(
  */
 export const cardOfSet = <C extends CardRecording>(
   card: C,
-  set: SideReps & Pick<WorkoutSet, 'doneAt'>,
+  set: SideReps & Pick<WorkoutSet, 'isDone'>,
 ): C =>
   isDone(set) && hasSides(card)
     ? { ...card, sides: set.repsLeft === null ? SIDES.Together : SIDES.Apart }
@@ -85,7 +85,7 @@ export const cardOfSet = <C extends CardRecording>(
 /** Whether a done set has no repetitions where its exercise records them, so that nothing says in which kind it is. */
 export const isDoneWithoutReps = (
   exercise: Recording,
-  set: Pick<SetNumbers, 'reps' | keyof SideReps> & Pick<WorkoutSet, 'doneAt'>,
+  set: Pick<SetNumbers, 'reps' | keyof SideReps> & Pick<WorkoutSet, 'isDone'>,
 ): boolean => isDone(set) && hasSides(exercise) && countedReps(set) === null;
 
 /** Whether a set of the card may hold the numbers. */
@@ -111,7 +111,7 @@ export const canBeDone = (card: CardRecording, numbers: SetNumbers): boolean => 
  */
 export const editedNumbers = (
   card: CardRecording,
-  set: SetNumbers & Pick<WorkoutSet, 'doneAt'>,
+  set: SetNumbers & Pick<WorkoutSet, 'isDone'>,
   changed: Partial<SetNumbers>,
 ): SetNumbers | null => {
   const numbers = { ...setNumbersOf(set), ...changed };
@@ -121,23 +121,30 @@ export const editedNumbers = (
   return setFieldsOf(card).some(isLost) ? null : done;
 };
 
-/** What a done set has, and no other: the one rule of the code and the queries. */
-export const DONE_SET_HAS = 'doneAt' as const satisfies keyof WorkoutSet;
+/** Whether the field of the set may not be emptied: a done one loses no number it has (editedNumbers). */
+export const isNumberKept = (card: CardRecording, set: WorkoutSet, field: SetField): boolean =>
+  editedNumbers(cardOfSet(card, set), set, { [field]: null }) === null;
 
-export const isDone = (set: Pick<WorkoutSet, typeof DONE_SET_HAS>): boolean =>
-  set[DONE_SET_HAS] !== null;
+/** What says that a set is done: the one rule of the code and the queries. */
+export const DONE_SET = { field: 'isDone', is: true } as const satisfies {
+  readonly field: keyof WorkoutSet;
+  readonly is: boolean;
+};
+
+export const isDone = (set: Pick<WorkoutSet, typeof DONE_SET.field>): boolean =>
+  set[DONE_SET.field] === DONE_SET.is;
 
 /** How many of the working sets are done. */
-export const doneCount = (sets: readonly Pick<WorkoutSet, 'doneAt' | 'isWarmUp'>[]): number =>
+export const doneCount = (sets: readonly Pick<WorkoutSet, 'isDone' | 'isWarmUp'>[]): number =>
   workingSetsOf(sets).filter(isDone).length;
 
 /** Whether a workout with the sets of all its cards can be finished; until then it can be cancelled. A warm-up will do. */
-export const hasDoneSet = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean =>
+export const hasDoneSet = (sets: readonly Pick<WorkoutSet, 'isDone'>[]): boolean =>
   sets.some(isDone);
 
 /** Whether an exercise is begun: its warm-up says nothing of that. */
 export const hasDoneWorkingSet = (
-  sets: readonly Pick<WorkoutSet, 'doneAt' | 'isWarmUp'>[],
+  sets: readonly Pick<WorkoutSet, 'isDone' | 'isWarmUp'>[],
 ): boolean => hasDoneSet(workingSetsOf(sets));
 
 /** Whether a set of the card may not be deleted: it is the only working one. */
@@ -146,7 +153,11 @@ export const isOnlyWorkingSet = (
   { isWarmUp }: Pick<WorkoutSet, 'isWarmUp'>,
 ): boolean => !isWarmUp && isOnlySet(workingSetsOf(sets));
 
-/** When the last of them was done; null: none is. */
+/** Whether one more done set may join a card of the history: one that was not done gives its place up to it. */
+export const hasRoomForDoneSet = (sets: readonly WorkoutSet[]): boolean =>
+  hasRoomForSet(workingSetsOf(sets).filter(isDone));
+
+/** When the last of them was done; null: none is, or it is not known of any. */
 export const lastDoneAt = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): string | null =>
   sets
     .flatMap(({ doneAt }) => doneAt ?? [])
@@ -156,11 +167,11 @@ export const lastDoneAt = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): string 
     );
 
 /** Whether one of the sets is still to be done. */
-export const hasSetToDo = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean =>
+export const hasSetToDo = (sets: readonly Pick<WorkoutSet, 'isDone'>[]): boolean =>
   !sets.every(isDone);
 
 /** Whether every set of a card is done; a card without sets is not. */
-export const isCardDone = (sets: readonly Pick<WorkoutSet, 'doneAt'>[]): boolean =>
+export const isCardDone = (sets: readonly Pick<WorkoutSet, 'isDone'>[]): boolean =>
   sets.length > 0 && !hasSetToDo(sets);
 
 /** The sets with the changed ones in their places. */
@@ -185,7 +196,7 @@ export const setsOnDone = (
   const entered = SET_FIELDS.filter((field) => set[field] !== null);
   const later = set.isWarmUp ? [] : sets.slice(sets.findIndex(({ id }) => id === set.id) + 1);
   return [
-    { ...set, ...numbersDone(card, set), ...done },
+    { ...set, ...numbersDone(card, set), ...done, isDone: true },
     ...later.flatMap((one) => {
       const passed = isDone(one) ? [] : entered.filter((field) => one[field] === null);
       return passed.length === 0 ? [] : [{ ...one, ...picked<SetNumbers>(set, passed) }];

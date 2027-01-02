@@ -64,7 +64,7 @@ export const timesOf = (
   const sets = cards.map((card) =>
     card.sets.map((set): Partial<WorkoutSet> => {
       const { isDone, ...row } = set;
-      return { ...row, ...NOT_DONE, ...(isDone ? times.get(set) : {}) };
+      return { ...row, ...NOT_DONE, isDone, ...(isDone ? times.get(set) : {}) };
     }),
   );
   const pausedSec = pick(PAUSED_ONE_IN) === 0 ? PAUSE_SEC : 0;

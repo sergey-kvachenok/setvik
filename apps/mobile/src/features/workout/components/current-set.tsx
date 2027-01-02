@@ -1,6 +1,6 @@
 import { hasWeight, type SetField } from '@setvik/shared/exercise';
 import { WORKOUT_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
-import { canBeDone, cardOfSet, editedNumbers, isDone, type SetPlace } from '@setvik/shared/workout';
+import { canBeDone, cardOfSet, isDone, isNumberKept, type SetPlace } from '@setvik/shared/workout';
 import type { ComponentRef, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
 
@@ -60,8 +60,6 @@ export const CurrentSet = ({
   // A number that is being typed counts before it is taken: «Готово» takes it.
   const numbers = typing === null ? set : { ...set, [typing.field]: typing.value };
   const isSaving = isDone(set);
-  // As the stored set is: a field that is emptied or typed changes no kind of it.
-  const recorded = cardOfSet(card, set);
   return (
     // The edges of the other sets lie in its margins, and a tap there is theirs.
     <View ref={frame} collapsable={false} pointerEvents="box-none">
@@ -74,7 +72,7 @@ export const CurrentSet = ({
         onTyping={(field, value) => {
           onTyping(value === undefined ? null : { field, value });
         }}
-        isRequired={(field) => editedNumbers(recorded, set, { [field]: null }) === null}
+        isRequired={(field) => isNumberKept(card, set, field)}
         onRemove={isOnly || isReadOnly ? undefined : remove}
         isLocked={isReadOnly}
       >
@@ -86,7 +84,8 @@ export const CurrentSet = ({
             )}
             <DoneButton
               isSaving={isSaving}
-              isInactive={!canBeDone(recorded, numbers)}
+              // As the stored set is: a field that is emptied or typed changes no kind of it.
+              isInactive={!canBeDone(cardOfSet(card, set), numbers)}
               onPress={() => {
                 if (isSaving) save(place);
                 else complete();

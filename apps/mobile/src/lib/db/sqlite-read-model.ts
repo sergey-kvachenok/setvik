@@ -28,9 +28,9 @@ import { z } from 'zod';
 import { readCatalogEntries } from './catalog-store';
 import type { LocalDb, SqlRow, SqlValue } from './local-db';
 import {
+  DONE_WORKING_VALUES,
   historySpan,
   IS_DONE_WORKING_SET,
-  WORKING_VALUE,
   workoutsAfter,
   workoutsOfDays,
 } from './read-history';
@@ -197,7 +197,7 @@ const differentSets = (db: LocalDb, key: string, type: ExerciseType): readonly D
         WHERE (${where}) AND "card".${CARD_TYPE} = ? AND "workout".${STATE} = ?
           AND ${IS_DONE_WORKING_SET}
         GROUP BY ${DIFFERENT_COLUMNS.map(({ column }) => column).join(', ')}`,
-      [...values, type, FINISHED.is, WORKING_VALUE],
+      [...values, type, FINISHED.is, ...DONE_WORKING_VALUES],
     )
     .map(({ day, ...set }) => ({ localDay: String(day), set: set as unknown as GivenValues }));
 };

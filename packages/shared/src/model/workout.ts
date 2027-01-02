@@ -179,7 +179,12 @@ export const workoutSetSchema = z.object({
   /** Among the sets of its kind. */
   position: setPlaceSchema,
   ...setNumbersShape,
-  /** The time of the first «Готово», which no later edit moves; null: not done. */
+  /** It alone says that the set is done. */
+  isDone: z.boolean(),
+  /**
+   * The time of the first «Готово», which no later edit moves; null: the set is not done, or it is not known when it was
+   * (requirements 7.1).
+   */
   doneAt: timestampSchema.nullable(),
   /** The rest taken before it; null: there was none, or it is not known. */
   restBeforeSec: takenRestSchema.nullable(),
@@ -188,13 +193,14 @@ export const workoutSetSchema = z.object({
 });
 export type WorkoutSet = z.infer<typeof workoutSetSchema>;
 
-/** A rest is recorded with the set that was done after it. In which kind of repetitions a set is: cardOfSet. */
+/** A rest is recorded with the set that was done after it, at a time that is known. In which kind of repetitions a set is: cardOfSet. */
 export const WORKOUT_SET_RULES: readonly RowRule<keyof WorkoutSet>[] = [
+  { when: 'doneAt', field: 'isDone', must: 'set' },
   { when: 'restBeforeSec', field: 'doneAt', must: 'set' },
   { when: 'isRestApproximate', field: 'restBeforeSec', must: 'set' },
   ...SIDE_REPS_RULES,
   // A done set counts with both of its sides; before «Готово» one alone may be entered.
-  { when: 'doneAt', allOrNone: SIDE_FIELDS },
+  { when: 'isDone', allOrNone: SIDE_FIELDS },
 ];
 
 /** What a set holds of the rest before it when none is recorded. */
@@ -204,5 +210,12 @@ export const NO_REST_BEFORE = {
 } as const satisfies Partial<WorkoutSet>;
 
 /** What only «Готово» writes, in a set that is not done. */
-export const NOT_DONE = { doneAt: null, ...NO_REST_BEFORE } as const satisfies Partial<WorkoutSet>;
-export type SetDone = Pick<WorkoutSet, keyof typeof NOT_DONE>;
+export const NOT_DONE = {
+  isDone: false,
+  doneAt: null,
+  ...NO_REST_BEFORE,
+} as const satisfies Partial<WorkoutSet>;
+/** What a set holds that was done, and nobody knows when: one added to a workout of the history (requirements 7.1). */
+export const DONE_SOMETIME = { ...NOT_DONE, isDone: true } as const satisfies Partial<WorkoutSet>;
+/** What «Готово» says of a set: when it was, and the rest before it. */
+export type SetDone = { readonly doneAt: string } & Pick<WorkoutSet, keyof typeof NO_REST_BEFORE>;

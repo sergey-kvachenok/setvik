@@ -134,6 +134,18 @@ adds its rules here.
   made possible (requirements 4.7). Neither touches a program: the round stays where it is. What takes a workout whole
   and what brings it back is one code for these and for the two ends of a running one
   (`packages/shared/src/commands/apply/whole-workout.ts`).
+- **A past workout is corrected by commands of its own** (`EditPastSet`, `AddPastSet`, `DeletePastSet`;
+  `packages/shared/src/commands/apply/apply-past-sets.ts`; requirements 7.1; owner, 2 Jan 2027). Those of the running
+  workout go on refusing a finished one, and these refuse one that runs: a kind says which workout it may change, and
+  no flag has to. What a gesture makes of the sets of a card is one code for both
+  (`packages/shared/src/commands/apply/card-set-changes.ts`). They ask no timer and no pause, and touch no program. Only a done set is
+  corrected or deleted, for the history only counts the others.
+  - What goes along with the last done set is decided once, for the applier and for what the toast says
+    (`goesWithPastSet`, `packages/shared/src/commands/apply/past-of.ts`). «Отменить» is `RestorePastSet`,
+    `RestorePastExercise`, or for the whole workout the one of «Удалить тренировку».
+  - «Отменить» of a finish writes every set back as it was then, so the message of it goes once a set of that workout is
+    corrected, added or deleted (`dropStaleUndo`, `apps/mobile/src/lib/store/stale-undo.ts`). A number that a tap on that
+    very «Отменить» takes from its field is such a correction too: it is saved, and nothing is undone.
 - **A workout of a program begins by one command** (`StartProgramWorkout`; requirements 3.2, 6.2). It carries a card
   for each exercise of the program workout with the numbers its sets start with and where they are from (`programStart`,
   `packages/shared/src/program/program-start.ts`): as many sets as the program has, each with what was done in its place
@@ -171,8 +183,8 @@ adds its rules here.
     workout is back as if it had never ended (requirements 5.5), so the question and the pause come when they
     would have come.
   - What is done to a finished workout is none of the running one: its applier says so (`actionAt` null), so a past
-    workout is deleted beside one that is paused or asked about, which stays as it is. `DeleteWorkout` and its inverse do;
-    an edit of a past workout (step 12b-2) has to.
+    workout is deleted or corrected beside one that is paused or asked about, which stays as it is (`appliedInPast`,
+    `packages/shared/src/commands/apply/past-of.ts`).
 - **The rest is begun and recorded by the set that is done** (requirements 5.3;
   `packages/shared/src/workout/rest.ts`), by «Готово» or by its timer, in the one transaction of
   `CompleteWorkoutSet`, `EndTimedSet` or `ChangeWorkoutTimerMode` (`setDone`,

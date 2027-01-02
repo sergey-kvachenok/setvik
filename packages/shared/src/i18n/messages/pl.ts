@@ -390,6 +390,8 @@ export const pl: Messages = {
   [MESSAGE_KEY.HistoryOfProgram]: 'program {program}',
   [MESSAGE_KEY.HistoryNotDone]: 'niezrobione: {count}',
   [MESSAGE_KEY.HistoryTypeBefore]: 'przed zmianą typu',
+  [MESSAGE_KEY.HistoryCorrect]:
+    'Dotknij ćwiczenia, aby poprawić serie. Zmiany zapisują się od razu.',
   [MESSAGE_KEY.SettingsApp]: 'Aplikacja',
   [MESSAGE_KEY.SettingsWorkout]: 'Trening',
   [MESSAGE_KEY.SettingLanguage]: 'Język',

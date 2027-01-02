@@ -99,8 +99,8 @@ const seedApart = (sets: readonly SidesOfSet[], done: readonly number[] = []): s
     [WorkoutExercises]: [{ ...card, sides: SIDES.Apart }],
     [WorkoutSets]: rows.map((set): WorkoutSet => {
       const [repsLeft, repsRight] = sets[set.position] ?? [null, null];
-      const doneAt = done.includes(set.position) ? TEST_NOW : null;
-      return { ...set, repsLeft, repsRight, doneAt };
+      const isDone = done.includes(set.position);
+      return { ...set, repsLeft, repsRight, isDone, doneAt: isDone ? TEST_NOW : null };
     }),
   });
   return id;

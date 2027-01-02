@@ -23,8 +23,11 @@ export const applyTouchedRows = (
 ): void => {
   const rows = touchedRowsOf(changes);
   if (rows.length === 0) return;
-  if (touchesHistory(changes)) forgetHistory();
-  setChanged(store, applyTouched(model, store.getState(), rows));
+  const before = store.getState();
+  const after = applyTouched(model, before, rows);
+  // Before the store: who hears of it reads the history anew.
+  if (touchesHistory(changes, before, after)) forgetHistory();
+  setChanged(store, after);
 };
 
 const setChanged = (store: AppStore, next: AppState): void => {

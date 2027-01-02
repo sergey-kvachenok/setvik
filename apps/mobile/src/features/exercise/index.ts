@@ -10,6 +10,7 @@ export { useTimesRestored } from './hooks/exercise-ui-store';
 export type { ExercisePlace } from './lib/exercise-draft';
 export { openInProgram } from './lib/program-draft';
 export { useSetLooks } from './hooks/use-set-field-looks';
+export { useLooksOf } from './hooks/use-looks-of';
 export { useNameInUnit } from './hooks/use-name-in-unit';
 export { useSetInLine } from './hooks/use-set-in-line';
 export { useSetsSaid } from './hooks/use-sets-said';

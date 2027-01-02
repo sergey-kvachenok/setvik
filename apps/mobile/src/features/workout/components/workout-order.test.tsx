@@ -315,7 +315,7 @@ describe('what a drag leaves with its exercise', () => {
     const [set] = app.rows(TABLE_NAME.WorkoutSets).filter(({ id }) => id === setId(0, 0));
     if (set === undefined) throw new Error('no set');
     app.seed({
-      [TABLE_NAME.WorkoutSets]: [{ ...set, doneAt: TEST_NOW }],
+      [TABLE_NAME.WorkoutSets]: [{ ...set, isDone: true, doneAt: TEST_NOW }],
       [TABLE_NAME.CurrentTimer]: [makeRestTimer({ setId: setId(0, 0), restEndsAt: testIsoAt(90) })],
     });
     open();

@@ -2,6 +2,7 @@ import type { ReadModel } from '@setvik/shared/commands';
 import {
   isStanding,
   TABLE_NAME,
+  type TableName,
   type WorkoutExercise,
   type WorkoutSet,
 } from '@setvik/shared/model';
@@ -76,6 +77,37 @@ const runningRows = (model: ReadModel, previous: WorkoutSlices): Rows => {
   };
 };
 
+/** What is read again of them; a row of a workout of the history is none of the slices. */
+const touchedRows = (
+  model: ReadModel,
+  previous: WorkoutSlices,
+  touched: readonly TouchedRow[],
+): Rows => {
+  const isTouched = (table: TableName): boolean => touched.some((row) => row.table === table);
+  const runningWorkout = isTouched(TABLE_NAME.Workouts)
+    ? workoutRow(model, previous)
+    : previous.runningWorkout;
+  const { WorkoutExercises, WorkoutSets } = TABLE_NAME;
+  const cards = readAgain(
+    model,
+    WorkoutExercises,
+    previous.workoutExercises,
+    touched,
+    ({ workoutId }) => workoutId === runningWorkout?.id,
+  );
+  const isOfCards = ({ workoutExerciseId }: WorkoutSet): boolean =>
+    cards[workoutExerciseId] !== undefined;
+  return {
+    runningWorkout,
+    cards,
+    sets: readAgain(model, WorkoutSets, previous.workoutSets, touched, isOfCards),
+    currentTimer: isTouched(TABLE_NAME.CurrentTimer)
+      ? timerRow(model, previous)
+      : previous.currentTimer,
+    endedRest: isTouched(TABLE_NAME.EndedRest) ? endedRestRow(model, previous) : previous.endedRest,
+  };
+};
+
 /** The slices after the `touched` rows were written; without them, read from the start. */
 export const workoutSlices = (
   model: ReadModel,
@@ -86,17 +118,5 @@ export const workoutSlices = (
     previous,
     touched === undefined || touchesWorkout(touched)
       ? runningRows(model, previous)
-      : {
-          runningWorkout: touched.some(({ table }) => table === TABLE_NAME.Workouts)
-            ? workoutRow(model, previous)
-            : previous.runningWorkout,
-          cards: readAgain(model, TABLE_NAME.WorkoutExercises, previous.workoutExercises, touched),
-          sets: readAgain(model, TABLE_NAME.WorkoutSets, previous.workoutSets, touched),
-          currentTimer: touched.some(({ table }) => table === TABLE_NAME.CurrentTimer)
-            ? timerRow(model, previous)
-            : previous.currentTimer,
-          endedRest: touched.some(({ table }) => table === TABLE_NAME.EndedRest)
-            ? endedRestRow(model, previous)
-            : previous.endedRest,
-        },
+      : touchedRows(model, previous, touched),
   );
