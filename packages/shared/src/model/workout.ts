@@ -215,5 +215,7 @@ export const NOT_DONE = {
   doneAt: null,
   ...NO_REST_BEFORE,
 } as const satisfies Partial<WorkoutSet>;
+/** What a set holds that was done, and nobody knows when: one added to a workout of the history (requirements 7.1). */
+export const DONE_SOMETIME = { ...NOT_DONE, isDone: true } as const satisfies Partial<WorkoutSet>;
 /** What «Готово» says of a set: when it was, and the rest before it. */
 export type SetDone = { readonly doneAt: string } & Pick<WorkoutSet, keyof typeof NO_REST_BEFORE>;

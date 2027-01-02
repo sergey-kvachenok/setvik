@@ -234,7 +234,7 @@ const storedCardSetSchema = workoutSetSchema.omit({ workoutExerciseId: true });
 const DONE_WITHOUT_REPS_MESSAGE = 'done_without_reps';
 
 /** A card as it is stored with its sets, each done one with the repetitions that say its kind. */
-const storedCardSchema = z
+export const storedCardSchema = z
   .strictObject({
     ...workoutExerciseSchema.shape,
     sets: z.array(

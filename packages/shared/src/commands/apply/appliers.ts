@@ -25,6 +25,13 @@ import {
   applyUnarchiveGroup,
 } from './apply-groups';
 import {
+  applyAddPastSet,
+  applyDeletePastSet,
+  applyEditPastSet,
+  applyRestorePastExercise,
+  applyRestorePastSet,
+} from './apply-past-sets';
+import {
   applyAddProgramExercise,
   applyJoinProgramSuperset,
   applyLeaveProgramSuperset,
@@ -119,6 +126,11 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.RestoreWorkout]: applyRestoreWorkout,
   [COMMAND_KIND.DeleteWorkout]: applyDeleteWorkout,
   [COMMAND_KIND.RestoreDeletedWorkout]: applyRestoreDeletedWorkout,
+  [COMMAND_KIND.EditPastSet]: applyEditPastSet,
+  [COMMAND_KIND.AddPastSet]: applyAddPastSet,
+  [COMMAND_KIND.DeletePastSet]: applyDeletePastSet,
+  [COMMAND_KIND.RestorePastSet]: applyRestorePastSet,
+  [COMMAND_KIND.RestorePastExercise]: applyRestorePastExercise,
   [COMMAND_KIND.AddWorkoutExercise]: applyAddWorkoutExercise,
   [COMMAND_KIND.RemoveWorkoutExercise]: applyRemoveWorkoutExercise,
   [COMMAND_KIND.ReplaceWorkoutExercise]: applyReplaceWorkoutExercise,

@@ -18,6 +18,7 @@ import {
   renameGroupPayloadSchema,
   unarchiveGroupPayloadSchema,
 } from './groups';
+import { restorePastExercisePayloadSchema, restorePastSetPayloadSchema } from './past-sets';
 import {
   addProgramExercisePayloadSchema,
   joinProgramSupersetPayloadSchema,
@@ -125,6 +126,11 @@ export const COMMAND_PAYLOADS = {
   [COMMAND_KIND.RestoreWorkout]: restoreWorkoutPayloadSchema,
   [COMMAND_KIND.DeleteWorkout]: deleteWorkoutPayloadSchema,
   [COMMAND_KIND.RestoreDeletedWorkout]: restoreDeletedWorkoutPayloadSchema,
+  [COMMAND_KIND.EditPastSet]: editWorkoutSetPayloadSchema,
+  [COMMAND_KIND.AddPastSet]: addWorkoutSetPayloadSchema,
+  [COMMAND_KIND.DeletePastSet]: deleteWorkoutSetPayloadSchema,
+  [COMMAND_KIND.RestorePastSet]: restorePastSetPayloadSchema,
+  [COMMAND_KIND.RestorePastExercise]: restorePastExercisePayloadSchema,
   [COMMAND_KIND.AddWorkoutExercise]: addWorkoutExercisePayloadSchema,
   [COMMAND_KIND.RemoveWorkoutExercise]: removeWorkoutExercisePayloadSchema,
   [COMMAND_KIND.ReplaceWorkoutExercise]: replaceWorkoutExercisePayloadSchema,

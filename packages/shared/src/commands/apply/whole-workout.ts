@@ -1,7 +1,10 @@
 import { TABLE_NAME } from '../../model/row-change-tables';
-import type { Workout } from '../../model/workout';
+import { type Workout, WORKOUT_STATE, workoutSchema } from '../../model/workout';
 import type { StoredCard } from '../payloads/workout';
+import { COMMAND_KIND } from '../vocabulary';
+import type { ApplySuccess } from './apply-result';
 import { cardsRemoved, newCard } from './card-changes';
+import { appliedInPast } from './past-of';
 import type { ReadModel } from './read-model';
 import type { RowChange } from './row-change';
 import { deleteRow, insertRow } from './row-change-builders';
@@ -15,6 +18,15 @@ export const wholeWorkout = (
 ): { readonly gone: readonly RowChange[]; readonly cards: readonly StoredCard[] } => {
   const { changes, removed } = cardsRemoved(model, id, () => true);
   return { gone: [...changes, deleteRow(TABLE_NAME.Workouts, id)], cards: removed };
+};
+
+/** A workout of the history goes whole; its «Отменить» brings the same rows back. */
+export const workoutDeleted = (model: ReadModel, workout: Workout): ApplySuccess => {
+  const { gone, cards } = wholeWorkout(model, workout.id);
+  return appliedInPast(gone, {
+    kind: COMMAND_KIND.RestoreDeletedWorkout,
+    payload: { ...workoutSchema.parse(workout), state: WORKOUT_STATE.Finished, cards: [...cards] },
+  });
 };
 
 /** What brings it back: all its rows, each as it stood. */

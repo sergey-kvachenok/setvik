@@ -1,29 +1,33 @@
-import { hasRoomForSet, setToRepeat } from '../../exercise/set-editor';
 import { hasTime } from '../../exercise/exercise-type';
+import { setToRepeat } from '../../exercise/set-editor';
 import { inSidesOf } from '../../exercise/sides';
 import { TABLE_NAME } from '../../model/row-change-tables';
-import { NOT_DONE, type WorkoutExercise, type WorkoutSet } from '../../model/workout';
+import { NOT_DONE, type WorkoutSet } from '../../model/workout';
 import {
   canBeDone,
   cardOfSet,
-  editedNumbers,
   hasDoneWorkingSet,
   isDone,
-  isDoneWithoutReps,
   isOnlyWorkingSet,
-  mayHold,
-  setNumbersOf,
 } from '../../workout/card-sets';
 import { warmUpsOf, workingSetsOf } from '../../workout/set-kinds';
 import { WARM_UP_OFFER, WARM_UP_SETS, warmUpOffer } from '../../workout/warm-up';
 import { REFUSAL_REASON } from '../refusal';
 import { COMMAND_KIND } from '../vocabulary';
-import type { Applier, Found } from './apply-result';
+import type { Applier } from './apply-result';
+import { warmUpsSkipped } from './card-changes';
+import {
+  cardOfNewSet,
+  refusedIfFull,
+  setBack,
+  setEdited,
+  setGone,
+  setLike,
+  setsToJoin,
+} from './card-set-changes';
 import { changeableCardOf, changeableSetOf, doableSetOf, standingCardOf } from './changeable-of';
-import { movedSets, warmUpsSkipped, withSetsBack } from './card-changes';
 import { placeAtEnd } from './place-changes';
-import type { ReadModel } from './read-model';
-import { applied, deleteRow, insertRow, refuse, upsertRow } from './row-change-builders';
+import { applied, insertRow, refuse } from './row-change-builders';
 import { setDone } from './set-done';
 import {
   refusedByOtherCard,
@@ -49,12 +53,8 @@ export const applyEditWorkoutSet: Applier<typeof COMMAND_KIND.EditWorkoutSet> = 
   if (!found.ok) return found;
   const runs = changed.timeSec === undefined ? null : refusedIfRuns(model, id);
   if (runs !== null) return runs;
-  const { set } = found;
-  const card = cardOfSet(found.card, set);
-  const numbers = editedNumbers(card, set, changed);
-  if (numbers === null) return refuse(REFUSAL_REASON.WorkoutSetIncomplete);
-  if (!mayHold(card, numbers)) return refuse(REFUSAL_REASON.ValueNotRecorded);
-  return applied([upsertRow(TABLE_NAME.WorkoutSets, { ...set, ...numbers })]);
+  const edited = setEdited(found, changed);
+  return edited.ok ? applied(edited.changes) : edited;
 };
 
 /**
@@ -75,47 +75,20 @@ export const applyCompleteWorkoutSet: Applier<typeof COMMAND_KIND.CompleteWorkou
   return setDone(model, found, { doneAt, goesOn: false });
 };
 
-type CardSets = { readonly card: WorkoutExercise; readonly sets: readonly WorkoutSet[] };
-
-/** The sets of a card of the running workout, once one with the `id` may join them. Of warm-ups there is no most. */
-const setsToJoin = (
-  model: ReadModel,
-  {
-    id,
-    workoutExerciseId: cardId,
-    isWarmUp,
-  }: Pick<WorkoutSet, 'id' | 'workoutExerciseId' | 'isWarmUp'>,
-): Found<CardSets> => {
-  if (model.getWorkoutSet(id) !== null) return refuse(REFUSAL_REASON.WorkoutSetExists);
-  const found = standingCardOf(model, cardId);
-  if (!found.ok) return found;
-  const { card } = found;
-  const sets = model.getWorkoutSets([card.id]);
-  return isWarmUp || hasRoomForSet(workingSetsOf(sets))
-    ? { ok: true, card, sets }
-    : refuse(REFUSAL_REASON.WorkoutSetsFull);
-};
-
 /** «+ Подход»: one more working set at the end, to be done, with the numbers of the last in the sides the card has now. */
 export const applyAddWorkoutSet: Applier<typeof COMMAND_KIND.AddWorkoutSet> = (model, command) => {
-  const { id, workoutExerciseId } = command.payload;
-  const found = setsToJoin(model, { id, workoutExerciseId, isWarmUp: false });
+  const { id } = command.payload;
+  const found = cardOfNewSet(model, command.payload, standingCardOf);
   if (!found.ok) return found;
+  const full = refusedIfFull(found.sets, { isWarmUp: false });
+  if (full !== null) return full;
   const locked = refusedByOtherCard(model, found.card);
   if (locked !== null) return locked;
   const sets = workingSetsOf(found.sets);
   const last = setToRepeat(sets);
   if (last === undefined) return refuse(REFUSAL_REASON.WorkoutSetNotFound);
-  return applied([
-    insertRow(TABLE_NAME.WorkoutSets, {
-      id,
-      workoutExerciseId,
-      isWarmUp: false,
-      position: placeAtEnd(sets),
-      ...setNumbersOf(inSidesOf(found.card, last)),
-      ...NOT_DONE,
-    }),
-  ]);
+  const row = { id, isWarmUp: false, position: placeAtEnd(sets), ...NOT_DONE };
+  return applied([insertRow(TABLE_NAME.WorkoutSets, setLike(found.card, last, row))]);
 };
 
 /** What «+ Разминка» is refused with when the card has no button for it, or an inactive one. */
@@ -162,14 +135,10 @@ export const applyDeleteWorkoutSet: Applier<typeof COMMAND_KIND.DeleteWorkoutSet
   const sets = model.getWorkoutSets([found.card.id]);
   if (isOnlyWorkingSet(sets, found.set)) return refuse(REFUSAL_REASON.WorkoutSetOnly);
   const timers = timersOfSets(model, [found.set]);
-  return applied(
-    [
-      ...timersRemoved(timers),
-      deleteRow(TABLE_NAME.WorkoutSets, id),
-      ...movedSets(sets.filter((set) => set.id !== id)),
-    ],
-    { kind: COMMAND_KIND.RestoreWorkoutSet, payload: { ...found.set, ...timers } },
-  );
+  return applied([...timersRemoved(timers), ...setGone(sets, id)], {
+    kind: COMMAND_KIND.RestoreWorkoutSet,
+    payload: { ...found.set, ...timers },
+  });
 };
 
 /**
@@ -190,9 +159,8 @@ export const applyRestoreWorkoutSet: Applier<typeof COMMAND_KIND.RestoreWorkoutS
   command,
 ) => {
   const { timer, endedRest, ...stored } = command.payload;
-  const found = setsToJoin(model, stored);
+  const found = setsToJoin(model, stored, standingCardOf);
   if (!found.ok) return found;
-  if (isDoneWithoutReps(found.card, stored)) return refuse(REFUSAL_REASON.WorkoutSetIncomplete);
   const set = inSidesOf(cardOfSet(found.card, stored), stored);
   const isToDo = !isDone(set);
   if (set.isWarmUp && isToDo && isWarmUpOver(found.sets)) return applied([]);
@@ -200,8 +168,7 @@ export const applyRestoreWorkoutSet: Applier<typeof COMMAND_KIND.RestoreWorkoutS
     set.isWarmUp || isToDo ? { left: found.sets, gone: [] } : warmUpsSkipped(found.sets);
   return applied([
     ...gone,
-    insertRow(TABLE_NAME.WorkoutSets, set),
-    ...movedSets(withSetsBack(left, [set])),
+    ...setBack(left, set),
     ...timersRestored(model, { timer, endedRest }, [set]),
   ]);
 };

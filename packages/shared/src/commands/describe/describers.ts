@@ -16,6 +16,7 @@ import { type Blocks, joinedBlocks, type PlacedRow } from '../apply/block-change
 import { knownGroups } from '../apply/known-groups';
 import { knownProgram, knownProgramWorkout } from '../apply/known-programs';
 import { libraryExerciseOf } from '../apply/library-exercise-of';
+import { donePastSetOf, GOES_WITH_SET, goesWithPastSet } from '../apply/past-of';
 import { knownProgramExercise } from '../apply/program-exercises';
 import { changesProgram } from '../apply/program-lineup';
 import type { ReadModel } from '../apply/read-model';
@@ -128,6 +129,13 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
   },
   [K.CancelWorkout]: () => say(M.ToastWorkoutCancelled),
   [K.DeleteWorkout]: () => say(M.ToastWorkoutDeleted),
+  [K.DeletePastSet]: ({ payload: { id } }, model) => {
+    const found = donePastSetOf(model, id);
+    if (!found.ok) return found;
+    return goesWithPastSet(model, found) === GOES_WITH_SET.Workout
+      ? say(M.ToastWorkoutDeleted)
+      : say(M.ToastSetDeleted);
+  },
   [K.RemoveWorkoutExercise]: ({ payload: { id } }, model) => {
     const card = model.getWorkoutExercise(id);
     if (card === null) return { ok: false, refusal: REFUSAL_REASON.WorkoutCardNotFound };

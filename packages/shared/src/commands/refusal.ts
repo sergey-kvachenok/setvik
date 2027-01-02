@@ -36,6 +36,8 @@ export const REFUSAL_REASON = {
   WorkoutSetExists: 'workout_set_exists',
   /** The set is done; or, of a workout to cancel, one of its sets. */
   WorkoutSetDone: 'workout_set_done',
+  /** In the history only a done set is corrected or deleted. */
+  WorkoutSetNotDone: 'workout_set_not_done',
   /** A number of the set the exercise records is empty. */
   WorkoutSetIncomplete: 'workout_set_incomplete',
   /** The card has as many working sets as it may. */
