@@ -417,6 +417,9 @@ database is opened, checked and migrated: `local-data.md`.
   - Which of two workouts is the later says one list of fields, for the code and for the query (`HISTORY_ORDER`,
     `packages/shared/src/workout/history-order.ts`): the day, the start, the id. The next page begins after the place of the
     last workout that is shown and not at a number, so one deleted meanwhile leaves no other out.
+  - A list that was scrolled reads as many workouts again as it shows when the history changes, in one reading, so a delete
+    and its «Отменить» do not take the user back to its first page (`useHistoryPages`,
+    `apps/mobile/src/features/history/hooks/use-history-pages.ts`).
   - The workouts are looked through without an index of the day: over ten years of them, 1972 rows, a page takes about 1.5 ms on a
     computer. An index would be a change of the tables, and comes only when a phone needs it.
 - **Numbers are exact until they are shown.** What is converted, compared and rounded, and when:

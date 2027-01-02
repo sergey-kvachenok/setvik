@@ -128,6 +128,15 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   tab brings «Программа» back to the active program and closes the workout (`popToTopOnBlur`,
   `apps/mobile/app/(tabs)/_layout.tsx`). Each sheet over it keeps the id of the exercise or the workout it was opened
   for (`useListSheets`), and once the workout is gone the screen leaves by itself (`LeaveScreen`).
+- **A past workout is a screen in the tab «Прогресс»**, over «История» (requirements 7.1;
+  `apps/mobile/src/features/history`), and another tab closes it the same way. «Удалить тренировку» only sends its command:
+  the screen leaves because there is no such workout then. The sheet of a day with several workouts stays open under the one
+  chosen from it, so that «Назад» and a delete lead back to it, and shows what the day has by then; a day with nothing left
+  is forgotten, and an «Отменить» does not open it (`useDaySheet`). What an «Отменить» brings back stands in «История», and
+  no screen opens for it.
+- **A past exercise is shown from its card, with the name and the sign it has now** (requirements 3.2): its sets are written
+  by the one writer of a set (`useSetInLine`, `apps/mobile/src/features/exercise`) in the type and the units of the card,
+  and what the exercise has otherwise now is only named beside them (`usePastExercise`).
 - **The exercises are put in another order by ⠿** (requirements 5.2; `useOrderCards`,
   `apps/mobile/src/features/workout/hooks/use-order-cards.ts`; the command: `commands.md`, "A new order is one
   command per completed drag"; the drag itself: `platform.md`, "One drag, two ways to lay the elements out").
