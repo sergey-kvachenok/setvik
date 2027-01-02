@@ -1,7 +1,7 @@
 import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { HISTORY_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
 import { isNumberKept, setPlaceOf } from '@setvik/shared/workout';
-import type { ReactElement } from 'react';
+import type { ComponentRef, ReactElement, RefObject } from 'react';
 import { View } from 'react-native';
 
 import { feedCardLook, foldIconOf, IconButton, PART_TEST_ID } from '@/components/ui';
@@ -25,6 +25,8 @@ type Props = {
   /** Whether one more may be added. */
   readonly hasRoom: boolean;
   readonly gestures: PastGestures;
+  /** What the screen brings into view when another set is opened. */
+  readonly frame: RefObject<ComponentRef<typeof View> | null>;
   readonly testID: string;
 };
 
@@ -37,6 +39,7 @@ export const OpenPastExercise = ({
   setId,
   hasRoom,
   gestures,
+  frame,
   testID,
 }: Props) => {
   const t = useMessages();
@@ -78,17 +81,19 @@ export const OpenPastExercise = ({
         }}
       >
         {set && place ? (
-          <OpenSet
-            testID={PART_TEST_ID.open(SETS)}
-            set={set}
-            title={titleOf(place, false)}
-            looks={looksOf(set)}
-            onChange={({ field }, value) => gestures.change(set.id, field, value)}
-            isRequired={(field) => isNumberKept(card, set, field)}
-            onRemove={() => {
-              gestures.remove(card.id, sets, set.id);
-            }}
-          />
+          <View ref={frame} collapsable={false}>
+            <OpenSet
+              testID={PART_TEST_ID.open(SETS)}
+              set={set}
+              title={titleOf(place, false)}
+              looks={looksOf(set)}
+              onChange={({ field }, value) => gestures.change(set.id, field, value)}
+              isRequired={(field) => isNumberKept(card, set, field)}
+              onRemove={() => {
+                gestures.remove(card.id, sets, set.id);
+              }}
+            />
+          </View>
         ) : null}
       </SetList>
       <AddSetButton

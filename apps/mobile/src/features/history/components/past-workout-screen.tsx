@@ -7,6 +7,8 @@ import {
 } from '@setvik/shared/i18n';
 import { APP_ROUTES, HISTORY_TEST_ID, TAB, type Workout } from '@setvik/shared/model';
 import { durationMinutesOf } from '@setvik/shared/workout';
+import { type ComponentRef, useRef } from 'react';
+import type { View } from 'react-native';
 
 import {
   FormScroll,
@@ -17,6 +19,7 @@ import {
   Screen,
   UiText,
   useOneAtATime,
+  useReveal,
 } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
@@ -66,11 +69,20 @@ type OpenedProps = PastWorkout & {
 const Opened = ({ workout, cards, isGone }: OpenedProps) => {
   const t = useMessages();
   const gestures = usePastGestures(workout.id, isGone);
+  const frame = useRef<ComponentRef<typeof View>>(null);
+  useReveal(gestures.open?.setId ?? null, frame);
   return (
     <>
       <When workout={workout} />
       {cards.map(({ card, sets }, place) => (
-        <PastExercise key={card.id} place={place} card={card} sets={sets} gestures={gestures} />
+        <PastExercise
+          key={card.id}
+          place={place}
+          card={card}
+          sets={sets}
+          gestures={gestures}
+          frame={frame}
+        />
       ))}
       <OutlinedButton
         testID={HISTORY_TEST_ID.Delete}

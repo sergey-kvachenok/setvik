@@ -114,7 +114,8 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
 - **The screen scrolls only when the open set changes, or moves as the sets are spread out or stacked,
   and is not wholly visible then**, and at once when the phone asks for less motion; a changed number, or
   the screen being opened, moves nothing. While an exercise is dragged only the drag scrolls: a set that
-  opens meanwhile is shown once the finger is up.
+  opens meanwhile is shown once the finger is up. In a past workout it scrolls for the same reason and in the same way
+  (`useReveal`; owner, 2 Jan 2027).
 - **What a list of exercises is does not know whose it is**: a workout of a program shows the same list as the running
   one (requirements 6.2). The feed with its drag, the frame of a superset, the sheets that add an exercise and join one
   to a superset, the lines of «⋯» and how an exercise enters are in `apps/mobile/src/features/exercise-list`, which reads

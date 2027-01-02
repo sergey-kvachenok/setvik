@@ -26,7 +26,9 @@ import { snapshotLocalDb } from '@/lib/db/testing/snapshot';
 import { readWorkoutCount } from '@/lib/store/history-reader';
 import { type AppHarness, startAppHarness } from '@/testing/app-harness';
 import { restartIds } from '@/testing/counted-ids';
+import { layOut } from '@/testing/layout';
 import { stopPhoneTime } from '@/testing/phone-time';
+import { setReducedMotion } from '@/testing/reduced-motion';
 import type { Mounted } from '@/testing/render-harness';
 import { gesturesOn, labelOf } from '@/testing/screen-gestures';
 import { popToFirst, router } from '@/testing/screen-stack';
@@ -154,6 +156,44 @@ describe('a tap on an exercise', () => {
     expect(openSet()).toBe('Подход 1');
     expect(rows()).toEqual(['Подход 2: Вес, кг 95; Повторы 6', 'Подход 3: Вес, кг 90; Повторы 8']);
   });
+});
+
+it('the open set is brought into view whenever another one opens, and not when a number changes', async () => {
+  // The frame of the open set is 300 high and lies 900 under the top of the content, and 600 are seen.
+  const isFrame = ({ firstElementChild }: Element) =>
+    firstElementChild?.getAttribute('data-testid') === SET;
+  const before = (['offsetWidth', 'offsetHeight', 'scroll'] as const).map(
+    (name) => [name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)] as const,
+  );
+  layOut((element) => ({ width: 300, height: isFrame(element) ? 300 : 600 }));
+  vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return isFrame(this) ? 900 : 0;
+  });
+  setReducedMotion(true);
+  const scrolled = vi.fn();
+  Object.assign(HTMLElement.prototype, { scroll: scrolled });
+  const scrolls = async (id: string): Promise<number> => {
+    scrolled.mockClear();
+    tap(id);
+    await act(() => vi.advanceTimersByTimeAsync(DOUBLE_TAP_MS));
+    return scrolled.mock.calls.length;
+  };
+  app.seed(makeHistory([{ cards: [BENCH, ROW] }]));
+  openWorkout();
+  expect(await scrolls(T.exercise(0))).toBe(1);
+  expect(scrolled).toHaveBeenCalledWith({ top: 600, left: 0, behavior: 'auto' });
+  expect(await scrolls(PART_TEST_ID.more(WEIGHT))).toBe(0);
+  for (const id of [rowAt(1), ADD, DELETE, UNDO, T.exercise(1)]) {
+    expect([id, await scrolls(id)]).toEqual([id, 1]);
+  }
+  expect(await scrolls(FOLD)).toBe(0);
+  for (const [name, own] of before) {
+    if (own === undefined) Reflect.deleteProperty(HTMLElement.prototype, name);
+    else Object.defineProperty(HTMLElement.prototype, name, own);
+  }
+  vi.restoreAllMocks();
 });
 
 describe('a number', () => {

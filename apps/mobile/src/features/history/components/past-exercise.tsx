@@ -1,5 +1,6 @@
 import { HISTORY_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
 import { hasRoomForDoneSet, isDone } from '@setvik/shared/workout';
+import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 
 import { feedCardLook, SignBox, TapArea, UiText } from '@/components/ui';
@@ -16,10 +17,12 @@ type Props = {
   readonly card: WorkoutExercise;
   readonly sets: readonly WorkoutSet[];
   readonly gestures: PastGestures;
+  /** Of the open set. */
+  readonly frame: RefObject<ComponentRef<typeof View> | null>;
 };
 
 /** An exercise of a past workout (requirements 7.1): what it is, and its sets in one line; a tap opens them to be corrected. */
-export const PastExercise = ({ place, card, sets, gestures }: Props) => {
+export const PastExercise = ({ place, card, sets, gestures, frame }: Props) => {
   const { theme } = useTheme();
   const { layout } = theme;
   const { closed } = layout.workout;
@@ -39,6 +42,7 @@ export const PastExercise = ({ place, card, sets, gestures }: Props) => {
         setId={open.setId}
         hasRoom={hasRoomForDoneSet(sets)}
         gestures={gestures}
+        frame={frame}
       />
     );
   return (
