@@ -126,7 +126,7 @@ describe('a tap on an exercise', () => {
     const closed = exercises();
     tapEach(T.exercise(0));
     expect(openSet()).toBe('Разминка 1');
-    expect(rows()).toEqual(['Подход 1, сделан: Вес, кг 95; Повторы 3']);
+    expect(rows()).toEqual(['Подход 1: Вес, кг 95; Повторы 3']);
     const shown = exercises();
     expect(shown[0]).toMatch(
       /^Жим штанги лёжа#кгповтРазминка 1УдалитьВес,\sкг110Повторы31953Подход$/,
@@ -152,10 +152,7 @@ describe('a tap on an exercise', () => {
     expect(rows()).toEqual([]);
     tapEach(T.exercise(0));
     expect(openSet()).toBe('Подход 1');
-    expect(rows()).toEqual([
-      'Подход 2, сделан: Вес, кг 95; Повторы 6',
-      'Подход 3, сделан: Вес, кг 90; Повторы 8',
-    ]);
+    expect(rows()).toEqual(['Подход 2: Вес, кг 95; Повторы 6', 'Подход 3: Вес, кг 90; Повторы 8']);
   });
 });
 

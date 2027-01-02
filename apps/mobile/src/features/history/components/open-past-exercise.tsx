@@ -1,6 +1,6 @@
 import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import { HISTORY_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
-import { isDone, isNumberKept, setPlaceOf } from '@setvik/shared/workout';
+import { isNumberKept, setPlaceOf } from '@setvik/shared/workout';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
@@ -18,7 +18,7 @@ type Props = {
   readonly sign: ReactElement;
   readonly name: string;
   readonly card: WorkoutExercise;
-  /** The done ones. */
+  /** The done ones; that they are is said of none, for only these are shown. */
   readonly sets: readonly WorkoutSet[];
   /** The open one; null: none is. */
   readonly setId: string | null;
@@ -72,7 +72,6 @@ export const OpenPastExercise = ({
         sets={sets}
         looksOf={looksOf}
         open={at}
-        isDone={isDone}
         placeOf={({ id }) => setPlaceOf(sets, id)}
         onOpen={(index) => {
           gestures.openSet(card.id, sets[index]?.id ?? null);
