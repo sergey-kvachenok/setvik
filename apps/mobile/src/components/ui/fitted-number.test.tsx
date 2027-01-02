@@ -78,6 +78,26 @@ describe('a number wider than its place', () => {
   });
 });
 
+// Requirements 4.6. That a digit typed then does not choose it again only Android can show: react-native-web chooses as the focus
+// comes and at no other time.
+it('a field that gets the focus has all of its number chosen, each time', async () => {
+  m = mount(<Field />);
+  const field = byTestId('field') as HTMLInputElement;
+  for (const typed of ['102,5', '7']) {
+    typeIn('field', typed);
+    act(() => {
+      field.blur();
+    });
+    field.setSelectionRange(0, 0);
+    act(() => {
+      field.focus();
+    });
+    await vi.waitFor(() => {
+      expect([field.selectionStart, field.selectionEnd]).toEqual([0, typed.length]);
+    });
+  }
+});
+
 it('a field centres its number without `textAlign` until it is typed in, so that a swipe on it scrolls', () => {
   m = mount(<Field />);
   const look = () => {

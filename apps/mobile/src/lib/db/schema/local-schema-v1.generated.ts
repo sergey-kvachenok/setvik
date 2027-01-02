@@ -248,14 +248,14 @@ export const LOCAL_SCHEMA_V1: readonly string[] = [
   paused_sec INTEGER NOT NULL CHECK (typeof(paused_sec) = 'integer' AND paused_sec BETWEEN -2147483648 AND 2147483647 AND paused_sec BETWEEN 0 AND 2147483647),
   last_action_at TEXT CHECK (last_action_at IS NULL OR (typeof(last_action_at) = 'text' AND last_action_at GLOB '[0-9][0-9][0-9][0-9]-*' AND last_action_at >= '0001-01-01T00:00:00.000Z' AND last_action_at IS strftime('%Y-%m-%dT%H:%M:%fZ', last_action_at, '+0 seconds'))),
   program_workout_id TEXT CHECK (program_workout_id IS NULL OR (typeof(program_workout_id) = 'text' AND length(CAST(program_workout_id AS BLOB)) = length(program_workout_id) AND (program_workout_id GLOB '[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[1-8][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[89abAB][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]-[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]' OR program_workout_id GLOB '00000000-0000-0000-0000-000000000000' OR program_workout_id GLOB 'ffffffff-ffff-ffff-ffff-ffffffffffff'))),
-  program_workout_name TEXT CHECK (program_workout_name IS NULL OR (typeof(program_workout_name) = 'text' AND instr(program_workout_name, char(0)) = 0 AND trim(program_workout_name, char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)) <> '' AND length(program_workout_name) <= 40)),
+  name TEXT CHECK (name IS NULL OR (typeof(name) = 'text' AND instr(name, char(0)) = 0 AND trim(name, char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)) <> '' AND length(name) <= 40)),
   program_name TEXT CHECK (program_name IS NULL OR (typeof(program_name) = 'text' AND instr(program_name, char(0)) = 0 AND trim(program_name, char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)) <> '' AND length(program_name) <= 40)),
   CHECK (NOT (state IS 'running') OR NOT (finished_at IS NOT NULL)),
   CHECK (NOT (state IS 'running') OR (last_action_at IS NOT NULL)),
   CHECK (NOT (state IS 'finished') OR NOT (last_action_at IS NOT NULL)),
   CHECK (NOT (finished_at IS NOT NULL) OR (started_at IS NOT NULL AND finished_at >= started_at)),
-  CHECK (NOT (program_workout_id IS NOT NULL) OR (program_workout_name IS NOT NULL)),
-  CHECK (NOT (program_workout_name IS NOT NULL) OR (program_name IS NOT NULL)),
+  CHECK (NOT (program_workout_id IS NOT NULL) OR (name IS NOT NULL)),
+  CHECK (NOT (program_workout_id IS NOT NULL) OR (program_name IS NOT NULL)),
   CHECK (NOT (program_name IS NOT NULL) OR (program_workout_id IS NOT NULL))
 );`,
   `CREATE TABLE IF NOT EXISTS workout_exercises (

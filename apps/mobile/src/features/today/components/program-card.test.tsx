@@ -112,7 +112,7 @@ const past = (
   workout: {
     localDay,
     programWorkoutId,
-    programWorkoutName: 'Верх А',
+    name: 'Верх А',
     programName: 'Мой сплит',
   },
   cards: [{ key: SQUAT.slug, sets, settings: { programExerciseId } }],
@@ -301,7 +301,7 @@ describe('another workout of the program for today', () => {
     tapTwice(Start);
     pass();
     expect(app.rows(TABLE_NAME.Workouts)).toMatchObject([
-      { state: 'running', programWorkoutId: LEGS_B, programWorkoutName: 'Ноги Б' },
+      { state: 'running', programWorkoutId: LEGS_B, name: 'Ноги Б' },
     ]);
     expect(vi.mocked(router.push).mock.calls).toEqual([[APP_ROUTES.workout()]]);
     const [workout] = app.rows(TABLE_NAME.Workouts);
@@ -467,7 +467,7 @@ describe('the numbers of the last time', () => {
     // The two exercises and all their sets of every time there was.
     const ofProgram = () =>
       asked.mock.calls.filter(
-        ([sql]) => sql.includes('JOIN') && sql.includes('program_workout_id = '),
+        ([sql]) => sql.includes('JOIN') && sql.includes('program_workout_id IN ('),
       );
     expect(ofProgram()).toHaveLength(1);
     // The screen that opens has them: the workout that began is none of the past.

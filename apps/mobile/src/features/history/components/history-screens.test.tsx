@@ -75,7 +75,7 @@ const TWO_ON_A_DAY = makeHistory(
         startedAt: `${SAME_DAY}T18:20:00.000Z`,
         finishedAt: `${SAME_DAY}T19:11:10.000Z`,
         programWorkoutId: testUuid(900),
-        programWorkoutName: 'Верх Б',
+        name: 'Верх Б',
         programName: 'Мой сплит',
       },
       cards: [
@@ -302,7 +302,7 @@ describe('a past workout', () => {
 
   it('that is not there leads back at once', () => {
     m = mountWithToasts(
-      <ScreenStack first={null} second={() => <PastWorkoutScreen id={testUuid(299)} />} />,
+      <ScreenStack first={null} next={() => <PastWorkoutScreen id={testUuid(299)} />} />,
     );
     expect(find(T.PastScreen)).toBeNull();
   });

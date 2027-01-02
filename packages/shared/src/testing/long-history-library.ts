@@ -139,7 +139,7 @@ const originsOf = ({ program, workouts }: ProgramRows): readonly Origin[] =>
   workouts.map(({ workout, exercises }) => ({
     startedFrom: {
       programWorkoutId: workout.id,
-      programWorkoutName: workout.name,
+      name: workout.name,
       programName: program.name,
     },
     exercises: exercises.map(({ exercise, sets, row }) => ({

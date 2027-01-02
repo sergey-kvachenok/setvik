@@ -76,6 +76,10 @@ export const NumberField = ({
         testID={testID}
         accessibilityLabel={accessibilityLabel}
         value={value}
+        // A tap on the number chooses all of it, so that the first digit typed takes its place. Android does so as
+        // the focus comes, and once more at the next layout while the field has it (ReactEditText, `onLayout`),
+        // which may come with a digit typed: so not any more from the moment it has the focus.
+        selectTextOnFocus={!isFocused}
         editable={!isReadOnly}
         onChangeText={onChangeText}
         onFocus={onFocus}

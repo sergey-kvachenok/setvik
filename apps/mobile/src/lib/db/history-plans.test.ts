@@ -62,7 +62,7 @@ it('the past of a workout of a program is found by an index too, and only that',
   const [A, B] = [testUuid(900), testUuid(901)];
   const from = (programWorkoutId: string) => ({
     programWorkoutId,
-    programWorkoutName: 'Ноги А',
+    name: 'Ноги А',
     programName: 'Мой сплит',
   });
   const past = [A, B, A].map((id) => ({
@@ -115,8 +115,8 @@ it('every row is found by an index', () => {
     expect(model.getWorkoutSets([TEST_ID.WorkoutExercise])).toHaveLength(1);
     expect(model.countFinishedWorkouts(TEST_ID.Exercise)).toBe(WORKOUTS);
     expect(model.countFinishedWorkouts(SQUAT.slug)).toBe(WORKOUTS);
-    expect(model.getPastSets(TEST_ID.Exercise)).toHaveLength(WORKOUTS);
-    expect(model.getPastSets(SQUAT.slug)).toHaveLength(WORKOUTS);
+    expect(model.getPastSets([TEST_ID.Exercise])).toHaveLength(WORKOUTS);
+    expect(model.getPastSets([SQUAT.slug])).toHaveLength(WORKOUTS);
   });
   expect(workout).toEqual(['SCAN workouts USING INDEX workouts_active_idx']);
   expect(cards).toEqual([

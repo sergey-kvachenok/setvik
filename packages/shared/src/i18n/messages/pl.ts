@@ -392,6 +392,8 @@ export const pl: Messages = {
   [MESSAGE_KEY.HistoryTypeBefore]: 'przed zmianą typu',
   [MESSAGE_KEY.HistoryCorrect]:
     'Dotknij ćwiczenia, aby poprawić serie. Zmiany zapisują się od razu.',
+  [MESSAGE_KEY.HistoryGoOn]: 'Kontynuuj trening',
+  [MESSAGE_KEY.HistoryRepeat]: 'Powtórz trening',
   [MESSAGE_KEY.SettingsApp]: 'Aplikacja',
   [MESSAGE_KEY.SettingsWorkout]: 'Trening',
   [MESSAGE_KEY.SettingLanguage]: 'Język',

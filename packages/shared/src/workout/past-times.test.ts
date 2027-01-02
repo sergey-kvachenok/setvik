@@ -14,7 +14,7 @@ import {
   testIsoAt,
   testUuid,
 } from '../testing';
-import { startSets } from './entry';
+import { START_FROM, startSets } from './entry';
 import {
   lastDaysOf,
   NO_PAST_TIMES,
@@ -50,7 +50,7 @@ const timesOf = (exercise: Recording, ...times: readonly Time[]) => {
     workout: { localDay: day, ...workout },
     cards: [{ key: KEY, sets, settings: { ...exercise, ...settings } }],
   }));
-  return pastTimesOf(exercise, createMemoryModel(makeHistory(past)).getPastSets(KEY));
+  return pastTimesOf(exercise, createMemoryModel(makeHistory(past)).getPastSets([KEY]));
 };
 /** The day of a time and its numbers: «100×5». */
 const said = (past: PastTime | null) =>
@@ -188,7 +188,7 @@ describe('the last time', () => {
   it('is the first card of the exercise when the last workout had it twice', () => {
     const cards = [kg([50, 5]), kg([70, 5])].map((sets) => ({ key: KEY, sets, settings: BENCH }));
     const model = createMemoryModel(makeHistory([{ cards }]));
-    const { best, last } = pastTimesOf(BENCH, model.getPastSets(KEY));
+    const { best, last } = pastTimesOf(BENCH, model.getPastSets([KEY]));
     expect(last?.sets.map(({ weight }) => weight)).toEqual([50]);
     expect(best?.sets.map(({ weight }) => weight)).toEqual([70]);
   });
@@ -214,7 +214,7 @@ describe('the times of an exercise of a program', () => {
     workout: {
       localDay,
       programWorkoutId: from,
-      programWorkoutName: from && 'Ноги А',
+      name: from && 'Ноги А',
       programName: from && 'Мой сплит',
     },
     cards: cards.map(([programExerciseId, sets, key = KEY, more = {}]) => ({
@@ -351,7 +351,7 @@ describe('the warm-up of today', () => {
         workout: {
           localDay,
           programWorkoutId: FROM,
-          programWorkoutName: 'Ноги А',
+          name: 'Ноги А',
           programName: 'Мой сплит',
         },
         cards: cards.map(([programExerciseId, sets, key = KEY]) => ({
@@ -423,6 +423,60 @@ describe('what a card starts with', () => {
     const { last } = timesOf(BENCH, time('2026-01-03', kg([90, 8])));
     expect(numbers(start({ ...NO_PAST_TIMES, last }))).toEqual(['last', [90, 'kg', 8]]);
     expect(numbers(start(timesOf(BENCH)))).toEqual([null, [40, 'kg', 12]]);
+  });
+
+  // Requirements 3.2 «Повторить тренировку»: the workout that is repeated says nothing of the numbers.
+  describe('in a repeated workout', () => {
+    const SQUATS = time('2025-12-01', [
+      { weight: 40, reps: 10, isWarmUp: true },
+      ...kg([100, 5], [100, 5], [100, 5]),
+    ]);
+    const repeated = (exercise: Recording, ...times: readonly Time[]) => {
+      const library = [{ ...EMPTY_SET_VALUES, weight: 40, weightUnit: 'kg' as const, reps: 12 }];
+      const sources = { past: timesOf(exercise, ...times), library };
+      return startSets(sources, () => testUuid((next += 1)), START_FROM.Repeated);
+    };
+
+    it('is the last time, whichever workout that was: its sets, as many as there were, and its warm-up', () => {
+      const since = time('2025-12-20', [
+        { weight: 35, reps: 8, isWarmUp: true },
+        { weight: 95, reps: 6 },
+        { weight: 95, reps: 6, doneAt: null },
+        { weight: 90, reps: 8 },
+      ]);
+      const start = repeated(BENCH, SQUATS, since);
+      expect(numbers(start)).toEqual(['last', [95, 'kg', 6], [90, 'kg', 8]]);
+      expect(start.warmUp).toMatchObject([{ weight: 35, reps: 8 }]);
+    });
+
+    it('has no warm-up when the last time had none, though the repeated workout did', () => {
+      expect(repeated(BENCH, SQUATS).warmUp).toHaveLength(1);
+      expect(repeated(BENCH, SQUATS, time('2025-12-20', kg([95, 6]))).warmUp).toEqual([]);
+    });
+
+    it('is in the unit of the last time, and with its sides apart', () => {
+      const pounds = time('2025-12-20', kg([225, 5]), { weightUnit: 'lb' });
+      expect(numbers(repeated(BENCH, SQUATS, pounds))).toEqual(['last', [225, 'lb', 5]]);
+      const apart = time('2025-12-22', [{ weight: 30, repsLeft: 12, repsRight: 8 }], {
+        sides: 'apart',
+      });
+      expect(repeated(BENCH, SQUATS, apart).sets).toMatchObject([
+        { weight: 30, reps: null, repsLeft: 12, repsRight: 8 },
+      ]);
+    });
+
+    it('of an exercise of another type by now is the last time of that type, and without one the library', () => {
+      const bodyweight: Recording = { ...BENCH, type: 'bodyweight' };
+      const before = { ...SQUATS, settings: { type: 'weight_reps' as const } };
+      const start = repeated(bodyweight, before);
+      expect([start.numbersFrom, start.sets.length, start.warmUp]).toEqual([null, 1, []]);
+      const since = time('2025-12-20', kg([0, 12], [0, 9]));
+      expect(numbers(repeated(bodyweight, before, since))).toEqual([
+        'last',
+        [0, 'kg', 12],
+        [0, 'kg', 9],
+      ]);
+    });
   });
 
   it('is read in the units of the exercise and rounded once, to its step', () => {

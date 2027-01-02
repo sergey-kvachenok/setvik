@@ -101,11 +101,11 @@ const REMARKS: readonly Card[] = [
   run(3.5, 32, DISTANCE_UNIT.Mi),
 ];
 
-type Started = Pick<Workout, 'programWorkoutId' | 'programWorkoutName' | 'programName'>;
+type Started = Pick<Workout, 'programWorkoutId' | 'name' | 'programName'>;
 /** Of a program that is there no more, so that nothing of a preview's programs is moved by it. */
-const of = (programName: string, programWorkoutName = ''): Started => ({
+const of = (programName: string, name = ''): Started => ({
   programWorkoutId: testUuid(0x1f0),
-  programWorkoutName,
+  name,
   programName,
 });
 
@@ -149,6 +149,13 @@ const several = (now: Date): readonly Past[] => [
   pastAt(now, [400, 18, 0, 40], [run(4, 27)]),
 ];
 
+/** One that has just ended, so that it may go on. */
+const justFinished = (now: Date): Past => {
+  const { workout, cards } = pastAt(now, [0, 0, 0, null], UPPER, of(MINE, UPPER_A));
+  const startedAt = new Date(now.getTime() - 51 * MS_PER_MINUTE).toISOString();
+  return { workout: { ...workout, startedAt, finishedAt: now.toISOString() }, cards };
+};
+
 /** Two of a day with the longest names there may be, of words and of one word. */
 const longest = (now: Date): readonly Past[] => {
   const { active, other, ofActive } = LONGEST_NAMES;
@@ -162,9 +169,13 @@ const longest = (now: Date): readonly Past[] => {
   ];
 };
 
+const pastOf = (history: PreviewHistory, now: Date): readonly Past[] => {
+  if (history === PREVIEW_HISTORY.LongestNames) return longest(now);
+  return history === PREVIEW_HISTORY.JustFinished ? [justFinished(now)] : several(now);
+};
+
 /** The rows of the finished workouts a preview opens with. */
 export const previewHistorySeed = (history: PreviewHistory, now: Date): MemorySeed => {
   if (history === PREVIEW_HISTORY.None) return {};
-  const past = history === PREVIEW_HISTORY.LongestNames ? longest(now) : several(now);
-  return makeHistory(past);
+  return makeHistory(pastOf(history, now));
 };

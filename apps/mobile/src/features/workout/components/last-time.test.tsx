@@ -150,7 +150,7 @@ describe('what the line says', () => {
     const [LEGS, ROW] = [testUuid(410), testUuid(500)];
     const ofLegs = {
       programWorkoutId: LEGS,
-      programWorkoutName: 'Ноги А',
+      name: 'Ноги А',
       programName: 'Мой сплит',
     };
     const there = past('2026-01-02', [{ weight: 100, reps: 5 }], { programExerciseId: ROW });

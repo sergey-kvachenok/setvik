@@ -4,7 +4,10 @@ import type { WorkoutSet } from '@setvik/shared/model';
 import { useState } from 'react';
 
 import { useSettledTap } from '@/components/ui';
+import { goToRestored, goToWorkout } from '@/features/workout';
 import { useGesture } from '@/lib/store/use-gesture';
+
+import { useRepeatWorkout } from './use-repeat-workout';
 
 /** The exercise whose sets are shown, and the open one of them. */
 type OpenPast = { readonly cardId: string; readonly setId: string | null };
@@ -17,6 +20,7 @@ export const usePastGestures = (workoutId: string, isGone: boolean) => {
   const [open, setOpen] = useState<OpenPast | null>(null);
   const gesture = useGesture();
   const settledTap = useSettledTap();
+  const begin = useRepeatWorkout(workoutId);
   const tap = (act: () => void) => {
     if (!isGone) settledTap(act);
   };
@@ -74,6 +78,23 @@ export const usePastGestures = (workoutId: string, isGone: boolean) => {
         );
         // Without a next one the exercise is gone, or the whole workout, which is drawn as it was until the screen has left.
         if (isDeleted && next !== undefined) setOpen({ cardId, setId: next.id });
+      });
+    },
+    /** «Повторить тренировку»: the new workout opens over this one. */
+    repeat: () => {
+      tap(() => {
+        if (begin()) goToWorkout();
+      });
+    },
+    /** «Продолжить тренировку», while `mayGoOn` says so: the running workout opens in place of this screen. */
+    goOn: (mayGoOn: () => boolean) => {
+      tap(() => {
+        if (!mayGoOn()) return;
+        const goesOn = gesture({
+          kind: COMMAND_KIND.ReopenWorkout,
+          payload: ({ now }) => ({ id: workoutId, reopenedAt: now }),
+        });
+        if (goesOn) goToRestored();
       });
     },
     /** «Удалить тренировку»: the screen leaves by itself, for the workout is gone then. */

@@ -351,7 +351,7 @@ it('the past follows: the last time, the best one and the number of workouts', (
   const key = 'exercise-a';
   const seen = () => ({
     sets: model
-      .getPastSets(key)
+      .getPastSets([key])
       .map(({ set: past }) => `${String(past.weight)}×${String(past.reps)}`),
     workouts: model.countFinishedWorkouts(key),
   });

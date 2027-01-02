@@ -97,7 +97,7 @@ describe('FinishWorkout', () => {
         pausedSec: 0,
         lastActionAt: null,
         programWorkoutId: null,
-        programWorkoutName: null,
+        name: null,
         programName: null,
       },
     ]);
@@ -321,7 +321,7 @@ describe('the «Отменить» of a finished workout', () => {
     const model = begun();
     const seen = () => [
       model.countFinishedWorkouts(TEST_ID.Exercise),
-      model.getPastSets(TEST_ID.Exercise).length,
+      model.getPastSets([TEST_ID.Exercise]).length,
     ];
     expect(seen()).toEqual([0, 0]);
     const undo = finished(model);

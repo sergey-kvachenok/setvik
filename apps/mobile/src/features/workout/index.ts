@@ -6,7 +6,7 @@ export { RunningCard } from './components/running-card';
 export { TimerSignals } from './components/timer-signals';
 export { TimerZero } from './components/timer-zero';
 export { WorkoutScreen } from './components/workout-screen';
-export { goToWorkout } from './hooks/go-to-workout';
+export { goToRestored, goToWorkout } from './hooks/go-to-workout';
 export { registerAnswer } from './hooks/register-answer';
 export { usePausedSince } from './hooks/use-paused-since';
 export { useRunningWorkout } from './hooks/use-running-workout';

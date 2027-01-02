@@ -25,6 +25,7 @@ import { seedChanges } from '../db/testing/seed';
 import { snapshotLocalDb } from '../db/testing/snapshot';
 import { writeRowChanges } from '../db/write-row-changes';
 import { readPastTimes, readWorkoutCount, registerHistory } from './history-reader';
+import { readHistorySpan } from './past-workouts';
 import { createHarness, openSettingsDb } from './testing/harness';
 import { expectProjected } from './testing/projected';
 import { runningApp } from './testing/running-app';
@@ -58,6 +59,7 @@ const undone = (h: App, inverse: ReturnType<typeof applied>) => {
 /** A past workout with a superset of two and of three, each exercise with one done set and one that was not. */
 const SUPERSETS = makeHistory([
   {
+    workout: { localDay: '2026-01-04', startedAt: '2026-01-04T10:00:00.000Z' },
     cards: [false, true, false, true, true].map((isWithPrevious) => ({
       key: SQUAT.slug,
       settings: { isWithPrevious },
@@ -282,4 +284,60 @@ describe('the message of a finish', () => {
     applied(h, edit(NEW, 65));
     expect(shown(h)).toBe('toast.setDeleted');
   });
+
+  // «Продолжить тренировку» (requirements 7.1): the history has that workout no more.
+  const reopened = (h: ReturnType<typeof finished>) =>
+    applied(h, {
+      kind: COMMAND_KIND.ReopenWorkout,
+      payload: { id: ID, reopenedAt: testIsoAt(60) },
+    });
+  it.each([
+    ['the finish', () => undefined],
+    ['a set that was deleted in it', () => remove(testUuid(1_001))],
+    ['an exercise that went with its last set', () => remove(testUuid(1_101))],
+  ])('leaves it when that workout runs again: of %s', (_name, before) => {
+    const h = finished();
+    const input = before();
+    if (input !== undefined) applied(h, input);
+    expect(shown(h)).not.toBeNull();
+    expect(reopened(h)).toBeNull();
+    expect(shown(h)).toBeNull();
+    expectProjected(h);
+  });
+
+  it('stays when another workout runs again', () => {
+    const h = finished();
+    applied(h, remove(set(1, 0)));
+    expect(shown(h)).toBe('toast.setDeleted');
+    reopened(h);
+    expect(shown(h)).toBe('toast.setDeleted');
+  });
+});
+
+it('a workout that runs again is none of the past until it is finished again', () => {
+  const db = openSettingsDb();
+  storeShippedCatalog(db, SHIPPED_CATALOG);
+  writeRowChanges(db, seedChanges(REFERENCE_HISTORY));
+  registerHistory(createSqliteReadModel(db));
+  const h = createHarness(db);
+  const id = pastWorkoutId(7);
+  const seen = () => [
+    readPastTimes(Bench.key, Bench.records).last?.localDay,
+    readWorkoutCount(Bench.key),
+    readHistorySpan(),
+  ];
+  const before = seen();
+  expect(before[0]).toBe('2026-01-04');
+  applied(h, { kind: COMMAND_KIND.ReopenWorkout, payload: { id, reopenedAt: TEST_NOW } });
+  expect(seen()).toEqual([
+    '2026-01-01',
+    4,
+    { ok: true, value: { count: 7, firstDay: '2025-12-08' } },
+  ]);
+  expectProjected(h);
+  applied(h, {
+    kind: COMMAND_KIND.FinishWorkout,
+    payload: { id, finishedAt: testIsoAt(9), isLeft: false, lineup: null },
+  });
+  expect(seen()).toEqual(before);
 });

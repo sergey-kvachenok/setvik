@@ -132,7 +132,7 @@ const workoutOn = (
     finishedAt: `${localDay}T11:00:00.000Z`,
     ...(from === null
       ? STARTED_FROM_NONE
-      : { programWorkoutId: from.id, programWorkoutName: from.name, programName: 'Верх / Низ' }),
+      : { programWorkoutId: from.id, name: from.name, programName: 'Верх / Низ' }),
   },
   cards: done.map((one) => cardOf(localDay, from, one)),
 });

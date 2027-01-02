@@ -90,7 +90,7 @@ const run = (deps: DispatchDeps, { command, at, options, onBehind }: Run): Dispa
   // Applied from here on: a failure to show it is reported and does not change the answer.
   if (isShown(deps, model, changes, command)) {
     try {
-      dropStaleUndo(deps.toasts, changes);
+      dropStaleUndo(deps.toasts, changes, deps.store.getState());
       showUndo(deps.toasts, { inverse, message, onUndone: options.onUndone });
     } catch (error) {
       deps.report(ERROR_KIND.LocalApply, `${command.kind} applied, its toast not shown`, error);

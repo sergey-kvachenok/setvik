@@ -87,6 +87,20 @@ export const circleOnceDone = (
 };
 
 /**
+ * The circle once the workout of `id`, which was done last, runs again: it is «Следующая» again and not done. Null: nothing
+ * moves, for «Следующая» is no more where that one brought it (circleOnceDone), or it is not among `workouts`.
+ */
+export const circleOnceReopened = (
+  workouts: readonly ProgramWorkout[],
+  id: string,
+): { readonly nextId: string; readonly doneIds: readonly string[] } | null => {
+  const behind = workoutAfter(workouts, id);
+  return behind === null || behind.id !== nextWorkoutOf(workouts)?.id
+    ? null
+    : { nextId: id, doneIds: doneInRound(workouts).filter((doneId) => doneId !== id) };
+};
+
+/**
  * The workout behind the one of `id` in the circle of `workouts`, given in their order: after the last the first,
  * and the only one itself. Null: it is not among them.
  */

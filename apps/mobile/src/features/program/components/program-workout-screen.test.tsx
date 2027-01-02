@@ -280,7 +280,7 @@ describe('the name in the heading', () => {
     tap(WorkoutName);
     typeIn(WorkoutNameField, 'Ноги тяжёлые');
     tap(Start);
-    expect(app.rows(TABLE_NAME.Workouts)[0]?.programWorkoutName).toBe('Ноги тяжёлые');
+    expect(app.rows(TABLE_NAME.Workouts)[0]?.name).toBe('Ноги тяжёлые');
   });
 });
 
@@ -479,7 +479,7 @@ describe('«Начать эту тренировку»', () => {
     expect(workout).toMatchObject({
       programWorkoutId: LEGS_A,
       programName: SPLIT.name,
-      programWorkoutName: 'Ноги А',
+      name: 'Ноги А',
     });
     const cards = app
       .rows(TABLE_NAME.WorkoutExercises)
@@ -511,7 +511,7 @@ describe('«Начать эту тренировку»', () => {
         {
           workout: {
             programWorkoutId: LEGS_A,
-            programWorkoutName: 'Ноги А',
+            name: 'Ноги А',
             programName: SPLIT.name,
           },
           cards: [

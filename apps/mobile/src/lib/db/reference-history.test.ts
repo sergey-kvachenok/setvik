@@ -63,7 +63,7 @@ describe.each([
   it.each(NAMES)('%s has its measure in every workout', (name) => {
     const { key, records } = REFERENCE_EXERCISE[name];
     const { days } = REFERENCE_ANSWERS[name];
-    const rows = model.getPastSets(key);
+    const rows = model.getPastSets([key]);
     expect(daysIn(rows)).toEqual(days.map(({ day }) => day));
     // A day with help alone is not checked: whether it counts is seen from the other days, which only the graph will ask.
     for (const { day, measure } of days.filter(({ isHelpLeftOut }) => !isHelpLeftOut)) {
@@ -81,7 +81,7 @@ describe.each([
   it.each(NAMES)('%s has its best and its last time', (name) => {
     const { key, records } = REFERENCE_EXERCISE[name];
     const answer = REFERENCE_ANSWERS[name];
-    const { best, last } = pastTimesOf(records, model.getPastSets(key));
+    const { best, last } = pastTimesOf(records, model.getPastSets([key]));
     expect([best?.localDay, last?.localDay]).toEqual([answer.best.day, answer.last]);
     expect(strongestOf(records, best?.sets ?? [])).toMatchObject(answer.best.set);
   });

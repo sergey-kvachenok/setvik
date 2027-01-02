@@ -69,9 +69,14 @@ import {
   applyEndTimedSet,
   applyStartTimedSet,
 } from './apply-timed-set';
+import { applyReopenWorkout } from './apply-reopen-workout';
 import { applyResumeWorkout } from './apply-resume-workout';
 import { applyUpdateSettings } from './apply-update-settings';
-import { applyStartProgramWorkout, applyStartWorkout } from './apply-start-workout';
+import {
+  applyRepeatWorkout,
+  applyStartProgramWorkout,
+  applyStartWorkout,
+} from './apply-start-workout';
 import {
   applyHideWeightHint,
   applyRaiseWorkoutWeights,
@@ -120,6 +125,8 @@ export const APPLIERS: { readonly [K in ImplementedKind]: Applier<K> } = {
   [COMMAND_KIND.OrderGroups]: applyOrderGroups,
   [COMMAND_KIND.StartWorkout]: applyStartWorkout,
   [COMMAND_KIND.StartProgramWorkout]: applyStartProgramWorkout,
+  [COMMAND_KIND.RepeatWorkout]: applyRepeatWorkout,
+  [COMMAND_KIND.ReopenWorkout]: applyReopenWorkout,
   [COMMAND_KIND.ResumeWorkout]: applyResumeWorkout,
   [COMMAND_KIND.FinishWorkout]: applyFinishWorkout,
   [COMMAND_KIND.CancelWorkout]: applyCancelWorkout,

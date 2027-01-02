@@ -146,12 +146,14 @@ export const PREVIEW_PROGRAM_WORKOUT = {
 
 /**
  * The finished workouts of a preview, besides those its workout or its programs bring: none; many, the last of them on the day
- * before, and among them two on one day, one with each thing that is said of a past exercise, and one of the year before; two
- * of one day with the longest names; the many again, of which only this month can be read; and a history that cannot be read.
+ * before, and among them two on one day, one with each thing that is said of a past exercise, and one of the year before; one
+ * that has just ended; two of one day with the longest names; the many again, of which only this month can be read; and a history
+ * that cannot be read.
  */
 export const PREVIEW_HISTORY = {
   None: 'none',
   Several: 'several',
+  JustFinished: 'just-finished',
   LongestNames: 'longest-names',
   UnreadableMonths: 'unreadable-months',
   Unreadable: 'unreadable',

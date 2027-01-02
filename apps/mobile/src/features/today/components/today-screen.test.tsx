@@ -57,7 +57,7 @@ it('a workout from a program is called as the workout of the program was', () =>
     [TABLE_NAME.Workouts]: [
       makeWorkout({
         programWorkoutId: testUuid(50),
-        programWorkoutName: 'Ноги А',
+        name: 'Ноги А',
         programName: 'Мой сплит',
       }),
     ],

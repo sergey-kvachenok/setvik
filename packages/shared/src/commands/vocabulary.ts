@@ -22,6 +22,8 @@ export const COMMAND_KIND = {
   OrderGroups: 'OrderGroups',
   StartWorkout: 'StartWorkout',
   StartProgramWorkout: 'StartProgramWorkout',
+  RepeatWorkout: 'RepeatWorkout',
+  ReopenWorkout: 'ReopenWorkout',
   ResumeWorkout: 'ResumeWorkout',
   FinishWorkout: 'FinishWorkout',
   CancelWorkout: 'CancelWorkout',

@@ -207,7 +207,7 @@ const past = (app: StartedApp) => {
     (table) => rows[table],
   );
 };
-const NAMES = { programWorkoutId: LEGS, programWorkoutName: 'Ноги А', programName: 'Мой сплит' };
+const NAMES = { programWorkoutId: LEGS, name: 'Ноги А', programName: 'Мой сплит' };
 
 describe('a workout of a program', () => {
   it('is the same after a kill between any two gestures, from its first exercise to the history', () => {

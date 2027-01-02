@@ -93,7 +93,7 @@ const running = (cards: readonly Card[], more: MemorySeed = {}): MemoryModel =>
       [Workouts]: [
         makeWorkout({
           programWorkoutId: LEGS,
-          programWorkoutName: 'Ноги А',
+          name: 'Ноги А',
           programName: 'Мой сплит',
         }),
       ],

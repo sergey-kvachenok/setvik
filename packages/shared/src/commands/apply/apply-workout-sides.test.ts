@@ -280,7 +280,7 @@ describe('the next workout', () => {
       [Exercises]: [exercise],
     });
     const plan = [{ ...EMPTY_SET_VALUES, weight: 20, weightUnit: 'kg' as const, reps: 10 }];
-    const times = pastTimesOf(exercise, model.getPastSets(TEST_ID.Exercise));
+    const times = pastTimesOf(exercise, model.getPastSets([TEST_ID.Exercise]));
     const id = testUuid(290);
     const { numbersFrom, sets } = startSets({ past: times, library: plan }, () => setId(20));
     run(

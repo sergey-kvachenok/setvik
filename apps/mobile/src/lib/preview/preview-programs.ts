@@ -141,7 +141,7 @@ const DAYS_AGO = 4;
 const pastOf = (
   now: Date,
   { programWorkoutId, id }: ProgramExercise,
-  programWorkoutName: string | null,
+  name: string | null,
   sets: readonly Partial<SetValues>[],
 ): MemorySeed =>
   makeHistory([
@@ -149,7 +149,7 @@ const pastOf = (
       workout: {
         localDay: dayBefore(now, DAYS_AGO),
         programWorkoutId,
-        programWorkoutName,
+        name,
         programName: USUAL_NAMES.active,
       },
       cards: [

@@ -50,8 +50,8 @@ export type ReadModel = {
   getRunningWorkout(): RunningWorkout | null;
   /** How many workouts of the history the exercise of a key (exerciseKeyOf) stands in. */
   countFinishedWorkouts(key: string): number;
-  /** Every set the exercise of a key has in the history, in no order: what pastTimesOf is made of. */
-  getPastSets(key: string): readonly PastSet[];
+  /** Every set the exercises of these keys have in the history, in no order: what pastTimesOf is made of, of each by itself. */
+  getPastSets(keys: readonly string[]): readonly PastSet[];
   /**
    * The done working sets the exercise of a key has in the history under this type, each that is different (DIFFERENT_SET)
    * once with the last day it was done, in no order: what strongestDated is made of.

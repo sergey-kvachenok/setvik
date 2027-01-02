@@ -127,10 +127,12 @@ database is opened, checked and migrated: `local-data.md`.
     `commands.md`, "The last action is written in one place".
   - One workout runs at a time: a partial unique index refuses a second. The time of a running one is not
     stored, it is read from its start.
-  - **What it was started from** (owner, 26 and 29 Dec 2026): the permanent id of the program workout
-    (`programWorkoutId`), and the names of the workout and of its program as they were that day, which outlive
-    both; all three are there or none (`STARTED_FROM_RULES`, `packages/shared/src/model/program.ts`). The name of
-    the workout is its title. One that was started without a program has none, and the screen says «Тренировка».
+  - **What it is called and what it was started from** (owner, 26 and 29 Dec 2026, 2 Jan 2027): `name` is the title of the
+    workout itself, and one of a program keeps the permanent id of the program workout (`programWorkoutId`) and the name of
+    the program as well. The names are as they were that day and outlive the program. The id and the name of the program
+    are there together or not at all, and never without `name`; that one may stand alone, for a repeated workout has the
+    title of the past one and is of no program (`STARTED_FROM_RULES`, `packages/shared/src/model/program.ts`). Without a
+    name the screen says «Тренировка».
   - A card names its exercise (above; the same one may stand in a workout twice) and keeps what the
     exercise was when it entered: its type, what cardio records, the units, the steps of a weight, and
     what the timer of a set does, and whether the sides are apart. All
@@ -242,8 +244,8 @@ database is opened, checked and migrated: `local-data.md`.
     «Следующая» and is not done (`roundPlacesOf`, `packages/shared/src/program/programs.ts`). When a mark is written
     and when all go: `commands.md`, "A workout ends in one of two ways".
   - **History does not hang on a program.** The id a workout keeps of its program workout ("A workout is a row",
-    «What it was started from») is no reference: a delete of the program is neither refused by a workout, running
-    or finished, nor changes it.
+    «What it is called and what it was started from») is no reference: a delete of the program is neither refused by a
+    workout, running or finished, nor changes it.
 - **Programs store differences only.** An exercise of a program workout is a row (`program_exercises`) that names
   the exercise as "A catalog exercise is referred to directly" says, its place and the mark of a superset, the same
   one as on a card (`packages/shared/src/model/superset-mark.ts`), and stores only what differs from the library

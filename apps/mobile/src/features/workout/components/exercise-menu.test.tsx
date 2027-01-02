@@ -211,7 +211,7 @@ describe('the numbers of an exercise of a program (requirements 3.2, 5.5)', () =
   const [LEGS, ROW, WORKOUT] = [testUuid(410), testUuid(500), makeWorkout()];
   const OF_LEGS = {
     programWorkoutId: LEGS,
-    programWorkoutName: 'Ноги А',
+    name: 'Ноги А',
     programName: 'Мой сплит',
   };
   const NOT_THERE = 'Упражнения нет в этой тренировке программы';

@@ -1,6 +1,6 @@
 import { TABLE_NAME } from '../../model/row-change-tables';
 import { ACTIVITY, activityOf, untilStoppedOf } from '../../workout/activity';
-import { secondsBetween } from '../../workout/stored-times';
+import { pauseBetween } from '../../workout/running-time';
 import type { COMMAND_KIND } from '../vocabulary';
 import type { Applier } from './apply-result';
 import { restLeft } from './rest-left';
@@ -23,8 +23,7 @@ export const applyResumeWorkout: Applier<typeof COMMAND_KIND.ResumeWorkout> = (m
   const { state, standsAt } = activityOf(running.workout, runs, resumedAt);
   if (state === ACTIVITY.Active) return applied([]);
   const isPause = state === ACTIVITY.Paused && untilStoppedOf(runs) === null;
-  // Whole seconds, and never more than there were: the time that is shown does not go back.
-  const pause = isPause ? Math.floor(secondsBetween(standsAt, resumedAt)) : 0;
+  const pause = isPause ? pauseBetween(standsAt, resumedAt) : 0;
   const patch = { pausedSec: pausedSec + pause, lastActionAt: resumedAt };
   return applied([...restLeft(model, runs), updateRow(TABLE_NAME.Workouts, id, patch)]);
 };
