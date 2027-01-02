@@ -90,22 +90,30 @@ const startSetsSchema = z
   .max(EXERCISE_SETS_MAX)
   .superRefine(hasNoRepeatedSet);
 
+/** A new card: its id, what its sets start with and where that is from. */
+const startCardShape = {
+  ...workoutExerciseSchema.pick({ id: true, numbersFrom: true }).shape,
+  sets: startSetsSchema,
+  warmUp: startWarmUpSchema,
+};
+
 /**
  * StartProgramWorkout: the new workout as StartWorkout has it, the workout of a program, and a card for each of
- * its exercises with the sets it starts with and where those are from (programStart).
+ * its exercises (programStart).
  */
 export const startProgramWorkoutPayloadSchema = z.strictObject({
   ...startWorkoutPayloadSchema.shape,
   programWorkoutId: programWorkoutSchema.shape.id,
   cards: z.array(
-    z.strictObject({
-      id: workoutExerciseSchema.shape.id,
-      programExerciseId: programExerciseSchema.shape.id,
-      numbersFrom: workoutExerciseSchema.shape.numbersFrom,
-      sets: startSetsSchema,
-      warmUp: startWarmUpSchema,
-    }),
+    z.strictObject({ ...startCardShape, programExerciseId: programExerciseSchema.shape.id }),
   ),
+});
+
+/** RepeatWorkout: the same of a workout of the history and the cards of that one (startSets). */
+export const repeatWorkoutPayloadSchema = z.strictObject({
+  ...startWorkoutPayloadSchema.shape,
+  pastWorkoutId: workoutSchema.shape.id,
+  cards: z.array(z.strictObject({ ...startCardShape, pastCardId: workoutExerciseSchema.shape.id })),
 });
 
 /**
@@ -113,10 +121,9 @@ export const startProgramWorkoutPayloadSchema = z.strictObject({
  * card keeps the applier takes from the library.
  */
 const newCardShape = {
-  ...workoutExerciseSchema.pick({ id: true, workoutId: true, numbersFrom: true }).shape,
+  ...startCardShape,
+  workoutId: workoutExerciseSchema.shape.workoutId,
   ...namedExerciseShape,
-  sets: startSetsSchema,
-  warmUp: startWarmUpSchema,
 };
 export const addWorkoutExercisePayloadSchema = z
   .strictObject(newCardShape)

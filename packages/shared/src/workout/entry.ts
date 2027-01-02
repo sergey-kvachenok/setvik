@@ -40,8 +40,13 @@ export const cardSettingsOf = (
   };
 };
 
-/** The times a new card may start from, the first one there is. */
-const START_FROM: readonly NumbersFrom[] = [NUMBERS_FROM.Best, NUMBERS_FROM.Last];
+/** The times a new card may start from, the first one there is, by how the exercise enters without a program. */
+export const START_FROM = {
+  /** By «+ Упражнение». */
+  Added: [NUMBERS_FROM.Best, NUMBERS_FROM.Last],
+  /** With a workout of the history that is repeated. */
+  Repeated: [NUMBERS_FROM.Last, NUMBERS_FROM.Best],
+} as const satisfies Readonly<Record<string, readonly NumbersFrom[]>>;
 
 /** The numbers a card can start with, by where they come from. */
 export type StartSources = {
@@ -84,7 +89,7 @@ export const setsLeftOf = (
  * (requirements 5.5). It is the same in a workout and in a program (requirements 6.2).
  */
 export const takesReplaced = ({ past, library }: Pick<StartSources, 'past' | 'library'>): boolean =>
-  START_FROM.every((from) => past[from] === null) && isWithoutSets(library);
+  START_FROM.Added.every((from) => past[from] === null) && isWithoutSets(library);
 
 /** What the sets of a card are to hold, in the units it was entered in. */
 type GivenSet = GivenValues & { readonly id: string };
@@ -101,16 +106,17 @@ export const givenSets = (numbers: readonly GivenValues[], newId: () => string):
   numbers.map((values) => ({ id: newId(), ...givenValuesSchema.parse(values) }));
 
 /**
- * The sets a new card starts with, and where they are from (requirements 3.2 «Без программы»): the done ones
- * of the best time, of the last one when there is no best, those of the library when it was never done, those
+ * The sets a new card starts with, and where they are from (requirements 3.2 «Без программы», «Повторить тренировку»): the
+ * done ones of the first of the times `from` that there is, those of the library when it was never done, those
  * left of the exercise it replaces when nobody gave it any in the library, and one empty set without all of
  * them; and its warm-up. This is the one place that chooses the source.
  */
 export const startSets = (
   { past, library, replaced = [] }: StartSources,
   newId: () => string,
+  from: readonly NumbersFrom[] = START_FROM.Added,
 ): Start => {
-  const numbersFrom = START_FROM.find((from) => past[from] !== null) ?? null;
+  const numbersFrom = from.find((time) => past[time] !== null) ?? null;
   const own = replaced.length > 0 && takesReplaced({ past, library }) ? replaced : library;
   const sets = (numbersFrom === null ? null : past[numbersFrom])?.sets ?? own;
   return {

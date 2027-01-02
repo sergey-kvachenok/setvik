@@ -467,7 +467,7 @@ describe('the numbers of the last time', () => {
     // The two exercises and all their sets of every time there was.
     const ofProgram = () =>
       asked.mock.calls.filter(
-        ([sql]) => sql.includes('JOIN') && sql.includes('program_workout_id = '),
+        ([sql]) => sql.includes('JOIN') && sql.includes('program_workout_id IN ('),
       );
     expect(ofProgram()).toHaveLength(1);
     // The screen that opens has them: the workout that began is none of the past.

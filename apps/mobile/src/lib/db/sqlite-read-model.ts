@@ -89,10 +89,10 @@ const { exerciseSlug: EXERCISE_SLUG } = columnNamesOf(z.object(catalogExerciseRo
 
 const NAMED_EXERCISE_COLUMNS = NAMED_EXERCISE_FIELDS.map(snakeOf);
 
-/** Of a row that names an exercise in one of `columns`: that it is the one of `key`. */
-const whereOneHolds = (columns: readonly string[], key: string) => ({
-  where: columns.map((column) => `${column} = ?`).join(' OR '),
-  values: columns.map(() => key),
+/** Of a row that names an exercise in one of `columns`: that it is the one of `key`, or one of the `keys`. */
+const whereOneHolds = (columns: readonly string[], ...keys: readonly string[]) => ({
+  where: columns.map((column) => `${column} IN (${sqlList(keys)})`).join(' OR '),
+  values: columns.flatMap(() => keys),
 });
 
 type ExerciseTable = typeof TABLE_NAME.ExerciseEdits | typeof TABLE_NAME.ArchivedExercises;
@@ -238,8 +238,11 @@ export const createSqliteReadModel = (db: LocalDb): ReadModel => ({
   getWorkout: (id) => oneOf(db, TABLE_NAME.Workouts, id),
   getRunningWorkout: () => runningWorkout(db),
   countFinishedWorkouts: (key) => countFinishedWorkouts(db, key),
-  // The cards of the exercise are found first, then the workout and the sets of each.
-  getPastSets: (key) => pastSetsWhere(db, whereOneHolds(NAMED_EXERCISE_COLUMNS, key)),
+  // The cards of the exercises are found first, then the workout and the sets of each.
+  getPastSets: (keys) =>
+    chunked(keys).flatMap((piece) =>
+      pastSetsWhere(db, whereOneHolds(NAMED_EXERCISE_COLUMNS, ...piece)),
+    ),
   getDifferentSets: (key, type) => differentSets(db, key, type),
   // The workouts first, then the cards of each and their sets.
   getPastSetsOfProgramWorkout: (id) => pastSetsWhere(db, whereOneHolds([STARTED_FROM], id)),

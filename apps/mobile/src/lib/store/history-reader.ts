@@ -1,5 +1,6 @@
 import type { ReadModel } from '@setvik/shared/commands';
 import { type Recording, plannedFieldsOf } from '@setvik/shared/exercise';
+import { exerciseKeyOf } from '@setvik/shared/model';
 import {
   type DatedSet,
   lastDaysOf,
@@ -113,6 +114,24 @@ const readOfProgram = (programWorkoutId: string): readonly PastSet[] => {
   return rows;
 };
 
+/** What is asked of: the key of an exercise, and what it records now. */
+type Asked = { readonly key: string; readonly exercise: Recording };
+
+/**
+ * The same times, of any workout, of several exercises that enter a workout together: one statement for all that are not
+ * known yet. It throws as readPastTimes does.
+ */
+export const readPastTimesOf = (asked: readonly Asked[]): readonly PastTimes[] => {
+  const unknown = asked.filter(({ key, exercise }) => !pastTimes.get(slotOf(key, exercise)));
+  const keys = [...new Set(unknown.map(({ key }) => key))];
+  const rows = keys.length === 0 ? [] : historyNow().getPastSets(keys);
+  for (const { key, exercise } of unknown) {
+    const own = rows.filter(({ card }) => exerciseKeyOf(card) === key);
+    pastTimes.set(slotOf(key, exercise), pastTimesOf(exercise, own));
+  }
+  return asked.map(({ key, exercise }) => readPastTimes(key, exercise));
+};
+
 /**
  * The best and the last time of an exercise under what it records now, both in one statement and once in a
  * workout: of any workout, or of the workout of a program that `place` is in, one statement for all the exercises
@@ -129,7 +148,7 @@ export const readPastTimes = (
   if (known !== undefined && known !== null) return known;
   const times =
     place === undefined
-      ? pastTimesOf(exercise, historyNow().getPastSets(key))
+      ? pastTimesOf(exercise, historyNow().getPastSets([key]))
       : pastTimesInProgram(key, exercise, place, readOfProgram(place.programWorkoutId));
   pastTimes.set(slot, times);
   return times;

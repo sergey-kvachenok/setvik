@@ -119,7 +119,11 @@ export const createMemoryModel = (
     getRunningWorkout: () => store.rows(TABLE_NAME.Workouts).find(isRunning) ?? null,
     countFinishedWorkouts: (key) =>
       new Set(pastCards(store, isOfKey(key)).map(({ workout }) => workout.id)).size,
-    getPastSets: (key) => withSets(store, pastCards(store, isOfKey(key))),
+    getPastSets: (keys) =>
+      withSets(
+        store,
+        pastCards(store, (past) => keys.some((key) => isOfKey(key)(past))),
+      ),
     getDifferentSets: (key, type) => {
       const last = new Map<string, DatedSet>();
       for (const { workout, card } of pastCards(store, isOfKey(key))) {

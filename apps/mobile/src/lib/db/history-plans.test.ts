@@ -115,8 +115,8 @@ it('every row is found by an index', () => {
     expect(model.getWorkoutSets([TEST_ID.WorkoutExercise])).toHaveLength(1);
     expect(model.countFinishedWorkouts(TEST_ID.Exercise)).toBe(WORKOUTS);
     expect(model.countFinishedWorkouts(SQUAT.slug)).toBe(WORKOUTS);
-    expect(model.getPastSets(TEST_ID.Exercise)).toHaveLength(WORKOUTS);
-    expect(model.getPastSets(SQUAT.slug)).toHaveLength(WORKOUTS);
+    expect(model.getPastSets([TEST_ID.Exercise])).toHaveLength(WORKOUTS);
+    expect(model.getPastSets([SQUAT.slug])).toHaveLength(WORKOUTS);
   });
   expect(workout).toEqual(['SCAN workouts USING INDEX workouts_active_idx']);
   expect(cards).toEqual([
