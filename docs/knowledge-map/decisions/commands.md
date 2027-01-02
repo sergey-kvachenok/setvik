@@ -110,7 +110,8 @@ adds its rules here.
   The finish of a workout of a program marks it done in the round and makes the one after it the next of that program,
   active or not (`circleAfter`, `packages/shared/src/commands/apply/program-circle.ts`; requirements 3.2, 5.1, 6.1). When
   that is the first one, the new round begins with no mark, in a program of one workout too (`circleOnceDone`,
-  `packages/shared/src/program/programs.ts`; owner, 31 Dec 2026). Nothing else changes a mark: not «Сделать следующей»,
+  `packages/shared/src/program/programs.ts`; owner, 31 Dec 2026). Only its inverse and «Продолжить тренировку» (below) take
+  a mark back; nothing else changes one: not «Сделать следующей»,
   a new order, or a workout that is added or deleted. The inverse carries the marks and from where to where
   «Следующая» went. It brings back exactly those marks, and «Следующая» unless the user moved it since or its workout is
   gone. A cancel changes nothing, and neither does a finish once the program workout was deleted.
@@ -146,6 +147,17 @@ adds its rules here.
   - «Отменить» of a finish writes every set back as it was then, so the message of it goes once a set of that workout is
     corrected, added or deleted (`dropStaleUndo`, `apps/mobile/src/lib/store/stale-undo.ts`). A number that a tap on that
     very «Отменить» takes from its field is such a correction too: it is saved, and nothing is undone.
+- **The last workout of the history runs again by a command of its own** (`ReopenWorkout`,
+  `packages/shared/src/commands/apply/apply-reopen-workout.ts`; requirements 7.1 «Продолжить тренировку»; owner, 2 Jan 2027), not by
+  `RestoreWorkout`, which brings every set back as it was at the finish: here what was corrected since stays. Which workout it may
+  be has one owner (`canRunAgain`, `packages/shared/src/workout/reopened.ts`). The applier asks of it all but the day, which only the
+  phone knows; one whose end is not known cannot go on, for its pause could not be counted. The time since the end is added to its
+  pause. No rest and no timer comes back with it.
+  - Its round goes back only while «Следующая» is where that finish brought it (`circleOnceReopened`,
+    `packages/shared/src/program/programs.ts`), since the finish leaves no trace of what it changed: after the last workout of a
+    round its marks are gone and stay so (owner, 2 Jan 2027). What the finish wrote into the program stays there.
+  - It destroys nothing, so it has no inverse. An «Отменить» still on the screen that is of this workout would be refused once it
+    runs, so its message goes (`dropStaleUndo`).
 - **A workout of a program begins by one command** (`StartProgramWorkout`; requirements 3.2, 6.2). It carries a card
   for each exercise of the program workout with the numbers its sets start with and where they are from (`programStart`,
   `packages/shared/src/program/program-start.ts`): as many sets as the program has, each with what was done in its place
@@ -156,6 +168,13 @@ adds its rules here.
   statements whatever the number of the exercises (`libraryFieldsOf`,
   `packages/shared/src/commands/apply/library-exercise-of.ts`). An exercise of the archive begins too (requirements
   4.9). It writes nothing of the program: «Следующая» moves at the finish.
+- **A past workout is repeated by one command** (`RepeatWorkout`; requirements 3.2; owner, 2 Jan 2027). Of the past workout
+  the applier takes only the name, the exercises, their order and supersets; the numbers come with the command and are those of
+  the last time of each exercise in any workout, and not of the repeated one, which may be long ago: one repeats the workout, at
+  today's strength. So the same `startSets` chooses them, and only the order in which it asks the times differs from «+ Упражнение»
+  (`START_FROM`, `packages/shared/src/workout/entry.ts`). It is of no program, so its finish moves no round. The rows of
+  its cards are made by the code of `StartProgramWorkout` (`packages/shared/src/commands/apply/apply-start-workout.ts`); a history that cannot
+  be read begins nothing.
 - **The last action is written in one place** (`withLastAction`,
   `packages/shared/src/commands/apply/last-action.ts`; requirements 5.8), after the applier of every command:
   one that changed a row of the running workout is an action, whatever its kind. So a new command is one
