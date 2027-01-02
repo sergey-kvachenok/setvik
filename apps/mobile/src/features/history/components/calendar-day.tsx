@@ -46,6 +46,7 @@ const Many = ({ count }: { readonly count: number }) => {
         height: many.height,
         paddingHorizontal: many.side,
         alignItems: 'center',
+        justifyContent: 'center',
         borderRadius: many.radius,
         backgroundColor: theme.colors.text,
       }}
@@ -54,7 +55,7 @@ const Many = ({ count }: { readonly count: number }) => {
         size="calendarMany"
         weight="numbers"
         maxFontScale={theme.maxFontScale.picture}
-        style={{ color: theme.colors.background }}
+        style={[styles.digits, { color: theme.colors.background }]}
       >
         {String(count)}
       </UiText>
@@ -91,7 +92,7 @@ export const CalendarDay = ({ day, today, workouts, onPress }: Props) => {
       weight="numbers"
       tone={isDone ? 'onAccentSecondary' : 'textSecondary'}
       maxFontScale={maxFontScale.dayNumber}
-      style={isAhead ? { opacity: opacity.notYet } : null}
+      style={[styles.digits, isAhead ? { opacity: opacity.notYet } : null]}
     >
       {String(dayOfMonth(day))}
     </UiText>
@@ -149,4 +150,11 @@ export const CalendarDay = ({ day, today, workouts, onPress }: Props) => {
   );
 };
 
-const styles = StyleSheet.create({ square: { alignItems: 'center', justifyContent: 'center' } });
+const styles = StyleSheet.create({
+  square: { alignItems: 'center', justifyContent: 'center' },
+  /**
+   * In the middle of its box at any font size: on Android the line of a text grows even where its letters do not, and a text that
+   * takes part in the layout is cut to the height of the box, so it would begin at the top of it and go down.
+   */
+  digits: { position: 'absolute' },
+});
