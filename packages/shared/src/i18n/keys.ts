@@ -398,6 +398,7 @@ export const MESSAGE_KEY = {
   HistoryMonthBefore: 'history.monthBefore',
   HistoryMonthAfter: 'history.monthAfter',
   HistoryThisWeek: 'history.thisWeek',
+  HistoryToday: 'history.today',
   HistoryAll: 'history.all',
   HistoryMinutes: 'history.minutes',
   HistoryOfProgram: 'history.ofProgram',

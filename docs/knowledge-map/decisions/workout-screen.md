@@ -189,7 +189,7 @@ What the workout, its timers, the lock screen and a forgotten workout do: requir
   The numbers of the other sets are not in it: they are in the list the sets spread to (`StackFoot`, `MaximumLine`,
   `apps/mobile/src/features/workout/components/`). The edges of the stack and ▾ spread the sets; the rest of the line takes no tap.
   - The line of the maximum follows the sets by itself, so a stronger set, an edit, a deletion and its «Отменить» draw it at once
-    and not the card. The history is read for it once in a workout, with the other times (`readStrongest`,
+    and not the card. The history is read for it once until it changes, with the other times (`readStrongest`,
     `apps/mobile/src/lib/store/history-reader.ts`); when it cannot be read, that is reported once and the line is left out, also
     after a set of today: a maximum «за всё время» of today alone would be wrong.
   - «Как считается» is told the set, its day and the numbers and reads nothing (`MaximumSheet`), so the statistics show the same sheet.

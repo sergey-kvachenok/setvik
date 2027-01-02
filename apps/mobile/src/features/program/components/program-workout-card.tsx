@@ -3,7 +3,15 @@ import { exerciseKeyOf, PROGRAM_TEST_ID } from '@setvik/shared/model';
 import { memo } from 'react';
 import { View } from 'react-native';
 
-import { DragHandle, Icon, ICON, TapArea, UiText, useLiftedLook } from '@/components/ui';
+import {
+  DragHandle,
+  feedCardLook,
+  Icon,
+  ICON,
+  TapArea,
+  UiText,
+  useLiftedLook,
+} from '@/components/ui';
 import { useExerciseNames } from '@/features/exercise-list';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
@@ -31,8 +39,8 @@ export const ProgramWorkoutCard = memo(function ProgramWorkoutCard({
   useRenderProbe('ProgramWorkoutCard');
   const t = useMessages();
   const format = useFormatMessage();
-  const { colors, layout, radii } = useTheme().theme;
-  const { card } = layout.program;
+  const { theme } = useTheme();
+  const { card } = theme.layout.program;
   const lifted = useLiftedLook();
   const workout = useAppStore(({ programWorkouts }) => programWorkouts[id]);
   const names = useExerciseNames((state) => readExercises(state, id).map(exerciseKeyOf));
@@ -50,10 +58,8 @@ export const ProgramWorkoutCard = memo(function ProgramWorkoutCard({
           alignItems: 'center',
           gap: card.gap,
           paddingLeft: card.left,
-          borderWidth: layout.border,
-          borderColor: isLifted ? colors.text : colors.line,
-          borderRadius: radii.tile,
-          ...(isLifted && lifted),
+          ...feedCardLook(theme),
+          ...(isLifted && { borderColor: theme.colors.text, ...lifted }),
         }}
       >
         <DragHandle
@@ -88,7 +94,7 @@ export const ProgramWorkoutCard = memo(function ProgramWorkoutCard({
               {content}
             </UiText>
           </View>
-          <Icon name={ICON.Forward} color={colors.textSecondary} size="end" />
+          <Icon name={ICON.Forward} color={theme.colors.textSecondary} size="end" />
         </TapArea>
       </View>
     </View>

@@ -1,8 +1,9 @@
 import { catalogSeedSchema } from '@setvik/shared/model';
 import { createMemoryModel } from '@setvik/shared/testing';
+import { firstDayOf, localDayOf, monthOf } from '@setvik/shared/workout';
 
 import { SHIPPED_CATALOG, shippedCatalogView } from '../db/shipped-catalog';
-import { systemClock } from '../runtime/system-clock';
+import { systemClock, systemZone } from '../runtime/system-clock';
 import type { AppState } from '../store/app-state';
 import { appStore } from '../store/app-store';
 import { registerDispatcher } from '../store/dispatcher-registry';
@@ -34,13 +35,21 @@ const showState = (root: HTMLElement, state: AppState, params: PreviewParams): v
   root.setAttribute(previewStateAttribute(PREVIEW_QUERY.Database), params.database);
 };
 
-/** A history that cannot be read: not even how many workouts it has. */
-const unreadable = (model: HistoryReader): HistoryReader => ({
-  ...model,
-  getHistorySpan: () => {
-    throw new Error('the history of this preview cannot be read');
-  },
-});
+const unread = (): never => {
+  throw new Error('the history of this preview cannot be read');
+};
+
+/** What of the history cannot be read: not even how many workouts it has, or each month before this one. */
+const readerOf = (model: HistoryReader, { history }: PreviewParams): HistoryReader => {
+  if (history === PREVIEW_HISTORY.Unreadable) return { ...model, getHistorySpan: unread };
+  if (history !== PREVIEW_HISTORY.UnreadableMonths) return model;
+  const thisMonth = firstDayOf(monthOf(localDayOf(systemClock(), systemZone)));
+  return {
+    ...model,
+    getWorkoutsOfDays: (first, last) =>
+      first < thisMonth ? unread() : model.getWorkoutsOfDays(first, last),
+  };
+};
 
 /**
  * Web previews only: the store filled from a memory model of the fixture, the catalog from the copy
@@ -53,7 +62,7 @@ export const startPreview = (params: PreviewParams, root: HTMLElement): void => 
   );
   projectInto(appStore, model);
   registerDispatcher(createPreviewDispatcher(model, appStore, toastStore));
-  registerHistory(params.history === PREVIEW_HISTORY.Unreadable ? unreadable(model) : model);
+  registerHistory(readerOf(model, params));
   showCatalog(shownCatalogStore, shippedCatalogView());
   showState(root, appStore.getState(), params);
   appStore.subscribe((state) => {

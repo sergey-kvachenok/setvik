@@ -3,13 +3,13 @@ import { HISTORY_TEST_ID } from '@setvik/shared/model';
 import { monthAfter, monthBefore, monthOf, type WorkoutSummary } from '@setvik/shared/workout';
 import { View } from 'react-native';
 
-import { ICON, IconButton, UiText } from '@/components/ui';
+import { feedCardLook, ICON, IconButton, UiText } from '@/components/ui';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { cardLook } from '../lib/card-look';
 import { CalendarDays } from './calendar-days';
+import { NotRead } from './not-read';
 
 type MonthsProps = {
   readonly month: string;
@@ -65,8 +65,8 @@ const Months = ({ month, today, firstDay, onMonth }: MonthsProps) => {
 };
 
 type Props = MonthsProps & {
-  /** The workouts of the month. */
-  readonly workouts: readonly WorkoutSummary[];
+  /** The workouts of the month; null: they could not be read, which stands in the place of its days. */
+  readonly workouts: readonly WorkoutSummary[] | null;
   readonly onDay: (day: string) => void;
 };
 
@@ -77,7 +77,7 @@ export const CalendarCard = ({ workouts, onDay, ...months }: Props) => {
   const { theme } = useTheme();
   const { card } = theme.layout.history;
   return (
-    <View style={[cardLook(theme), { padding: card.padding }]}>
+    <View style={[feedCardLook(theme), { padding: card.padding }]}>
       <View
         style={{
           flexDirection: 'row',
@@ -91,17 +91,23 @@ export const CalendarCard = ({ workouts, onDay, ...months }: Props) => {
         <UiText size="item" weight="bold" heading>
           {t(MESSAGE_KEY.HistoryCalendar)}
         </UiText>
-        <UiText
-          testID={HISTORY_TEST_ID.Count}
-          size="historyLine"
-          weight="semiBold"
-          tone="textSecondary"
-        >
-          {format(workoutsInMonthMessage(workouts.length))}
-        </UiText>
+        {workouts === null ? null : (
+          <UiText
+            testID={HISTORY_TEST_ID.Count}
+            size="historyLine"
+            weight="semiBold"
+            tone="textSecondary"
+          >
+            {format(workoutsInMonthMessage(workouts.length))}
+          </UiText>
+        )}
       </View>
       <Months {...months} />
-      <CalendarDays month={months.month} today={months.today} workouts={workouts} onDay={onDay} />
+      {workouts === null ? (
+        <NotRead />
+      ) : (
+        <CalendarDays month={months.month} today={months.today} workouts={workouts} onDay={onDay} />
+      )}
     </View>
   );
 };

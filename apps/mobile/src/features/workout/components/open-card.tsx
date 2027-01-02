@@ -17,6 +17,7 @@ import { LetterBox } from '@/features/exercise-list';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { readLastTime } from '@/lib/store/history-reader';
 import { useAppStore } from '@/lib/store/use-app-store';
+import { useShownHistory } from '@/lib/store/use-shown-history';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useLooksOf } from '../hooks/use-looks-of';
@@ -75,7 +76,8 @@ export const OpenCard = ({
   const looks = useSetLooks(card, unitsOfCard(card));
   const looksOf = useLooksOf(card);
   // As the card opens, so that spreading its sets out reads nothing; it is known when the exercise just entered.
-  const last = readLastTime(exerciseKeyOf(card) ?? '', card, useTimesInProgram(card));
+  const inProgram = useTimesInProgram(card);
+  const last = useShownHistory(() => readLastTime(exerciseKeyOf(card) ?? '', card, inProgram));
   const isOpen = member?.isOpen ?? true;
   const { setId, isSpread } = useOpenPage(card.workoutId, card.id);
   const { spread, fold, openAt, add, warmUp } = useStackGestures(card);

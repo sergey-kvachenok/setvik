@@ -383,6 +383,7 @@ export const ru: Messages = {
   [MESSAGE_KEY.HistoryMonthBefore]: 'Прошлый месяц',
   [MESSAGE_KEY.HistoryMonthAfter]: 'Следующий месяц',
   [MESSAGE_KEY.HistoryThisWeek]: 'эта нед.',
+  [MESSAGE_KEY.HistoryToday]: 'сегодня, {day}',
   [MESSAGE_KEY.HistoryAll]: 'Все тренировки',
   [MESSAGE_KEY.HistoryMinutes]: '{minutes} мин',
   [MESSAGE_KEY.HistoryOfProgram]: 'программа {program}',

@@ -632,10 +632,11 @@ export const LAYOUT = {
 } as const;
 /**
  * How far the system font size may grow a label whose place cannot grow with it: the longest tab
- * name still fits a fifth of a 360 dp wide phone, and a day of the week the square of a day there. Letters that are a
- * picture do not grow at all.
+ * name still fits a fifth of a 360 dp wide phone, and the number of a day its square of the calendar there. The names over
+ * and beside the squares fit only as they are, "Wed" and "this week" are the longest; letters that are a picture do not
+ * grow either.
  */
-export const MAX_FONT_SCALE = { tab: 1.08, calendar: 1.15, picture: 1 } as const;
+export const MAX_FONT_SCALE = { tab: 1.08, dayNumber: 1.15, weekName: 1, picture: 1 } as const;
 /**
  * Opacity of pressed and inactive controls, of a form that is only looked at, of numbers that wait for a timer
  * (they are read, so they keep MIN_TEXT_CONTRAST in every palette), of a muted row's sign, of an arrow that leads no

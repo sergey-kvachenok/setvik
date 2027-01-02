@@ -2,7 +2,6 @@ import {
   DISTANCE_UNIT,
   type DistanceUnit,
   EXERCISE_TYPE,
-  MS_PER_SECOND,
   SIDES,
   WEIGHT_UNIT,
   type Workout,
@@ -14,7 +13,7 @@ import {
   type MemorySeed,
   testUuid,
 } from '@setvik/shared/testing';
-import { cardSettingsOf, MS_PER_DAY } from '@setvik/shared/workout';
+import { cardSettingsOf, MS_PER_DAY, MS_PER_MINUTE } from '@setvik/shared/workout';
 
 import { LONGEST_NAMES, USUAL_NAMES } from './preview-programs';
 import {
@@ -33,7 +32,6 @@ type Card = Past['cards'][number];
 /** How many days ago, at what time of that day, and how long it took; null: that is not known. */
 type When = readonly [daysAgo: number, hour: number, minute: number, took: number | null];
 
-const MINUTE_MS = 60 * MS_PER_SECOND;
 const KG = cardSettingsOf(makeExercise({ weightUnit: WEIGHT_UNIT.Kg }), makeSettings());
 
 /** An exercise with the same weight in every set. */
@@ -124,7 +122,8 @@ const pastAt = (
       ...from,
       localDay: dayBefore(now, daysAgo),
       startedAt: start.toISOString(),
-      finishedAt: took === null ? null : new Date(start.getTime() + took * MINUTE_MS).toISOString(),
+      finishedAt:
+        took === null ? null : new Date(start.getTime() + took * MS_PER_MINUTE).toISOString(),
     },
     cards,
   };

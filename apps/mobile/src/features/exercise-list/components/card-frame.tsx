@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { useIsSorting, useLiftedLook } from '@/components/ui';
+import { feedCardLook, useIsSorting, useLiftedLook } from '@/components/ui';
 import type { Theme } from '@/lib/theme/tokens';
 import { useTheme } from '@/lib/theme/use-theme';
 
@@ -17,7 +17,8 @@ type Props = {
 
 /** The border of the open exercise and of a superset, dashed while another element is dragged. */
 export const CardFrame = ({ edge, isLifted, testID, children }: Props) => {
-  const { colors, layout, radii } = useTheme().theme;
+  const { theme } = useTheme();
+  const { colors, layout } = theme;
   const isSorting = useIsSorting();
   const lifted = useLiftedLook();
   const lime = useLimeEdge(edge ?? 'timer');
@@ -31,11 +32,9 @@ export const CardFrame = ({ edge, isLifted, testID, children }: Props) => {
       importantForAccessibility="no"
       style={{
         marginVertical: layout.workout.open.outside,
-        borderWidth: isSuperset ? layout.strongBorder : layout.border,
+        ...feedCardLook(theme),
         borderStyle: isSorting && !isLifted ? 'dashed' : 'solid',
-        borderColor: isSuperset ? colors.text : colors.line,
-        borderRadius: radii.tile,
-        backgroundColor: colors.background,
+        ...(isSuperset && { borderWidth: layout.strongBorder, borderColor: colors.text }),
         ...(isLifted && lifted),
         ...(edge !== null && lime),
       }}

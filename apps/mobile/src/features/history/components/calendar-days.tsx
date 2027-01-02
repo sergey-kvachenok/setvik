@@ -15,7 +15,7 @@ const Weekdays = () => {
   const { week, most, gap } = layout.history.days;
   return (
     <View
-      // Each day says its date.
+      // Each day that has come says its date (CalendarDay).
       importantForAccessibility="no-hide-descendants"
       aria-hidden
       style={[styles.line, { gap }]}
@@ -28,7 +28,7 @@ const Weekdays = () => {
             weight="bold"
             tone="textSecondary"
             lines={1}
-            maxFontScale={maxFontScale.calendar}
+            maxFontScale={maxFontScale.weekName}
           >
             {t(key)}
           </UiText>
@@ -63,7 +63,7 @@ export const CalendarDays = ({ month, today, workouts, onDay }: Props) => {
                 testID={HISTORY_TEST_ID.ThisWeek}
                 size="calendar"
                 weight="bold"
-                maxFontScale={maxFontScale.calendar}
+                maxFontScale={maxFontScale.weekName}
               >
                 {t(MESSAGE_KEY.HistoryThisWeek)}
               </UiText>

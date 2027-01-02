@@ -1,12 +1,11 @@
 import { HISTORY_TEST_ID, type WorkoutExercise, type WorkoutSet } from '@setvik/shared/model';
 import { View } from 'react-native';
 
-import { SignBox, UiText } from '@/components/ui';
+import { feedCardLook, SignBox, UiText } from '@/components/ui';
 import { TYPE_ICON } from '@/features/library';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { usePastExercise } from '../hooks/use-past-exercise';
-import { cardLook } from '../lib/card-look';
 
 type Props = {
   /** Its place in the workout, for its testID. */
@@ -27,7 +26,7 @@ export const PastExercise = ({ place, card, sets }: Props) => {
       accessible
       accessibilityLabel={said}
       style={[
-        cardLook(theme),
+        feedCardLook(theme),
         {
           flexDirection: 'row',
           alignItems: 'center',

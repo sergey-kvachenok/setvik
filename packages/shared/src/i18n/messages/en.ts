@@ -388,6 +388,7 @@ export const en: Messages = {
   [MESSAGE_KEY.HistoryMonthBefore]: 'Previous month',
   [MESSAGE_KEY.HistoryMonthAfter]: 'Next month',
   [MESSAGE_KEY.HistoryThisWeek]: 'this week',
+  [MESSAGE_KEY.HistoryToday]: 'today, {day}',
   [MESSAGE_KEY.HistoryAll]: 'All workouts',
   [MESSAGE_KEY.HistoryMinutes]: '{minutes} min',
   [MESSAGE_KEY.HistoryOfProgram]: 'program {program}',

@@ -16,8 +16,8 @@ import {
 } from '@setvik/shared/model';
 import { isDone, unitsOfCard, workingSetsOf } from '@setvik/shared/workout';
 
-import { NO_NUMBER } from '@/components/ui';
 import { useSetInLine, useSetLooks, useSetsSaid } from '@/features/exercise';
+import { useExerciseName } from '@/features/exercise-list';
 import { useExerciseFields } from '@/features/library';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
@@ -64,7 +64,7 @@ export const usePastExercise = (card: WorkoutExercise, sets: readonly WorkoutSet
     ...(changes.length === 0 ? [] : [changes.map(t).join(', ')]),
     ...(notDone === null ? [] : [format(notDone)]),
   ];
-  const name = now?.name ?? NO_NUMBER;
+  const name = useExerciseName(exerciseKeyOf(card));
   return {
     type: now?.type ?? card.type,
     name,

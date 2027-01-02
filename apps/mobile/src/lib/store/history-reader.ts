@@ -157,8 +157,8 @@ const shownOnce = <T>(cache: Map<string, T | null>, slot: string, read: () => T)
 };
 
 /**
- * The same times, for a card that shows them: read when the exercise entered, and again only after a start of
- * the app. When they cannot be read, that is reported once and the answer is null.
+ * The same times, for a card that shows them (useShownHistory): read when the exercise entered, and again only when the
+ * history changed or the app started. When they cannot be read, that is reported once and the answer is null.
  */
 export const readShownTimes = (
   key: string,
@@ -176,7 +176,7 @@ export const readLastTime = (
 
 /**
  * The strongest set of the exercise in the history, of any workout, with its day: what the sets of today are compared with. One
- * statement, once in a workout. Empty: it was never done; null: the history cannot be read, which is reported once.
+ * statement until the history changes. Empty: it was never done; null: the history cannot be read, which is reported once.
  */
 export const readStrongest = (key: string, exercise: Recording): readonly DatedSet[] | null =>
   shownOnce(strongest, slotOf(key, exercise), () => {

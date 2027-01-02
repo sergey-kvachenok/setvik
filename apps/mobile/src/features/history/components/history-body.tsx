@@ -12,7 +12,6 @@ import { useHistoryRead } from '../hooks/use-history-read';
 import { CalendarCard } from './calendar-card';
 import { DaySheet } from './day-sheet';
 import { HistoryList } from './history-list';
-import { NotRead } from './not-read';
 
 const NOTHING = [] as const;
 
@@ -20,6 +19,10 @@ type Props = {
   /** How many workouts there are, and the day of the earliest one. */
   readonly count: number;
   readonly firstDay: string;
+};
+
+const openWorkout = (id: string): void => {
+  router.push(APP_ROUTES.pastWorkout(id));
 };
 
 /** The calendar and the list of a history that has a workout. */
@@ -35,34 +38,33 @@ export const HistoryBody = ({ count, firstDay }: Props) => {
   const open = useCallback(
     (id: string) => {
       oneAtATime(() => {
-        router.push(APP_ROUTES.pastWorkout(id));
+        openWorkout(id);
       });
     },
     [oneAtATime],
   );
   const onDay = (day: string) => {
     const [first, ...others] = workoutsOfDay(workouts, day);
-    if (others.length > 0) show(day);
+    if (others.length > 0)
+      oneAtATime(() => {
+        show(day);
+      });
     else if (first !== undefined) open(first.id);
   };
   return (
     <>
       <HistoryList
         header={
-          read.ok ? (
-            <CalendarCard
-              month={month}
-              today={today}
-              firstDay={firstDay}
-              workouts={workouts}
-              onMonth={(next) => {
-                setChosen(next === monthOf(today) ? null : next);
-              }}
-              onDay={onDay}
-            />
-          ) : (
-            <NotRead />
-          )
+          <CalendarCard
+            month={month}
+            today={today}
+            firstDay={firstDay}
+            workouts={read.ok ? read.value : null}
+            onMonth={(next) => {
+              setChosen(next === monthOf(today) ? null : next);
+            }}
+            onDay={onDay}
+          />
         }
         count={count}
         today={today}
@@ -73,11 +75,16 @@ export const HistoryBody = ({ count, firstDay }: Props) => {
           day={sheet.day}
           today={today}
           workouts={sheet.workouts}
+          // The second tap of a double one that has just led here opens nothing, so the sheet stays, and closes nothing.
           onOpen={(id) => {
-            leave();
-            open(id);
+            oneAtATime(() => {
+              leave();
+              openWorkout(id);
+            });
           }}
-          onClose={close}
+          onClose={() => {
+            oneAtATime(close);
+          }}
         />
       )}
     </>

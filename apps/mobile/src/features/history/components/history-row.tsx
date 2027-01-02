@@ -4,7 +4,7 @@ import type { WorkoutSummary } from '@setvik/shared/workout';
 import { memo } from 'react';
 import { View } from 'react-native';
 
-import { Icon, ICON, TapArea, UiText } from '@/components/ui';
+import { feedCardLook, Icon, ICON, TapArea, UiText } from '@/components/ui';
 import { useExerciseNames } from '@/features/exercise-list';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useWorkoutName } from '@/lib/i18n/use-workout-name';
@@ -12,7 +12,6 @@ import { useRenderProbe } from '@/lib/perf/render-probe';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useWorkoutLine } from '../hooks/use-workout-line';
-import { cardLook } from '../lib/card-look';
 
 const DayOfRow = ({ localDay }: { readonly localDay: string }) => {
   const format = useFormatMessage();
@@ -55,7 +54,7 @@ export const HistoryRow = memo(({ workout, today, onOpen }: Props) => {
       }}
       pressedStyle={{ backgroundColor: theme.colors.surface }}
       style={[
-        cardLook(theme),
+        feedCardLook(theme),
         {
           flexDirection: 'row',
           alignItems: 'center',

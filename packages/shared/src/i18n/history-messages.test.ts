@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { dayAndWeekdayMessage, monthMessage } from './day-messages';
 import { formatMessage } from './format';
 import {
+  calendarDayMessage,
   minutesMessage,
   notDoneMessage,
   ofProgramMessage,
@@ -16,6 +17,13 @@ it('a month by itself is named whole, with its year when it is another one', () 
   expect(said('2026-12')).toBe('Декабрь');
   expect(said('2026-05')).toBe('Май');
   expect(said('2025-11')).toBe('Ноябрь 2025');
+});
+
+it('a day of the calendar says its date, and today that it is today', () => {
+  expect(formatMessage('ru', calendarDayMessage('2025-12-07', TODAY))).toBe('7 дек 2025');
+  expect(formatMessage('ru', calendarDayMessage(TODAY, TODAY))).toBe('сегодня, 8 дек');
+  expect(formatMessage('en', calendarDayMessage(TODAY, TODAY))).toBe('today, Dec 8');
+  expect(formatMessage('pl', calendarDayMessage(TODAY, TODAY))).toBe('dzisiaj, 8 gru');
 });
 
 it.each([

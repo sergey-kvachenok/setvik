@@ -16,6 +16,7 @@ import {
   makeProgramExerciseSet,
   makeSettings,
   type PastCard,
+  pastWorkoutId,
   PLANK,
   SQUAT,
   testUuid,
@@ -409,6 +410,17 @@ describe('the numbers of the last time', () => {
     expect(textOf(Last)).toBe('Начнём со значений прошлого раза, 4 янв');
     tapSlowly(day(LEGS_B));
     expect(find(Last)).toBeNull();
+  });
+
+  it('are of the time before when a past workout is deleted, until «Отменить»', () => {
+    seedPast();
+    app.seed(makeHistory([past('2026-01-05', UPPER_A, ROW, [kg(120, 1)])], 10));
+    open();
+    expect(textOf(Last)).toBe('Начнём со значений прошлого раза, 5 янв');
+    run({ kind: COMMAND_KIND.DeleteWorkout, payload: { id: pastWorkoutId(10) } });
+    expect(textOf(Last)).toBe('Начнём со значений прошлого раза, 3 янв');
+    tapSlowly(PART_TEST_ID.action(TOAST_TEST_ID));
+    expect(textOf(Last)).toBe('Начнём со значений прошлого раза, 5 янв');
   });
 
   it('stand at their places among those of the program, which are as many as it has; never the best', () => {

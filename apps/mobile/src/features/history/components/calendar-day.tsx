@@ -1,4 +1,4 @@
-import { dayMessage, dayOfMonth } from '@setvik/shared/i18n';
+import { calendarDayMessage, dayOfMonth } from '@setvik/shared/i18n';
 import { HISTORY_TEST_ID } from '@setvik/shared/model';
 import type { WorkoutSummary } from '@setvik/shared/workout';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
@@ -73,7 +73,7 @@ type Props = {
 
 /**
  * A day of the calendar (requirements 7.1): lime with a workout, and a tap opens it; grey without one; a pale number when it has
- * not come yet.
+ * not come yet, which TalkBack passes by.
  */
 export const CalendarDay = ({ day, today, workouts, onPress }: Props) => {
   const { theme } = useTheme();
@@ -90,7 +90,7 @@ export const CalendarDay = ({ day, today, workouts, onPress }: Props) => {
       size="calendar"
       weight="numbers"
       tone={isDone ? 'onAccentSecondary' : 'textSecondary'}
-      maxFontScale={maxFontScale.calendar}
+      maxFontScale={maxFontScale.dayNumber}
       style={isAhead ? { opacity: opacity.notYet } : null}
     >
       {String(dayOfMonth(day))}
@@ -98,10 +98,15 @@ export const CalendarDay = ({ day, today, workouts, onPress }: Props) => {
   );
   const ring = day === today ? <TodayRing /> : null;
   const testID = HISTORY_TEST_ID.day(day);
+  const said = format(calendarDayMessage(day, today));
   if (!isDone)
     return (
       <View
         testID={testID}
+        // A day to come has nothing to say yet.
+        {...(isAhead
+          ? { 'aria-hidden': true, importantForAccessibility: 'no-hide-descendants' }
+          : { accessible: true, accessibilityLabel: said })}
         style={[
           place,
           styles.square,
@@ -115,9 +120,7 @@ export const CalendarDay = ({ day, today, workouts, onPress }: Props) => {
   return (
     <TapArea
       testID={testID}
-      accessibilityLabel={`${format(dayMessage(day, today))}: ${workouts
-        .map(({ name }) => nameOf(name))
-        .join(', ')}`}
+      accessibilityLabel={`${said}: ${workouts.map(({ name }) => nameOf(name)).join(', ')}`}
       onPress={() => {
         onPress(day);
       }}

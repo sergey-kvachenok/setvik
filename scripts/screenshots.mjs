@@ -2473,6 +2473,16 @@ const progressStates = [
     shows: [HISTORY_TEST_ID.exercise(1)],
     hides: [DaySheet],
   },
+  {
+    // The notice in the place of the days; ‹ › lead on.
+    state: 'month-unreadable',
+    history: PREVIEW_HISTORY.UnreadableMonths,
+    act: tap(MonthBefore),
+    isNarrowToo: true,
+    shows: [Month, NotRead, All],
+    active: MonthAfter,
+    hides: [HISTORY_TEST_ID.Count, HISTORY_TEST_ID.day(HISTORY_DAY.two)],
+  },
   { state: 'none', shows: [HISTORY_TEST_ID.None], hides: [Month, All, NotRead] },
   {
     state: 'unreadable',

@@ -61,6 +61,7 @@ vi.mock('expo-router', async () => {
 const T = HISTORY_TEST_ID;
 const { Bench, Row, LegPress } = REFERENCE_EXERCISE;
 const BACK = PART_TEST_ID.back(T.PastScreen);
+const OUTSIDE = PART_TEST_ID.outside(T.DaySheet);
 const UNDO = PART_TEST_ID.action(TOAST_TEST_ID);
 
 /** Two workouts of 3 January, after those of the reference history: one of a program, and before it one of none. */
@@ -170,12 +171,16 @@ describe('the calendar', () => {
     expect(textOf(T.Month)).toBe('Январь');
   });
 
-  it('a day without a workout, and one that has not come, is only a number', () => {
+  it('a day without a workout only says its date, and one that has not come says nothing', () => {
     open();
-    for (const day of ['2026-01-02', TEST_DAY, '2026-01-06']) {
-      tap(T.day(day));
-      expect(byTestId(T.day(day)).getAttribute('role')).toBeNull();
+    const days = ['2026-01-02', TEST_DAY, '2026-01-06'].map((day) => T.day(day));
+    for (const day of days) {
+      tap(day);
+      expect(byTestId(day).getAttribute('role')).toBeNull();
     }
+    expect(days.map((day) => labelOf(byTestId(day)))).toEqual(['2 янв', 'сегодня, 5 янв', null]);
+    const isHidden = (day: string) => byTestId(day).getAttribute('aria-hidden') === 'true';
+    expect(days.map(isHidden)).toEqual([false, false, true]);
     expect(find(T.PastScreen)).toBeNull();
     expect(find(T.DaySheet)).toBeNull();
   });
@@ -354,6 +359,32 @@ describe('a day with two workouts', () => {
     expect(find(T.DaySheet)).toBeNull();
   });
 
+  it('a tap just after a delete opens nothing, and the sheet stays; so it does at any double tap', () => {
+    open();
+    tap(T.day(SAME_DAY));
+    tap(OUTSIDE);
+    expect(sheetRows()).toHaveLength(2);
+    pass();
+    tapEach(T.ofDay(MORNING));
+    tap(T.Delete);
+    tap(T.ofDay(EVENING));
+    expect(find(T.PastScreen)).toBeNull();
+    expect(sheetRows()).toHaveLength(1);
+    // Where the second tap of «Удалить» falls.
+    tap(OUTSIDE);
+    expect(sheetRows()).toHaveLength(1);
+    pass();
+    tapEach(T.ofDay(EVENING));
+    expect(textOf(T.PastScreen)).toMatch(/^Верх Б/);
+    tapEach(BACK);
+    tap(OUTSIDE);
+    expect(find(T.DaySheet)).toBeNull();
+    // Closed, it does not come back from under another workout.
+    pass();
+    tapEach(T.All, T.workout(EVENING), BACK);
+    expect(find(T.DaySheet)).toBeNull();
+  });
+
   it('is forgotten with another tab', () => {
     open();
     tapEach(T.day(SAME_DAY), T.ofDay(MORNING));
@@ -406,7 +437,7 @@ it('a workout that ends while the screen is open comes into the calendar', () =>
       payload: { id: TEST_ID.Workout, finishedAt: testIsoAt(3_000), isLeft: false, lineup: null },
     });
   });
-  expect(labelOf(byTestId(T.day(TEST_DAY)))).toBe('5 янв: Тренировка');
+  expect(labelOf(byTestId(T.day(TEST_DAY)))).toBe('сегодня, 5 янв: Тренировка');
 });
 
 describe('a history that cannot be read', () => {
@@ -432,13 +463,31 @@ describe('a history that cannot be read', () => {
     expect(reportError).toHaveBeenCalled();
   });
 
-  it('says so in the place of the calendar, and of the list, when only that is not read', () => {
+  it('a month that is not read says so under its name, and ‹ › lead on', () => {
+    const model = createSqliteReadModel(app.db);
+    registerHistory({
+      ...model,
+      getWorkoutsOfDays: (first, last) => {
+        if (first === '2025-12-01') throw new Error('disk I/O error');
+        return model.getWorkoutsOfDays(first, last);
+      },
+    });
+    open();
+    tapEach(T.MonthBefore);
+    expect([textOf(T.Month), find(T.Count)]).toEqual(['Декабрь 2025', null]);
+    expect(find(T.NotRead)).not.toBeNull();
+    tapEach(T.MonthAfter);
+    expect([textOf(T.Month), textOf(T.Count)]).toEqual(['Январь', '2 тренировки за месяц']);
+    expect(find(T.NotRead)).toBeNull();
+  });
+
+  it('says so in the place of the days, and of the list, when only that is not read', () => {
     readingWithout('getWorkoutsOfDays');
     open();
-    expect(find(T.Month)).toBeNull();
+    expect([textOf(T.Month), find(T.Count), find(T.day(TEST_DAY))]).toEqual(['Январь', null, null]);
     expect(all(T.NotRead)).toHaveLength(1);
     readingWithout('getWorkoutsAfter');
-    expect(textOf(T.Month)).toBe('Январь');
+    expect(textOf(T.Count)).toBe('2 тренировки за месяц');
     expect(find(T.NotRead)).toBeNull();
     tapEach(T.All);
     expect(all(T.NotRead)).toHaveLength(1);
