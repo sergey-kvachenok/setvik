@@ -24,13 +24,17 @@ paths:
   imports. Touch zones and actions are at least `TOUCH` (tokens; only a chip, the title of an
   open row, a segment of the strip of the round on «Сегодня» in its width, seven of which stand on a
   phone 360 wide, the edges of the stack of sets, whose tap the arrow ▾ under them takes too, the dots of the open
-  exercise, whose tap the rows of its spread sets take too, and ⓘ of the maximum between the spread sets and
-  «Свернуть» are smaller, where the prototype's gap leaves no room: zones of neighbours never
-  overlap), text contrast at least `MIN_TEXT_CONTRAST` (only two may be below it: the label of
-  an inactive action, whose reason under it, if it has one, meets it, and an option that was not
-  chosen in a form that is only looked at, requirements 4.9), font scaling to 200% must not break
-  layout (only the tab labels stop growing at `MAX_FONT_SCALE`: five of them cannot fit at
-  200%), every icon has a TalkBack label, animations respect reduced motion.
+  exercise, whose tap the rows of its spread sets take too, ⓘ of the maximum between the spread sets and
+  «Свернуть», and a day of the calendar of «История», seven of which stand beside the name of the week on a
+  phone 360 wide and whose workouts open from the list too, are smaller, where the prototype's gap leaves no
+  room: zones of neighbours never
+  overlap), text contrast at least `MIN_TEXT_CONTRAST` (only three may be below it: the label of
+  an inactive action, whose reason under it, if it has one, meets it, an option that was not
+  chosen in a form that is only looked at, requirements 4.9, and the number of a day that has not
+  come, which takes no tap, requirements 7.1), font scaling to 200% must not break
+  layout (only these stop growing at `MAX_FONT_SCALE`: the tab labels, five of which cannot fit at
+  200%, and in the calendar the numbers of the days and the names of the days and of this week;
+  letters that are a picture, `picture` there, do not grow), every icon has a TalkBack label, animations respect reduced motion.
 - All interface strings are `MESSAGE_KEY` entries rendered through `useMessages()`; ru/en/pl
   are complete by type. No abbreviations in UI copy except those the requirements write.
 - Every interactive element comes from `components/ui` and is built on `TapArea` (a `testID`
@@ -42,7 +46,8 @@ paths:
   a new profile) is recorded in `docs/knowledge-map/decisions/platform.md`; a native
   dependency change by itself needs no entry.
 - **Lists:** every list item is `memo`, takes an id and subscribes to its own slice; props are
-  primitives and stable callbacks only; no inline lambdas, objects or styles on the hot path.
+  primitives and stable callbacks only (a row whose data is not in the store, the history, takes its
+  summary as a prop, the same object until the history changes); no inline lambdas, objects or styles on the hot path.
 - **Frequent gestures** (drag, held ±, swipes) move through `Animated` values or component
   state, never `setState` of shared state per move and never a command per tick.
 - **Locale, Intl and `t`** are created once (refreshed on foreground) — only `src/lib/i18n`

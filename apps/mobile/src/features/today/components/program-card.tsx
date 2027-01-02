@@ -7,6 +7,7 @@ import { readWorkouts } from '@/features/program';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { readLastDays } from '@/lib/store/history-reader';
 import { useAppRows } from '@/lib/store/use-app-store';
+import { useShownHistory } from '@/lib/store/use-shown-history';
 import { useTheme } from '@/lib/theme/use-theme';
 
 import { useShownDay } from '../hooks/use-shown-day';
@@ -28,7 +29,7 @@ export const ProgramCard = ({ program }: { readonly program: Program }) => {
   const { theme } = useTheme();
   const workouts = useAppRows((state) => readWorkouts(state, program.id));
   const day = useShownDay(workouts);
-  const lastDays = readLastDays(workouts.map(({ id }) => id));
+  const lastDays = useShownHistory(() => readLastDays(workouts.map(({ id }) => id)));
   if (day === null) return null;
   const { next, shown, choose, today } = day;
   const isChosen = shown.id !== next.id;

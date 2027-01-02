@@ -126,6 +126,14 @@ adds its rules here.
   planned time by those same rows (requirements 5.8). A paused one was left; of one that is only asked about the
   command says so (`isLeft`), since «Завершить» under the exercises ends it now. Cancelled in a pause it comes back
   paused.
+- **A workout of the history is deleted whole by one command** (`DeleteWorkout`,
+  `packages/shared/src/commands/apply/apply-delete-workout.ts`; requirements 7.1). Its rows are gone for good (`data-model.md`,
+  "Deletes"), and only the inverse has them. It refuses one that runs, which is finished or cancelled. The inverse is
+  `RestoreDeletedWorkout` and not `RestoreWorkout`, which makes a workout run: the same rows are in the history again, also
+  while another workout runs. It is refused once an own exercise of its cards was deleted, which the delete may have
+  made possible (requirements 4.7). Neither touches a program: the round stays where it is. What takes a workout whole
+  and what brings it back is one code for these and for the two ends of a running one
+  (`packages/shared/src/commands/apply/whole-workout.ts`).
 - **A workout of a program begins by one command** (`StartProgramWorkout`; requirements 3.2, 6.2). It carries a card
   for each exercise of the program workout with the numbers its sets start with and where they are from (`programStart`,
   `packages/shared/src/program/program-start.ts`): as many sets as the program has, each with what was done in its place
@@ -162,7 +170,9 @@ adds its rules here.
   - An «Отменить» is an action too, so it brings back every row but this one time. That of a finish is none: the
     workout is back as if it had never ended (requirements 5.5), so the question and the pause come when they
     would have come.
-  - An edit of a finished workout (step 12) is none of the running one, and has to be told apart here.
+  - What is done to a finished workout is none of the running one: its applier says so (`actionAt` null), so a past
+    workout is deleted beside one that is paused or asked about, which stays as it is. `DeleteWorkout` and its inverse do;
+    an edit of a past workout (step 12b-2) has to.
 - **The rest is begun and recorded by the set that is done** (requirements 5.3;
   `packages/shared/src/workout/rest.ts`), by «Готово» or by its timer, in the one transaction of
   `CompleteWorkoutSet`, `EndTimedSet` or `ChangeWorkoutTimerMode` (`setDone`,

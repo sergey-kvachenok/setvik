@@ -15,8 +15,9 @@ export default function TabsLayout() {
           name={tab}
           options={{
             title: t(TAB_TITLE[tab]),
-            // Another tab returns «Программа» to the active program (requirements 6.1), from a workout of it too.
-            popToTopOnBlur: tab === TAB.Program,
+            // Another tab returns «Программа» to the active program (requirements 6.1), from a workout of it too, and
+            // «Прогресс» to «История», as in the prototype.
+            popToTopOnBlur: tab === TAB.Program || tab === TAB.Progress,
           }}
         />
       ))}

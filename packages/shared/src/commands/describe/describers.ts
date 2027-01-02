@@ -127,6 +127,7 @@ export const DESCRIBERS: { readonly [Kind in ImplementedKind]?: Describer<Kind> 
       : say(M.ToastWorkoutSaved);
   },
   [K.CancelWorkout]: () => say(M.ToastWorkoutCancelled),
+  [K.DeleteWorkout]: () => say(M.ToastWorkoutDeleted),
   [K.RemoveWorkoutExercise]: ({ payload: { id } }, model) => {
     const card = model.getWorkoutExercise(id);
     if (card === null) return { ok: false, refusal: REFUSAL_REASON.WorkoutCardNotFound };

@@ -11,6 +11,8 @@ export type { ExercisePlace } from './lib/exercise-draft';
 export { openInProgram } from './lib/program-draft';
 export { useSetLooks } from './hooks/use-set-field-looks';
 export { useNameInUnit } from './hooks/use-name-in-unit';
+export { useSetInLine } from './hooks/use-set-in-line';
+export { useSetsSaid } from './hooks/use-sets-said';
 export { useSetTitle } from './hooks/use-set-title';
 export { useSidesChoices } from './hooks/use-sides-choices';
 export { useSidesSaid } from './hooks/use-sides-said';

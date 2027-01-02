@@ -2,8 +2,12 @@ import { MESSAGE_KEY } from '@setvik/shared/i18n';
 import type { WorkoutSet } from '@setvik/shared/model';
 import { isDone, setPlaceOf } from '@setvik/shared/workout';
 
-import { type SetFieldLook, setText, useSetTitle, useSidesSaid } from '@/features/exercise';
 import { useLocale, useMessages } from '@/lib/i18n/use-messages';
+
+import type { SetFieldLook } from '../lib/set-fields';
+import { setText } from '../lib/set-text';
+import { useSetTitle } from './use-set-title';
+import { useSidesSaid } from './use-sides-said';
 
 /** What TalkBack says of the line of all sets: «Все подходы: Подход 1, сделан: 80×8; Подход 2: 80×8». */
 export const useSetsSaid = (): ((

@@ -20,6 +20,8 @@ export const REFUSAL_REASON = {
   WorkoutNotFound: 'workout_not_found',
   WorkoutFinished: 'workout_finished',
   WorkoutExists: 'workout_exists',
+  /** Only a workout of the history is deleted. */
+  WorkoutRuns: 'workout_runs',
   /** It waits for «Продолжить», «Завершить» or «Отменить тренировку». */
   WorkoutPaused: 'workout_paused',
   /** Without a done set a workout does not go to the history. */

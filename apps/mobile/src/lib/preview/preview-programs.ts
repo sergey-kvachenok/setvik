@@ -34,7 +34,7 @@ type Named = {
   readonly ofOther: readonly string[];
 };
 
-const USUAL: Named = {
+export const USUAL_NAMES: Named = {
   active: 'Мой сплит',
   other: 'Фулбади',
   ofActive: ['Ноги А', 'Верх А', 'Ноги Б', 'Верх Б'],
@@ -43,7 +43,7 @@ const USUAL: Named = {
 /** As long as a name may be (PROGRAM_NAME_MAX_LENGTH), of words and of one word. */
 const WORDS = 'Верх и низ на лето: четыре дня в неделю!';
 const ONE_WORD = 'Подтягивание'.repeat(4).slice(0, WORDS.length);
-const LONGEST: Named = {
+export const LONGEST_NAMES: Named = {
   active: WORDS,
   other: ONE_WORD,
   ofActive: [ONE_WORD, WORDS],
@@ -66,7 +66,10 @@ const inSuperset = (exercise: Planned): Planned => ({ ...exercise, isWithPreviou
 /** Of the one that differs from the library, which has three sets of 60 and 70 kg. */
 const OWN_SETS = [12, 10].map((reps) => ({ weight: 65, weightUnit: WEIGHT_UNIT.Kg, reps }));
 
-const IN_ROUND: Named = { ...USUAL, ofActive: [...USUAL.ofActive, 'Руки', 'Спина', 'Плечи'] };
+const IN_ROUND: Named = {
+  ...USUAL_NAMES,
+  ofActive: [...USUAL_NAMES.ofActive, 'Руки', 'Спина', 'Плечи'],
+};
 const IDS_IN_ROUND = [...IDS_OF_ACTIVE, ...[0x145, 0x146, 0x147].map(testUuid)];
 /** The places of the one that is done in it and of the next one. */
 const ROUND = { done: 0, next: 2 };
@@ -147,7 +150,7 @@ const pastOf = (
         localDay: dayBefore(now, DAYS_AGO),
         programWorkoutId,
         programWorkoutName,
-        programName: USUAL.active,
+        programName: USUAL_NAMES.active,
       },
       cards: [
         {
@@ -193,7 +196,7 @@ const oneWorkoutSeed = (now: Date): MemorySeed => {
       ],
     ],
   ]);
-  const [name = ''] = USUAL.ofActive;
+  const [name = ''] = USUAL_NAMES.ofActive;
   return {
     ...exercises,
     [TABLE_NAME.ProgramWorkouts]: makeProgramWorkouts(PREVIEW_PROGRAM.Active, [First], [name]),
@@ -220,7 +223,7 @@ const inRoundSeed = (now: Date): MemorySeed => {
   };
 };
 
-/** Programs of the archive by their names, each after those that are not and with as many workouts as USUAL.ofActive. */
+/** Programs of the archive by their names, each after those that are not and with as many workouts as USUAL_NAMES.ofActive. */
 const archiveSeed = (names: readonly string[]) => {
   const programs = names.map((name, at) =>
     makeProgram({
@@ -233,8 +236,8 @@ const archiveSeed = (names: readonly string[]) => {
   const workouts = programs.flatMap(({ id }, at) =>
     makeProgramWorkouts(
       id,
-      USUAL.ofActive.map((_, place) => testUuid(0x410 + at * 16 + place)),
-      USUAL.ofActive,
+      USUAL_NAMES.ofActive.map((_, place) => testUuid(0x410 + at * 16 + place)),
+      USUAL_NAMES.ofActive,
     ),
   );
   return { programs, workouts };
@@ -248,7 +251,7 @@ const archivedNames = (programs: PreviewPrograms): readonly string[] => {
 export const previewProgramSeed = (programs: PreviewPrograms, now: Date): MemorySeed => {
   if (programs === PREVIEW_PROGRAMS.None) return {};
   const isLongest = programs === PREVIEW_PROGRAMS.LongestNames;
-  const { active, other, ofActive, ofOther } = isLongest ? LONGEST : USUAL;
+  const { active, other, ofActive, ofOther } = isLongest ? LONGEST_NAMES : USUAL_NAMES;
   const archive = archiveSeed(archivedNames(programs));
   return {
     [TABLE_NAME.Programs]: [

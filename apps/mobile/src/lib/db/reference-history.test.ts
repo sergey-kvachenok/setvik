@@ -1,11 +1,12 @@
 import { mainMeasureOf, strongestOf } from '@setvik/shared/exercise';
-import { TABLE_NAME } from '@setvik/shared/model';
+import { exerciseKeyOf, TABLE_NAME } from '@setvik/shared/model';
 import {
   createMemoryModel,
   REFERENCE_ANSWERS,
   REFERENCE_EXERCISE,
   REFERENCE_HISTORY,
   REFERENCE_PROGRAM,
+  REFERENCE_WORKOUTS,
   type ReferenceExercise,
 } from '@setvik/shared/testing';
 import {
@@ -14,6 +15,7 @@ import {
   pastTimesInProgram,
   pastTimesOf,
   strongestDated,
+  type WorkoutSummary,
 } from '@setvik/shared/workout';
 import { describe, expect, it } from 'vitest';
 
@@ -102,5 +104,29 @@ describe.each([
       model.getPastSetsOfProgramWorkout(id),
     );
     expect([best?.localDay, last?.localDay]).toEqual([answer.best, answer.last]);
+  });
+
+  const saidOf = (workouts: readonly WorkoutSummary[]) =>
+    workouts.map(({ localDay, name, minutes, sets, exercises }) => ({
+      day: localDay,
+      name,
+      minutes,
+      sets,
+      exercises: exercises.map(
+        (named) => NAMES.find((one) => REFERENCE_EXERCISE[one].key === exerciseKeyOf(named)) ?? '',
+      ),
+    }));
+  const inDecember = REFERENCE_WORKOUTS.slice(2);
+
+  it('stands in the list, page by page, and in the months of the calendar', () => {
+    expect(model.getHistorySpan()).toEqual({ count: 8, firstDay: '2025-12-08' });
+    const pages: WorkoutSummary[][] = [];
+    do {
+      pages.push([...model.getWorkoutsAfter(pages.at(-1)?.at(-1) ?? null, 3)]);
+    } while (pages.at(-1)?.length === 3);
+    expect(pages.map((page) => page.length)).toEqual([3, 3, 2]);
+    expect(saidOf(pages.flat())).toEqual(REFERENCE_WORKOUTS);
+    expect(saidOf(model.getWorkoutsOfDays('2025-12-01', '2025-12-31'))).toEqual(inDecember);
+    expect(model.getWorkoutsOfDays('2025-11-01', '2025-11-31')).toEqual([]);
   });
 });

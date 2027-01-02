@@ -3,6 +3,7 @@ export { type AddAction, AddButtons } from './add-buttons';
 export { Card } from './card';
 export { ChoiceCards } from './choice-cards';
 export { ChoiceRow } from './choice-row';
+export { feedCardLook } from './feed-card-look';
 export { Footer } from './footer';
 export { Menu } from './menu';
 export { LabelBox } from './label-box';

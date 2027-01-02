@@ -9,6 +9,9 @@ import { exerciseKeyOf } from '../model/named-exercise';
 import { TABLE_NAME } from '../model/row-change-tables';
 import { CATALOG_TABLE } from '../model/table-shape/catalog-tables';
 import { isFinished, isRunning, type Workout, type WorkoutExercise } from '../model/workout';
+import { doneCount } from '../workout/card-sets';
+import { type WorkoutSummary, workoutSummaryOf } from '../workout/history';
+import { laterInHistoryFirst } from '../workout/history-order';
 import type { DayInProgram } from '../workout/past-times';
 import { datedDoneSets, type DatedSet } from '../workout/strongest-set';
 import { TEST_NOW } from './clock';
@@ -46,6 +49,22 @@ const withSets = (store: MemoryStore, past: readonly Past[]) =>
       .filter((set) => set.workoutExerciseId === card.id)
       .map((set) => ({ workout, card, set })),
   );
+
+/** What «История» says of every workout that is over, the later first. */
+const summaries = (store: MemoryStore): readonly WorkoutSummary[] =>
+  store
+    .rows(TABLE_NAME.Workouts)
+    .filter(isFinished)
+    .map((workout) => {
+      const cards = pastCards(store, (past) => past.workout.id === workout.id).map(({ card }) => ({
+        ...card,
+        doneSets: doneCount(
+          store.rows(TABLE_NAME.WorkoutSets).filter((set) => set.workoutExerciseId === card.id),
+        ),
+      }));
+      return workoutSummaryOf(workout, cards);
+    })
+    .sort(laterInHistoryFirst);
 
 export const createMemoryModel = (
   seed: MemorySeed = {},
@@ -129,6 +148,16 @@ export const createMemoryModel = (
       }
       return [...days.values()];
     },
+    getHistorySpan: () => {
+      const past = summaries(store);
+      return { count: past.length, firstDay: past.at(-1)?.localDay ?? null };
+    },
+    getWorkoutsOfDays: (first, last) =>
+      summaries(store).filter(({ localDay }) => localDay >= first && localDay <= last),
+    getWorkoutsAfter: (place, limit) =>
+      summaries(store)
+        .filter((one) => place === null || laterInHistoryFirst(place, one) < 0)
+        .slice(0, limit),
     getWorkoutExercise: (id) => store.one(TABLE_NAME.WorkoutExercises, id),
     getWorkoutExercises: (workoutId) =>
       store

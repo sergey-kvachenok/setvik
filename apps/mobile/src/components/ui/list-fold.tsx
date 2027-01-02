@@ -9,7 +9,7 @@ import { TapArea } from './tap-area';
 import { UiText } from './ui-text';
 
 type Props = {
-  readonly sign: IconName | ReactElement;
+  readonly sign?: IconName | ReactElement;
   readonly title: string;
   /** How many rows it folds. */
   readonly count: number;
@@ -47,7 +47,7 @@ export const ListFold = ({
         borderBottomColor: theme.colors.line,
       }}
     >
-      <SignBox sign={sign} />
+      {sign === undefined ? null : <SignBox sign={sign} />}
       <UiText size="item" weight="bold" style={{ flex: 1 }}>
         {title}
       </UiText>

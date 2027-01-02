@@ -7,11 +7,11 @@ import { OneAtATimeContext, PrimaryButton, TileCard, UiText } from '@/components
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useWallTime } from '@/lib/i18n/use-wall-time';
+import { useWorkoutName } from '@/lib/i18n/use-workout-name';
 import { formatRunningTime } from '@/lib/number-entry/minutes-seconds';
 
 import { useContinueWorkout } from '../hooks/use-continue-workout';
 import type { ShownWorkout } from '../hooks/use-running-workout';
-import { useWorkoutName } from '../hooks/use-workout-name';
 import { WorkoutEnd } from './workout-end';
 
 type Props = {
@@ -26,7 +26,7 @@ export const PausedCard = ({ workout, since }: Props) => {
   const format = useFormatMessage();
   const oneAtATime = useContext(OneAtATimeContext);
   const paused = t(MESSAGE_KEY.WorkoutPaused);
-  const name = useWorkoutName(workout);
+  const name = useWorkoutName()(workout.programWorkoutName);
   const time = formatRunningTime(runningSecondsOf(workout, Date.parse(since)));
   const sinceText = format(pausedSinceMessage(useWallTime(since)));
   const goOn = useContinueWorkout(workout.id);

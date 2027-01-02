@@ -4,13 +4,12 @@ import { unitsOfCard } from '@setvik/shared/workout';
 import { View } from 'react-native';
 
 import { TapArea } from '@/components/ui';
-import { useSetLooks } from '@/features/exercise';
+import { useSetLooks, useSetsSaid } from '@/features/exercise';
 import { LetterBox } from '@/features/exercise-list';
 import { useFormatMessage } from '@/lib/i18n/use-format-message';
 import { useMessages } from '@/lib/i18n/use-messages';
 import { useTheme } from '@/lib/theme/use-theme';
 
-import { useSetsSaid } from '../hooks/use-sets-said';
 import { progressOf } from '../lib/read-workout';
 import { FoldArrow } from './fold-arrow';
 import { NameAndDots } from './name-and-dots';

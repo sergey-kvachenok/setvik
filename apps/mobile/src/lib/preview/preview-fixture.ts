@@ -28,11 +28,13 @@ import {
   PREVIEW_CATALOG,
   PREVIEW_EXERCISE,
   PREVIEW_GROUP,
+  PREVIEW_HISTORY,
   PREVIEW_LONGEST_NAMED,
   PREVIEW_NAME,
   PREVIEW_PROGRAMS,
   PREVIEW_WORKOUT,
 } from './preview-query';
+import { previewHistorySeed } from './preview-history';
 import { previewProgramSeed } from './preview-programs';
 import { previewWorkoutSeed } from './preview-workout';
 
@@ -112,11 +114,14 @@ const setsOf = (
     makeExerciseSet({ ...values, id: testUuid(firstId + position), exerciseId, position }),
   );
 
-const hasLongestNames = ({ workout, programs }: PreviewParams): boolean =>
-  workout === PREVIEW_WORKOUT.LongestNames || programs === PREVIEW_PROGRAMS.LongestNames;
+const hasLongestNames = ({ workout, programs, history }: PreviewParams): boolean =>
+  workout === PREVIEW_WORKOUT.LongestNames ||
+  programs === PREVIEW_PROGRAMS.LongestNames ||
+  history === PREVIEW_HISTORY.LongestNames;
 
 /** The rows a preview starts from: own exercises and groups, an edited exercise of the catalog, a group and an exercise in the archive, and the settings row that picks its theme and mode; the language is the browser's. */
 export const previewSeed = (params: PreviewParams, now: Date): MemorySeed => ({
+  ...previewHistorySeed(params.history, now),
   ...previewWorkoutSeed(params.workout, now),
   ...previewProgramSeed(params.programs, now),
   [TABLE_NAME.UserSettings]: [

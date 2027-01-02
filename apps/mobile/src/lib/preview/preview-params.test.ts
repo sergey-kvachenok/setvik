@@ -6,14 +6,17 @@ import { parsePreviewParams } from './preview-params';
 import { PREVIEW_WORKOUT, previewSearch, previewSelection } from './preview-query';
 
 describe('parsePreviewParams', () => {
-  it('reads the theme, the mode, the workout, the programs and the database', () => {
+  it('reads the theme, the mode, the workout, the programs, the history and the database', () => {
     expect(
-      parsePreviewParams('?theme=night&mode=dark&workout=several&programs=none&database=damaged'),
+      parsePreviewParams(
+        '?theme=night&mode=dark&workout=several&programs=none&history=several&database=damaged',
+      ),
     ).toEqual({
       theme: 'night',
       mode: 'dark',
       workout: 'several',
       programs: 'none',
+      history: 'several',
       database: 'damaged',
     });
   });
@@ -28,6 +31,7 @@ describe('parsePreviewParams', () => {
             mode,
             workout,
             programs: 'several',
+            history: 'none',
             database: 'opens',
           });
         }
@@ -39,12 +43,13 @@ describe('parsePreviewParams', () => {
     }
   });
 
-  it('falls back to the default theme, light, no workout, the usual programs, a database that opens', () => {
+  it('falls back to the default theme, light, no workout, the usual programs, no history, a database that opens', () => {
     expect(parsePreviewParams('?theme=neon')).toEqual({
       theme: 'chalk',
       mode: 'light',
       workout: 'none',
       programs: 'several',
+      history: 'none',
       database: 'opens',
     });
   });

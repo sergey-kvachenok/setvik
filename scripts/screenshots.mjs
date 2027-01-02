@@ -1,12 +1,13 @@
 // pnpm screenshots — web previews of every tab in every theme × mode at 390×844, of the library after
-// the taps and the typing that open its other states, of the programs and of the running workout in each of their
-// states and of a database that is refused; what has little room beside something else on a phone 360 wide too.
+// the taps and the typing that open its other states, of the programs, of the running workout and of «История» in each
+// of their states and of a database that is refused; what has little room beside something else on a phone 360 wide too.
 // Builds the web target (expo export -p web), serves it with a one-page fallback and captures every preview of apps/mobile/src/lib/preview
 // with Playwright (decisions/platform.md). Each capture is checked right before it is written:
 // the screen's own testID is on the page with text in it, and the page root says the store holds
-// the theme, mode, workout and programs the URL asked for; the library, the form of an exercise, the programs,
-// «Сегодня» and the workout also show what is chosen and what the state holds, and nothing of another state
-// (libraryStates, formStates, programStates, programWorkoutStates, idleStates, pausedStates, workoutStates). A
+// the theme, mode, workout, programs and history the URL asked for; the library, the form of an exercise, the programs,
+// «Сегодня», «Прогресс» and the workout also show what is chosen and what the state holds, and nothing of another state
+// (libraryStates, formStates, programStates, programWorkoutStates, idleStates, pausedStates, workoutStates,
+// progressStates). A
 // blank, wrong or default page fails the run. First it checks that the start route ("/") opens the first tab.
 //
 //   node scripts/screenshots.mjs [--skip-export] [--dist <dir>] [--out <dir>] [--locale ru-RU]
@@ -28,6 +29,7 @@ import {
   APP_ROUTES,
   EXERCISE_TEST_ID,
   FIRST_TAB,
+  HISTORY_TEST_ID,
   LIBRARY_TEST_ID,
   LIBRARY_TEST_ID_PREFIX,
   PROGRAM_TEST_ID,
@@ -59,6 +61,7 @@ import {
   PREVIEW_CATALOG,
   PREVIEW_EXERCISE,
   PREVIEW_GROUP,
+  PREVIEW_HISTORY,
   PREVIEW_NAME,
   PREVIEW_PROGRAM,
   PREVIEW_PROGRAM_WORKOUT,
@@ -1482,7 +1485,13 @@ const NARROW_WIDTH = 360;
 const atEachWidth = ({ isNarrowToo = false, ...shown }) => [
   shown,
   ...(isNarrowToo
-    ? [{ ...shown, state: `${shown.state}-${NARROW_WIDTH}`, width: NARROW_WIDTH }]
+    ? [
+        {
+          ...shown,
+          state: `${shown.state}-${NARROW_WIDTH}`,
+          width: NARROW_WIDTH,
+        },
+      ]
     : []),
 ];
 
@@ -2346,11 +2355,159 @@ const workoutStates = (words) => [
   },
 ];
 
+/** The day it is in the captures of «Прогресс», so that the months and the days of them are always the same. */
+const HISTORY_TODAY = '2026-12-08';
+/** A day with one workout, one with two, and one whose workout has each thing that is said of a past exercise. */
+const HISTORY_DAY = { one: '2026-12-07', two: '2026-11-13', remarks: '2026-12-04' };
+const firstOfDay = (page) => page.click(`[data-testid^="${HISTORY_TEST_ID.ofDay('')}"]`);
+const { All, DaySheet, Delete, Month, MonthBefore, MonthAfter, NotRead, PastScreen } =
+  HISTORY_TEST_ID;
+const openDay = (day) => tap(HISTORY_TEST_ID.day(day));
+const openTwo = inOrder(tap(MonthBefore), openDay(HISTORY_DAY.two));
+const WORKOUT_IN_LIST = HISTORY_TEST_ID.workout('');
+
+/** «Прогресс»: the history in each of its states. */
+const progressStates = [
+  {
+    state: 'calendar',
+    history: PREVIEW_HISTORY.Several,
+    isNarrowToo: true,
+    shows: [Month, HISTORY_TEST_ID.ThisWeek, All],
+    inactive: MonthAfter,
+    labels: { [All]: /38$/ },
+    hides: [WORKOUT_IN_LIST, DaySheet, NotRead],
+  },
+  {
+    // Two workouts on two of its days, and a way on in both directions.
+    state: 'month-before',
+    history: PREVIEW_HISTORY.Several,
+    act: tap(MonthBefore),
+    isNarrowToo: true,
+    shows: [Month, HISTORY_TEST_ID.day(HISTORY_DAY.two)],
+    active: MonthAfter,
+    hides: [HISTORY_TEST_ID.ThisWeek],
+  },
+  {
+    state: 'day',
+    history: PREVIEW_HISTORY.Several,
+    act: openTwo,
+    shows: [DaySheet],
+    text: /7:30[^]+19:00/,
+    hides: [PastScreen],
+  },
+  {
+    // Back from a workout of that day.
+    state: 'day-back',
+    history: PREVIEW_HISTORY.Several,
+    act: inOrder(openTwo, apart, firstOfDay, apart, tap(PART_TEST_ID.back(PastScreen))),
+    shows: [DaySheet],
+    text: /7:30[^]+19:00/,
+    hides: [PastScreen],
+  },
+  {
+    // One of the two is deleted: the sheet has the other one, and «Отменить» over it.
+    state: 'day-deleted',
+    history: PREVIEW_HISTORY.Several,
+    act: inOrder(openTwo, apart, firstOfDay, apart, tap(Delete)),
+    shows: [DaySheet],
+    text: /^(?![^]*7:30)[^]*19:00/,
+    hides: [PastScreen],
+  },
+  {
+    state: 'list',
+    history: PREVIEW_HISTORY.Several,
+    act: tap(All),
+    isNarrowToo: true,
+    shows: [HISTORY_TEST_ID.monthOfList('2026-12')],
+    hides: [PastScreen],
+    scrollTo: HISTORY_TEST_ID.monthOfList('2026-11'),
+  },
+  {
+    state: 'workout',
+    history: PREVIEW_HISTORY.Several,
+    act: openDay(HISTORY_DAY.one),
+    shows: [HISTORY_TEST_ID.When, HISTORY_TEST_ID.exercise(3), Delete],
+    hides: [Month, NotRead],
+  },
+  {
+    // A warm-up, the sides apart, what was not done, other units and another type; how long it took is not known.
+    state: 'workout-remarks',
+    history: PREVIEW_HISTORY.Several,
+    act: openDay(HISTORY_DAY.remarks),
+    isNarrowToo: true,
+    shows: [HISTORY_TEST_ID.exercise(0)],
+    text: /40×10 · 80×5 · 80×5 · .*: 3$/,
+    exists: [HISTORY_TEST_ID.exercise(4)],
+    hides: [Month, NotRead],
+  },
+  {
+    // «История» again at once, and the message with its «Отменить».
+    state: 'deleted',
+    history: PREVIEW_HISTORY.Several,
+    act: inOrder(openDay(HISTORY_DAY.one), apart, tap(Delete)),
+    shows: [Month, TOAST_TEST_ID, UNDO],
+    hides: [PastScreen],
+  },
+  {
+    state: 'longest-names',
+    history: PREVIEW_HISTORY.LongestNames,
+    act: tap(All),
+    isNarrowToo: true,
+    shows: [All],
+    hides: [PastScreen],
+    scrollTo: All,
+  },
+  {
+    state: 'longest-names-day',
+    history: PREVIEW_HISTORY.LongestNames,
+    act: openDay(HISTORY_DAY.one),
+    isNarrowToo: true,
+    shows: [DaySheet],
+    hides: [PastScreen],
+  },
+  {
+    state: 'longest-names-workout',
+    history: PREVIEW_HISTORY.LongestNames,
+    act: inOrder(openDay(HISTORY_DAY.one), apart, firstOfDay),
+    isNarrowToo: true,
+    shows: [HISTORY_TEST_ID.exercise(1)],
+    hides: [DaySheet],
+  },
+  {
+    // The notice in the place of the days; ‹ › lead on.
+    state: 'month-unreadable',
+    history: PREVIEW_HISTORY.UnreadableMonths,
+    act: tap(MonthBefore),
+    isNarrowToo: true,
+    shows: [Month, NotRead, All],
+    active: MonthAfter,
+    hides: [HISTORY_TEST_ID.Count, HISTORY_TEST_ID.day(HISTORY_DAY.two)],
+  },
+  { state: 'none', shows: [HISTORY_TEST_ID.None], hides: [Month, All, NotRead] },
+  {
+    state: 'unreadable',
+    history: PREVIEW_HISTORY.Unreadable,
+    shows: [NotRead],
+    hides: [Month, All, HISTORY_TEST_ID.None],
+  },
+];
+
 /** What is captured: every tab as it opens, the library, the programs, the workout. */
 const scenesIn = (language) => [
-  ...TABS.filter((tab) => ![TAB.Today, TAB.Library, TAB.Program].includes(tab)).map((tab) => ({
-    tab,
-    state: null,
+  ...TABS.filter((tab) => ![TAB.Today, TAB.Library, TAB.Program, TAB.Progress].includes(tab)).map(
+    (tab) => ({
+      tab,
+      state: null,
+    }),
+  ),
+  ...progressStates.flatMap(atEachWidth).map((expected) => ({
+    tab: TAB.Progress,
+    state: expected.state,
+    width: expected.width,
+    history: expected.history,
+    today: HISTORY_TODAY,
+    act: expected.act,
+    expected,
   })),
   ...idleStates.flatMap(atEachWidth).map((expected) => ({
     tab: TAB.Today,
@@ -2542,9 +2699,12 @@ const capture = async (page, base, shot) => {
     shot.workout,
     shot.database,
     shot.programs,
+    shot.history,
   );
   const search = previewSearch(selection);
   await page.setViewportSize({ ...VIEWPORT, width: shot.width ?? VIEWPORT.width });
+  // In the middle of the day, by the time of this machine; it runs on from there.
+  if (shot.today !== undefined) await page.clock.install({ time: `${shot.today}T12:00:00` });
   await page.goto(`${base}${shot.path ?? APP_ROUTES.tab(shot.tab)}${search}`);
   const what = `${shot.tab} ${shot.state ?? ''} ${search}`;
   await page.evaluate('document.fonts.ready');

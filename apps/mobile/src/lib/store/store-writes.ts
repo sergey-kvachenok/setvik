@@ -3,7 +3,7 @@ import type { ReadModel, RowChange } from '@setvik/shared/commands';
 import type { AppState } from './app-state';
 import type { AppStore } from './app-store';
 import { applyTouched } from './apply-touched';
-import { forgetPastTimes } from './history-reader';
+import { forgetHistory } from './history-reader';
 import { projectModel } from './project-model';
 import { touchedRowsOf, touchesHistory } from './touched-rows';
 
@@ -11,7 +11,7 @@ import { touchedRowsOf, touchesHistory } from './touched-rows';
 
 /** The full projection: on start and when a point update failed. Unchanged slices keep identity. */
 export const projectInto = (store: AppStore, model: ReadModel): void => {
-  forgetPastTimes();
+  forgetHistory();
   setChanged(store, projectModel(model, store.getState()));
 };
 
@@ -23,7 +23,7 @@ export const applyTouchedRows = (
 ): void => {
   const rows = touchedRowsOf(changes);
   if (rows.length === 0) return;
-  if (touchesHistory(changes)) forgetPastTimes();
+  if (touchesHistory(changes)) forgetHistory();
   setChanged(store, applyTouched(model, store.getState(), rows));
 };
 

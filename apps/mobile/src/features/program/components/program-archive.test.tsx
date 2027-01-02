@@ -191,7 +191,8 @@ describe('«Архив · 2» of «Мои программы»', () => {
     expect(
       all(TOAST_TEST_ID).filter(({ dataset }) => dataset.testid === TOAST_TEST_ID),
     ).toHaveLength(1);
-    expect(byTestId(T.List).contains(byTestId(TOAST_TEST_ID))).toBe(true);
+    const sheet = byTestId(T.List).closest('[aria-modal="true"]');
+    expect(sheet?.contains(byTestId(TOAST_TEST_ID))).toBe(true);
     expect(textOf(TOAST_TEST_ID)).toBe('Вернули: ДомаОтменить');
     pass();
     tap(UNDO);

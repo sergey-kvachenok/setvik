@@ -1,7 +1,7 @@
 import { withoutCards } from '../commands/apply/block-changes';
 import { MS_PER_SECOND } from '../model/constants';
 import { STARTED_FROM_NONE } from '../model/program';
-import { MS_PER_DAY, localDayOf } from '../workout/local-day';
+import { DAYS_PER_WEEK, MS_PER_DAY, localDayOf } from '../workout/local-day';
 import { movedBy } from '../workout/stored-times';
 import { blocksOf, markedAsBlocks } from '../workout/superset';
 import { TEST_ZONE } from './clock';
@@ -27,7 +27,6 @@ import { seededPick } from './seeded-pick';
 
 const LONG_HISTORY_YEARS = 10;
 const DAYS_PER_YEAR = 365.25;
-const DAYS_PER_WEEK = 7;
 /** Four workouts a week: how many days before its last day each is. */
 const DAYS_TO_WEEK_END = [4, 3, 1, 0] as const;
 /** One week in so many is missed whole: an illness, a holiday. */

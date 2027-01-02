@@ -17,7 +17,7 @@ export const Sheet = ({ testID, children, over, ...overlay }: Props) => {
   const room = useSheetRoom();
   return (
     <Overlay {...overlay} testID={testID} scrim={theme.colors.scrim}>
-      <SheetPanel testID={testID}>
+      <SheetPanel testID={testID} over={over}>
         <ScrollView
           style={styles.scroll}
           keyboardShouldPersistTaps="handled"
@@ -26,7 +26,6 @@ export const Sheet = ({ testID, children, over, ...overlay }: Props) => {
           <SheetGrip />
           {children}
         </ScrollView>
-        {over}
       </SheetPanel>
     </Overlay>
   );

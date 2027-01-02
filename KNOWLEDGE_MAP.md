@@ -1,6 +1,6 @@
 # Knowledge Map — index of decisions
 
-Last updated: 2026-12-31
+Last updated: 2027-01-02
 
 Index of the decision files in `docs/knowledge-map/decisions/`: topic, link and search terms
 only. How to use and keep it: CLAUDE.md, "Docs and the knowledge map".
@@ -15,4 +15,4 @@ only. How to use and keep it: CLAUDE.md, "Docs and the knowledge map".
 | Deliberate twins  | [deliberate-twins.md](docs/knowledge-map/decisions/deliberate-twins.md) | twin, mirror, duplicate, exception, removal, parity, corpus, owner                                                                                                                                       |
 | File and restore  | [backup-file.md](docs/knowledge-map/decisions/backup-file.md)           | file, format, save, restore, add mine, go back, erase, set aside, security, harmful file, limits, backup, copy, trial, purchase                                                                          |
 | Platform          | [platform.md](docs/knowledge-map/decisions/platform.md)                 | Expo, EAS, Supabase, fingerprint, OTA, environment, branches, first install, pilot, purchase, release, Android backup, deploy, pnpm, TypeScript, theme, font, icon, native module, Sentry, preview, drag |
-| Workout           | [workout-screen.md](docs/knowledge-map/decisions/workout-screen.md)     | today, open set, running time, start values, best time, last time, exercise menu, timer, rest, timed set, signal, notification, lock screen, Live Activity, forgotten, stepper, order, drag, supersets   |
+| Workout           | [workout-screen.md](docs/knowledge-map/decisions/workout-screen.md)     | today, open set, running time, start values, best time, last time, menu, timer, rest, timed set, signal, notification, lock screen, Live Activity, forgotten, stepper, order, drag, supersets, history   |

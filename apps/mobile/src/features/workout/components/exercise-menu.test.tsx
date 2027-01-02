@@ -22,6 +22,7 @@ import {
   makeWorkout,
   makeWorkoutExercise,
   type PastCard,
+  pastWorkoutId,
   PLANK,
   SQUAT,
   testIsoAt,
@@ -179,6 +180,18 @@ describe('what the sheet says', () => {
     openMenu();
     expect([LAST, BEST].map(isInactive)).toEqual([true, true]);
     expect(labelOf(byTestId(LAST))).toBe('Как в прошлый раз. Что-то пошло не так');
+  });
+
+  it('follows a past workout that is deleted, and its «Отменить»', () => {
+    seedPast();
+    seedCard(app, 0, SQUAT.slug, [[80, 8]]);
+    openMenu();
+    act(() => {
+      app.dispatch({ kind: COMMAND_KIND.DeleteWorkout, payload: { id: pastWorkoutId(0) } });
+    });
+    expect(labelOf(byTestId(LAST))).toBe('Как в прошлый раз, 3 янв. 95×5 · 100×5');
+    undo();
+    expect(labelOf(byTestId(LAST))).toBe('Как в прошлый раз, 5 янв. 90×5 · 90×5 · 90×4');
   });
 
   it('opening it reads nothing and draws no exercise again', () => {

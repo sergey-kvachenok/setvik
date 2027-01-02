@@ -1847,13 +1847,10 @@ describe('an exercise of the catalog', () => {
 
       it('offers the archive, and reports it, when the history could not be read', () => {
         registerHistory({
+          ...createSqliteReadModel(h.db),
           countFinishedWorkouts: () => {
             throw new Error('disk');
           },
-          getPastSets: () => [],
-          getDifferentSets: () => [],
-          getPastSetsOfProgramWorkout: () => [],
-          getDaysOfProgramWorkouts: () => [],
         });
         openOwn(ROW, makeExerciseSet());
         expect([find(Delete), find(Archive) === null]).toEqual([null, false]);

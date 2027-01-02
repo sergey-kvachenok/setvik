@@ -9,21 +9,24 @@ import {
 import { DATABASE_REFUSAL, type DatabaseRefusal } from '../db/database-refused';
 import {
   PREVIEW_DATABASE_OPENS,
+  PREVIEW_HISTORY,
   PREVIEW_PROGRAMS,
   PREVIEW_QUERY,
   PREVIEW_WORKOUT,
+  type PreviewHistory,
   type PreviewPrograms,
   type PreviewWorkout,
 } from './preview-query';
 
 // Web screen previews (decisions/platform.md): the URL picks the theme, the mode and the
-// workout and the programs of any screen, e.g. /today?theme=clay&mode=dark&workout=several. Never read on a phone.
+// workout, the programs and the history of any screen, e.g. /today?theme=clay&mode=dark&workout=several. Never read on a phone.
 
 export type PreviewParams = {
   readonly theme: ThemeName;
   readonly mode: ThemeMode;
   readonly workout: PreviewWorkout;
   readonly programs: PreviewPrograms;
+  readonly history: PreviewHistory;
   readonly database: DatabaseRefusal | typeof PREVIEW_DATABASE_OPENS;
 };
 
@@ -45,6 +48,11 @@ export const parsePreviewParams = (search: string): PreviewParams => {
       Object.values(PREVIEW_PROGRAMS),
       params.get(PREVIEW_QUERY.Programs),
       PREVIEW_PROGRAMS.Several,
+    ),
+    history: oneOf(
+      Object.values(PREVIEW_HISTORY),
+      params.get(PREVIEW_QUERY.History),
+      PREVIEW_HISTORY.None,
     ),
     database: oneOf(
       [PREVIEW_DATABASE_OPENS, ...Object.values(DATABASE_REFUSAL)],

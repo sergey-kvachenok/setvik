@@ -119,7 +119,8 @@ database is opened, checked and migrated: `local-data.md`.
     typed, if they did (step 12g); it has no start and no end, so no workout has both. The pause is one
     number of whole seconds, not a list of pauses (`pausedSec`; owner, 27 Dec 2026), and one function counts
     with it for the running time and for the duration (`runningSecondsOf`,
-    `packages/shared/src/workout/running-time.ts`).
+    `packages/shared/src/workout/running-time.ts`). Its minutes for every screen, and that there are none when the end is not
+    known, are said by `durationMinutesOf` beside it.
   - **The running workout keeps when something was last done in it** (`lastActionAt`; requirements 5.8; owner,
     27 Dec 2026), and a finished one has none. That it is paused, and since when, is not stored: the last
     action, what runs and the clock say it (`workout-screen.md`, "A forgotten workout"). Who writes it:
@@ -138,7 +139,7 @@ database is opened, checked and migrated: `local-data.md`.
     on a card: they are the library's (requirements 5.5).
   - A set has its place, its numbers and, in a workout recorded live, the time of its «Готово»,
     which a later edit never moves; without it the set is not done. That a set is done and when stay this
-    one fact until step 12b, which adds the first set done at an unknown time (requirements 7.1): a second
+    one fact until step 12b-2, which adds the first set done at an unknown time (requirements 7.1): a second
     column before it would repeat the first. The numbers of a set are in the units of its card, so the set
     names none and every value is converted before it enters a card.
   - **A warm-up is a set with a mark** (`isWarmUp`; requirements «5.2а»; owner, 31 Dec 2026), in the table of the sets:
@@ -407,6 +408,22 @@ database is opened, checked and migrated: `local-data.md`.
   workout: the last one in which a set of the exercise was done; in a program the last one of the program workout,
   whether the exercise was done in it or not, so one that was skipped or left out has none the next time. Which sets are of which
   kind one place says for every rule (`packages/shared/src/workout/set-kinds.ts`).
+- **«История» reads what it shows, a piece at a time** (requirements 7.1;
+  `apps/mobile/src/lib/store/past-workouts.ts`): how long the history is and its first day, the workouts of a month, a page
+  of the list, one workout whole. Nothing of it is kept: a screen reads when it opens, and again when
+  `useHistoryVersion` gives another number. That number changes wherever what was read of the past is forgotten
+  (`forgetHistory`, `history-reader.ts` beside it), so no caller has to tell a screen. What «Сегодня» and a running workout
+  show of the remembered past follows the same number, in one place (`useShownHistory`, beside it), for a delete of a past
+  workout changes nothing else they look at. A history that cannot be read is an answer of its own, never an empty one; a
+  month that cannot be read keeps its name and ‹ ›, so the others stay in reach.
+  - Which of two workouts is the later says one list of fields, for the code and for the query (`HISTORY_ORDER`,
+    `packages/shared/src/workout/history-order.ts`): the day, the start, the id. The next page begins after the place of the
+    last workout that is shown and not at a number, so one deleted meanwhile leaves no other out.
+  - A list that was scrolled reads as many workouts again as it shows when the history changes, in one reading, so a delete
+    and its «Отменить» do not take the user back to its first page (`useHistoryPages`,
+    `apps/mobile/src/features/history/hooks/use-history-pages.ts`).
+  - The workouts are looked through without an index of the day: over ten years of them, 1972 rows, a page takes about 1.5 ms on a
+    computer. An index would be a change of the tables, and comes only when a phone needs it.
 - **Numbers are exact until they are shown.** What is converted, compared and rounded, and when:
   requirements 3.2 «Единицы». An empty value is not counted (requirements 7.3).
 - **A workout belongs to the day it was done**, not to the day it was recorded (requirements 7.1); it is

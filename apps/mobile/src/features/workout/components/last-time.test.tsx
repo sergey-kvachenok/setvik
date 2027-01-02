@@ -1,3 +1,4 @@
+import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
   EXERCISE_TYPE,
   LOCALE,
@@ -19,13 +20,14 @@ import {
   makeWorkoutExercise,
   makeWorkoutSet,
   type PastCard,
+  pastWorkoutId,
   SQUAT,
   testUuid,
 } from '@setvik/shared/testing';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PART_TEST_ID } from '@/components/ui';
+import { PART_TEST_ID, TOAST_TEST_ID } from '@/components/ui';
 import { DOUBLE_TAP_MS } from '@/components/ui/use-one-at-a-time';
 import { TodayScreen } from '@/features/today';
 import { createSqliteReadModel } from '@/lib/db/sqlite-read-model';
@@ -51,7 +53,7 @@ vi.mock('@/lib/errors/error-sink', async (original) => ({
 }));
 vi.mock('@/lib/store/new-uuid', () => import('@/testing/counted-ids'));
 
-const { LastTime, Foot, Rows, Complete } = WORKOUT_TEST_ID;
+const { LastTime, Maximum, Foot, Rows, Complete } = WORKOUT_TEST_ID;
 const { Exercises, UserSettings, WorkoutExercises, WorkoutSets, Workouts } = TABLE_NAME;
 const OWN = makeExercise({ weightUnit: WEIGHT_UNIT.Kg });
 const SECOND = testUuid(710);
@@ -330,6 +332,35 @@ describe('the history', () => {
     m?.unmount();
     show();
     expect(lastTime()).toEqual(['Прошлый раз, 6 янв', '70×5']);
+  });
+
+  it('follows a delete of a past workout on the open card, and its «Отменить»', () => {
+    app.seed(
+      makeHistory([
+        past('2026-01-03', [{ weight: 100, reps: 5 }]),
+        past('2026-01-01', [{ weight: 90, reps: 8 }]),
+      ]),
+    );
+    show();
+    spread();
+    const shownNow = () => [line(), find(Maximum)?.textContent];
+    const withBoth = ['Прошлый раз, 3 янв', 'Расч. максимум 112,5 кг'];
+    expect(shownNow()).toEqual(withBoth);
+    m?.reset();
+    act(() => {
+      app.dispatch({ kind: COMMAND_KIND.DeleteWorkout, payload: { id: pastWorkoutId(0) } });
+    });
+    expect(shownNow()).toEqual(['Прошлый раз, 1 янв', 'Расч. максимум 111,5 кг']);
+    // Besides the message, the open card alone follows it, and none of its sets.
+    expect(m?.renders).toEqual(
+      new Map([
+        ['LastTime', 1],
+        ['MaximumLine', 1],
+        ['ToastHost', 1],
+      ]),
+    );
+    tapSlowly(PART_TEST_ID.action(TOAST_TEST_ID));
+    expect(shownNow()).toEqual(withBoth);
   });
 
   it('that cannot be read is said once, and the workout goes on without the line', () => {

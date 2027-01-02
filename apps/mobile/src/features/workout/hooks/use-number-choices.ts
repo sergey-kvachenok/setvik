@@ -11,6 +11,7 @@ import { setsOfPlan } from '@setvik/shared/program';
 import { readShownTimes } from '@/lib/store/history-reader';
 import { selectRunningWorkout } from '@/lib/store/selectors';
 import { useAppStore, useAppValue } from '@/lib/store/use-app-store';
+import { useShownHistory } from '@/lib/store/use-shown-history';
 
 import { readPlan } from '../lib/read-plan';
 import { useTimesInProgram } from './use-times-in-program';
@@ -43,7 +44,7 @@ export const useNumberChoices = (card: WorkoutExercise): readonly NumbersOffer[]
   const isOfProgram = useAppStore(
     (state) => (selectRunningWorkout(state)?.programWorkoutId ?? null) !== null,
   );
-  const times = readShownTimes(exerciseKeyOf(card) ?? '', card, place);
+  const times = useShownHistory(() => readShownTimes(exerciseKeyOf(card) ?? '', card, place));
   const noTime =
     times === null
       ? MESSAGE_KEY.ErrorSomethingWrong
