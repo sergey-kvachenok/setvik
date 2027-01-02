@@ -53,9 +53,9 @@ const strongest = new Map<string, readonly DatedSet[] | null>();
 const lastDays = new Map<string, ReadonlyMap<string, string> | null>();
 
 /**
- * Called when a workout ends, comes back into the running one or goes (touchesHistory), when a gesture is rolled back, and
- * when rows come from no command: what was read may be old, here and on an open screen of the history. There is no more of
- * it here than exercises asked of since.
+ * Called when a workout ends, comes back into the running one, goes or is corrected (touchesHistory), when a gesture is
+ * rolled back, and when rows come from no command: what was read may be old, here and on an open screen of the history.
+ * There is no more of it here than exercises asked of since.
  */
 export const forgetHistory = (): void => {
   pastTimes.clear();

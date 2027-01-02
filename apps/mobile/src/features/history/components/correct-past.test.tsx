@@ -1,19 +1,26 @@
+import { COMMAND_KIND } from '@setvik/shared/commands';
 import {
   EXERCISE_SETS_MAX,
   HISTORY_TEST_ID,
   SIDES,
   TABLE_NAME,
   WEIGHT_UNIT,
+  WORKOUT_STATE,
   type WorkoutSet,
 } from '@setvik/shared/model';
 import {
   makeHistory,
   makeSettings,
+  makeWorkout,
+  makeWorkoutExercise,
+  makeWorkoutSet,
   type PastCard,
   pastWorkoutId,
   REFERENCE_EXERCISE,
   REFERENCE_HISTORY,
+  TEST_ID,
   TEST_NOW,
+  testIsoAt,
   testUuid,
 } from '@setvik/shared/testing';
 import { act } from 'react';
@@ -137,6 +144,7 @@ describe('a tap on an exercise', () => {
     expect(shown[0]).not.toContain('не сделано');
     expect(shown[1]).toBe(closed[1]);
     expect(labelOf(byTestId(FOLD))).toBe('Свернуть');
+    expect(byTestId(FOLD).getAttribute('aria-expanded')).toBe('true');
     tapEach(FOLD);
     expect(exercises()).toEqual(closed);
   });
@@ -214,7 +222,6 @@ describe('a number', () => {
   it.each([
     ['another set', rowAt(1)],
     ['another exercise', T.exercise(1)],
-    ['«+ Подход»', ADD],
     ['▴', FOLD],
     ['‹', BACK],
   ])('that is being typed is taken before %s', (_what, id) => {
@@ -324,6 +331,15 @@ describe('«+ Подход»', () => {
     expect(exercises()).toEqual(['Жим штанги лёжа100×5 · 100×5 · 100×5 · не сделано: 2']);
   });
 
+  it('takes the number that is being typed first, and repeats it', () => {
+    app.seed(makeHistory([{ cards: [ROW] }]));
+    openWorkout();
+    tapEach(T.exercise(0));
+    typeIn(FIELD, '35');
+    tapEach(ADD);
+    expect(sets().map(({ weight }) => weight)).toEqual([35, 35]);
+  });
+
   it('is inactive only once as many are done as there may be', () => {
     app.seed(makeHistory([{ cards: [withUndone(EXERCISE_SETS_MAX - 1, 1)] }]));
     openWorkout();
@@ -341,6 +357,40 @@ describe('«+ Подход»', () => {
     tapEach(T.exercise(0));
     tapTwice(ADD);
     expect(sets()).toHaveLength(2);
+  });
+});
+
+describe('«Отменить» of the finish, tapped while a number of that workout is being typed', () => {
+  const typedThenUndone = (text: string) => {
+    app.seed({
+      [TABLE_NAME.Workouts]: [makeWorkout()],
+      [TABLE_NAME.WorkoutExercises]: [
+        makeWorkoutExercise({ exerciseId: null, exerciseSlug: Bench.key }),
+      ],
+      [TABLE_NAME.WorkoutSets]: [makeWorkoutSet({ weight: 80, reps: 5, doneAt: TEST_NOW })],
+    });
+    m = mountHistory();
+    act(() => {
+      app.dispatch({
+        kind: COMMAND_KIND.FinishWorkout,
+        payload: { id: TEST_ID.Workout, finishedAt: testIsoAt(9), isLeft: false, lineup: null },
+      });
+    });
+    tapEach(T.All, T.workout(TEST_ID.Workout), T.exercise(0));
+    typeIn(FIELD, text);
+    expect(toast()).toBe('Тренировка сохраненаОтменить');
+    tapEach(UNDO);
+    return [app.rows(TABLE_NAME.Workouts)[0]?.state, sets()[0]?.weight];
+  };
+
+  it('saves the number, and the workout stays finished with it', () => {
+    expect(typedThenUndone('85')).toEqual([WORKOUT_STATE.Finished, 85]);
+    expect(toast()).toBeNull();
+  });
+
+  it('goes on when the number is refused, and the reason stays', () => {
+    expect(typedThenUndone('')).toEqual([WORKOUT_STATE.Running, 80]);
+    expect(toast()).not.toBeNull();
   });
 });
 

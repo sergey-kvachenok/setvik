@@ -226,8 +226,14 @@ describe('the message of a finish', () => {
   const finished = () => {
     const h = runningApp();
     h.add(1_000, SQUAT.slug, 2);
+    h.add(1_100, SQUAT.slug, 1);
     writeRowChanges(h.db, seedChanges(SUPERSETS));
-    h.run(COMMAND_KIND.CompleteWorkoutSet, { id: testUuid(1_001), doneAt: TEST_NOW });
+    const [first, second, other] = [testUuid(1_001), testUuid(1_002), testUuid(1_101)];
+    h.run(COMMAND_KIND.CompleteWorkoutSet, { id: first, doneAt: TEST_NOW });
+    h.run(COMMAND_KIND.CompleteWorkoutSet, { id: second, doneAt: TEST_NOW });
+    // The rest keeps the other exercise locked.
+    h.run(COMMAND_KIND.EndRest, { setId: second, endedAt: TEST_NOW, goesOn: false });
+    h.run(COMMAND_KIND.CompleteWorkoutSet, { id: other, doneAt: TEST_NOW });
     h.run(COMMAND_KIND.FinishWorkout, {
       id: ID,
       finishedAt: testIsoAt(9),
@@ -252,8 +258,18 @@ describe('the message of a finish', () => {
     },
   );
 
+  it.each([
+    ['the last set of an exercise', testUuid(1_002)],
+    ['an exercise, with its only set', testUuid(1_101)],
+  ])('leaves it after a delete of %s too, which says nothing itself here', (_name, id) => {
+    const h = finished();
+    expect(h.dispatch(remove(id), { undoable: false }).ok).toBe(true);
+    expect(shown(h)).toBeNull();
+  });
+
   it('stays after a correction of another workout', () => {
     const h = finished();
+    for (const id of [set(1, 0), set(2, 0)]) h.dispatch(remove(id), { undoable: false });
     applied(h, edit(set(0, 0), 55));
     applied(h, add(card(0)));
     expect(shown(h)).toBe('toast.workoutSaved');

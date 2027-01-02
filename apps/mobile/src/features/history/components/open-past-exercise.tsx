@@ -66,6 +66,7 @@ export const OpenPastExercise = ({
             testID={PART_TEST_ID.toggle(SETS)}
             icon={foldIconOf(true)}
             label={t(MESSAGE_KEY.Fold)}
+            isOpen
             onPress={gestures.fold}
           />
         }

@@ -415,9 +415,9 @@ database is opened, checked and migrated: `local-data.md`.
   of the list, one workout whole. Nothing of it is kept: a screen reads when it opens, and again when
   `useHistoryVersion` gives another number. That number changes wherever what was read of the past is forgotten
   (`forgetHistory`, `history-reader.ts` beside it), so no caller has to tell a screen. What «Сегодня» and a running workout
-  show of the remembered past follows the same number, in one place (`useShownHistory`, beside it), for a delete of a past
-  workout changes nothing else they look at. A history that cannot be read is an answer of its own, never an empty one; a
-  month that cannot be read keeps its name and ‹ ›, so the others stay in reach.
+  show of the remembered past follows the same number, in one place (`useShownHistory`, beside it), for a delete or a
+  correction of a past workout changes nothing else they look at. A history that cannot be read is an answer of its own,
+  never an empty one; a month that cannot be read keeps its name and ‹ ›, so the others stay in reach.
   - Which of two workouts is the later says one list of fields, for the code and for the query (`HISTORY_ORDER`,
     `packages/shared/src/workout/history-order.ts`): the day, the start, the id. The next page begins after the place of the
     last workout that is shown and not at a number, so one deleted meanwhile leaves no other out.

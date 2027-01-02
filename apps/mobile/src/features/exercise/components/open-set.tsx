@@ -22,7 +22,7 @@ type Props<L extends SetFieldLook> = {
   readonly onTyping?: (field: SetField, value: number | null | undefined) => void;
   /** Which numbers may not be emptied (NumberStepper); without it all may. */
   readonly isRequired?: (field: SetField) => boolean;
-  /** Absent for the only set, which stays. */
+  /** Absent where the set may not be deleted. */
   readonly onRemove?: (() => void) | undefined;
   /** Its numbers are only looked at, until something else is over. */
   readonly isLocked?: boolean;
