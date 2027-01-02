@@ -3,7 +3,7 @@ import { act } from 'react';
 
 import { leaveFront, returnToFront } from './screen-focus';
 
-// For `vi.mock('expo-router')`, beside `useFocusEffect` of screen-focus: the tabs around the screen of «Программа».
+// For `vi.mock('expo-router')`, beside `useFocusEffect` of screen-focus: the tabs around the screens of «Программа» and «Прогресс».
 
 type Listener = (event: { readonly data: { readonly state: object } }) => void;
 const listeners = new Set<Listener>();
