@@ -7,23 +7,25 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-// For `vi.mock('expo-router')`: a stack of two screens, the second of which an address opens over the first. The first one stays
-// mounted under it, as on the phone, and only the one in front is focused.
+// For `vi.mock('expo-router')`: a stack of a first screen and those that addresses open over it. Each stays mounted under the next,
+// as on the phone, and only the one in front is focused.
 
-let over: string | null = null;
+let over: readonly string[] = [];
 const listeners = new Set<() => void>();
-const showOver = (path: string | null): void => {
-  over = path;
+const showOver = (paths: readonly string[]): void => {
+  over = paths;
   for (const listener of [...listeners]) listener();
 };
 
-export const router = {
-  push: (path: string): void => {
-    showOver(path);
+type Router = Readonly<Record<'push' | 'dismissTo', (path: string) => void>>;
+
+export const router: Router = {
+  push: (path) => {
+    showOver([...over, path]);
   },
   /** Back to the first one, which is what it is used for here. */
-  dismissTo: (): void => {
-    showOver(null);
+  dismissTo: () => {
+    showOver([]);
   },
 };
 
@@ -38,11 +40,11 @@ export const useFocusEffect = (effect: () => undefined | (() => void)): void => 
 type Props = {
   readonly first: ReactNode;
   /** The screen an address opens. */
-  readonly second: (path: string) => ReactNode;
+  readonly next: (path: string) => ReactNode;
 };
 
-export const ScreenStack = ({ first, second }: Props) => {
-  const path = useSyncExternalStore(
+export const ScreenStack = ({ first, next }: Props) => {
+  const paths = useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -51,13 +53,22 @@ export const ScreenStack = ({ first, second }: Props) => {
   );
   return (
     <>
-      <IsInFront value={path === null}>{first}</IsInFront>
-      {path === null ? null : second(path)}
+      <IsInFront value={paths.length === 0}>{first}</IsInFront>
+      {paths.map((path, at) => (
+        <IsInFront key={`${String(at)} ${path}`} value={at === paths.length - 1}>
+          {next(path)}
+        </IsInFront>
+      ))}
     </>
   );
 };
 
+/** The addresses of the screens over the first one, the one in front last. */
+export const screensOver = (): readonly string[] => over;
+
 /** As another tab does with a stack it takes the place of (`popToTopOnBlur`); and before each test. */
 export const popToFirst = (): void => {
-  act(router.dismissTo);
+  act(() => {
+    showOver([]);
+  });
 };

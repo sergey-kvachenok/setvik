@@ -405,6 +405,8 @@ export const MESSAGE_KEY = {
   HistoryNotDone: 'history.notDone',
   HistoryTypeBefore: 'history.typeBefore',
   HistoryCorrect: 'history.correct',
+  HistoryGoOn: 'history.goOn',
+  HistoryRepeat: 'history.repeat',
   // Settings (requirements 8): the sections, each setting with its hint and its choices.
   SettingsApp: 'settings.app',
   SettingsWorkout: 'settings.workout',

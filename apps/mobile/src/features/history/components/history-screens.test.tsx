@@ -302,7 +302,7 @@ describe('a past workout', () => {
 
   it('that is not there leads back at once', () => {
     m = mountWithToasts(
-      <ScreenStack first={null} second={() => <PastWorkoutScreen id={testUuid(299)} />} />,
+      <ScreenStack first={null} next={() => <PastWorkoutScreen id={testUuid(299)} />} />,
     );
     expect(find(T.PastScreen)).toBeNull();
   });

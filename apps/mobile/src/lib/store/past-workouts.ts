@@ -1,5 +1,5 @@
-import type { Workout, WorkoutExercise, WorkoutSet } from '@setvik/shared/model';
-import { isFinished } from '@setvik/shared/model';
+import type { StandingCard, Workout, WorkoutExercise, WorkoutSet } from '@setvik/shared/model';
+import { isFinished, isStanding } from '@setvik/shared/model';
 import { firstDayOf } from '@setvik/shared/workout';
 import type { HistoryPlace, HistorySpan, WorkoutSummary } from '@setvik/shared/workout';
 
@@ -48,6 +48,10 @@ export const readHistoryPage = (
   count: number = HISTORY_PAGE,
 ): HistoryAnswer<readonly WorkoutSummary[]> =>
   answer(() => historyNow().getWorkoutsAfter(after, count));
+
+/** The exercises of one, in their order; it throws when they cannot be read, for a gesture that must not begin without them. */
+export const readPastCards = (id: string): readonly StandingCard[] =>
+  historyNow().getWorkoutExercises(id).filter(isStanding);
 
 /** One workout whole; null: the history has it no more. */
 export const readPastWorkout = (id: string): HistoryAnswer<PastWorkout | null> =>

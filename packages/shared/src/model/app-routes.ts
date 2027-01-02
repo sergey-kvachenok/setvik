@@ -380,11 +380,13 @@ export const HISTORY_TEST_ID = {
   List: 'history-list',
   monthOfList: (month: string): string => `history-list-month-${month}`,
   workout: (id: string): string => `history-workout-${id}`,
-  /** One workout: when it was, an exercise by its place, and «Удалить тренировку». */
+  /** One workout: when it was, an exercise by its place, and under them «Продолжить», «Повторить» and «Удалить тренировку». */
   PastScreen: 'screen-past-workout',
   When: 'past-workout-when',
   exercise: (place: number): string => `past-workout-exercise-${place}`,
   /** The sets of the open one (PART_TEST_ID). */
   Sets: 'past-workout-sets',
+  GoOn: 'past-workout-go-on',
+  Repeat: 'past-workout-repeat',
   Delete: 'past-workout-delete',
 } as const;

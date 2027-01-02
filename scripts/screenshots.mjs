@@ -2360,7 +2360,7 @@ const HISTORY_TODAY = '2026-12-08';
 /** A day with one workout, one with two, and one whose workout has each thing that is said of a past exercise. */
 const HISTORY_DAY = { one: '2026-12-07', two: '2026-11-13', remarks: '2026-12-04' };
 const firstOfDay = (page) => page.click(`[data-testid^="${HISTORY_TEST_ID.ofDay('')}"]`);
-const { All, DaySheet, Delete, Month, MonthBefore, MonthAfter, NotRead, PastScreen } =
+const { All, DaySheet, Delete, GoOn, Month, MonthBefore, MonthAfter, NotRead, PastScreen, Repeat } =
   HISTORY_TEST_ID;
 const openDay = (day) => tap(HISTORY_TEST_ID.day(day));
 const openTwo = inOrder(tap(MonthBefore), openDay(HISTORY_DAY.two));
@@ -2428,8 +2428,33 @@ const progressStates = [
     state: 'workout',
     history: PREVIEW_HISTORY.Several,
     act: openDay(HISTORY_DAY.one),
-    shows: [HISTORY_TEST_ID.When, HISTORY_TEST_ID.exercise(3), Delete],
+    shows: [HISTORY_TEST_ID.When, HISTORY_TEST_ID.exercise(3), Repeat, Delete],
+    hides: [Month, NotRead, GoOn],
+  },
+  {
+    // The last one, which ended today, may go on; any may be repeated while none runs.
+    state: 'workout-just-finished',
+    history: PREVIEW_HISTORY.JustFinished,
+    act: openDay(HISTORY_TODAY),
+    isNarrowToo: true,
+    shows: [GoOn, Repeat, Delete],
     hides: [Month, NotRead],
+    scrollTo: Delete,
+  },
+  {
+    state: 'workout-go-on',
+    history: PREVIEW_HISTORY.JustFinished,
+    act: inOrder(openDay(HISTORY_TODAY), apart, tap(GoOn)),
+    shows: [WORKOUT_TEST_ID.Screen, WORKOUT_TEST_ID.Finish],
+    hides: [PastScreen],
+  },
+  {
+    // Over the past one, which stays where it was.
+    state: 'workout-repeat',
+    history: PREVIEW_HISTORY.Several,
+    act: inOrder(openDay(HISTORY_DAY.one), apart, tap(Repeat)),
+    shows: [WORKOUT_TEST_ID.Screen, WORKOUT_TEST_ID.Set],
+    hides: [HISTORY_TEST_ID.Repeat],
   },
   {
     // A warm-up, the sides apart, what was not done, other units and another type; how long it took is not known.
