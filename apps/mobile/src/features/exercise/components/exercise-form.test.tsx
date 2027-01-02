@@ -563,6 +563,19 @@ describe('the field being typed in', () => {
     expect(stored().exercises[0]).toMatchObject({ ownWeightStep: 7.5, usesOwnWeightStep: true });
   });
 
+  it('of an own step there is, is chosen whole as its field opens', async () => {
+    openNew({ name: 'Жим' });
+    tap(STEP_FOLD);
+    tap(`${WeightStep}-own`);
+    enter(`${WeightStep}-own-field`, '7,5');
+    tap(STEP_FOLD);
+    tap(`${WeightStep}-own`);
+    const field = () => byTestId(`${WeightStep}-own-field`) as HTMLInputElement;
+    await vi.waitFor(() => {
+      expect([field().value, field().selectionStart, field().selectionEnd]).toEqual(['7,5', 0, 3]);
+    });
+  });
+
   it('is taken before a tap that would read or remove it', () => {
     openNew({ name: 'Жим' });
     typeIn(WEIGHT, '100');

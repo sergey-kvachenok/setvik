@@ -78,6 +78,7 @@ export const WeightStepRow = ({
           label={t(MESSAGE_KEY.WeightStepOwn)}
           placeholder={t(MESSAGE_KEY.WeightStepPlaceholder)}
           keyboardType={rules.kind.keyboardType}
+          selectTextOnFocus
           width="narrow"
           selected={usesOwn}
           onChoose={() => {

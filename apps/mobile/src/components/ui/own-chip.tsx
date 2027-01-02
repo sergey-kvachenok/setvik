@@ -20,6 +20,7 @@ type Props = {
   readonly onTyped: (text: string) => boolean;
   readonly keyboardType?: KeyboardTypeOptions;
   readonly maxLength?: number;
+  readonly selectTextOnFocus?: boolean;
   readonly width: 'narrow' | 'wide';
   readonly testID: string;
 };

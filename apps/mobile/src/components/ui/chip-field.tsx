@@ -12,6 +12,8 @@ type Props = {
   readonly onTyped: (text: string) => boolean;
   readonly keyboardType?: KeyboardTypeOptions;
   readonly maxLength?: number;
+  /** All of the text is chosen as the field opens: what is typed takes its place. */
+  readonly selectTextOnFocus?: boolean;
   readonly width: 'narrow' | 'wide';
   readonly testID: string;
 };
@@ -24,6 +26,7 @@ export const ChipField = ({
   onTyped,
   keyboardType = 'default',
   maxLength,
+  selectTextOnFocus = false,
   width,
   testID,
 }: Props) => {
@@ -40,6 +43,7 @@ export const ChipField = ({
       testID={testID}
       accessibilityLabel={label}
       autoFocus
+      selectTextOnFocus={selectTextOnFocus}
       value={text}
       onChangeText={setText}
       onFocus={onFocus}
